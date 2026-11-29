@@ -1,0 +1,12 @@
+# Gate M with the REAL OOB collaborator (test_corpus/active/run_realoob.sh). Only the SSRF lab
+# targets (avlab, DVWA) get this second network, which is not internal, so for the length of
+# the run they can reach oobd on the internet. Nothing publishes a port: the targets still take
+# requests only from the lab network.
+networks:
+  oobnet: {}
+
+services:
+  avlab:
+    networks: { oobnet: {} }
+  dvwa:
+    networks: { oobnet: {} }
