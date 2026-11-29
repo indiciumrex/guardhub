@@ -172,7 +172,11 @@ func (s *Service) runActiveScan(jobCtx context.Context, job Job) error {
 	scanCtx, cancel := context.WithTimeout(jobCtx, job.ActiveDeadline())
 	defer cancel()
 
-	findings, results := runActiveChecks(scanCtx, client, scope, job.Checks, sessions, s.Active.Collab)
+	collab := s.Active.Collab
+	if sc, ok := collab.(active.ScanScoped); ok {
+		collab = sc.ForScan(job.ScanID) // interaction ids carry the scan id
+	}
+	findings, results := runActiveChecks(scanCtx, client, scope, job.Checks, sessions, collab)
 	if jobCtx.Err() != nil {
 		return errShutdown
 	}

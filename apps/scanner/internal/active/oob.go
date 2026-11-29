@@ -5,9 +5,10 @@ package active
 // collaborator records every hit on /t/<token>, and the scanner asks it,
 // for its own tokens only, whether one arrived.
 //
-// The lab runs one at http://oob.lab.test (cmd/laboob). A real-target
-// collaborator needs a domain and server the founder controls (DNS
-// delegation for DNS-only interactions); until then SSRF is lab-only.
+// The lab runs one at http://oob.lab.test (cmd/laboob, HTTPCollaborator).
+// Production runs cmd/oobd on a server and domain the founder controls
+// (DomainCollaborator; docs/admin/oob.md). HTTP interactions only: DNS-only
+// interactions would need the domain's NS delegated to the collaborator.
 
 import (
 	"context"
@@ -77,6 +78,84 @@ func (c HTTPCollaborator) Seen(ctx context.Context, token string) (bool, error) 
 		return false, err
 	}
 	return out.Token == token && out.Hits > 0, nil
+}
+
+// ScanScoped is a collaborator whose interaction ids carry the scan id.
+type ScanScoped interface {
+	ForScan(scanID string) Collaborator
+}
+
+// DomainCollaborator talks to the production collaborator (cmd/oobd): each probe gets its own
+// host name, http://<scan>-<token>.<Domain>/ (DNS-label sized: 32 + 1 + 24 characters), and
+// the scanner asks the query API (HTTPS, bearer secret) for that id only.
+type DomainCollaborator struct {
+	Domain string       // e.g. "oob.example.net"
+	API    string       // e.g. "https://q.oob.example.net" (no trailing slash)
+	Secret string       // the shared query secret (from a file on the server, never in the repo)
+	Prefix string       // the scan id, lowercase hex (set by ForScan)
+	HTTP   *http.Client // guarded transport (the collaborator is not the target)
+}
+
+// ForScan implements ScanScoped.
+func (c DomainCollaborator) ForScan(scanID string) Collaborator {
+	var b strings.Builder
+	for _, r := range strings.ToLower(scanID) {
+		if (r >= 'a' && r <= 'z') || (r >= '0' && r <= '9') {
+			b.WriteRune(r)
+		}
+	}
+	p := b.String()
+	if len(p) > 32 {
+		p = p[:32]
+	}
+	c.Prefix = p
+	return c
+}
+
+// Label is the interaction id (one DNS label) for token.
+func (c DomainCollaborator) Label(token string) string {
+	t := strings.ToLower(token)
+	if len(t) > 24 {
+		t = t[:24]
+	}
+	if c.Prefix == "" {
+		return t
+	}
+	return c.Prefix + "-" + t
+}
+
+// URL implements Collaborator.
+func (c DomainCollaborator) URL(token string) string {
+	return "http://" + c.Label(token) + "." + c.Domain + "/"
+}
+
+// Seen implements Collaborator.
+func (c DomainCollaborator) Seen(ctx context.Context, token string) (bool, error) {
+	if c.HTTP == nil || c.Secret == "" {
+		return false, errors.New("active: collaborator is not configured")
+	}
+	id := c.Label(token)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, strings.TrimRight(c.API, "/")+"/v1/interactions/"+url.PathEscape(id), nil)
+	if err != nil {
+		return false, err
+	}
+	req.Header.Set("Authorization", "Bearer "+c.Secret)
+	resp, err := c.HTTP.Do(req)
+	if err != nil {
+		return false, err
+	}
+	defer func() { _ = resp.Body.Close() }()
+	if resp.StatusCode != http.StatusOK {
+		return false, fmt.Errorf("active: collaborator answered HTTP %d", resp.StatusCode)
+	}
+	var out struct {
+		ID   string `json:"id"`
+		Hits int    `json:"hits"`
+	}
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 4096)).Decode(&out); err != nil {
+		return false, err
+	}
+	return out.ID == id && out.Hits > 0, nil
 }
 
 // WaitSeen polls Seen until a hit, the deadline, or ctx ends.
