@@ -32,6 +32,8 @@ x-api-env: &api-env
   ACTIVE_TESTING_APPROVED: ${ACTIVE_TESTING_APPROVED:-false}
   # Phase 5B, customer sites: off until the founder's go, published terms and live OOB
   CUSTOMER_ACTIVE_TESTING_GO: ${CUSTOMER_ACTIVE_TESTING_GO:-false}
+  # SSRF on customer sites: a separate go on top of the OOB collaborator (off)
+  CUSTOMER_ACTIVE_SSRF_GO: ${CUSTOMER_ACTIVE_SSRF_GO:-false}
   # Observe-only scans without an ownership proof (super-admins listed by id): off by default
   OBSERVE_SCAN_ENABLED: ${OBSERVE_SCAN_ENABLED:-false}
   SUPER_ADMIN_IDS: ${SUPER_ADMIN_IDS:-}
@@ -192,6 +194,11 @@ services:
       # Active testing, lock 2 of 4 (ADR-0008): this scanner runs active_scan jobs only when this
       # is exactly "true" (founder's go). Empty = every active_scan job is refused.
       SCANNER_ACTIVE_ENABLED: ${SCANNER_ACTIVE_ENABLED:-}
+      # SSRF's out-of-band collaborator (docs/admin/oob.md): all three or none. The secret is a
+      # file on the server (mounted into the scanner only), never a value in the env file.
+      SCANNER_ACTIVE_OOB_URL: ${SCANNER_ACTIVE_OOB_URL:-}
+      SCANNER_ACTIVE_OOB_DOMAIN: ${SCANNER_ACTIVE_OOB_DOMAIN:-}
+      SCANNER_ACTIVE_OOB_SECRET_FILE: ${SCANNER_ACTIVE_OOB_SECRET_FILE:-}
       LOG_LEVEL: ${LOG_LEVEL:-info}
       SENTRY_DSN_SCANNER: ${SENTRY_DSN_SCANNER:-}
       SENTRY_DSN: ${SENTRY_DSN:-}

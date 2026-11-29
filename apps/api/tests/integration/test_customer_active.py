@@ -1,7 +1,8 @@
 """Active tests on a customer's own site (Phase 5B) against real PostgreSQL + Redis.
 
 By default nothing can start: the founder's go and the final terms are missing. A live OOB
-collaborator gates SSRF only: without it the other modules still run and SSRF is refused.
+collaborator AND its own go (CUSTOMER_ACTIVE_SSRF_GO) gate SSRF only: without them the other
+modules still run and SSRF is refused.
 With every lock opened in the test (never in production config), the scan is queued once per
 site, with the customer's consent to exactly the current terms, and the customer can stop it.
 """
@@ -177,12 +178,27 @@ async def test_without_oob_the_other_modules_run_and_ssrf_is_not_covered(
     assert job["checks"] == CHECKS and "active_ssrf" not in job["checks"]
 
 
-async def test_with_oob_ssrf_is_offered(
+async def test_with_oob_ssrf_still_needs_its_own_go(
+    client: httpx.AsyncClient, redis: Redis, monkeypatch: pytest.MonkeyPatch, modules_restored: object
+) -> None:
+    await signed_in(client)
+    project_id = await _site(client)
+    await _open_every_lock(redis, monkeypatch, oob=True)  # live OOB, CUSTOMER_ACTIVE_SSRF_GO off
+    body = (await client.get(f"/api/v1/projects/{project_id}/active")).json()
+    assert body["available"] is True and body["ssrf_covered"] is False
+    assert "active_ssrf" not in body["checks"]
+    r = await client.post(f"/api/v1/projects/{project_id}/active/scans", json=_body(checks=["active_ssrf"]))
+    assert r.status_code == 422 and r.json()["error"]["code"] == "ssrf_not_live"
+    assert await _active_jobs(redis) == []
+
+
+async def test_with_oob_and_the_ssrf_go_ssrf_is_offered(
     client: httpx.AsyncClient, redis: Redis, monkeypatch: pytest.MonkeyPatch, modules_restored: object
 ) -> None:
     await signed_in(client)
     project_id = await _site(client)
     await _open_every_lock(redis, monkeypatch, oob=True)
+    monkeypatch.setattr(get_settings(), "customer_active_ssrf_go", True)
     body = (await client.get(f"/api/v1/projects/{project_id}/active")).json()
     assert body["ssrf_covered"] is True and "active_ssrf" in body["checks"]
 
