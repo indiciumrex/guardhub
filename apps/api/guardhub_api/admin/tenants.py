@@ -779,15 +779,25 @@ _STATE_CONFLICT = {
 }
 
 
+def state_conflict(action: str, *, held: bool, want: bool) -> str | None:
+    """`want`: whether the hold must already be in place (True for lifting it). The conflict code
+    when it is not, else None."""
+    return None if held == want else _STATE_CONFLICT[action]
+
+
 async def _critical(
     claims: SessionClaims, user_id: uuid.UUID, body: HoldRequest, action: str, *, want: bool, field: str
 ) -> TenantState | JSONResponse:
+    # validation first, then the state: a bad request never reads as a conflict
+    if len(body.reason.strip()) < 3:
+        raise UnprocessableError("reason_required", "Give a reason (at least 3 characters).")
     async with db_session(_ctx(claims)) as session:
         await _customer(session, user_id)
         profile = await session.get(TenantProfile, user_id)
         held = profile is not None and getattr(profile, field) is not None
-    if held == want:
-        raise ConflictError(_STATE_CONFLICT[action], "The customer is already in this state.")
+    conflict = state_conflict(action, held=held, want=want)
+    if conflict:
+        raise ConflictError(conflict, "The customer is not in the state this action needs.")
     result = await approvals.run(
         claims, action=action, target=str(user_id), reason=body.reason, code=body.code
     )
