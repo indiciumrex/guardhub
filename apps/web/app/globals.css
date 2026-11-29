@@ -51,6 +51,18 @@
   @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
 }
 
+/* The admin console uses the whole viewport: tables and grids take the width, text blocks keep
+ * their own max line length (gh-measure). The customer panel and marketing pages keep
+ * gh-container. */
+@utility gh-console {
+  @apply w-full px-4 sm:px-6 lg:px-8 2xl:px-12;
+}
+
+/* Comfortable line length for running text on wide screens. */
+@utility gh-measure {
+  @apply max-w-3xl;
+}
+
 @utility gh-card {
   @apply rounded-xl border border-slate-200 bg-white shadow-sm dark:border-navy-800 dark:bg-navy-900;
 }
@@ -65,6 +77,14 @@
 
 @utility gh-btn-secondary {
   @apply gh-btn border border-slate-300 bg-white text-navy-900 hover:bg-slate-100 dark:border-navy-700 dark:bg-navy-900 dark:text-slate-100 dark:hover:bg-navy-800;
+}
+
+@utility gh-btn-danger {
+  @apply gh-btn bg-red-700 text-white hover:bg-red-800 dark:bg-red-300 dark:text-navy-950 dark:hover:bg-red-200;
+}
+
+@utility gh-btn-ghost {
+  @apply gh-btn text-navy-900 hover:bg-slate-100 dark:text-slate-100 dark:hover:bg-navy-800;
 }
 
 @utility gh-input {
@@ -177,4 +197,26 @@
   & tbody tr:last-child td {
     @apply border-b-0;
   }
+}
+
+/* Typography scale of the console: one page title, section and card headings, data text. */
+@utility gh-h1 {
+  @apply text-2xl font-bold tracking-tight sm:text-3xl;
+}
+
+@utility gh-h2 {
+  @apply text-lg font-semibold tracking-tight;
+}
+
+@utility gh-h3 {
+  @apply text-base font-semibold;
+}
+
+/* Filter chips / segmented tabs: the current one is filled AND underlined (not colour alone). */
+@utility gh-chip {
+  @apply inline-flex min-h-9 items-center gap-1.5 rounded-full border border-slate-300 px-3 text-sm font-medium whitespace-nowrap hover:bg-slate-100 dark:border-navy-700 dark:hover:bg-navy-800;
+}
+
+@utility gh-chip-current {
+  @apply border-navy-900 bg-navy-900 text-white underline underline-offset-4 hover:bg-navy-800 dark:border-teal-300 dark:bg-teal-300 dark:text-navy-950 dark:hover:bg-teal-200;
 }

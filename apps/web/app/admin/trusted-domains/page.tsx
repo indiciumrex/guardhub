@@ -27,13 +27,13 @@ export default async function TrustedDomainsPage() {
         <Link href="/admin" className="gh-link text-sm">
           {t("back")}
         </Link>
-        <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">{t("title")}</h1>
-        <p className="gh-muted mt-2 max-w-2xl">{t("intro")}</p>
+        <h1 className="gh-h1 mt-2">{t("title")}</h1>
+        <p className="gh-muted gh-measure mt-2">{t("intro")}</p>
       </div>
 
       <section
         aria-labelledby="rules-heading"
-        className="gh-panel max-w-2xl border-l-4 border-l-navy-800 px-5 py-4 dark:border-l-teal-300"
+        className="gh-panel gh-measure border-l-4 border-l-navy-800 px-5 py-4 dark:border-l-teal-300"
       >
         <h2 id="rules-heading" className="text-lg font-semibold">
           {t("rulesHeading")}
@@ -46,7 +46,7 @@ export default async function TrustedDomainsPage() {
         </ul>
       </section>
 
-      <section aria-labelledby="add-heading" className="max-w-2xl space-y-4">
+      <section aria-labelledby="add-heading" className="gh-measure space-y-4">
         <h2 id="add-heading" className="text-xl font-semibold">
           {t("addHeading")}
         </h2>

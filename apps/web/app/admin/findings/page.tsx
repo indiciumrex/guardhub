@@ -11,6 +11,9 @@ import { HashId, PageHeader, Section, StatusBadge } from "@/components/admin/Sta
 import { ThreatBadges } from "@/components/admin/ThreatIntel";
 import { TriageControl } from "@/components/admin/TriageControl";
 import { SeverityBadge } from "@/components/scan/SeverityBadge";
+import { ButtonLink } from "@/components/ui/Button";
+import { DataTable } from "@/components/ui/DataTable";
+import { ADMIN_NEW_SCAN_HREF } from "@/lib/admin-links";
 import { serverApiFetch } from "@/lib/api-server";
 import { loadProtected } from "@/lib/auth-server";
 import { TRIAGE_STATUSES, type FindingGroup, type TriageStatus } from "@/lib/admin-types";
@@ -46,6 +49,8 @@ export default async function AdminFindingsPage({
   );
   const t = await getTranslations("adminCenter.findings");
   const tc = await getTranslations("adminCenter.common");
+  const tl = await getTranslations("adminCenter.lists.findings");
+  const tq = await getTranslations("adminCenter.consoleBar");
   const tSev = await getTranslations("severity");
   const tConsole = await getTranslations("adminCenter.console");
   const format = await getFormatter();
@@ -63,7 +68,7 @@ export default async function AdminFindingsPage({
     <>
       <PageHeader eyebrow={tConsole("eyebrow")} title={t("title")} intro={t("intro")} />
 
-      <form method="get" className="gh-panel flex flex-wrap items-end gap-3 px-5 py-4 text-sm">
+      <form method="get" className="gh-panel flex flex-wrap items-end gap-3 px-4 py-3 text-sm">
         <div>
           <label htmlFor="f-severity" className="gh-label">
             {t("severityFilter")}
@@ -110,90 +115,127 @@ export default async function AdminFindingsPage({
         <button type="submit" className="gh-btn gh-btn-secondary">
           {t("apply")}
         </button>
+        {severity || triage || checkId ? (
+          <Link href="/admin/findings" className="gh-link self-center">
+            {tl("reset")}
+          </Link>
+        ) : null}
       </form>
 
       <Section id="groups-h" title={t("listHeading")} intro={t("cvssNote")}>
-        <div className="gh-panel overflow-x-auto">
-          <table className="gh-table-admin">
-            <caption className="sr-only">{t("listHeading")}</caption>
-            <thead>
-              <tr>
-                <th scope="col">{t("colFinding")}</th>
-                <th scope="col">{t("colIds")}</th>
-                <th scope="col">{t("colSeen")}</th>
-                <th scope="col">{t("colRisk")}</th>
-                <th scope="col">{t("colTriage")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {groups.length === 0 ? (
-                <tr>
-                  <td colSpan={5} className="gh-muted">
-                    {tc("none")}
-                  </td>
-                </tr>
-              ) : (
-                groups.map((g) => (
-                  <tr key={g.fingerprint}>
-                    <td className="max-w-md align-top">
-                      <SeverityBadge severity={g.severity} />{" "}
-                      <span className="font-medium">{g.title}</span>
-                      <span className="gh-muted block font-mono text-xs">
-                        {g.check_id}/{g.finding_key} · <HashId value={g.fingerprint} />
-                      </span>
-                      <span className="gh-muted block break-all text-xs">
-                        {g.location ?? g.target_url}
-                      </span>
-                    </td>
-                    <td className="align-top text-xs">
-                      <span className="block">{g.classification.cwe.join(", ") || "-"}</span>
-                      {g.classification.cvss_vector ? (
-                        <span className="gh-muted block font-mono">
-                          {t("cvss", { score: g.classification.cvss_score ?? 0 })}{" "}
-                          <HashId value={g.classification.cvss_vector} chars={12} />
-                        </span>
-                      ) : null}
-                      {[...g.classification.cves, ...g.classification.advisories].length ? (
-                        <span className="block font-mono">
-                          {[...g.classification.cves, ...g.classification.advisories].join(", ")}
-                        </span>
-                      ) : null}
-                      <ThreatBadges threat={g.threat} />
-                    </td>
-                    <td className="whitespace-nowrap align-top text-xs">
-                      {t("occurrences", { count: g.occurrences })}
-                      <span className="gh-muted block">
-                        {when(g.first_seen)} → {when(g.last_seen)}
-                      </span>
-                      <Link href={`/admin/scans/${g.latest_scan_id}`} className="gh-link">
-                        {t("latestScan")}
-                      </Link>
-                    </td>
-                    <td className="align-top text-xs tabular-nums">
-                      {t("points", { points: g.score_points })}
-                    </td>
-                    <td className="align-top">
-                      <p className="mb-2">
-                        <StatusBadge
-                          tone={
-                            g.triage === "false_positive"
-                              ? "warn"
-                              : g.triage === "new"
-                                ? "info"
-                                : "ok"
-                          }
-                        >
-                          {t(`triage.${g.triage}`)}
-                        </StatusBadge>
-                      </p>
-                      <TriageControl group={g} />
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          caption={t("listHeading")}
+          tableClassName="min-w-[60rem]"
+          search={{ label: tl("search"), placeholder: tl("placeholder") }}
+          columns={[
+            { key: "finding", header: t("colFinding"), sortable: true, className: "max-w-md" },
+            { key: "ids", header: t("colIds"), className: "text-xs" },
+            {
+              key: "seen",
+              header: t("colSeen"),
+              sortable: true,
+              className: "text-xs whitespace-nowrap",
+            },
+            {
+              key: "risk",
+              header: t("colRisk"),
+              sortable: true,
+              className: "text-xs tabular-nums",
+            },
+            { key: "triage", header: t("colTriage") },
+          ]}
+          rows={groups.map((g) => ({
+            id: g.fingerprint,
+            search: [
+              g.title,
+              g.check_id,
+              g.finding_key,
+              g.location ?? g.target_url,
+              ...g.classification.cwe,
+              ...g.classification.cves,
+              ...g.classification.advisories,
+            ].join(" "),
+            sort: {
+              // Critical first when ascending.
+              finding: SEVERITIES.indexOf(g.severity),
+              seen: g.occurrences,
+              risk: g.score_points,
+            },
+            cells: {
+              finding: (
+                <>
+                  <SeverityBadge severity={g.severity} />{" "}
+                  <span className="font-medium">{g.title}</span>
+                  <span className="gh-muted block font-mono text-xs">
+                    {g.check_id}/{g.finding_key} · <HashId value={g.fingerprint} />
+                  </span>
+                  <span className="gh-muted block text-xs break-all">
+                    {g.location ?? g.target_url}
+                  </span>
+                </>
+              ),
+              ids: (
+                <>
+                  <span className="block">{g.classification.cwe.join(", ") || "-"}</span>
+                  {g.classification.cvss_vector ? (
+                    <span className="gh-muted block font-mono">
+                      {t("cvss", { score: g.classification.cvss_score ?? 0 })}{" "}
+                      <HashId value={g.classification.cvss_vector} chars={12} />
+                    </span>
+                  ) : null}
+                  {[...g.classification.cves, ...g.classification.advisories].length ? (
+                    <span className="block font-mono">
+                      {[...g.classification.cves, ...g.classification.advisories].join(", ")}
+                    </span>
+                  ) : null}
+                  <ThreatBadges threat={g.threat} />
+                </>
+              ),
+              seen: (
+                <>
+                  {t("occurrences", { count: g.occurrences })}
+                  <span className="gh-muted block">
+                    {when(g.first_seen)} → {when(g.last_seen)}
+                  </span>
+                  <Link href={`/admin/scans/${g.latest_scan_id}`} className="gh-link">
+                    {t("latestScan")}
+                  </Link>
+                </>
+              ),
+              risk: t("points", { points: g.score_points }),
+              triage: (
+                <>
+                  <p className="mb-2">
+                    <StatusBadge
+                      tone={
+                        g.triage === "false_positive" ? "warn" : g.triage === "new" ? "info" : "ok"
+                      }
+                    >
+                      {t(`triage.${g.triage}`)}
+                    </StatusBadge>
+                  </p>
+                  <TriageControl group={g} />
+                </>
+              ),
+            },
+          }))}
+          empty={{
+            title: tl("emptyTitle"),
+            body: tl("emptyBody"),
+            action: (
+              <>
+                <ButtonLink href={ADMIN_NEW_SCAN_HREF} variant="primary" size="sm">
+                  {tq("newScan")}
+                </ButtonLink>
+                {severity || triage || checkId ? (
+                  <ButtonLink href="/admin/findings" variant="secondary" size="sm">
+                    {tl("reset")}
+                  </ButtonLink>
+                ) : null}
+              </>
+            ),
+          }}
+        />
         <nav aria-label={t("pagination")} className="flex gap-4 text-sm">
           {page > 0 ? (
             <Link className="gh-link" href={query({ page: String(page - 1) })}>

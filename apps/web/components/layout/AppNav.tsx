@@ -3,7 +3,8 @@
  * The one navigation of the signed-in app (profile prompt item 4): customers and admins see the
  * same sidebar. "New scan" is the primary action at the top, then the scan → result → report
  * flow, then the account, and (for admins) the console in three groups: operations, monitoring,
- * platform. Safety-critical state (kill switch, active testing) stays visible for admins.
+ * platform. Safety-critical state (kill switch, active testing) stays visible for admins: here in
+ * the customer panel, and in the console header strip (ConsoleBar) inside the console.
  * The current page carries aria-current="page", a filled background and a bar (not colour alone).
  * Below lg the groups fold into a "Menu" disclosure; "New scan" stays visible.
  */
@@ -15,6 +16,11 @@ import { StatusBadge } from "@/components/admin/Stat";
 export interface Safety {
   killEngaged: boolean | null; // null: unknown (treated as a warning, never as "fine")
   activeOn: boolean | null;
+  // The four active-test locks and the OOB collaborator (console safety strip); null: unknown.
+  approved?: boolean | null;
+  scannerSwitch?: "on" | "off" | "unknown" | null;
+  modulesOn?: number | null;
+  oobConfigured?: boolean | null;
 }
 
 interface Item {

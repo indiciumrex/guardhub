@@ -8,7 +8,9 @@ import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { AdminRoleControl, ApprovalsList } from "@/components/admin/AdminRbac";
 import { AccountActions, InviteAdmin, RevokeInvite } from "@/components/admin/PeopleControls";
-import { PageHeader, Panel, StatusBadge, type Tone } from "@/components/admin/Stat";
+import { PageHeader, Panel, Section, StatusBadge, type Tone } from "@/components/admin/Stat";
+import { ButtonLink } from "@/components/ui/Button";
+import { DataTable } from "@/components/ui/DataTable";
 import { serverApiFetch } from "@/lib/api-server";
 import { loadProtected } from "@/lib/auth-server";
 import type {
@@ -57,6 +59,7 @@ export default async function AdminUsersPage() {
   const t = await getTranslations("adminCenter.people");
   const tConsole = await getTranslations("adminCenter.console");
   const tAdmin = await getTranslations("admin");
+  const tl = await getTranslations("adminCenter.lists");
   const format = await getFormatter();
   const when = (v: string | null) =>
     v
@@ -111,71 +114,103 @@ export default async function AdminUsersPage() {
       <Panel id="invites-h" title={t("invitesTitle")} intro={t("invitesIntro")}>
         {perms.has("roles.assign") ? <InviteAdmin /> : null}
         {invites && invites.length ? (
-          <div className="mt-4 overflow-x-auto">
-            <table className="gh-table-admin">
-              <caption className="sr-only">{t("invitesTitle")}</caption>
-              <thead>
-                <tr>
-                  <th scope="col">{t("colEmail")}</th>
-                  <th scope="col">{t("colStatus")}</th>
-                  <th scope="col">{t("colExpires")}</th>
-                  <th scope="col">
-                    <span className="sr-only">{t("revokeInvite")}</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {invites.map((i) => (
-                  <tr key={i.id}>
-                    <th scope="row" className="text-sm font-normal">
-                      {i.email}
-                    </th>
-                    <td>
-                      <StatusBadge tone={INVITE_TONE[i.status]}>
-                        {t(`invite.${i.status}`)}
-                      </StatusBadge>
-                    </td>
-                    <td className="text-xs whitespace-nowrap">{when(i.expires_at)}</td>
-                    <td>
-                      {i.status === "pending" && perms.has("users.manage") ? (
-                        <RevokeInvite inviteId={i.id} email={i.email} />
-                      ) : null}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="mt-4">
+            <DataTable
+              framed={false}
+              caption={t("invitesTitle")}
+              columns={[
+                { key: "email", header: t("colEmail"), rowHeader: true, sortable: true },
+                { key: "status", header: t("colStatus") },
+                { key: "expires", header: t("colExpires"), sortable: true },
+                { key: "revoke", header: t("revokeInvite"), hideHeader: true },
+              ]}
+              rows={invites.map((i) => ({
+                id: i.id,
+                sort: { email: i.email, expires: i.expires_at },
+                cells: {
+                  email: <span className="text-sm font-normal">{i.email}</span>,
+                  status: (
+                    <StatusBadge tone={INVITE_TONE[i.status]}>
+                      {t(`invite.${i.status}`)}
+                    </StatusBadge>
+                  ),
+                  expires: <span className="text-xs whitespace-nowrap">{when(i.expires_at)}</span>,
+                  revoke:
+                    i.status === "pending" && perms.has("users.manage") ? (
+                      <RevokeInvite inviteId={i.id} email={i.email} />
+                    ) : null,
+                },
+              }))}
+              empty={{ title: tl("invites.emptyTitle"), body: tl("invites.emptyBody") }}
+            />
           </div>
         ) : null}
       </Panel>
 
-      <Panel id="accounts-h" title={t("accountsTitle")} bodyClassName="overflow-x-auto">
+      <Section id="accounts-h" title={t("accountsTitle")}>
         {!users ? (
-          <p className="gh-muted px-5 py-4 text-sm">{tAdmin("unavailable")}</p>
+          <p className="gh-muted text-sm">{tAdmin("unavailable")}</p>
         ) : (
-          <table className="gh-table-admin min-w-[60rem]">
-            <caption className="sr-only">{t("accountsTitle")}</caption>
-            <thead>
-              <tr>
-                <th scope="col">{t("colEmail")}</th>
-                <th scope="col">{t("colRole")}</th>
-                <th scope="col">{t("colStatus")}</th>
-                <th scope="col">{t("colTwoFactor")}</th>
-                <th scope="col">{t("colLastSignIn")}</th>
-                <th scope="col">{t("colSessions")}</th>
-                <th scope="col">{t("colActions")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {users.map((u) => (
-                <tr key={u.id}>
-                  <th scope="row" className="text-sm font-medium">
+          <DataTable
+            caption={t("accountsTitle")}
+            tableClassName="min-w-[60rem]"
+            search={{ label: tl("users.search"), placeholder: tl("users.placeholder") }}
+            filters={[
+              {
+                key: "role",
+                label: t("colRole"),
+                options: (["admin", "user"] as const).map((r) => ({
+                  value: r,
+                  label: t(`role.${r}`),
+                })),
+              },
+              {
+                key: "status",
+                label: t("colStatus"),
+                options: [
+                  { value: "active", label: t("active") },
+                  { value: "disabled", label: t("disabled") },
+                ],
+              },
+              {
+                key: "mfa",
+                label: t("colTwoFactor"),
+                options: [
+                  { value: "on", label: t("mfaOn") },
+                  { value: "pending", label: t("mfaPending") },
+                ],
+              },
+            ]}
+            columns={[
+              { key: "email", header: t("colEmail"), rowHeader: true, sortable: true },
+              { key: "role", header: t("colRole") },
+              { key: "status", header: t("colStatus") },
+              { key: "mfa", header: t("colTwoFactor") },
+              { key: "last", header: t("colLastSignIn"), sortable: true },
+              { key: "sessions", header: t("colSessions"), sortable: true },
+              { key: "actions", header: t("colActions") },
+            ]}
+            defaultSort={{ key: "email", dir: "ascending" }}
+            rows={users.map((u) => ({
+              id: u.id,
+              search: u.email,
+              filter: {
+                role: u.role,
+                status: u.disabled_at ? "disabled" : "active",
+                mfa: u.totp_enabled ? "on" : "pending",
+              },
+              sort: { email: u.email, last: u.last_login_at, sessions: u.sessions },
+              cells: {
+                email: (
+                  <span className="text-sm font-medium">
                     {u.email}
                     <span className="gh-muted block text-xs font-normal">
                       {t("joined", { when: when(u.created_at) })}
                     </span>
-                  </th>
-                  <td>
+                  </span>
+                ),
+                role: (
+                  <>
                     <StatusBadge tone={u.role === "admin" ? "info" : "neutral"}>
                       {t(`role.${u.role}`)}
                     </StatusBadge>
@@ -191,37 +226,44 @@ export default async function AdminUsersPage() {
                         current={u.admin_role ?? null}
                       />
                     ) : null}
-                  </td>
-                  <td>
-                    {u.disabled_at ? (
-                      <StatusBadge tone="locked">{t("disabled")}</StatusBadge>
-                    ) : (
-                      <StatusBadge tone="ok">{t("active")}</StatusBadge>
-                    )}
-                  </td>
-                  <td>
-                    <StatusBadge tone={u.totp_enabled ? "ok" : "warn"}>
-                      {u.totp_enabled ? t("mfaOn") : t("mfaPending")}
-                    </StatusBadge>
-                  </td>
-                  <td className="text-xs whitespace-nowrap">{when(u.last_login_at)}</td>
-                  <td className="text-xs tabular-nums">{u.sessions}</td>
-                  <td>
-                    <AccountActions
-                      userId={u.id}
-                      email={u.email}
-                      disabled={Boolean(u.disabled_at)}
-                      isSelf={u.id === meId}
-                      isAdmin={u.role === "admin"}
-                      canManage={perms.has("users.manage")}
-                    />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                  </>
+                ),
+                status: u.disabled_at ? (
+                  <StatusBadge tone="locked">{t("disabled")}</StatusBadge>
+                ) : (
+                  <StatusBadge tone="ok">{t("active")}</StatusBadge>
+                ),
+                mfa: (
+                  <StatusBadge tone={u.totp_enabled ? "ok" : "warn"}>
+                    {u.totp_enabled ? t("mfaOn") : t("mfaPending")}
+                  </StatusBadge>
+                ),
+                last: <span className="text-xs whitespace-nowrap">{when(u.last_login_at)}</span>,
+                sessions: <span className="text-xs tabular-nums">{u.sessions}</span>,
+                actions: (
+                  <AccountActions
+                    userId={u.id}
+                    email={u.email}
+                    disabled={Boolean(u.disabled_at)}
+                    isSelf={u.id === meId}
+                    isAdmin={u.role === "admin"}
+                    canManage={perms.has("users.manage")}
+                  />
+                ),
+              },
+            }))}
+            empty={{
+              title: tl("users.emptyTitle"),
+              body: tl("users.emptyBody"),
+              action: (
+                <ButtonLink href="#invites-h" variant="primary" size="sm">
+                  {tl("users.emptyAction")}
+                </ButtonLink>
+              ),
+            }}
+          />
         )}
-      </Panel>
+      </Section>
 
       <Panel
         id="failed-h"

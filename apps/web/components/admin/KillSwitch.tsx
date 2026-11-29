@@ -83,7 +83,7 @@ export function KillSwitch({ engaged }: { engaged: boolean }) {
         {!state ? (
           <button
             type="button"
-            className="gh-btn gh-btn-primary"
+            className="gh-btn-danger"
             disabled={busy}
             onClick={() => void send(true)}
           >
