@@ -1,10 +1,15 @@
 """Database engine and RLS-scoped sessions.
 
 Every unit of work runs in a transaction that FIRST sets the transaction-local RLS settings
-(`app.role`, `app.user_id`, `app.scan_token`) that the policies in ops/migrations read, so a
-forgotten WHERE clause can't leak another user's rows. `DbContext` names the caller explicitly.
-The 'system' role is reserved for narrow internal paths (login lookup, event ingestion,
-anonymous-challenge handling) and is never derived from user input.
+(`app.role`, `app.user_id`, `app.scan_token`, `app.support_grant`) that the policies in
+ops/migrations read, so a forgotten WHERE clause can't leak another user's rows. `DbContext` names
+the caller explicitly. The 'system' role is reserved for narrow internal paths (login lookup,
+event ingestion, anonymous-challenge handling) and is never derived from user input.
+
+The 'support' role (migration 0033, docs/admin/support-access.md) is a read-only view of ONE
+customer's scan content: the database shows rows only while the named support grant is approved,
+unexpired, unrevoked and was requested by this admin, and refuses every write in it. It is not
+privileged (app_is_privileged() is false for it).
 """
 
 from __future__ import annotations
@@ -20,7 +25,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from guardhub_api.config import get_settings
 
-Role = Literal["user", "admin", "system", "anon"]
+Role = Literal["user", "admin", "system", "anon", "support"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -28,6 +33,12 @@ class DbContext:
     role: Role
     user_id: uuid.UUID | None = None
     scan_token_hash: str | None = None
+    support_grant: uuid.UUID | None = None
+
+    @staticmethod
+    def support(admin_id: uuid.UUID, grant_id: uuid.UUID) -> DbContext:
+        """Read-only access to the scan content of the grant's customer, enforced by RLS."""
+        return DbContext(role="support", user_id=admin_id, support_grant=grant_id)
 
     @staticmethod
     def system() -> DbContext:
@@ -76,12 +87,14 @@ async def db_session(ctx: DbContext) -> AsyncIterator[AsyncSession]:
             text(
                 "SELECT set_config('app.role', :role, true), "
                 "set_config('app.user_id', :uid, true), "
-                "set_config('app.scan_token', :tok, true)"
+                "set_config('app.scan_token', :tok, true), "
+                "set_config('app.support_grant', :grant, true)"
             ),
             {
                 "role": ctx.role,
                 "uid": str(ctx.user_id) if ctx.user_id else "",
                 "tok": ctx.scan_token_hash or "",
+                "grant": str(ctx.support_grant) if ctx.support_grant else "",
             },
         )
         yield session

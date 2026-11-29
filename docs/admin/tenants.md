@@ -31,8 +31,10 @@ A unit test walks every `/api/v1/admin/customers` response model and fails if on
 field. An integration test also checks that a marker stored in a finding, its evidence and its
 site address never appears in any tenant response.
 
-Looking at a customer's content is a separate, controlled path: **support access**, the next
-change. The Support tab is a placeholder for it.
+Looking at a customer's content is a separate, controlled path: **support access**
+([support-access.md](support-access.md)), on the Support tab. Its customer-view routes live
+under `/api/v1/admin/support/…`, so this boundary still holds for every `/admin/customers`
+route.
 
 ## Permissions
 
@@ -73,7 +75,9 @@ You can search, filter by status and plan, and sort. Archived customers have the
 - **Access:** API keys (revoke one or all) and active sessions (end all).
 - **Data export:** request an export for the customer, with status and history.
 - **Activity:** audit rows whose target is this customer.
-- **Support:** a placeholder card for support access.
+- **Support:** support access: request it, the grants with their countdown and revoke, and the
+  read-only customer view while your own grant is active
+  ([support-access.md](support-access.md)).
 
 ## Creating a customer
 

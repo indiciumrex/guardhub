@@ -22,6 +22,8 @@ from guardhub_api.admin.people import accept_router as admin_invite_router
 from guardhub_api.admin.people import router as people_router
 from guardhub_api.admin.router import router as admin_router
 from guardhub_api.admin.sites import router as sites_router
+from guardhub_api.admin.support import customer_router as support_customer_router
+from guardhub_api.admin.support import router as support_router
 from guardhub_api.admin.tenants import invite_router as customer_invite_router
 from guardhub_api.admin.tenants import router as tenants_router
 from guardhub_api.admin.trusted_domains.router import router as trusted_domains_router
@@ -162,6 +164,8 @@ def create_app() -> FastAPI:
         approvals_router,
         admin_invite_router,
         tenants_router,
+        support_router,
+        support_customer_router,
         customer_invite_router,
         exports_router,
         customer_active_router,

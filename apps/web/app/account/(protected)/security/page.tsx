@@ -12,7 +12,8 @@ import { PageHeader, Panel, StatusBadge } from "@/components/admin/Stat";
 import { OwnSessions } from "@/components/customer/OwnSessions";
 import { serverApiFetch } from "@/lib/api-server";
 import { loadProtected, requireUser } from "@/lib/auth-server";
-import type { AccountSession, ExportView } from "@/lib/admin-types";
+import { SupportAccessList } from "@/components/account/SupportAccess";
+import type { AccountSession, CustomerSupportGrant, ExportView } from "@/lib/admin-types";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("customer.security");
@@ -21,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function AccountSecurityPage() {
   const user = await requireUser();
-  const [recovery, sessions, exports] = await loadProtected(() =>
+  const [recovery, sessions, exports, support] = await loadProtected(() =>
     Promise.all([
       serverApiFetch<{ remaining: number }>("/auth/2fa/recovery-codes"),
       serverApiFetch<AccountSession[]>("/auth/sessions"),
@@ -29,11 +30,16 @@ export default async function AccountSecurityPage() {
       user.role === "admin"
         ? Promise.resolve(null)
         : serverApiFetch<ExportView[]>("/exports").catch(() => null),
+      // customers only: support access to their account (docs/admin/support-access.md)
+      user.role === "admin"
+        ? Promise.resolve(null)
+        : serverApiFetch<CustomerSupportGrant[]>("/account/support-access").catch(() => null),
     ]),
   );
   const t = await getTranslations("customer.security");
   const tc = await getTranslations("customer");
   const tp = await getTranslations("profile");
+  const ts = await getTranslations("customer.supportAccess");
   const format = await getFormatter();
   return (
     <>
@@ -80,6 +86,11 @@ export default async function AccountSecurityPage() {
       {exports ? (
         <Panel id="data-h" title={t("dataTitle")} intro={t("dataIntro")}>
           <DataExport exports={exports} />
+        </Panel>
+      ) : null}
+      {support ? (
+        <Panel id="support-h" title={ts("title")} intro={ts("intro")}>
+          <SupportAccessList grants={support} />
         </Panel>
       ) : null}
     </>

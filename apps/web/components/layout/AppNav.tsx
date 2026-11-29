@@ -126,6 +126,7 @@ export function AppNav({
     { href: "/admin/findings", label: tn("findings") },
     { href: "/admin/risk", label: tn("risk") },
     { href: "/admin/customers", label: tn("customers") },
+    { href: "/admin/support", label: tn("support") },
     { href: "/admin/sites", label: tn("sites") },
     { href: "/admin/trusted-domains", label: tn("trustedDomains") },
     ...(isSuperAdmin ? [{ href: "/admin/observe", label: tn("observe") }] : []),

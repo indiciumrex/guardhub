@@ -15,10 +15,9 @@ the expiry (days) is a policy rule, so changing it applies to every accepted ris
 
 EXPAND-ONLY: a column with a default and a new table; the previous release ignores both.
 
-NOTE: written in parallel with another 0033; the lead re-chains down_revision at merge time.
 
 Revision ID: 0034
-Revises: 0032
+Revises: 0033
 Create Date: 2026-11-30
 """
 
@@ -30,7 +29,7 @@ import re
 from alembic import op
 
 revision = "0034"
-down_revision = "0032"
+down_revision = "0033"
 branch_labels = None
 depends_on = None
 
