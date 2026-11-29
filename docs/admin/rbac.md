@@ -105,8 +105,8 @@ them today. `tenants.*` is used by customer management ([tenants.md](tenants.md)
 | `scans.view` | `GET /scans`, `/scans/detailed`, `/scans/{id}`, `/orchestration`, `/active/owner-scan`, `/trusted-domains`, `/sites` |
 | `scans.operate` | `POST /scans/{id}/cancel`, `/scans/{id}/rerun`, `/active/owner-scan`, `/trusted-domains…` (add, verify, delete, scan), `/sites/…/reverify`; `GET`/`POST /observe-scans` |
 | `modules.manage` | `PATCH /modules/{key}` (switching an `active_*` module on is critical), `PATCH /modules/{key}/config` |
-| `findings.view` | `GET /findings`, `/scans/{id}/risk` |
-| `findings.triage` | `PUT /findings/{fingerprint}/triage` |
+| `findings.view` | `GET /findings`, `/scans/{id}/risk`, `/risk/findings`, `/risk/summary`, `/risk/settings`, `/risk/assets` |
+| `findings.triage` | `PUT /findings/{fingerprint}/triage`, `/projects/{id}/criticality` (asset criticality) |
 | `intel.view` | `GET /intel/status` |
 | `tenants.view` | `GET /customers`, `/customers/invites`, `/customers/{id}`, `/customers/{id}/modules`, `/access`, `/exports`, `/activity` |
 | `tenants.manage` | `POST /customers`, `PATCH /customers/{id}`, `POST /customers/{id}/set-password-link`, `/suspend`, `/unsuspend`, `/archive`, `/unarchive` (critical), `PUT /customers/{id}/modules/{key}`, `/limits`, `POST /customers/{id}/api-keys/{key_id}/revoke`, `/api-keys/revoke-all`, `/sessions/end`, `/exports`, `POST /customers/invites/{id}/revoke` |
@@ -116,7 +116,7 @@ them today. `tenants.*` is used by customer management ([tenants.md](tenants.md)
 | `roles.assign` | `PATCH /people/{id}/admin-role`, `POST /people/invites` |
 | `approvals.view` | `GET`/`POST /approvals`, `POST /approvals/{id}/approve`, `/reject`. The action's own permission is checked as well. |
 | `billing.view` / `billing.manage` | `GET /billing` / `PUT /billing/plans/{key}`, `POST /billing/subscriptions` |
-| `config.view` / `config.manage` | `GET /config` / `PUT /config/settings/{key}`, `POST /config/settings/{key}/reset`, `POST /config/history/{id}/revert` |
+| `config.view` / `config.manage` | `GET /config` / `PUT /config/settings/{key}`, `POST /config/settings/{key}/reset`, `POST /config/history/{id}/revert`, `PUT /risk/policy`, `/risk/sla` ([risk-policy-sla.md](risk-policy-sla.md)) |
 | `integrations.view` / `integrations.manage` | `GET /integrations/keys`, `/integrations/traffic`, `/webhooks` / `POST /integrations/keys…`, `/webhooks…` |
 | `reports.view` / `reports.manage` | `GET /reports/{kind}`, `/report-schedules` / `PUT /report-schedules/{frequency}` |
 | `alerts.manage` | `POST /alerts/{id}/acknowledge`, `/resolve`, `PUT /alerts/rules/{kind}`, `POST /alerts/rules/{kind}/mute` |

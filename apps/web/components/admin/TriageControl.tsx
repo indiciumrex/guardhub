@@ -1,7 +1,8 @@
 "use client";
 /**
  * The admin's verdict on one finding group (PUT /admin/findings/{fingerprint}/triage): verified,
- * accepted risk, false positive or resolved, with an optional note. Audited (finding.triage);
+ * accepted risk (a reason is required by default: docs/admin/risk-policy-sla.md), false positive
+ * or resolved, with a note. Audited (finding.triage);
  * false positives feed the module's production false-positive rate in the Module Center.
  */
 import { useState, type FormEvent } from "react";
@@ -74,7 +75,7 @@ export function TriageControl({ group }: { group: FindingGroup }) {
         id={`note-${id}`}
         value={note}
         maxLength={500}
-        placeholder={t("notePlaceholder")}
+        placeholder={status === "accepted" ? t("reasonPlaceholder") : t("notePlaceholder")}
         onChange={(e) => setNote(e.target.value)}
         className="gh-input min-h-9 py-1"
       />

@@ -124,6 +124,7 @@ export function AppNav({
     { href: "/admin", label: tn("overview"), match: (p) => p === "/admin" },
     { href: "/admin/scans", label: tn("scans") },
     { href: "/admin/findings", label: tn("findings") },
+    { href: "/admin/risk", label: tn("risk") },
     { href: "/admin/customers", label: tn("customers") },
     { href: "/admin/sites", label: tn("sites") },
     { href: "/admin/trusted-domains", label: tn("trustedDomains") },

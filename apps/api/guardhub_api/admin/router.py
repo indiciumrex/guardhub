@@ -19,6 +19,10 @@ from guardhub_api.common.redis import get_redis
 from guardhub_api.health.service import HealthRow
 from guardhub_api.intel import service as intel
 from guardhub_api.modules.registry import ModuleView
+from guardhub_api.risk import engine as risk_engine
+from guardhub_api.risk import policy as risk_policy
+from guardhub_api.risk import service as risk
+from guardhub_api.risk import sla as risk_sla
 from guardhub_api.scans.schemas import ScanSummary
 
 router = APIRouter(prefix="/admin", tags=["admin"])
@@ -237,6 +241,80 @@ async def finding_triage(
 async def intel_status(claims: rbac.IntelView) -> intel.IntelStatus:
     """Threat-intel feed freshness (CISA KEV, FIRST EPSS; §18). The scanner fetches, the API reads."""
     return await intel.status(get_redis())
+
+
+# ---- risk, policy and SLA (docs/admin/risk-policy-sla.md) ----
+
+Band = Annotated[str | None, Query(pattern=r"^P[1-4]$")]
+SlaFilter = Annotated[str | None, Query(pattern=r"^(on_track|due_soon|breached|met|not_applicable)$")]
+
+
+class CriticalityRequest(BaseModel):
+    criticality: risk_engine.Criticality
+
+
+@router.get("/risk/findings")
+async def risk_findings(
+    claims: rbac.FindingsView,
+    *,
+    band: Band = None,
+    sla: SlaFilter = None,
+    include_excluded: bool = False,
+    limit: Limit = 50,
+    offset: Offset = 0,
+    locale: Locale = "en",
+) -> list[risk.PrioritisedFinding]:
+    """Finding groups, most urgent first, each with its factors, fired rules, duplicates and SLA."""
+    return await risk.prioritised(
+        claims,
+        get_redis(),
+        band=band,
+        sla_status=sla,
+        include_excluded=include_excluded,
+        limit=limit,
+        offset=offset,
+        locale=locale,
+    )
+
+
+@router.get("/risk/summary")
+async def risk_summary(claims: rbac.FindingsView, locale: Locale = "en") -> risk.SlaSummary:
+    return await risk.summary(claims, get_redis(), locale)
+
+
+@router.get("/risk/settings")
+async def risk_settings(claims: rbac.FindingsView) -> risk.RiskSettingsView:
+    return await risk.settings_view(claims)
+
+
+@router.put("/risk/policy")
+async def risk_policy_update(
+    body: risk_policy.PolicyConfig, claims: rbac.ConfigManage
+) -> risk.RiskSettingsView:
+    return await risk.set_policy(claims, body)
+
+
+@router.put("/risk/sla")
+async def risk_sla_update(body: risk_sla.SlaTargets, claims: rbac.ConfigManage) -> risk.RiskSettingsView:
+    return await risk.set_sla(claims, body)
+
+
+@router.get("/risk/assets")
+async def risk_assets(
+    claims: rbac.FindingsView,
+    criticality: Annotated[str | None, Query(pattern=r"^(low|medium|high|critical)$")] = None,
+    limit: Limit = 50,
+    offset: Offset = 0,
+) -> list[risk.AssetView]:
+    return await risk.list_assets(claims, criticality=criticality, limit=limit, offset=offset)
+
+
+@router.put("/projects/{project_id}/criticality")
+async def project_criticality(
+    project_id: uuid.UUID, body: CriticalityRequest, claims: rbac.FindingsTriage
+) -> risk.AssetView:
+    """Asset criticality is a risk judgement, like triage: it needs `findings.triage`."""
+    return await risk.set_criticality(claims, project_id, body.criticality)
 
 
 @router.get("/monitoring")

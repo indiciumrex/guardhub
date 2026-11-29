@@ -63,6 +63,9 @@ class Project(Base):
     repo_id: Mapped[int | None] = mapped_column(BigInteger)  # GitHub's stable numeric repository id
     repo_full_name: Mapped[str | None] = mapped_column(Text)  # owner/name, refreshed from GitHub
     created_at: Mapped[datetime] = _now()
+    # Admin-only input of the priority score (migration 0034, docs/admin/risk-policy-sla.md):
+    # low | medium | high | critical. Changed only in an admin/system context (DB trigger).
+    asset_criticality: Mapped[str] = mapped_column(Text, server_default="medium")
 
 
 class GitHubInstallation(Base):
@@ -259,6 +262,17 @@ class PlatformSetting(Base):
     """An admin override of one registry tunable (platform/registry.py), migration 0019. Admin/system only."""
 
     __tablename__ = "platform_settings"
+    key: Mapped[str] = mapped_column(Text, primary_key=True)
+    value: Mapped[object] = mapped_column(JSONB)
+    updated_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    updated_at: Mapped[datetime] = _now()
+
+
+class RiskSetting(Base):
+    """The admin's policy rules ('policy') or SLA days ('sla'), migration 0034. Admin/system only.
+    No row = the defaults in guardhub_api/risk/policy.py and sla.py."""
+
+    __tablename__ = "risk_settings"
     key: Mapped[str] = mapped_column(Text, primary_key=True)
     value: Mapped[object] = mapped_column(JSONB)
     updated_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
