@@ -20,6 +20,7 @@ from arq.worker import Function
 
 from guardhub_api.active.jobs import purge_active_request_log
 from guardhub_api.admin import invite_mail
+from guardhub_api.admin import support as support_access
 from guardhub_api.admin.trusted_domains.jobs import recheck_trusted_domains
 from guardhub_api.alerts import notifier
 from guardhub_api.alerts.delivery import EmailNotConfiguredError
@@ -134,6 +135,12 @@ async def purge_customer_exports(ctx: JobContext) -> int:
     return await customer_exports.purge_expired()
 
 
+async def record_support_expiries(ctx: JobContext) -> int:
+    """docs/admin/support-access.md: audit `support.expired` once per ended grant (the database
+    stops honouring a grant at its end time either way)."""
+    return await support_access.record_expiries()
+
+
 async def startup(ctx: JobContext) -> None:
     configure_logging(get_settings().log_level)
 
@@ -193,6 +200,15 @@ CRON_JOBS: list[CronJob] = [
         unique=True,
         run_at_startup=False,
         timeout=300,
+    ),
+    # docs/admin/support-access.md: the end of each support access is audited
+    cron(
+        record_support_expiries,
+        minute=EVERY_5_MINUTES,
+        second=30,
+        unique=True,
+        run_at_startup=False,
+        timeout=120,
     ),
 ]
 

@@ -201,7 +201,17 @@
     "export_limit": "Günde en fazla 3 dışa aktarım isteyebilirsiniz. Yarın yeniden deneyin.",
     "export_not_found": "Bu dışa aktarım yok ya da süresi dolmuş.",
     "export_customers_only": "Veri dışa aktarımı müşteri hesapları içindir.",
-    "invalid_text": "Metin izin verilmeyen karakterler içeriyor."
+    "invalid_text": "Metin izin verilmeyen karakterler içeriyor.",
+    "support_reason_invalid": "10 ile 500 karakter arasında bir gerekçe yazın.",
+    "support_duration_invalid": "15 ile 240 dakika arasında bir süre seçin.",
+    "support_grant_active": "Bu müşteriye zaten etkin bir destek erişiminiz var.",
+    "support_grant_not_found": "Bu destek erişimi bulunamadı.",
+    "support_grant_not_yours": "Bu destek erişimini yalnızca onu isteyen yönetici kullanabilir.",
+    "support_grant_inactive": "Bu destek erişimi etkin değil.",
+    "support_grant_revoked": "Bu destek erişimi iptal edildi.",
+    "support_grant_ended": "Bu destek erişimi zaten sona erdi.",
+    "support_grant_mismatch": "Onay bu destek erişimiyle eşleşmiyor.",
+    "no_approver_available": "Şu anda bu isteği onaylayabilecek başka bir yönetici yok."
   },
   "severity": {
     "critical": "Kritik",
@@ -808,7 +818,8 @@
       "billing": "Faturalandırma",
       "sites": "Doğrulanmış siteler",
       "observe": "Yalnızca gözlem taraması",
-      "customers": "Müşteriler"
+      "customers": "Müşteriler",
+      "support": "Destek erişimi"
     },
     "common": {
       "lifecycle": {
@@ -1594,7 +1605,8 @@
         "tenant_suspend": "Bir müşteriyi askıya al",
         "tenant_unsuspend": "Bir müşterinin askısını kaldır",
         "tenant_archive": "Bir müşteriyi arşivle",
-        "tenant_unarchive": "Bir müşteriyi arşivden geri al"
+        "tenant_unarchive": "Bir müşteriyi arşivden geri al",
+        "support_access": "Bir müşteriye destek erişimi"
       },
       "approvals": {
         "title": "Onaylar",
@@ -1940,10 +1952,87 @@
         "colDetails": "Ayrıntılar",
         "emptyTitle": "Henüz etkinlik yok",
         "emptyBody": "Hesap kullanıldıkça ve değiştikçe girdiler burada görünür."
+      }
+    },
+    "support": {
+      "pageTitle": "Destek erişimi",
+      "pageIntro": "Bir müşterinin tarama içeriğine süreli ve salt okunur erişim. Her istek bir gerekçe, sizin güncel doğrulama kodunuz ve ikinci bir yöneticinin onayını gerektirir. Her görüntüleme denetim kaydına yazılır ve müşteriye bildirilir.",
+      "liveTitle": "Etkin ve bekleyen",
+      "liveIntro": "Önce etkin erişimler, kalan süreyle birlikte. İptal etmek erişimi hemen sonlandırır.",
+      "historyTitle": "Geçmiş",
+      "grantsTitle": "Bu müşteriye destek erişimi",
+      "grantsIntro": "Bu müşteri için istekler ve erişimler, en yenisi önce. Müşteri her birini gerekçesi ve süresiyle \"GuardHub destek\" olarak görür.",
+      "emptyTitle": "Henüz destek erişimi yok",
+      "emptyBody": "İstekler ve erişimler burada görünür.",
+      "activeTitle": "Destek erişiminiz var",
+      "activeBody": "Bu müşterinin tarama içeriğine salt okunur erişiminiz etkin.",
+      "openView": "Müşteri görünümünü aç",
+      "you": "siz",
+      "minutes": "{count} dakika",
+      "expiresIn": "{time} içinde sona eriyor",
+      "revoke": "İptal et",
+      "withdraw": "Geri çek",
+      "revokeConfirm": "Bu destek erişimi şimdi sonlandırılsın mı?",
+      "withdrawConfirm": "Bu istek geri çekilsin mi?",
+      "status": {
+        "pending": "Onay bekliyor",
+        "active": "Etkin",
+        "expired": "Süresi doldu",
+        "revoked": "İptal edildi",
+        "rejected": "Reddedildi",
+        "failed": "Etkinleştirilemedi"
       },
-      "support": {
+      "cols": {
+        "customer": "Müşteri",
+        "requested": "İstek zamanı",
+        "by": "İsteyen",
+        "reason": "Gerekçe",
+        "duration": "Süre",
+        "status": "Durum",
+        "approvedBy": "Onaylayan",
+        "actions": "İşlemler"
+      },
+      "request": {
+        "title": "Destek erişimi iste",
+        "intro": "Bu müşterinin projelerine, taramalarına ve bulgularına sınırlı bir süre için salt okunur erişim. Tarama başlatamaz, hiçbir şeyi değiştiremezsiniz.",
+        "reason": "Gerekçe (müşteriye gösterilir)",
+        "reasonHelp": "{min} ile {max} karakter arası. Müşteri bu gerekçeyi görür.",
+        "duration": "Süre",
+        "minutes": "{count} dakika",
+        "submit": "Erişim iste",
+        "help": "Tek onaylayabilecek kişi siz değilseniz, destek erişimini onaylayabilen ikinci bir yöneticinin onayı gerekir.",
+        "pending": "İstek gönderildi. İkinci bir yöneticinin onayını bekliyor.",
+        "granted": "Destek erişimi etkin."
+      },
+      "banner": {
         "title": "Destek erişimi",
-        "body": "Destek erişimi sonraki bir değişiklikle gelecek. Bir destek yöneticisinin, müşterinin onayı ve ikinci bir yöneticinin onayıyla, bu müşterinin içeriğine sınırlı bir süre bakmasını sağlayacak. O zamana kadar buradan müşteri içeriğine ulaşılmaz."
+        "readOnly": "salt okunur",
+        "expiresIn": "{time} içinde sona eriyor",
+        "ended": "sona erdi",
+        "customer": "Müşteri: {customer}",
+        "reason": "Gerekçe: {reason}"
+      },
+      "view": {
+        "title": "Müşteri görünümü",
+        "breadcrumb": "Müşteri görünümü",
+        "projects": "Projeler",
+        "scans": "Taramalar",
+        "scan": "Tarama",
+        "status": "Durum",
+        "score": "Puan",
+        "finished": "Bitiş",
+        "noFindings": "Bu taramada bulgu yok.",
+        "created": "Başlangıç",
+        "open": "Aç",
+        "noScans": "Henüz tarama yok",
+        "noScansBody": "Bu proje henüz taranmadı.",
+        "name": "Proje",
+        "target": "Hedef",
+        "lastScan": "Son tarama",
+        "noProjects": "Proje yok",
+        "noProjectsBody": "Bu müşterinin projesi yok.",
+        "closedTitle": "Müşteri görünümü kapalı",
+        "closedBody": "Bu destek erişimi sizin için etkin değil: süresi dolmuş, iptal edilmiş ya da başka bir yönetici tarafından istenmiş."
       }
     }
   },
@@ -2052,6 +2141,33 @@
         "failed": "Başarısız",
         "expired": "Süresi doldu"
       }
+    },
+    "supportAccess": {
+      "noticeLabel": "Destek erişimi",
+      "notice": "GuardHub destek ekibinin {until} (UTC) saatine kadar hesabınıza salt okunur erişimi var. Gerekçe: {reason}",
+      "details": "Ayrıntılar",
+      "title": "Hesabınıza destek erişimi",
+      "intro": "GuardHub destek ekibinin size yardım etmek için taramalarınıza bakması gerektiğinde, bunu GuardHub'da ikinci bir kişinin onaylaması gerekir; erişim salt okunurdur ve kendiliğinden sona erer. Her erişim burada listelenir.",
+      "who": "GuardHub destek",
+      "minutes": "{count} dakika",
+      "cols": {
+        "when": "İstek zamanı",
+        "who": "Kim",
+        "reason": "Gerekçe",
+        "duration": "Süre",
+        "until": "Bitiş",
+        "status": "Durum"
+      },
+      "status": {
+        "pending": "İstendi",
+        "active": "Şu an etkin",
+        "expired": "Sona erdi",
+        "revoked": "Erken sonlandırıldı",
+        "rejected": "Onaylanmadı",
+        "failed": "Onaylanmadı"
+      },
+      "emptyTitle": "Destek erişimi yok",
+      "emptyBody": "GuardHub destek ekibinin hesabınıza hiç erişimi olmadı."
     }
   },
   "customerActive": {

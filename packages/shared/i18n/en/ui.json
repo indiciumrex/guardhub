@@ -201,7 +201,17 @@
     "export_limit": "You can ask for up to 3 exports a day. Try again tomorrow.",
     "export_not_found": "This export does not exist or has expired.",
     "export_customers_only": "Data exports are for customer accounts.",
-    "invalid_text": "The text contains characters that are not allowed."
+    "invalid_text": "The text contains characters that are not allowed.",
+    "support_reason_invalid": "Give a reason of 10 to 500 characters.",
+    "support_duration_invalid": "Choose a duration between 15 and 240 minutes.",
+    "support_grant_active": "You already have active support access to this customer.",
+    "support_grant_not_found": "This support access does not exist.",
+    "support_grant_not_yours": "Only the admin who requested this support access can use it.",
+    "support_grant_inactive": "This support access is not active.",
+    "support_grant_revoked": "This support access was revoked.",
+    "support_grant_ended": "This support access has already ended.",
+    "support_grant_mismatch": "The approval does not match this support access.",
+    "no_approver_available": "No other admin can approve this request right now."
   },
   "severity": {
     "critical": "Critical",
@@ -808,7 +818,8 @@
       "billing": "Billing",
       "sites": "Verified sites",
       "observe": "Observe-only scan",
-      "customers": "Customers"
+      "customers": "Customers",
+      "support": "Support access"
     },
     "common": {
       "lifecycle": {
@@ -1594,7 +1605,8 @@
         "tenant_suspend": "Suspend a customer",
         "tenant_unsuspend": "Lift a customer's suspension",
         "tenant_archive": "Archive a customer",
-        "tenant_unarchive": "Restore a customer from the archive"
+        "tenant_unarchive": "Restore a customer from the archive",
+        "support_access": "Support access to a customer"
       },
       "approvals": {
         "title": "Approvals",
@@ -1940,10 +1952,87 @@
         "colDetails": "Details",
         "emptyTitle": "No activity yet",
         "emptyBody": "Entries appear here as the account is used and changed."
+      }
+    },
+    "support": {
+      "pageTitle": "Support access",
+      "pageIntro": "Time-limited, read-only access to one customer's scan content. Every request needs a reason, your own current code and a second admin's approval. Every view is audited and the customer is told.",
+      "liveTitle": "Active and pending",
+      "liveIntro": "Active grants first, with the time left. Revoking ends access at once.",
+      "historyTitle": "History",
+      "grantsTitle": "Support access to this customer",
+      "grantsIntro": "Requests and grants for this customer, newest first. The customer sees each one as \"GuardHub support\", with the reason and the time.",
+      "emptyTitle": "No support access yet",
+      "emptyBody": "Requests and grants appear here.",
+      "activeTitle": "You have support access",
+      "activeBody": "Your read-only access to this customer's scan content is active.",
+      "openView": "Open customer view",
+      "you": "you",
+      "minutes": "{count, plural, one {# minute} other {# minutes}}",
+      "expiresIn": "expires in {time}",
+      "revoke": "Revoke",
+      "withdraw": "Withdraw",
+      "revokeConfirm": "End this support access now?",
+      "withdrawConfirm": "Withdraw this request?",
+      "status": {
+        "pending": "Waiting for approval",
+        "active": "Active",
+        "expired": "Expired",
+        "revoked": "Revoked",
+        "rejected": "Rejected",
+        "failed": "Not activated"
       },
-      "support": {
+      "cols": {
+        "customer": "Customer",
+        "requested": "Requested",
+        "by": "Requested by",
+        "reason": "Reason",
+        "duration": "Duration",
+        "status": "Status",
+        "approvedBy": "Approved by",
+        "actions": "Actions"
+      },
+      "request": {
+        "title": "Request support access",
+        "intro": "Read-only access to this customer's projects, scans and findings for a limited time. You cannot start scans or change anything.",
+        "reason": "Reason (shown to the customer)",
+        "reasonHelp": "{min} to {max} characters. The customer sees this reason.",
+        "duration": "Duration",
+        "minutes": "{count, plural, one {# minute} other {# minutes}}",
+        "submit": "Request access",
+        "help": "A second admin who can approve support access must approve it, unless you are the only one.",
+        "pending": "Request sent. It waits for a second admin's approval.",
+        "granted": "Support access is active."
+      },
+      "banner": {
         "title": "Support access",
-        "body": "Support access arrives in a following change. It will let a support admin look at this customer's content for a limited time, with the customer's consent and a second admin's approval. Until then, nothing here reaches customer content."
+        "readOnly": "read-only",
+        "expiresIn": "expires in {time}",
+        "ended": "ended",
+        "customer": "Customer: {customer}",
+        "reason": "Reason: {reason}"
+      },
+      "view": {
+        "title": "Customer view",
+        "breadcrumb": "Customer view",
+        "projects": "Projects",
+        "scans": "Scans",
+        "scan": "Scan",
+        "status": "Status",
+        "score": "Score",
+        "finished": "Finished",
+        "noFindings": "This scan has no findings.",
+        "created": "Started",
+        "open": "Open",
+        "noScans": "No scans yet",
+        "noScansBody": "This project has not been scanned.",
+        "name": "Project",
+        "target": "Target",
+        "lastScan": "Last scan",
+        "noProjects": "No projects",
+        "noProjectsBody": "This customer has no projects.",
+        "closedTitle": "The customer view is closed",
+        "closedBody": "This support access is not active for you: it expired, was revoked, or was requested by another admin."
       }
     }
   },
@@ -2052,6 +2141,33 @@
         "failed": "Failed",
         "expired": "Expired"
       }
+    },
+    "supportAccess": {
+      "noticeLabel": "Support access",
+      "notice": "GuardHub support has read-only access to your account until {until} (UTC). Reason: {reason}",
+      "details": "Details",
+      "title": "Support access to your account",
+      "intro": "When GuardHub support needs to look at your scans to help you, a second person at GuardHub must approve it, access is read-only and ends on its own. Every time it happened is listed here.",
+      "who": "GuardHub support",
+      "minutes": "{count, plural, one {# minute} other {# minutes}}",
+      "cols": {
+        "when": "Requested",
+        "who": "Who",
+        "reason": "Reason",
+        "duration": "Duration",
+        "until": "Until",
+        "status": "Status"
+      },
+      "status": {
+        "pending": "Requested",
+        "active": "Active now",
+        "expired": "Ended",
+        "revoked": "Ended early",
+        "rejected": "Not approved",
+        "failed": "Not approved"
+      },
+      "emptyTitle": "No support access",
+      "emptyBody": "GuardHub support has never had access to your account."
     }
   },
   "customerActive": {

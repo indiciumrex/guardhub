@@ -12,12 +12,13 @@
 import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import { LogoutButton } from "@/components/account/LogoutButton";
+import { SupportAccessNotice } from "@/components/account/SupportAccess";
 import { ConsoleBar } from "@/components/admin/ConsoleBar";
 import { PoweredBy } from "@/components/brand/PoweredBy";
 import { ShieldMark } from "@/components/brand/ShieldMark";
 import { AppNav, type Safety } from "@/components/layout/AppNav";
 import { serverApiFetch } from "@/lib/api-server";
-import type { Orchestration } from "@/lib/admin-types";
+import type { CustomerSupportGrant, Orchestration } from "@/lib/admin-types";
 import type { User } from "@/lib/types";
 
 async function adminState(): Promise<{ safety: Safety; superAdmin: boolean }> {
@@ -52,6 +53,11 @@ export async function AppShell({
   const ta = await getTranslations("account");
   const isAdmin = user.role === "admin";
   const state = isAdmin ? await adminState() : null;
+  // A customer is told in-app while GuardHub support has read-only access to their account
+  // (docs/admin/support-access.md). Fails quiet: the list on Account -> Security stays the record.
+  const support = isAdmin
+    ? null
+    : await serverApiFetch<CustomerSupportGrant[]>("/account/support-access").catch(() => null);
   const frame = inConsole
     ? "gh-console py-6 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8 2xl:grid-cols-[16rem_minmax(0,1fr)] 2xl:gap-10"
     : "gh-container py-6 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8";
@@ -76,6 +82,7 @@ export async function AppShell({
       </aside>
       <div className="min-w-0 space-y-8">
         {inConsole ? <ConsoleBar safety={state?.safety ?? null} /> : null}
+        {support ? <SupportAccessNotice grants={support} /> : null}
         {children}
       </div>
     </div>
