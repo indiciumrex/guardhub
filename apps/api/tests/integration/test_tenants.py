@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 import uuid
+from collections.abc import AsyncIterator
 from datetime import UTC, datetime, timedelta
 
 import httpx
@@ -40,6 +41,16 @@ from .conftest import new_client, signed_in
 from .test_active import make_admin
 
 CUSTOMERS = "/api/v1/admin/customers"
+
+
+@pytest.fixture(autouse=True)
+async def _fresh_rate_limits(redis: Redis) -> AsyncIterator[None]:
+    """The `redis` fixture empties the test Redis first, so the per-IP sign-up limiter (5 per
+    hour, shared by the whole suite's default client IP) starts at zero for every test here.
+    The production limiter is unchanged."""
+    yield
+
+
 PASSWORD = "a-Strong-passphrase-42"
 
 
@@ -127,7 +138,7 @@ async def test_suspended_and_archived_customers_cannot_sign_in(client: httpx.Asy
         email, _ = await signed_in(customer)
         user_id = await _user_id(email)
         r = await client.post(f"{CUSTOMERS}/{user_id}/suspend", json={"reason": "x", "code": None})
-        assert r.status_code in (403, 422)  # a critical action: a reason and the admin's own code
+        assert r.status_code == 422 and r.json()["error"]["code"] == "reason_required", r.text
         r = await _hold(client, admin, user_id, "suspend")
         assert r.status_code == 200, r.text
         assert (await customer.get("/api/v1/auth/me")).status_code == 401  # sessions ended
@@ -166,11 +177,12 @@ async def test_a_lift_never_undoes_an_earlier_plain_disable(client: httpx.AsyncC
     async with new_client("198.51.100.64") as customer:
         email, _ = await signed_in(customer)
     user_id = await _user_id(email)
-    assert (
-        await client.post(f"/api/v1/admin/people/{user_id}/disable", json={"reason": "fraud"})
-    ).status_code == 200
-    assert (await _hold(client, admin, user_id, "suspend")).status_code == 200
-    assert (await _hold(client, admin, user_id, "unsuspend")).status_code == 200
+    r = await client.post(f"/api/v1/admin/people/{user_id}/disable", json={"reason": "fraud"})
+    assert r.status_code == 200, r.text
+    r = await _hold(client, admin, user_id, "suspend")
+    assert r.status_code == 200, r.text
+    r = await _hold(client, admin, user_id, "unsuspend")
+    assert r.status_code == 200, r.text
     assert (await client.get(f"{CUSTOMERS}/{user_id}")).json()["status"] == "disabled"
 
 
