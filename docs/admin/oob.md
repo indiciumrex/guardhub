@@ -59,3 +59,16 @@ It changes no firewall rule: the host already allows only 22, 80 and 443.
 - `curl -si http://anything-1234.oob.sunizeka.net/` returns `204` with no body and no `Location`.
 - `curl -s https://q.oob.sunizeka.net/v1/interactions/anything-1234` returns `401`.
 - With the secret, the same query returns `hits >= 1` after the probe above.
+
+## Gate M with the real collaborator
+
+`test_corpus/active/run_realoob.sh` re-measures Gate M through oobd itself (production client,
+per-probe `<scan>-<token>.oob.sunizeka.net`, HTTPS query with the secret). Run on 2026-11-29 at
+lab revision `a7a06a2cfd7c` over every av-* site and DVWA: `active_ssrf` 10 TP, 0 FP, 0 FN
+(precision and recall 100%), and the other five modules are unchanged at 0 FP. oobd logged
+exactly 10 `gatem…` interactions, one per true positive. Scorecards:
+[`docs/accuracy-active-oob/`](../accuracy-active-oob/README.md).
+
+Only HTTP callbacks are recorded. Logging DNS lookups would need `oob.sunizeka.net` delegated
+(NS) to the collaborator host; that is a DNS change and is not made, since the measured recall
+does not need it.
