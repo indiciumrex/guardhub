@@ -30,9 +30,11 @@ func runActiveLab(cfg config.Config, logger *slog.Logger, args []string) int {
 	results := fs.String("results", "", "optional: raw findings + request logs per target (JSON)")
 	source := fs.String("source", "unknown", "git revision (recorded in the scorecard)")
 	rps := fs.Float64("rps", 1, "requests per second per target (production: 1)")
-	oob := fs.String("oob", "", "optional: the lab OOB collaborator base URL (SSRF)")
-	if err := fs.Parse(args); err != nil || *manifests == "" || *out == "" {
-		logger.Error("usage: scanner activelab --manifests DIR --out DIR [--results FILE] [--source REV] [--rps N] [--oob URL]")
+	oob := fs.String("oob", "", "optional: the lab OOB collaborator base URL (SSRF); with --oob-domain the real collaborator's https query API")
+	oobDomain := fs.String("oob-domain", "", "optional: the real collaborator's interaction domain (cmd/oobd)")
+	oobSecret := fs.String("oob-secret-file", "", "with --oob-domain: the file holding the query secret")
+	if err := fs.Parse(args); err != nil || *manifests == "" || *out == "" || (*oobDomain != "" && (*oob == "" || *oobSecret == "")) {
+		logger.Error("usage: scanner activelab --manifests DIR --out DIR [--results FILE] [--source REV] [--rps N] [--oob URL [--oob-domain D --oob-secret-file F]]")
 		return 2
 	}
 	ms, err := accuracy.LoadManifests(*manifests)
@@ -41,7 +43,16 @@ func runActiveLab(cfg config.Config, logger *slog.Logger, args []string) int {
 		return 1
 	}
 	var collab active.Collaborator
-	if *oob != "" {
+	switch {
+	case *oobDomain != "": // the real collaborator (Gate M with real OOB, docs/admin/oob.md)
+		secret, err := readOOBSecret(*oobSecret)
+		if err != nil {
+			logger.Error("invalid OOB collaborator configuration", "err", err)
+			return 1
+		}
+		collab = active.DomainCollaborator{Domain: strings.ToLower(strings.Trim(*oobDomain, ".")), API: strings.TrimRight(*oob, "/"),
+			Secret: secret, HTTP: labHTTPClient(cfg)}.ForScan("gatem" + active.NewToken()[:12])
+	case *oob != "":
 		collab = active.HTTPCollaborator{Base: strings.TrimRight(*oob, "/"), HTTP: labHTTPClient(cfg)}
 	}
 	type targetResult struct {

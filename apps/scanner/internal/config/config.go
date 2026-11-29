@@ -5,9 +5,11 @@
 package config
 
 import (
+	"errors"
 	"fmt"
 	"log/slog"
 	"os"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -60,9 +62,19 @@ type Config struct {
 	// keeps it off until the founder's checkpoint (ADR-0008 §8).
 	ActiveEnabled bool
 	// ActiveOOBURL is the OOB collaborator base URL for SSRF
-	// (SCANNER_ACTIVE_OOB_URL); empty = SSRF is not run.
+	// (SCANNER_ACTIVE_OOB_URL); empty = SSRF is not run. With ActiveOOBDomain it
+	// is the production collaborator's query API (https only).
 	ActiveOOBURL string
+	// ActiveOOBDomain (SCANNER_ACTIVE_OOB_DOMAIN): the production collaborator's
+	// interaction domain (probes are http://<id>.<domain>/). Empty = the lab
+	// collaborator protocol (cmd/laboob).
+	ActiveOOBDomain string
+	// ActiveOOBSecretFile (SCANNER_ACTIVE_OOB_SECRET_FILE): the file holding the
+	// query secret; required with ActiveOOBDomain (read at start, never logged).
+	ActiveOOBSecretFile string
 }
+
+var oobDomainRe = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$`)
 
 // Load reads the configuration from the process environment.
 func Load() (Config, error) {
@@ -165,6 +177,19 @@ func FromLookup(lookup func(string) (string, bool)) (Config, error) {
 	cfg.ActiveOOBURL = strings.TrimRight(strings.TrimSpace(get("SCANNER_ACTIVE_OOB_URL")), "/")
 	if cfg.ActiveOOBURL != "" && !strings.HasPrefix(cfg.ActiveOOBURL, "https://") && !strings.HasPrefix(cfg.ActiveOOBURL, "http://") {
 		return Config{}, fmt.Errorf("SCANNER_ACTIVE_OOB_URL: must be an http(s) URL, got %q", cfg.ActiveOOBURL)
+	}
+	cfg.ActiveOOBDomain = strings.ToLower(strings.Trim(strings.TrimSpace(get("SCANNER_ACTIVE_OOB_DOMAIN")), "."))
+	cfg.ActiveOOBSecretFile = strings.TrimSpace(get("SCANNER_ACTIVE_OOB_SECRET_FILE"))
+	if cfg.ActiveOOBDomain != "" {
+		if !oobDomainRe.MatchString(cfg.ActiveOOBDomain) {
+			return Config{}, fmt.Errorf("SCANNER_ACTIVE_OOB_DOMAIN: not a domain name: %q", cfg.ActiveOOBDomain)
+		}
+		if !strings.HasPrefix(cfg.ActiveOOBURL, "https://") {
+			return Config{}, errors.New("SCANNER_ACTIVE_OOB_DOMAIN needs SCANNER_ACTIVE_OOB_URL, the collaborator's https query API")
+		}
+		if cfg.ActiveOOBSecretFile == "" {
+			return Config{}, errors.New("SCANNER_ACTIVE_OOB_DOMAIN needs SCANNER_ACTIVE_OOB_SECRET_FILE")
+		}
 	}
 
 	cfg.ConsumerName = get("SCANNER_CONSUMER_NAME")

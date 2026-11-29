@@ -81,3 +81,31 @@ func TestCTURL(t *testing.T) {
 		}
 	}
 }
+
+func TestOOBCollaborator(t *testing.T) {
+	ok := map[string]string{
+		"SCANNER_ACTIVE_OOB_URL":         "https://q.oob.example.net/",
+		"SCANNER_ACTIVE_OOB_DOMAIN":      " OOB.Example.NET. ",
+		"SCANNER_ACTIVE_OOB_SECRET_FILE": "/run/guardhub-oob/secret",
+	}
+	cfg, err := FromLookup(lookupFrom(ok))
+	if err != nil || cfg.ActiveOOBDomain != "oob.example.net" || cfg.ActiveOOBURL != "https://q.oob.example.net" ||
+		cfg.ActiveOOBSecretFile != "/run/guardhub-oob/secret" {
+		t.Fatalf("%+v %v", cfg, err)
+	}
+	bad := []map[string]string{
+		{"SCANNER_ACTIVE_OOB_DOMAIN": "oob.example.net", "SCANNER_ACTIVE_OOB_SECRET_FILE": "/s"},                                                       // no query API
+		{"SCANNER_ACTIVE_OOB_DOMAIN": "oob.example.net", "SCANNER_ACTIVE_OOB_URL": "http://q.oob.example.net", "SCANNER_ACTIVE_OOB_SECRET_FILE": "/s"}, // not https
+		{"SCANNER_ACTIVE_OOB_DOMAIN": "oob.example.net", "SCANNER_ACTIVE_OOB_URL": "https://q.oob.example.net"},                                        // no secret
+		{"SCANNER_ACTIVE_OOB_DOMAIN": "oob/../x", "SCANNER_ACTIVE_OOB_URL": "https://q.oob.example.net", "SCANNER_ACTIVE_OOB_SECRET_FILE": "/s"},
+		{"SCANNER_ACTIVE_OOB_DOMAIN": "localhost", "SCANNER_ACTIVE_OOB_URL": "https://q.oob.example.net", "SCANNER_ACTIVE_OOB_SECRET_FILE": "/s"},
+	}
+	for _, m := range bad {
+		if _, err := FromLookup(lookupFrom(m)); err == nil {
+			t.Errorf("%v: expected error", m)
+		}
+	}
+	if cfg, err := FromLookup(lookupFrom(map[string]string{"SCANNER_ACTIVE_OOB_URL": "http://oob.lab.test"})); err != nil || cfg.ActiveOOBDomain != "" {
+		t.Fatalf("lab collaborator: %+v %v", cfg, err) // the lab protocol is unchanged
+	}
+}

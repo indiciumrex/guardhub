@@ -114,6 +114,13 @@ func run() int {
 	scanOpts.DNSServer = cfg.DNSServer
 	// GitHub and OSV for repo scans: same IP guard, no target budget (ADR-0006).
 	egress := probe.NewEgressTransport(cfg.RequestTimeout, cfg.AllowPrivateHosts)
+	var oobSecret string
+	if cfg.ActiveOOBDomain != "" {
+		if oobSecret, err = readOOBSecret(cfg.ActiveOOBSecretFile); err != nil {
+			logger.Error("invalid OOB collaborator configuration", "err", err)
+			return 1
+		}
+	}
 
 	svc := &queue.Service{
 		RDB:              rdb,
@@ -123,7 +130,7 @@ func run() int {
 		Repo:             queue.RepoScanConfig{GitHubAPI: cfg.GitHubAPIURL, Transport: egress, Timeout: 120 * time.Second, Limits: repo.DefaultLimits()},
 		NewScanProbe:     func() *probe.Client { return probe.New(scanOpts) },
 		NewVerifyProbe:   func() *probe.Client { return probe.New(base) },
-		Active:           activeConfig(cfg),
+		Active:           activeConfig(cfg, oobSecret),
 		Workers:          cfg.Workers,
 		CheckConcurrency: cfg.CheckConcurrency,
 		VerifyDeadline:   cfg.VerifyDeadline,
@@ -160,13 +167,30 @@ func labHTTPClient(cfg config.Config) *http.Client {
 	return &http.Client{Transport: probe.NewEgressTransport(cfg.RequestTimeout, cfg.AllowPrivateHosts), Timeout: cfg.RequestTimeout}
 }
 
-func activeConfig(cfg config.Config) queue.ActiveConfig {
+func activeConfig(cfg config.Config, secret string) queue.ActiveConfig {
 	ac := queue.ActiveConfig{Enabled: cfg.ActiveEnabled, AllowPrivateHosts: cfg.AllowPrivateHosts}
-	if cfg.ActiveOOBURL != "" {
+	switch {
+	case cfg.ActiveOOBDomain != "": // production collaborator (cmd/oobd)
+		ac.Collab = active.DomainCollaborator{Domain: cfg.ActiveOOBDomain, API: cfg.ActiveOOBURL,
+			Secret: secret, HTTP: labHTTPClient(cfg)}
+	case cfg.ActiveOOBURL != "":
 		ac.Collab = active.HTTPCollaborator{Base: cfg.ActiveOOBURL,
 			HTTP: labHTTPClient(cfg)}
 	}
 	return ac
+}
+
+// readOOBSecret reads the production collaborator's query secret (never logged).
+func readOOBSecret(path string) (string, error) {
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return "", errors.New("cannot read SCANNER_ACTIVE_OOB_SECRET_FILE")
+	}
+	s := strings.TrimSpace(string(raw))
+	if len(s) < 32 {
+		return "", errors.New("SCANNER_ACTIVE_OOB_SECRET_FILE: the secret must be at least 32 characters")
+	}
+	return s, nil
 }
 
 // runSelfScan implements `scanner selfscan <origin> <token>` (dogfooding gate).
