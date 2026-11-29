@@ -486,7 +486,10 @@ async def set_criticality(
 ) -> AssetView:
     if criticality not in engine.CRITICALITIES:
         raise UnprocessableError("invalid_criticality", "Unknown asset criticality.")
-    async with db_session(_ctx(claims)) as session:
+    # The projects policy lets only the owner or the system context write a row (WITH CHECK), so
+    # this one column is written in the system context once rbac has allowed the admin
+    # (findings.triage). The 0034 guard trigger still limits it to admin/system contexts.
+    async with db_session(DbContext.system()) as session:
         project = await session.get(Project, project_id)
         if project is None:
             raise NotFoundError("project_not_found", "Project not found.")
