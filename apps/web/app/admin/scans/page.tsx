@@ -11,6 +11,7 @@ import { KillSwitch } from "@/components/admin/KillSwitch";
 import { OwnerActiveScan } from "@/components/admin/OwnerActiveScan";
 import { ScanActions } from "@/components/admin/ScanActions";
 import {
+  Card,
   HashId,
   KV,
   PageHeader,
@@ -20,6 +21,10 @@ import {
   StatusBadge,
   type Tone,
 } from "@/components/admin/Stat";
+import { ButtonLink } from "@/components/ui/Button";
+import { DataTable } from "@/components/ui/DataTable";
+import { Tabs } from "@/components/ui/Tabs";
+import { ADMIN_NEW_SCAN_HREF } from "@/lib/admin-links";
 import { serverApiFetch } from "@/lib/api-server";
 import { loadProtected } from "@/lib/auth-server";
 import {
@@ -63,6 +68,8 @@ export default async function ScanOrchestrationPage({
   );
   const t = await getTranslations("adminCenter.scans");
   const tc = await getTranslations("adminCenter.common");
+  const tl = await getTranslations("adminCenter.lists.scans");
+  const tq = await getTranslations("adminCenter.consoleBar");
   const format = await getFormatter();
   const when = (v: string | null) =>
     v
@@ -137,57 +144,42 @@ export default async function ScanOrchestrationPage({
 
       <Section id="limits-h" title={t("limitsHeading")} intro={t("limitsIntro")}>
         <div className="grid gap-4 md:grid-cols-3">
-          <div className="gh-panel px-5 py-4 text-sm">
-            <h3 className="font-semibold">{t("passiveLimits")}</h3>
+          <Card id="passive-limits-h" title={t("passiveLimits")}>
             {orch.passive_limits ? (
-              <dl className="mt-2 space-y-1">
-                {Object.entries(orch.passive_limits).map(([k, v]) => (
-                  <div key={k} className="flex justify-between gap-3">
-                    <dt>{tc.has(`limit.${k}`) ? tc(`limit.${k}`) : k}</dt>
-                    <dd className="tabular-nums">{v}</dd>
-                  </div>
-                ))}
-              </dl>
+              <KV
+                rows={Object.entries(orch.passive_limits).map(([k, v]) => ({
+                  key: k,
+                  label: tc.has(`limit.${k}`) ? tc(`limit.${k}`) : k,
+                  value: <span className="tabular-nums">{v}</span>,
+                }))}
+              />
             ) : (
-              <p className="gh-muted mt-2">{t("noScannerReport")}</p>
+              <p className="gh-muted text-sm">{t("noScannerReport")}</p>
             )}
-          </div>
-          <div className="gh-panel px-5 py-4 text-sm">
-            <h3 className="font-semibold">{t("activeLimits")}</h3>
-            <dl className="mt-2 space-y-1">
-              {Object.entries(orch.active_limits).map(([k, v]) => (
-                <div key={k} className="flex justify-between gap-3">
-                  <dt>{tc.has(`limit.${k}`) ? tc(`limit.${k}`) : k}</dt>
-                  <dd className="tabular-nums">{v}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-          <div className="gh-panel px-5 py-4 text-sm">
-            <h3 className="font-semibold">{t("backpressure")}</h3>
+          </Card>
+          <Card id="active-limits-h" title={t("activeLimits")}>
+            <KV
+              rows={Object.entries(orch.active_limits).map(([k, v]) => ({
+                key: k,
+                label: tc.has(`limit.${k}`) ? tc(`limit.${k}`) : k,
+                value: <span className="tabular-nums">{v}</span>,
+              }))}
+            />
+          </Card>
+          <Card id="backpressure-h" title={t("backpressure")}>
             {orch.queue.available ? (
-              <dl className="mt-2 space-y-1">
-                <div className="flex justify-between gap-3">
-                  <dt>{tc("queue.lag")}</dt>
-                  <dd className="tabular-nums">{orch.queue.lag ?? "-"}</dd>
-                </div>
-                <div className="flex justify-between gap-3">
-                  <dt>{tc("queue.pending")}</dt>
-                  <dd className="tabular-nums">{orch.queue.pending ?? "-"}</dd>
-                </div>
-                <div className="flex justify-between gap-3">
-                  <dt>{tc("queue.consumers")}</dt>
-                  <dd className="tabular-nums">{orch.queue.consumers ?? "-"}</dd>
-                </div>
-                <div className="flex justify-between gap-3">
-                  <dt>{tc("queue.scanners")}</dt>
-                  <dd className="tabular-nums">{orch.scanners.length}</dd>
-                </div>
-              </dl>
+              <KV
+                rows={[
+                  { label: tc("queue.lag"), value: orch.queue.lag ?? "-" },
+                  { label: tc("queue.pending"), value: orch.queue.pending ?? "-" },
+                  { label: tc("queue.consumers"), value: orch.queue.consumers ?? "-" },
+                  { label: tc("queue.scanners"), value: orch.scanners.length },
+                ]}
+              />
             ) : (
-              <p className="gh-muted mt-2">{tc("unavailable")}</p>
+              <p className="gh-muted text-sm">{tc("unavailable")}</p>
             )}
-          </div>
+          </Card>
         </div>
       </Section>
 
@@ -201,111 +193,143 @@ export default async function ScanOrchestrationPage({
             />
           ))}
         </dl>
-        <nav aria-label={t("filterLabel")} className="flex flex-wrap gap-2 text-sm">
-          {[undefined, ...LIFECYCLES].map((l) => (
-            <Link
-              key={l ?? "all"}
-              href={l ? `/admin/scans?stage=${l}` : "/admin/scans"}
-              aria-current={stage === l ? "page" : undefined}
-              className={`inline-flex min-h-9 items-center rounded-full border px-3 font-medium ${
-                stage === l
-                  ? "border-navy-900 bg-navy-900 text-white underline underline-offset-4 dark:border-teal-300 dark:bg-teal-300 dark:text-navy-950"
-                  : "border-slate-300 hover:bg-slate-100 dark:border-navy-700 dark:hover:bg-navy-800"
-              }`}
-            >
-              {l ? tc(`lifecycle.${l}`) : tc("all")}
-            </Link>
-          ))}
-        </nav>
-        <div className="gh-panel overflow-x-auto">
-          <table className="gh-table-admin">
-            <caption className="sr-only">{t("lifecycleHeading")}</caption>
-            <thead>
-              <tr>
-                <th scope="col">{t("colTarget")}</th>
-                <th scope="col">{t("colLifecycle")}</th>
-                <th scope="col">{t("colProof")}</th>
-                <th scope="col">{t("colTimes")}</th>
-                <th scope="col">{t("colChecks")}</th>
-                <th scope="col">{t("colActions")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {scans.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="gh-muted">
-                    {tc("none")}
-                  </td>
-                </tr>
-              ) : (
-                scans.map((s) => (
-                  <tr key={s.id}>
-                    <td className="align-top">
-                      <span className="break-all font-medium">{s.target_url}</span>
-                      <span className="gh-muted block text-xs">
-                        {s.project_name ?? t("anonymous")}
-                        {s.owner_email ? ` · ${s.owner_email}` : ""} · {t(`trigger.${s.trigger}`)}
-                      </span>
-                      <span className="mt-1 flex items-center gap-2 text-xs">
-                        <HashId value={s.id} />
-                        <Link href={`/admin/scans/${s.id}`} className="gh-link">
-                          {t("details")}
-                        </Link>
-                      </span>
-                    </td>
-                    <td className="align-top">
-                      <StatusBadge tone={lifecycleTone[s.lifecycle]}>
-                        {tc(`lifecycle.${s.lifecycle}`)}
+        <Tabs
+          label={t("filterLabel")}
+          current={stage ?? "all"}
+          items={[undefined, ...LIFECYCLES].map((l) => ({
+            key: l ?? "all",
+            href: l ? `/admin/scans?stage=${l}` : "/admin/scans",
+            label: l ? tc(`lifecycle.${l}`) : tc("all"),
+          }))}
+        />
+        <DataTable
+          caption={t("lifecycleHeading")}
+          tableClassName="min-w-[56rem]"
+          search={{ label: tl("search"), placeholder: tl("placeholder") }}
+          filters={[
+            {
+              key: "proof",
+              label: tl("filterProof"),
+              options: [
+                { value: "verified", label: tl("proofVerified") },
+                { value: "unverified", label: tl("proofUnverified") },
+                { value: "none", label: t("proof.none") },
+              ],
+            },
+            {
+              key: "trigger",
+              label: tl("filterTrigger"),
+              options: [...new Set(scans.map((s) => s.trigger))].map((tr) => ({
+                value: tr,
+                label: t.has(`trigger.${tr}`) ? t(`trigger.${tr}`) : tr,
+              })),
+            },
+          ]}
+          columns={[
+            { key: "target", header: t("colTarget"), sortable: true },
+            { key: "lifecycle", header: t("colLifecycle"), sortable: true },
+            { key: "proof", header: t("colProof") },
+            { key: "times", header: t("colTimes"), sortable: true },
+            { key: "checks", header: t("colChecks"), sortable: true },
+            { key: "actions", header: t("colActions") },
+          ]}
+          rows={scans.map((s) => ({
+            id: s.id,
+            search: [s.target_url, s.project_name, s.owner_email, s.id].filter(Boolean).join(" "),
+            filter: {
+              proof:
+                s.ownership.kind === "none"
+                  ? "none"
+                  : s.ownership.verified_at
+                    ? "verified"
+                    : "unverified",
+              trigger: s.trigger,
+            },
+            sort: {
+              target: s.target_url,
+              lifecycle: tc(`lifecycle.${s.lifecycle}`),
+              times: s.created_at,
+              checks: s.checks,
+            },
+            cells: {
+              target: (
+                <>
+                  <span className="font-medium break-all">{s.target_url}</span>
+                  <span className="gh-muted block text-xs">
+                    {s.project_name ?? t("anonymous")}
+                    {s.owner_email ? ` · ${s.owner_email}` : ""} · {t(`trigger.${s.trigger}`)}
+                  </span>
+                  <span className="mt-1 flex items-center gap-2 text-xs">
+                    <HashId value={s.id} />
+                    <Link href={`/admin/scans/${s.id}`} className="gh-link">
+                      {t("details")}
+                    </Link>
+                  </span>
+                </>
+              ),
+              lifecycle: (
+                <>
+                  <StatusBadge tone={lifecycleTone[s.lifecycle]}>
+                    {tc(`lifecycle.${s.lifecycle}`)}
+                  </StatusBadge>
+                  {s.error && s.lifecycle === "failed" ? (
+                    <span className="gh-muted block font-mono text-xs">{s.error}</span>
+                  ) : null}
+                  {s.score !== null ? (
+                    <span className="gh-muted block text-xs">{t("score", { score: s.score })}</span>
+                  ) : null}
+                </>
+              ),
+              proof: (
+                <span className="text-xs">
+                  {s.ownership.kind === "none" ? (
+                    <StatusBadge tone="crit">{t("proof.none")}</StatusBadge>
+                  ) : (
+                    <>
+                      <StatusBadge tone={s.ownership.verified_at ? "ok" : "crit"}>
+                        {t(`proof.${s.ownership.kind}`)}
                       </StatusBadge>
-                      {s.error && s.lifecycle === "failed" ? (
-                        <span className="gh-muted block font-mono text-xs">{s.error}</span>
-                      ) : null}
-                      {s.score !== null ? (
-                        <span className="gh-muted block text-xs">
-                          {t("score", { score: s.score })}
-                        </span>
-                      ) : null}
-                    </td>
-                    <td className="align-top text-xs">
-                      {s.ownership.kind === "none" ? (
-                        <StatusBadge tone="crit">{t("proof.none")}</StatusBadge>
-                      ) : (
-                        <>
-                          <StatusBadge tone={s.ownership.verified_at ? "ok" : "crit"}>
-                            {t(`proof.${s.ownership.kind}`)}
-                          </StatusBadge>
-                          <span className="gh-muted block">
-                            {s.ownership.method ? t(`method.${s.ownership.method}`) : "-"} ·{" "}
-                            {when(s.ownership.verified_at)}
-                          </span>
-                        </>
-                      )}
-                    </td>
-                    <td className="whitespace-nowrap align-top text-xs">
-                      {when(s.created_at)}
                       <span className="gh-muted block">
-                        {s.duration_seconds !== null
-                          ? t("duration", { seconds: s.duration_seconds })
-                          : "-"}
+                        {s.ownership.method ? t(`method.${s.ownership.method}`) : "-"} ·{" "}
+                        {when(s.ownership.verified_at)}
                       </span>
-                    </td>
-                    <td className="align-top text-xs tabular-nums">
-                      {s.checks}
-                      {s.failed_checks.length ? (
-                        <span className="block text-red-800 dark:text-red-200">
-                          {t("checksFailed", { count: s.failed_checks.length })}
-                        </span>
-                      ) : null}
-                    </td>
-                    <td className="align-top">
-                      <ScanActions scan={s} />
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+                    </>
+                  )}
+                </span>
+              ),
+              times: (
+                <span className="text-xs whitespace-nowrap">
+                  {when(s.created_at)}
+                  <span className="gh-muted block">
+                    {s.duration_seconds !== null
+                      ? t("duration", { seconds: s.duration_seconds })
+                      : "-"}
+                  </span>
+                </span>
+              ),
+              checks: (
+                <span className="text-xs tabular-nums">
+                  {s.checks}
+                  {s.failed_checks.length ? (
+                    <span className="block text-red-800 dark:text-red-200">
+                      {t("checksFailed", { count: s.failed_checks.length })}
+                    </span>
+                  ) : null}
+                </span>
+              ),
+              actions: <ScanActions scan={s} />,
+            },
+          }))}
+          empty={{
+            title: tl("emptyTitle"),
+            body: tl("emptyBody"),
+            action: (
+              <ButtonLink href={ADMIN_NEW_SCAN_HREF} variant="primary" size="sm">
+                {tq("newScan")}
+              </ButtonLink>
+            ),
+          }}
+        />
         <nav aria-label={t("pagination")} className="flex gap-4 text-sm">
           {page > 0 ? (
             <Link

@@ -1526,6 +1526,70 @@
       "resetConfirm": "Reset",
       "resetHelp": "Ends every session of this account and deletes its recovery codes. It must sign in with its password and set up two-factor again."
     },
+    "consoleBar": {
+      "safetyTitle": "Safety",
+      "killSwitch": "Kill switch",
+      "activeTesting": "Active testing",
+      "locks": "Active-test locks",
+      "locksClosed": "{closed, plural, =0 {All 4 open} one {# of 4 closed} other {# of 4 closed}}",
+      "oob": "OOB / SSRF",
+      "oobOn": "Ready",
+      "oobOff": "SSRF locked",
+      "controls": "Open safety controls",
+      "quickActions": "Quick actions",
+      "newScan": "New scan",
+      "customers": "Manage customers",
+      "findings": "Findings"
+    },
+    "lists": {
+      "users": {
+        "search": "Search accounts",
+        "placeholder": "E-mail address",
+        "emptyTitle": "No accounts yet",
+        "emptyBody": "Invite an admin above. Customers appear here as soon as they sign up.",
+        "emptyAction": "Invite an admin"
+      },
+      "invites": {
+        "emptyTitle": "No invitations",
+        "emptyBody": "Create an invitation above to add another admin."
+      },
+      "scans": {
+        "search": "Search scans",
+        "placeholder": "Site, project, owner or scan id",
+        "emptyTitle": "No scans in this view",
+        "emptyBody": "Start a scan with New scan, or choose another stage above.",
+        "filterProof": "Ownership proof",
+        "proofVerified": "Verified",
+        "proofUnverified": "Not verified",
+        "filterTrigger": "Started"
+      },
+      "findings": {
+        "search": "Search this page",
+        "placeholder": "Title, check, CWE or address",
+        "emptyTitle": "No findings here",
+        "emptyBody": "Findings appear after a scan. Run a scan, or reset the filters above to see every finding.",
+        "reset": "Reset filters"
+      },
+      "audit": {
+        "search": "Search this page",
+        "placeholder": "Action, actor or target",
+        "emptyTitle": "No audit entries",
+        "emptyBody": "Admin actions are recorded here as they happen. Clear the filters above to see every entry."
+      },
+      "modules": {
+        "search": "Search modules",
+        "placeholder": "Name, id or category",
+        "emptyTitle": "No modules registered",
+        "emptyBody": "Modules appear here once the scanner reports them. Check the scanner under Audit & monitoring.",
+        "toMonitoring": "Open Audit & monitoring",
+        "filterStatus": "Status",
+        "filterGate": "Lab gate",
+        "gateMet": "Meets the gate",
+        "gateNotMet": "Fails the gate",
+        "gateUnmeasured": "Not measured",
+        "notACheck": "Not a check"
+      }
+    },
     "intel": {
       "kev": "Known exploited (KEV)",
       "kevTitle": "Listed in CISA's Known Exploited Vulnerabilities catalogue: attackers are using this vulnerability.",
@@ -1934,5 +1998,13 @@
     "notPublished": "The active-testing terms are not published yet. Active testing of customer sites is not available until they are.",
     "englishOnly": "A Turkish translation is not published for this version; the English text below is the one that applies.",
     "translationNote": "This is a translation. The English text is the one that applies; its fingerprint is shown above."
+  },
+  "uiKit": {
+    "search": "Search",
+    "all": "All",
+    "clear": "Clear filters",
+    "showing": "Showing {shown} of {total}",
+    "noMatchTitle": "Nothing matches",
+    "noMatchBody": "No row on this page matches the search or filters. Clear them to see everything again."
   }
 }

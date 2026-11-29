@@ -1526,6 +1526,70 @@
       "resetConfirm": "Sıfırla",
       "resetHelp": "Bu hesabın tüm oturumlarını sonlandırır ve kurtarma kodlarını siler. Hesap parolasıyla giriş yapıp iki adımlı girişi yeniden kurmalıdır."
     },
+    "consoleBar": {
+      "safetyTitle": "Güvenlik",
+      "killSwitch": "Acil durdurma",
+      "activeTesting": "Aktif test",
+      "locks": "Aktif test kilitleri",
+      "locksClosed": "{closed, plural, =0 {4 kilidin hepsi açık} one {4 kilitten # tanesi kapalı} other {4 kilitten # tanesi kapalı}}",
+      "oob": "OOB / SSRF",
+      "oobOn": "Hazır",
+      "oobOff": "SSRF kilitli",
+      "controls": "Güvenlik denetimlerini aç",
+      "quickActions": "Hızlı işlemler",
+      "newScan": "Yeni tarama",
+      "customers": "Müşterileri yönet",
+      "findings": "Bulgular"
+    },
+    "lists": {
+      "users": {
+        "search": "Hesaplarda ara",
+        "placeholder": "E-posta adresi",
+        "emptyTitle": "Henüz hesap yok",
+        "emptyBody": "Yukarıdan bir yönetici davet edin. Müşteriler kaydolur kaydolmaz burada görünür.",
+        "emptyAction": "Yönetici davet et"
+      },
+      "invites": {
+        "emptyTitle": "Davet yok",
+        "emptyBody": "Başka bir yönetici eklemek için yukarıdan bir davet oluşturun."
+      },
+      "scans": {
+        "search": "Taramalarda ara",
+        "placeholder": "Site, proje, sahip veya tarama kimliği",
+        "emptyTitle": "Bu görünümde tarama yok",
+        "emptyBody": "Yeni tarama ile bir tarama başlatın veya yukarıdan başka bir aşama seçin.",
+        "filterProof": "Sahiplik kanıtı",
+        "proofVerified": "Doğrulandı",
+        "proofUnverified": "Doğrulanmadı",
+        "filterTrigger": "Başlatılma"
+      },
+      "findings": {
+        "search": "Bu sayfada ara",
+        "placeholder": "Başlık, kontrol, CWE veya adres",
+        "emptyTitle": "Burada bulgu yok",
+        "emptyBody": "Bulgular bir taramadan sonra görünür. Bir tarama çalıştırın veya tüm bulguları görmek için yukarıdaki filtreleri sıfırlayın.",
+        "reset": "Filtreleri sıfırla"
+      },
+      "audit": {
+        "search": "Bu sayfada ara",
+        "placeholder": "İşlem, yapan veya hedef",
+        "emptyTitle": "Denetim kaydı yok",
+        "emptyBody": "Yönetici işlemleri gerçekleştikçe buraya kaydedilir. Tüm kayıtları görmek için yukarıdaki filtreleri temizleyin."
+      },
+      "modules": {
+        "search": "Modüllerde ara",
+        "placeholder": "Ad, kimlik veya kategori",
+        "emptyTitle": "Kayıtlı modül yok",
+        "emptyBody": "Modüller, tarayıcı onları bildirdiğinde burada görünür. Tarayıcının durumunu Denetim ve izleme bölümünde kontrol edin.",
+        "toMonitoring": "Denetim ve izlemeyi aç",
+        "filterStatus": "Durum",
+        "filterGate": "Laboratuvar kapısı",
+        "gateMet": "Kapıyı geçiyor",
+        "gateNotMet": "Kapıyı geçemiyor",
+        "gateUnmeasured": "Ölçülmedi",
+        "notACheck": "Kontrol değil"
+      }
+    },
     "intel": {
       "kev": "Aktif olarak istismar ediliyor (KEV)",
       "kevTitle": "CISA'nın Bilinen İstismar Edilen Açıklar (KEV) kataloğunda: saldırganlar bu açığı kullanıyor.",
@@ -1934,5 +1998,13 @@
     "notPublished": "Aktif test koşulları henüz yayımlanmadı. Yayımlanana kadar müşteri sitelerinde aktif test yapılamaz.",
     "englishOnly": "Bu sürüm için Türkçe çeviri yayımlanmadı; geçerli olan aşağıdaki İngilizce metindir.",
     "translationNote": "Bu bir çeviridir. Geçerli olan İngilizce metindir; parmak izi yukarıda gösterilir."
+  },
+  "uiKit": {
+    "search": "Ara",
+    "all": "Tümü",
+    "clear": "Filtreleri temizle",
+    "showing": "{total} kayıttan {shown} tanesi gösteriliyor",
+    "noMatchTitle": "Eşleşen kayıt yok",
+    "noMatchBody": "Bu sayfadaki hiçbir satır aramaya veya filtrelere uymuyor. Hepsini yeniden görmek için filtreleri temizleyin."
   }
 }

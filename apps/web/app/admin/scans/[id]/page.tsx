@@ -7,7 +7,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { ScanActions } from "@/components/admin/ScanActions";
-import { Section, StatusBadge } from "@/components/admin/Stat";
+import { Card, KV, Section, StatusBadge } from "@/components/admin/Stat";
 import { SeverityBadge } from "@/components/scan/SeverityBadge";
 import { ApiError } from "@/lib/api";
 import { serverApiFetch } from "@/lib/api-server";
@@ -53,55 +53,45 @@ export default async function AdminScanPage({ params }: { params: Promise<{ id: 
         <Link href="/admin/scans" className="gh-link text-sm">
           {t("back")}
         </Link>
-        <h1 className="mt-2 break-all text-2xl font-bold tracking-tight sm:text-3xl">
-          {scan.target_url}
-        </h1>
+        <h1 className="gh-h1 mt-2 break-all">{scan.target_url}</h1>
         <p className="gh-muted mt-1 font-mono text-xs break-all">{scan.id}</p>
       </header>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="gh-panel px-5 py-4 text-sm">
-          <dl className="space-y-1">
-            <div className="flex justify-between gap-3">
-              <dt>{t("colLifecycle")}</dt>
-              <dd>{tc(`lifecycle.${scan.lifecycle}`)}</dd>
-            </div>
-            <div className="flex justify-between gap-3">
-              <dt>{t("created")}</dt>
-              <dd>{when(scan.created_at)}</dd>
-            </div>
-            <div className="flex justify-between gap-3">
-              <dt>{t("started")}</dt>
-              <dd>{when(scan.started_at)}</dd>
-            </div>
-            <div className="flex justify-between gap-3">
-              <dt>{t("finished")}</dt>
-              <dd>{when(scan.finished_at)}</dd>
-            </div>
-            <div className="flex justify-between gap-3">
-              <dt>{t("colProof")}</dt>
-              <dd>
-                <StatusBadge
-                  tone={
-                    scan.ownership.kind !== "none" && scan.ownership.verified_at ? "ok" : "crit"
-                  }
-                >
-                  {t(`proof.${scan.ownership.kind}`)}
-                  {scan.ownership.method ? ` · ${t(`method.${scan.ownership.method}`)}` : ""}
-                </StatusBadge>
-              </dd>
-            </div>
-            <div className="flex justify-between gap-3">
-              <dt>{t("verifiedAt")}</dt>
-              <dd>{when(scan.ownership.verified_at)}</dd>
-            </div>
-          </dl>
+        <Card>
+          <KV
+            rows={[
+              {
+                key: "lifecycle",
+                label: t("colLifecycle"),
+                value: tc(`lifecycle.${scan.lifecycle}`),
+              },
+              { key: "created", label: t("created"), value: when(scan.created_at) },
+              { key: "started", label: t("started"), value: when(scan.started_at) },
+              { key: "finished", label: t("finished"), value: when(scan.finished_at) },
+              {
+                key: "proof",
+                label: t("colProof"),
+                value: (
+                  <StatusBadge
+                    tone={
+                      scan.ownership.kind !== "none" && scan.ownership.verified_at ? "ok" : "crit"
+                    }
+                  >
+                    {t(`proof.${scan.ownership.kind}`)}
+                    {scan.ownership.method ? ` · ${t(`method.${scan.ownership.method}`)}` : ""}
+                  </StatusBadge>
+                ),
+              },
+              { key: "verified", label: t("verifiedAt"), value: when(scan.ownership.verified_at) },
+            ]}
+          />
           <div className="mt-4">
             <ScanActions scan={scan} />
           </div>
-        </div>
+        </Card>
         <div className="gh-panel px-5 py-4">
-          <h2 className="text-lg font-semibold">{t("riskHeading")}</h2>
+          <h2 className="gh-h2">{t("riskHeading")}</h2>
           <p className="mt-2 text-4xl font-bold tabular-nums">
             {risk.score ?? "-"}
             <span className="gh-muted text-base font-normal">/100</span>
