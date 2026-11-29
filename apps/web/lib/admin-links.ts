@@ -6,8 +6,8 @@
 /** The scan start flow admins use (the same one the start guide points to). */
 export const ADMIN_NEW_SCAN_HREF = "/account/new-scan";
 
-/** "Manage customers". Switch to "/admin/customers" once that page ships. */
-export const ADMIN_CUSTOMERS_HREF = "/admin/users";
+/** "Manage customers": the customer (tenant) list, docs/admin/tenants.md. */
+export const ADMIN_CUSTOMERS_HREF = "/admin/customers";
 
 export const ADMIN_FINDINGS_HREF = "/admin/findings";
 

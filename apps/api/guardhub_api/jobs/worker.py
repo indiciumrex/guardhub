@@ -31,6 +31,7 @@ from guardhub_api.db.session import dispose_engine
 from guardhub_api.jobs import client, scheduler
 from guardhub_api.opsalerts import service as ops_alerts
 from guardhub_api.reports import service as reports
+from guardhub_api.tenants import exports as customer_exports
 from guardhub_api.webhooks import service as webhooks
 
 NOTIFY_MAX_TRIES = notifier.MAX_ATTEMPTS
@@ -123,6 +124,16 @@ async def end_expired_trials(ctx: JobContext) -> int:
     return await billing.end_expired_trials()
 
 
+async def build_customer_export(ctx: JobContext, export_id: str) -> str:
+    """A customer's data export (docs/admin/tenants.md); idempotent (only a pending one is built)."""
+    return await customer_exports.build(uuid.UUID(export_id))
+
+
+async def purge_customer_exports(ctx: JobContext) -> int:
+    """Exports are downloadable for 7 days; then the file is deleted."""
+    return await customer_exports.purge_expired()
+
+
 async def startup(ctx: JobContext) -> None:
     configure_logging(get_settings().log_level)
 
@@ -140,6 +151,7 @@ FUNCTIONS: list[Function] = [
     func(send_admin_invite, max_tries=3, timeout=60, keep_result=0),  # the link is a secret
     func(webhook_fanout, max_tries=3, timeout=60),
     func(deliver_webhook, max_tries=NOTIFY_MAX_TRIES, timeout=60),
+    func(build_customer_export, max_tries=1, timeout=280, keep_result=0),
 ]
 
 CRON_JOBS: list[CronJob] = [
@@ -171,6 +183,16 @@ CRON_JOBS: list[CronJob] = [
         unique=True,
         run_at_startup=False,
         timeout=600,
+    ),
+    # docs/admin/tenants.md: customer data exports expire after 7 days (file deleted)
+    cron(
+        purge_customer_exports,
+        hour={3},
+        minute={25},
+        second=0,
+        unique=True,
+        run_at_startup=False,
+        timeout=300,
     ),
 ]
 

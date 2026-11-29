@@ -166,10 +166,11 @@ async def test_against_must_be_an_earlier_done_scan_of_the_same_project(
 def test_worker_registration() -> None:
     names = {f.name for f in worker.FUNCTIONS}
     assert names == {client.NOTIFY_SCAN, client.NOTIFY_PAUSED, client.SEND_TEST_NOTIFICATION,
-                     client.WEBHOOK_FANOUT, client.WEBHOOK_DELIVER, client.SEND_ADMIN_INVITE}  # fmt: skip
+                     client.WEBHOOK_FANOUT, client.WEBHOOK_DELIVER, client.SEND_ADMIN_INVITE,
+                     client.BUILD_CUSTOMER_EXPORT}  # fmt: skip
     notify = next(f for f in worker.FUNCTIONS if f.name == client.NOTIFY_SCAN)
     assert notify.max_tries == 3
-    trials, reports, alerts, tick, recheck, purge = worker.CRON_JOBS
+    trials, reports, alerts, tick, recheck, purge, exports = worker.CRON_JOBS
     assert (
         trials.name == "cron:end_expired_trials"
         and trials.unique
@@ -188,6 +189,9 @@ def test_worker_registration() -> None:
     # ADR-0008 §7: the active request log is purged after 30 days, once a day
     assert purge.name == "cron:purge_active_request_log" and purge.unique and not purge.run_at_startup
     assert (purge.hour, purge.minute) == ({4}, {40})
+    # docs/admin/tenants.md: expired customer exports are deleted once a day
+    assert exports.name == "cron:purge_customer_exports" and exports.unique and not exports.run_at_startup
+    assert (exports.hour, exports.minute) == ({3}, {25})
     assert worker.WorkerSettings.job_serializer is client.serialize_job or callable(
         worker.WorkerSettings.job_serializer
     )

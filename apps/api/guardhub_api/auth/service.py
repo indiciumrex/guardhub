@@ -36,7 +36,7 @@ from guardhub_api.common.errors import (
 )
 from guardhub_api.common.request_meta import DEFAULT_LOCALE, match_locale
 from guardhub_api.config import get_settings
-from guardhub_api.db.models import User
+from guardhub_api.db.models import TenantProfile, User
 from guardhub_api.db.session import DbContext, db_session
 from guardhub_api.platform import service as platform
 
@@ -126,8 +126,20 @@ async def login(redis: Redis, *, email: str, password: str, ip: str) -> User:
     if not ok or user is None:
         raise UnauthenticatedError("invalid_credentials", "Email or password is incorrect.")
     if user.disabled_at is not None:  # only after the right password: no account probing
-        raise ForbiddenError("account_disabled", "This account is disabled.")
+        raise await disabled_error(user.id)
     return user
+
+
+async def disabled_error(user_id: uuid.UUID) -> ForbiddenError:
+    """The sign-in refusal of a disabled account: archived and suspended customers (docs/admin/
+    tenants.md) get their own message; anything else is "disabled"."""
+    async with db_session(DbContext.system()) as session:
+        profile = await session.get(TenantProfile, user_id)
+    if profile is not None and profile.archived_at is not None:
+        return ForbiddenError("account_archived", "This account is archived.")
+    if profile is not None and profile.suspended_at is not None:
+        return ForbiddenError("account_suspended", "This account is suspended.")
+    return ForbiddenError("account_disabled", "This account is disabled.")
 
 
 async def _load(user_id: uuid.UUID) -> User:

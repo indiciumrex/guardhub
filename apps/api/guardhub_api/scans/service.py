@@ -23,7 +23,7 @@ from guardhub_api.config import get_settings
 from guardhub_api.db.models import Module, Scan
 from guardhub_api.db.session import DbContext, db_session
 from guardhub_api.findings.catalog import check_name, render_finding
-from guardhub_api.findings.contract_gen import OBSERVE_CHECK_IDS
+from guardhub_api.findings.contract_gen import OBSERVE_CHECK_IDS, REPO_CHECK_IDS, SITE_CHECK_IDS
 from guardhub_api.findings.scoring import count_by_severity, severity_rank
 from guardhub_api.modules.registry import enabled_check_ids
 from guardhub_api.platform import service as platform
@@ -37,6 +37,7 @@ from guardhub_api.scans.schemas import (
     ScanView,
     SeverityCounts,
 )
+from guardhub_api.tenants import policy as tenant_policy
 
 log = logging.getLogger("guardhub.scans")
 
@@ -92,6 +93,11 @@ async def create_and_enqueue(
             checks = [c for c in checks if c in OBSERVE_CHECK_IDS and c in observe_checks]
         elif user_id is not None:  # the account's plan (Phase 5C): module tier, manual-scan limits
             checks = await _within_plan(session, user_id, checks, manual=trigger == "manual")
+            # the customer's own module overrides (docs/admin/tenants.md): off removes a module;
+            # on adds one only within its accuracy gate, and never an active_* module
+            checks = await tenant_policy.checks_for(
+                user_id, REPO_CHECK_IDS if repo else SITE_CHECK_IDS, checks
+            )
         if not checks:
             raise UnprocessableError("no_checks_enabled", "All checks are currently disabled.")
         scan = await repository.add(

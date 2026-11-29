@@ -9,6 +9,10 @@ actions (your own current code, a reason, and a second admin's approval when one
 `202` while it waits). Disabling or enabling a customer is unchanged. New invitations need
 `roles.assign` and give the console role `analyst`.
 
+Customers have their own pages since 2026-11-30 ([tenants.md](tenants.md)): suspending and
+archiving there are critical actions, and Enable here refuses (`409 tenant_held`) while a
+customer is suspended or archived.
+
 - **Disable / enable an account.** Disabling:
   - ends every session at once;
   - refuses sign-in (`403 account_disabled`, only after the right password, so it cannot be used

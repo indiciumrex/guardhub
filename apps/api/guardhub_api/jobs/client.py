@@ -110,3 +110,14 @@ async def enqueue_admin_invite(email: str, link: str, locale: str) -> None:
     """E-mail an admin invitation (Admin Panel gaps). The link holds the one-time token, so the
     job keeps no result in Redis once it ran (keep_result=0 in the worker)."""
     await (await get_arq()).enqueue_job(SEND_ADMIN_INVITE, email, link, locale)
+
+
+BUILD_CUSTOMER_EXPORT = "build_customer_export"
+
+
+async def enqueue_customer_export(export_id: uuid.UUID) -> bool:
+    """Build one customer data export (docs/admin/tenants.md). One job per export."""
+    job = await (await get_arq()).enqueue_job(
+        BUILD_CUSTOMER_EXPORT, str(export_id), _job_id=f"customer-export:{export_id}"
+    )
+    return job is not None

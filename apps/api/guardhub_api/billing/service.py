@@ -40,6 +40,7 @@ from guardhub_api.common.errors import (
 from guardhub_api.config import get_settings
 from guardhub_api.db.models import BillingEvent, BillingPlan, Project, Scan, Subscription, User
 from guardhub_api.db.session import DbContext, db_session
+from guardhub_api.tenants import policy as tenant_policy
 
 log = logging.getLogger(__name__)
 
@@ -75,10 +76,16 @@ def effective_plan(sub: Subscription | None, now: datetime) -> str:
 
 
 async def limits_for(user_id: uuid.UUID) -> Limits:
+    """The plan's limits, with the customer's own custom limits (docs/admin/tenants.md) in place
+    of the plan's values where an admin set them."""
     async with db_session(DbContext.system()) as session:
         sub = (await session.execute(select(Subscription).where(Subscription.user_id == user_id))).scalar()
         plan = await _plan_row(session, effective_plan(sub, datetime.now(UTC)))
-        return Limits(plan.key, plan.rank, plan.max_sites, plan.scans_per_day, plan.concurrent_scans)
+    custom = await tenant_policy.custom_limits(user_id)
+    sites, per_day, concurrent = custom.merge(
+        max_sites=plan.max_sites, scans_per_day=plan.scans_per_day, concurrent_scans=plan.concurrent_scans
+    )
+    return Limits(plan.key, plan.rank, sites, per_day, concurrent)
 
 
 async def plan_rank_for_checks(session: AsyncSession) -> dict[str, int]:
@@ -203,6 +210,7 @@ async def view(claims: SessionClaims) -> BillingView:
                 )
             ).scalar_one()
         )
+    effective = await limits_for(claims.user_id)
     trial_available = not (sub and sub.trial_used) and any(
         p.public and p.trial_days > 0 and p.rank > 0 for p in plans
     )
@@ -211,7 +219,13 @@ async def view(claims: SessionClaims) -> BillingView:
         status=sub.status if sub and effective_plan(sub, now) != "free" else "active",
         trial_ends_at=sub.trial_ends_at if sub and sub.status == "trialing" else None,
         trial_available=trial_available,
-        limits=_plan_view(current),
+        limits=_plan_view(current).model_copy(
+            update={
+                "max_sites": effective.max_sites,
+                "scans_per_day": effective.scans_per_day,
+                "concurrent_scans": effective.concurrent_scans,
+            }
+        ),
         usage={"sites": sites, "scans_today": scans},
         plans=[_plan_view(p) for p in plans if p.public],
         charging_live=charging_live(),

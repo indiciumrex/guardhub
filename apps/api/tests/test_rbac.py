@@ -120,6 +120,28 @@ ROUTES: dict[tuple[str, str], str] = {
     ("GET", "/api/v1/admin/billing"): "billing.view",
     ("PUT", "/api/v1/admin/billing/plans/{key}"): "billing.manage",
     ("POST", "/api/v1/admin/billing/subscriptions"): "billing.manage",
+    # customer (tenant) management, docs/admin/tenants.md
+    ("GET", "/api/v1/admin/customers"): "tenants.view",
+    ("POST", "/api/v1/admin/customers"): "tenants.manage",
+    ("GET", "/api/v1/admin/customers/invites"): "tenants.view",
+    ("POST", "/api/v1/admin/customers/invites/{invite_id}/revoke"): "tenants.manage",
+    ("GET", "/api/v1/admin/customers/{user_id}"): "tenants.view",
+    ("PATCH", "/api/v1/admin/customers/{user_id}"): "tenants.manage",
+    ("POST", "/api/v1/admin/customers/{user_id}/set-password-link"): "tenants.manage",
+    ("POST", "/api/v1/admin/customers/{user_id}/suspend"): "tenants.manage",
+    ("POST", "/api/v1/admin/customers/{user_id}/unsuspend"): "tenants.manage",
+    ("POST", "/api/v1/admin/customers/{user_id}/archive"): "tenants.manage",
+    ("POST", "/api/v1/admin/customers/{user_id}/unarchive"): "tenants.manage",
+    ("GET", "/api/v1/admin/customers/{user_id}/modules"): "tenants.view",
+    ("PUT", "/api/v1/admin/customers/{user_id}/modules/{key}"): "tenants.manage",
+    ("PUT", "/api/v1/admin/customers/{user_id}/limits"): "tenants.manage",
+    ("GET", "/api/v1/admin/customers/{user_id}/access"): "tenants.view",
+    ("POST", "/api/v1/admin/customers/{user_id}/api-keys/{key_id}/revoke"): "tenants.manage",
+    ("POST", "/api/v1/admin/customers/{user_id}/api-keys/revoke-all"): "tenants.manage",
+    ("POST", "/api/v1/admin/customers/{user_id}/sessions/end"): "tenants.manage",
+    ("GET", "/api/v1/admin/customers/{user_id}/exports"): "tenants.view",
+    ("POST", "/api/v1/admin/customers/{user_id}/exports"): "tenants.manage",
+    ("GET", "/api/v1/admin/customers/{user_id}/activity"): "tenants.view",
 }
 
 
@@ -194,6 +216,8 @@ def test_critical_actions_and_executors() -> None:
         "config.security_change",
         "tenant.suspend",
         "tenant.archive",
+        "tenant.unsuspend",
+        "tenant.unarchive",
         "support.access",
     }
     assert must <= set(rbac.CRITICAL)
@@ -203,7 +227,7 @@ def test_critical_actions_and_executors() -> None:
     wired = {k for k, a in rbac.CRITICAL.items() if a.wired}
     assert approvals.registered() == wired  # app import registered every executor
     with pytest.raises(ValueError, match="not a wired"):
-        approvals.executor("tenant.suspend")
+        approvals.executor("config.security_change")
 
 
 def _claims(*, mfa: bool = True) -> SessionClaims:
@@ -257,7 +281,7 @@ async def test_critical_requests_are_refused_before_any_state_change(monkeypatch
     monkeypatch.setattr(rbac.service, "current_roles", current_roles)
     with pytest.raises(UnprocessableError) as exc:
         await approvals.require_approval(
-            claims, action="tenant.suspend", target="t", reason="why", code="123456"
+            claims, action="support.access", target="t", reason="why", code="123456"
         )
     assert exc.value.code == "action_not_available"  # defined, not wired yet
     with pytest.raises(UnprocessableError) as exc:
