@@ -170,3 +170,13 @@ def test_the_export_download_is_a_customer_route_only() -> None:
     paths = {p for p, _ in _routes()}
     assert "/api/v1/exports/{export_id}/download" in paths
     assert not any(p.startswith("/api/v1/admin") and p.endswith("/download") for p in paths)
+
+
+def test_hold_state_conflicts() -> None:
+    conflict = admin_tenants.state_conflict
+    assert conflict("tenant.suspend", held=False, want=False) is None  # a first suspension
+    assert conflict("tenant.suspend", held=True, want=False) == "already_suspended"
+    assert conflict("tenant.unsuspend", held=True, want=True) is None
+    assert conflict("tenant.unsuspend", held=False, want=True) == "not_suspended"
+    assert conflict("tenant.archive", held=False, want=False) is None
+    assert conflict("tenant.unarchive", held=False, want=True) == "not_archived"
