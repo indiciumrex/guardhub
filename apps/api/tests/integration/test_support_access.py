@@ -312,7 +312,7 @@ async def test_request_approve_view_revoke(client: httpx.AsyncClient) -> None:
         tenant = await _seed(user_id)
         path = f"{ADMIN}/customers/{user_id}/support-access"
 
-        r = await client.post(path, json={"reason": "customer asked", "duration_minutes": 30})
+        r = await client.post(path, json={"reason": "asked", "duration_minutes": 30})
         assert r.status_code == 422 and r.json()["error"]["code"] == "support_reason_invalid"
         r = await client.post(path, json={"reason": "customer asked about it", "duration_minutes": 30})
         assert r.status_code == 403 and r.json()["error"]["code"] == "step_up_required"
