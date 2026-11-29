@@ -17,6 +17,7 @@ from guardhub_api.config import get_settings
 from guardhub_api.db.models import AuditLog, User
 from guardhub_api.db.session import DbContext, db_session
 
+from .admin_helpers import settle
 from .conftest import new_client, next_code
 from .test_active import make_admin
 
@@ -98,8 +99,9 @@ async def test_another_admin_resets_with_their_own_code_never_yourself(client: h
         assert r.status_code == 401
         r = await client.post(f"/api/v1/admin/people/{target_id}/reset-two-factor",
                               json={"reason": "lost phone", "code": next_code(admin_secret)})  # fmt: skip
+        assert r.status_code in (200, 202), r.text  # 202: waits for a second admin (two-person rule)
+        r = await settle(r)
         assert r.status_code == 200, r.text
-        assert r.json()["sessions_ended"] >= 1
         assert (await target.get("/api/v1/auth/me")).status_code == 401
 
     async with new_client("198.51.100.85") as target:

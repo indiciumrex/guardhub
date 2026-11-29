@@ -24,6 +24,7 @@ from guardhub_api.db.session import DbContext, db_session
 from guardhub_api.scans.ingest import handle_event
 from guardhub_api.scans.queue import JOBS_STREAM
 
+from .admin_helpers import fresh_code, settle
 from .test_active import ADMIN, make_admin
 
 FIVE = ["active_cors", "active_idor", "active_redirect", "active_sqli", "active_xss"]
@@ -76,7 +77,7 @@ def _code(r: httpx.Response) -> str:
 async def test_every_lock_must_allow_it(
     client: httpx.AsyncClient, redis: Redis, monkeypatch: pytest.MonkeyPatch, modules_restored: None
 ) -> None:
-    await make_admin(client)
+    admin_email = await make_admin(client)
     domain = await _domain(client)
     body = {"trusted_domain_id": str(domain), "checks": FIVE, "exclude": ["/admin", "/api"]}
     url = f"{ADMIN}/active/owner-scan"
@@ -96,7 +97,12 @@ async def test_every_lock_must_allow_it(
     assert r.status_code == 200
     r = await client.post(url, json=body)
     assert r.status_code == 422 and _code(r) == "active_killed"  # 3. kill switch
-    r = await client.post(f"{ADMIN}/active/kill", json={"engaged": False})
+    r = await settle(
+        await client.post(
+            f"{ADMIN}/active/kill",
+            json={"engaged": False, "reason": "lock test", "code": await fresh_code(admin_email)},
+        )
+    )
     assert r.status_code == 200
 
     r = await client.post(url, json=body)

@@ -360,3 +360,9 @@ async def change_password(
 async def current_role(user_id: uuid.UUID) -> str:
     """The role from the database (not the token), for authorisation decisions."""
     return (await _load(user_id)).role
+
+
+async def current_roles(user_id: uuid.UUID) -> tuple[str, str | None]:
+    """(role, console role) from the database, for console permission checks (auth/rbac.py)."""
+    user = await _load(user_id)
+    return user.role, user.admin_role

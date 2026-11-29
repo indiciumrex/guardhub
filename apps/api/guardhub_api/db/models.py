@@ -41,6 +41,8 @@ class User(Base):
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     display_name: Mapped[str | None] = mapped_column(Text)  # the holder's own; never authorisation
     password_changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # The console role of an admin (migration 0031, docs/admin/rbac.md); NULL for customers.
+    admin_role: Mapped[str | None] = mapped_column(Text)
 
 
 class Project(Base):
@@ -371,6 +373,23 @@ class AdminInvite(Base):
     accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     accepted_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class AdminApproval(Base):
+    """A request for a critical console action and its decision (migration 0031). Admin/system only."""
+
+    __tablename__ = "admin_approvals"
+    id: Mapped[uuid.UUID] = _pk()
+    action: Mapped[str] = mapped_column(Text)
+    target: Mapped[str] = mapped_column(Text)
+    payload: Mapped[dict[str, str]] = mapped_column(JSONB, default=dict)
+    reason: Mapped[str] = mapped_column(Text)
+    requested_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    requested_at: Mapped[datetime] = _now()
+    status: Mapped[str] = mapped_column(String, default="pending")
+    decided_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
 class RecoveryCode(Base):

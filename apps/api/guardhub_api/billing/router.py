@@ -8,7 +8,8 @@ import time
 from fastapi import APIRouter, Request
 from pydantic import BaseModel
 
-from guardhub_api.auth.deps import AdminSession, FullSession
+from guardhub_api.auth import rbac
+from guardhub_api.auth.deps import FullSession
 from guardhub_api.billing import service
 
 router = APIRouter(prefix="/billing", tags=["billing"])
@@ -47,15 +48,15 @@ async def webhook(provider: str, request: Request) -> dict[str, str]:
 
 
 @admin_router.get("")
-async def admin_billing(claims: AdminSession) -> service.AdminBillingView:
+async def admin_billing(claims: rbac.BillingView) -> service.AdminBillingView:
     return await service.admin_view(claims)
 
 
 @admin_router.put("/plans/{key}")
-async def update_plan(key: str, body: service.UpdatePlan, claims: AdminSession) -> service.PlanView:
+async def update_plan(key: str, body: service.UpdatePlan, claims: rbac.BillingManage) -> service.PlanView:
     return await service.update_plan(claims, key, body)
 
 
 @admin_router.post("/subscriptions")
-async def assign_plan(body: service.AssignPlan, claims: AdminSession) -> service.AdminSubscription:
+async def assign_plan(body: service.AssignPlan, claims: rbac.BillingManage) -> service.AdminSubscription:
     return await service.assign_plan(claims, body)

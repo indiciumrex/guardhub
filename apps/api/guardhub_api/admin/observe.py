@@ -25,7 +25,7 @@ from fastapi import APIRouter, Depends, status
 from pydantic import BaseModel, Field
 from redis.asyncio import Redis
 
-from guardhub_api.admin.trusted_domains.router import trusted_domains_admin
+from guardhub_api.auth import rbac
 from guardhub_api.auth.security import SessionClaims
 from guardhub_api.common import audit, ratelimit
 from guardhub_api.common.errors import NotFoundError, UnprocessableError
@@ -64,8 +64,11 @@ def super_admin_ids() -> frozenset[uuid.UUID]:
     return frozenset(out)
 
 
-async def super_admin(claims: Annotated[SessionClaims, Depends(trusted_domains_admin)]) -> SessionClaims:
-    """Admin (DB role) + full MFA (trusted_domains_admin) AND listed as super-admin; else 404."""
+async def super_admin(
+    claims: Annotated[SessionClaims, Depends(rbac.require("scans.operate", hidden=True))],
+) -> SessionClaims:
+    """Admin (DB role) + full MFA + `scans.operate` (rbac.require) AND listed in SUPER_ADMIN_IDS;
+    else 404 (403 `permission_denied` for an admin whose console role lacks the permission)."""
     if claims.user_id not in super_admin_ids():
         raise NotFoundError("not_found", "Not found.")
     return claims

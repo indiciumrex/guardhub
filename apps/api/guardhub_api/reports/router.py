@@ -7,7 +7,7 @@ from typing import Literal
 from fastapi import APIRouter, Query, Response
 from pydantic import BaseModel
 
-from guardhub_api.auth.deps import AdminSession
+from guardhub_api.auth import rbac
 from guardhub_api.reports import service
 
 router = APIRouter(prefix="/admin/reports", tags=["admin"])
@@ -21,7 +21,7 @@ class ScheduleRequest(BaseModel):
 @router.get("/{kind}", response_model=None)
 async def report(
     kind: str,
-    claims: AdminSession,
+    claims: rbac.ReportsView,
     days: int = Query(default=30),
     format: Literal["json", "csv", "xlsx"] = Query(default="json"),
 ) -> service.ReportView | Response:
@@ -36,10 +36,12 @@ async def report(
 
 
 @schedules_router.get("")
-async def schedules(claims: AdminSession) -> list[service.ScheduleView]:
+async def schedules(claims: rbac.ReportsView) -> list[service.ScheduleView]:
     return await service.schedules(claims)
 
 
 @schedules_router.put("/{frequency}")
-async def set_schedule(frequency: str, body: ScheduleRequest, claims: AdminSession) -> service.ScheduleView:
+async def set_schedule(
+    frequency: str, body: ScheduleRequest, claims: rbac.ReportsManage
+) -> service.ScheduleView:
     return await service.set_schedule(claims, frequency, body.enabled)
