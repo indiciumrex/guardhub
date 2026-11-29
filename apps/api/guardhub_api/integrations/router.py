@@ -14,7 +14,7 @@ from fastapi import APIRouter, Query
 from pydantic import BaseModel
 from sqlalchemy import func, select
 
-from guardhub_api.auth.deps import AdminSession
+from guardhub_api.auth import rbac
 from guardhub_api.common import ratelimit
 from guardhub_api.common.errors import NotFoundError, UnprocessableError
 from guardhub_api.common.redis import get_redis
@@ -112,23 +112,23 @@ async def trigger_scan(project_id: uuid.UUID, principal: keys.ApiKeyPrincipal) -
 
 
 @admin_router.get("/keys")
-async def list_keys(claims: AdminSession) -> list[keys.KeyView]:
+async def list_keys(claims: rbac.IntegrationsView) -> list[keys.KeyView]:
     return await keys.list_keys(claims)
 
 
 @admin_router.post("/keys", status_code=201)
-async def create_key(body: keys.CreateKeyRequest, claims: AdminSession) -> keys.CreatedKey:
+async def create_key(body: keys.CreateKeyRequest, claims: rbac.IntegrationsManage) -> keys.CreatedKey:
     return await keys.create_key(claims, body)
 
 
 @admin_router.post("/keys/{key_id}/revoke")
-async def revoke_key(key_id: uuid.UUID, claims: AdminSession) -> keys.KeyView:
+async def revoke_key(key_id: uuid.UUID, claims: rbac.IntegrationsManage) -> keys.KeyView:
     return await keys.revoke_key(claims, key_id)
 
 
 @admin_router.get("/traffic")
 async def traffic_summary(
-    claims: AdminSession, hours: int = Query(default=24)
+    claims: rbac.IntegrationsView, hours: int = Query(default=24)
 ) -> list[traffic.EndpointTraffic]:
     if hours not in (1, 24, 48):
         raise UnprocessableError("traffic_hours_invalid", "Choose 1, 24 or 48 hours.")

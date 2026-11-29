@@ -2,12 +2,17 @@
 
 The admin area at `/admin` (role `admin` + full MFA; everyone else gets 404, in the web layout
 and on every API route). The boundary lives in the backend: every `/api/v1/admin/*` route
-depends on `AdminSession` (role re-read from the database), reads under the `admin` RLS context,
-and every change is written to the append-only audit log.
+depends on `rbac.require(<permission>)` (role and console role re-read from the database), reads
+under the `admin` RLS context, and every change is written to the append-only audit log.
 
-Deliberately not here yet (deferred): billing, subscriptions and MRR, a multi-role RBAC matrix,
-threat-intel, correlation, anomaly, SLA, policy or event engines. Admin and customer are the only
-roles.
+**Console roles (RBAC)** are in [admin/rbac.md](admin/rbac.md): eight roles, a deny-by-default
+permission matrix, and step-up MFA plus approvals (two-person rule) for critical actions such as
+role changes, admin disable/enable, two-factor resets, kill-switch release and switching an
+active module on. Arming the kill switch stays one click.
+
+Deliberately not here yet (deferred): MRR, threat-intel, correlation, anomaly, SLA, policy or
+event engines, tenant management and support access (their permissions and critical actions are
+reserved in the RBAC matrix).
 
 | Section | Page | API |
 |---|---|---|
@@ -16,7 +21,7 @@ roles.
 | Scan orchestration | `/admin/scans`, `/admin/scans/{id}` | `GET /admin/orchestration`, `GET /admin/scans/detailed?stage=`, `GET /admin/scans/{id}`, `POST /admin/scans/{id}/cancel`, `POST /admin/scans/{id}/rerun`, `GET /admin/scans/{id}/risk`, `GET`/`POST /admin/active/kill` |
 | Findings & risk | `/admin/findings` | `GET /admin/findings?severity=&triage=&check_id=`, `PUT /admin/findings/{fingerprint}/triage` |
 | Audit & monitoring | `/admin/audit` | `GET /admin/audit?action=&actor=&target=`, `GET /admin/monitoring` |
-| Users | `/admin/users` | `GET /admin/users` |
+| Users, roles & approvals | `/admin/users` | `GET /admin/users`, `/admin/people…`, `PATCH /admin/people/{id}/admin-role`, `GET`/`POST /admin/approvals…`, `GET /admin/me` |
 | Trusted domains | `/admin/trusted-domains` | ADR-0003 |
 
 ## Overview

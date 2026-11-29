@@ -1,17 +1,25 @@
 /**
- * Users & sessions (Admin Panel, Prompt 2 §5). Plain admin / customer split (no role matrix):
- * the role and the data boundary are enforced by the API (RLS + admin session), never by this
- * page. The security policy comes first, then invitations, accounts and failed sign-ins.
+ * Users & sessions (Admin Panel, Prompt 2 §5) and console roles (RBAC, docs/admin/rbac.md). The
+ * permissions, the approvals and the data boundary are enforced by the API (RLS + console role
+ * re-read per request), never by this page: it only hides controls the admin's role lacks. The
+ * security policy comes first, then approvals, invitations, accounts and failed sign-ins.
  */
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { AdminRoleControl, ApprovalsList } from "@/components/admin/AdminRbac";
 import { AccountActions, InviteAdmin, RevokeInvite } from "@/components/admin/PeopleControls";
 import { PageHeader, Panel, Section, StatusBadge, type Tone } from "@/components/admin/Stat";
 import { ButtonLink } from "@/components/ui/Button";
 import { DataTable } from "@/components/ui/DataTable";
 import { serverApiFetch } from "@/lib/api-server";
 import { loadProtected } from "@/lib/auth-server";
-import type { AdminAccount, AdminInviteView, FailedSignIns } from "@/lib/admin-types";
+import type {
+  AdminAccount,
+  AdminInviteView,
+  ApprovalView,
+  ConsoleMe,
+  FailedSignIns,
+} from "@/lib/admin-types";
 import { listItems, type ListPayload } from "@/lib/types";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -27,7 +35,7 @@ const INVITE_TONE: Record<AdminInviteView["status"], Tone> = {
 };
 
 export default async function AdminUsersPage() {
-  const [usersR, invitesR, failedR, meR] = await loadProtected(() =>
+  const [usersR, invitesR, failedR, meR, consoleR, approvalsR] = await loadProtected(() =>
     Promise.allSettled([
       serverApiFetch<ListPayload<AdminAccount>>("/admin/users", {
         query: { limit: 200, offset: 0 },
@@ -37,12 +45,17 @@ export default async function AdminUsersPage() {
         query: { hours: 24 },
       }),
       serverApiFetch<{ id: string }>("/auth/me"),
+      serverApiFetch<ConsoleMe>("/admin/me"),
+      serverApiFetch<ApprovalView[]>("/admin/approvals", { query: { limit: 50 } }),
     ]),
   );
   const users = usersR.status === "fulfilled" ? listItems(usersR.value) : null;
   const invites = invitesR.status === "fulfilled" ? invitesR.value : null;
   const failed = failedR.status === "fulfilled" ? failedR.value : null;
   const meId = meR.status === "fulfilled" ? meR.value.id : null;
+  const perms = new Set(consoleR.status === "fulfilled" ? consoleR.value.permissions : []);
+  const approvals = approvalsR.status === "fulfilled" ? approvalsR.value : null;
+  const tRbac = await getTranslations("adminCenter.rbac");
   const t = await getTranslations("adminCenter.people");
   const tConsole = await getTranslations("adminCenter.console");
   const tAdmin = await getTranslations("admin");
@@ -73,8 +86,33 @@ export default async function AdminUsersPage() {
         </ul>
       </Panel>
 
+      {perms.has("approvals.view") ? (
+        <Panel
+          id="approvals-h"
+          title={tRbac("approvals.title")}
+          intro={tRbac("approvals.intro")}
+          actions={
+            approvals ? (
+              <StatusBadge
+                tone={approvals.some((a) => a.status === "pending") ? "warn" : "neutral"}
+              >
+                {tRbac("approvals.pendingCount", {
+                  count: approvals.filter((a) => a.status === "pending").length,
+                })}
+              </StatusBadge>
+            ) : null
+          }
+        >
+          {approvals ? (
+            <ApprovalsList approvals={approvals} meId={meId} />
+          ) : (
+            <p className="gh-muted text-sm">{tAdmin("unavailable")}</p>
+          )}
+        </Panel>
+      ) : null}
+
       <Panel id="invites-h" title={t("invitesTitle")} intro={t("invitesIntro")}>
-        <InviteAdmin />
+        {perms.has("roles.assign") ? <InviteAdmin /> : null}
         {invites && invites.length ? (
           <div className="mt-4">
             <DataTable
@@ -98,7 +136,7 @@ export default async function AdminUsersPage() {
                   ),
                   expires: <span className="text-xs whitespace-nowrap">{when(i.expires_at)}</span>,
                   revoke:
-                    i.status === "pending" ? (
+                    i.status === "pending" && perms.has("users.manage") ? (
                       <RevokeInvite inviteId={i.id} email={i.email} />
                     ) : null,
                 },
@@ -172,9 +210,23 @@ export default async function AdminUsersPage() {
                   </span>
                 ),
                 role: (
-                  <StatusBadge tone={u.role === "admin" ? "info" : "neutral"}>
-                    {t(`role.${u.role}`)}
-                  </StatusBadge>
+                  <>
+                    <StatusBadge tone={u.role === "admin" ? "info" : "neutral"}>
+                      {t(`role.${u.role}`)}
+                    </StatusBadge>
+                    {u.role === "admin" ? (
+                      <span className="mt-1 block text-xs">
+                        {u.admin_role ? tRbac(`roles.${u.admin_role}`) : tRbac("noRole")}
+                      </span>
+                    ) : null}
+                    {u.role === "admin" && u.id !== meId && perms.has("roles.assign") ? (
+                      <AdminRoleControl
+                        userId={u.id}
+                        email={u.email}
+                        current={u.admin_role ?? null}
+                      />
+                    ) : null}
+                  </>
                 ),
                 status: u.disabled_at ? (
                   <StatusBadge tone="locked">{t("disabled")}</StatusBadge>
@@ -194,6 +246,8 @@ export default async function AdminUsersPage() {
                     email={u.email}
                     disabled={Boolean(u.disabled_at)}
                     isSelf={u.id === meId}
+                    isAdmin={u.role === "admin"}
+                    canManage={perms.has("users.manage")}
                   />
                 ),
               },

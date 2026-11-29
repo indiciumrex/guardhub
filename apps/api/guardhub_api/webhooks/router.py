@@ -7,7 +7,7 @@ import uuid
 from fastapi import APIRouter
 from pydantic import BaseModel
 
-from guardhub_api.auth.deps import AdminSession
+from guardhub_api.auth import rbac
 from guardhub_api.webhooks import service
 
 router = APIRouter(prefix="/admin/webhooks", tags=["admin"])
@@ -18,22 +18,24 @@ class EnableRequest(BaseModel):
 
 
 @router.get("")
-async def list_webhooks(claims: AdminSession) -> list[service.WebhookView]:
+async def list_webhooks(claims: rbac.IntegrationsView) -> list[service.WebhookView]:
     return await service.list_webhooks(claims)
 
 
 @router.post("", status_code=201)
-async def create_webhook(body: service.CreateWebhookRequest, claims: AdminSession) -> service.CreatedWebhook:
+async def create_webhook(
+    body: service.CreateWebhookRequest, claims: rbac.IntegrationsManage
+) -> service.CreatedWebhook:
     return await service.create_webhook(claims, body)
 
 
 @router.post("/{webhook_id}/enabled")
 async def set_enabled(
-    webhook_id: uuid.UUID, body: EnableRequest, claims: AdminSession
+    webhook_id: uuid.UUID, body: EnableRequest, claims: rbac.IntegrationsManage
 ) -> service.WebhookView:
     return await service.set_enabled(claims, webhook_id, body.enabled)
 
 
 @router.post("/{webhook_id}/ping", status_code=202)
-async def ping(webhook_id: uuid.UUID, claims: AdminSession) -> service.DeliveryView:
+async def ping(webhook_id: uuid.UUID, claims: rbac.IntegrationsManage) -> service.DeliveryView:
     return await service.ping(claims, webhook_id)

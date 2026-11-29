@@ -169,7 +169,22 @@
     "ownership_required": "These checks need a verified site. They never run without an ownership proof.",
     "plan_not_available": "This plan cannot be bought here.",
     "checkout_unavailable": "The payment page could not be opened. Please try again in a moment.",
-    "terms_not_published": "The active-testing terms are not published yet."
+    "terms_not_published": "The active-testing terms are not published yet.",
+    "permission_denied": "Your console role does not allow this.",
+    "step_up_required": "Confirm with your current authenticator code.",
+    "reason_required": "Give a reason (at least 3 characters).",
+    "approval_pending": "The same request is already waiting for approval.",
+    "approval_not_found": "This approval does not exist.",
+    "approval_not_pending": "This approval was already decided.",
+    "approval_expired": "This approval expired. Request it again.",
+    "self_approval_forbidden": "Another admin must approve your own request.",
+    "subject_cannot_approve": "You cannot approve an action about yourself.",
+    "action_not_available": "This action cannot be requested.",
+    "approval_target_invalid": "The target must be an account.",
+    "last_super_admin": "The last active super admin must stay.",
+    "cannot_change_own_role": "Another admin must change your role.",
+    "not_an_admin": "Only an admin has a console role.",
+    "admin_role_invalid": "Choose one of the console roles."
   },
   "severity": {
     "critical": "Critical",
@@ -1443,7 +1458,7 @@
     },
     "people": {
       "title": "Users & sessions",
-      "intro": "Accounts, sessions, admin invitations and failed sign-ins. Customers and admins only: there is no role matrix.",
+      "intro": "Accounts, console roles, approvals, sessions, admin invitations and failed sign-ins.",
       "policyTitle": "Security policy",
       "enforced": "Enforced by the API",
       "policy": {
@@ -1451,7 +1466,7 @@
         "adminMfa": "The admin console needs a two-factor session and an admin role read from the database on every request.",
         "disabled": "A disabled account cannot sign in. Its sessions end at once, its API keys stop and its scheduled scans wait.",
         "invites": "An admin invitation works once, for 72 hours, only for the invited e-mail after two-factor sign-in.",
-        "rbac": "Roles are customer and admin. Data boundaries are enforced by the database (row-level security). A full role matrix is not part of this release."
+        "rbac": "Each admin has a console role that decides what they may do, read from the database on every request. Critical actions need your own authenticator code, a reason and a second admin's approval when one can give it. Data boundaries are enforced by the database (row-level security)."
       },
       "invitesTitle": "Admin invitations",
       "invitesIntro": "Send the link through a channel you trust. It is shown once.",
@@ -1526,6 +1541,78 @@
       "resetConfirm": "Reset",
       "resetHelp": "Ends every session of this account and deletes its recovery codes. It must sign in with its password and set up two-factor again."
     },
+    "rbac": {
+      "pending": "Sent for approval. Another admin with the same permission must approve it within 24 hours.",
+      "roleChanged": "The console role was changed.",
+      "noRole": "No console role (no access)",
+      "roleLabel": "Console role",
+      "changeRole": "Change role",
+      "changeRoleNamed": "Change the console role of {email}",
+      "saveRole": "Change role",
+      "confirm": "Confirm",
+      "cancel": "Cancel",
+      "stepUp": {
+        "reason": "Reason (audit log)",
+        "code": "Your authenticator code",
+        "help": "A critical action: confirm with your own current authenticator code. If another admin can approve it, it waits for their approval."
+      },
+      "roles": {
+        "super_admin": "Super admin",
+        "system_admin": "System admin",
+        "security_admin": "Security admin",
+        "module_manager": "Module manager",
+        "scan_operator": "Scan operator",
+        "support": "Support",
+        "finance": "Finance",
+        "analyst": "Analyst"
+      },
+      "actions": {
+        "admin_role_assign": "Change a console role",
+        "active_release": "Release the kill switch",
+        "user_admin_disable": "Disable an admin",
+        "user_admin_enable": "Enable an admin",
+        "user_two_factor_reset": "Reset two-factor",
+        "module_active_enable": "Switch on an active module"
+      },
+      "approvals": {
+        "title": "Approvals",
+        "intro": "Critical actions wait here for a second admin. You cannot approve your own request while another admin can; each decision needs your current authenticator code.",
+        "empty": "No approval requests.",
+        "pendingCount": "{count, plural, =0 {Nothing waiting} one {# waiting} other {# waiting}}",
+        "colAction": "Action",
+        "colTarget": "Target",
+        "colRequestedBy": "Requested by",
+        "colReason": "Reason",
+        "colStatus": "Status",
+        "colExpires": "Expires",
+        "colDecide": "Decision",
+        "yours": "Your request",
+        "approve": "Approve",
+        "reject": "Reject",
+        "approveNamed": "Approve: {action}",
+        "rejectNamed": "Reject: {action}",
+        "status": {
+          "pending": "Waiting",
+          "approved": "Approved",
+          "rejected": "Rejected",
+          "expired": "Expired",
+          "executed": "Done"
+        }
+      }
+    },
+    "intel": {
+      "kev": "Known exploited (KEV)",
+      "kevTitle": "Listed in CISA's Known Exploited Vulnerabilities catalogue: attackers are using this vulnerability.",
+      "kevAdded": "In CISA KEV since {date}",
+      "ransomware": "Used in ransomware campaigns",
+      "epss": "EPSS {score} ({percentile, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} pct)",
+      "epssTitle": "FIRST EPSS: the estimated probability that this CVE is exploited in the next 30 days, and its rank among all scored CVEs.",
+      "statusLine": "Threat intel: KEV {kev}; EPSS {epss}; {tracked, plural, one {# CVE tracked} other {# CVEs tracked}}.",
+      "updated": "updated {when}",
+      "stale": "stale, last updated {when}",
+      "never": "not fetched yet",
+      "unavailable": "Threat intel status is unavailable."
+    },
     "consoleBar": {
       "safetyTitle": "Safety",
       "killSwitch": "Kill switch",
@@ -1589,19 +1676,6 @@
         "gateUnmeasured": "Not measured",
         "notACheck": "Not a check"
       }
-    },
-    "intel": {
-      "kev": "Known exploited (KEV)",
-      "kevTitle": "Listed in CISA's Known Exploited Vulnerabilities catalogue: attackers are using this vulnerability.",
-      "kevAdded": "In CISA KEV since {date}",
-      "ransomware": "Used in ransomware campaigns",
-      "epss": "EPSS {score} ({percentile, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} pct)",
-      "epssTitle": "FIRST EPSS: the estimated probability that this CVE is exploited in the next 30 days, and its rank among all scored CVEs.",
-      "statusLine": "Threat intel: KEV {kev}; EPSS {epss}; {tracked, plural, one {# CVE tracked} other {# CVEs tracked}}.",
-      "updated": "updated {when}",
-      "stale": "stale, last updated {when}",
-      "never": "not fetched yet",
-      "unavailable": "Threat intel status is unavailable."
     }
   },
   "platformBanner": {

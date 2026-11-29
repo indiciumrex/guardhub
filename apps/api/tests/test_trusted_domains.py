@@ -10,10 +10,19 @@ from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 
 import pytest
+from fastapi import APIRouter
+from fastapi.dependencies.models import Dependant
+from fastapi.routing import APIRoute
 
 from guardhub_api.admin.trusted_domains import jobs, ownership, router, service
+from guardhub_api.auth import rbac
 from guardhub_api.auth.security import SessionClaims, issue_session
-from guardhub_api.common.errors import NotFoundError, UnauthenticatedError, UnprocessableError
+from guardhub_api.common.errors import (
+    ForbiddenError,
+    NotFoundError,
+    UnauthenticatedError,
+    UnprocessableError,
+)
 from guardhub_api.db.models import AdminTrustedDomain
 from guardhub_api.scans.queue import VerifyResult
 
@@ -72,30 +81,45 @@ def test_view_rejects_unknown_status() -> None:
 
 
 async def test_gate_hides_routes_without_a_full_admin_session(monkeypatch: pytest.MonkeyPatch) -> None:
-    roles: dict[uuid.UUID, str] = {}
+    roles: dict[uuid.UUID, tuple[str, str | None]] = {}
 
-    async def current_role(user_id: uuid.UUID) -> str:
+    async def current_roles(user_id: uuid.UUID) -> tuple[str, str | None]:
         if user_id not in roles:
             raise UnauthenticatedError("session_invalid", "gone")
         return roles[user_id]
 
-    monkeypatch.setattr(router.auth_service, "current_role", current_role)
+    monkeypatch.setattr(rbac.service, "current_roles", current_roles)
+    gate = rbac.require("scans.view", hidden=True)  # what every trusted-domain route depends on
+    assert rbac.permission_of(gate) == "scans.view"
+    assert any(rbac.permission_of(d.call) for d in _route_dependencies(router.router))
 
     with pytest.raises(NotFoundError):
-        await router.trusted_domains_admin(None)  # signed out
+        await gate(None)  # signed out
     pre_mfa = _claims(mfa=False)
-    roles[pre_mfa.user_id] = "admin"
+    roles[pre_mfa.user_id] = ("admin", "super_admin")
     with pytest.raises(NotFoundError):
-        await router.trusted_domains_admin(pre_mfa)  # admin, but 2FA not finished
+        await gate(pre_mfa)  # admin, but 2FA not finished
     demoted = _claims()
-    roles[demoted.user_id] = "user"  # the token still says admin; the DB wins
+    roles[demoted.user_id] = ("user", None)  # the token still says admin; the DB wins
     with pytest.raises(NotFoundError):
-        await router.trusted_domains_admin(demoted)
+        await gate(demoted)
     with pytest.raises(NotFoundError):
-        await router.trusted_domains_admin(_claims())  # user row gone
+        await gate(_claims())  # user row gone
+    finance = _claims()
+    roles[finance.user_id] = ("admin", "finance")  # an admin, but the console role lacks it
+    with pytest.raises(ForbiddenError):
+        await gate(finance)
     admin = _claims()
-    roles[admin.user_id] = "admin"
-    assert await router.trusted_domains_admin(admin) is admin
+    roles[admin.user_id] = ("admin", "super_admin")
+    assert await gate(admin) is admin
+
+
+def _route_dependencies(r: APIRouter) -> list[Dependant]:
+    out: list[Dependant] = []
+    for route in r.routes:
+        if isinstance(route, APIRoute):
+            out.extend(route.dependant.dependencies)
+    return out
 
 
 async def test_ownership_helper_refuses_non_admins_without_touching_domains(

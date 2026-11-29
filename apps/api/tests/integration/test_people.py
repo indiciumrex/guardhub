@@ -16,6 +16,7 @@ from sqlalchemy import select
 from guardhub_api.db.models import AuditLog, User
 from guardhub_api.db.session import DbContext, db_session
 
+from .admin_helpers import fresh_code, settle
 from .conftest import new_client, next_code, signed_in
 from .test_active import make_admin
 
@@ -75,7 +76,16 @@ async def test_an_admin_cannot_disable_themselves_and_a_disabled_admins_keys_sto
     headers = {"Authorization": f"Bearer {secret}"}
     async with new_client("198.51.100.63") as tool:
         assert (await tool.get("/api/v1/integrations/projects", headers=headers)).status_code == 200
-        assert (await client.post(f"{PEOPLE}/{await _id(other_email)}/disable", json={})).status_code == 200
+        other_id = await _id(other_email)
+        r = await client.post(f"{PEOPLE}/{other_id}/disable", json={})
+        assert r.status_code == 422 and r.json()["error"]["code"] == "reason_required"  # an admin: critical
+        r = await client.post(f"{PEOPLE}/{other_id}/disable", json={"reason": "left the team"})
+        assert r.status_code == 403 and r.json()["error"]["code"] == "step_up_required"
+        assert (await tool.get("/api/v1/integrations/projects", headers=headers)).status_code == 200
+        r = await client.post(
+            f"{PEOPLE}/{other_id}/disable", json={"reason": "left the team", "code": await fresh_code(me)}
+        )
+        assert (await settle(r)).status_code == 200
         assert (await tool.get("/api/v1/integrations/projects", headers=headers)).status_code == 401
 
 

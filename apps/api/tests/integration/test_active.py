@@ -164,7 +164,9 @@ async def test_consent_can_only_be_revoked() -> None:
 
 
 async def test_kill_switch_engage_and_release(client: httpx.AsyncClient, redis: Redis) -> None:
-    await make_admin(client)
+    from .admin_helpers import fresh_code, settle  # local: admin_helpers imports this module
+
+    email = await make_admin(client)
     scan_id = uuid.uuid4()
     r = await client.post(f"{ADMIN}/active/kill", json={"engaged": True})
     assert r.status_code == 200, r.text
@@ -174,6 +176,16 @@ async def test_kill_switch_engage_and_release(client: httpx.AsyncClient, redis: 
     r = await client.get(f"{ADMIN}/active/kill")
     assert r.json() == {"scope": "global", "engaged": True}
     r = await client.post(f"{ADMIN}/active/kill", json={"engaged": False})
+    assert r.status_code == 422 and r.json()["error"]["code"] == "reason_required"  # releasing is critical
+    r = await client.post(f"{ADMIN}/active/kill", json={"engaged": False, "reason": "drill over"})
+    assert r.status_code == 403 and r.json()["error"]["code"] == "step_up_required"
+    assert await redis.exists("gh:active:kill") == 1
+    r = await settle(
+        await client.post(
+            f"{ADMIN}/active/kill",
+            json={"engaged": False, "reason": "drill over", "code": await fresh_code(email)},
+        )
+    )
     assert r.status_code == 200
     assert await redis.exists("gh:active:kill") == 0
     assert await redis.exists(f"gh:active:kill:{scan_id}") == 1  # releasing all does not touch one scan's key

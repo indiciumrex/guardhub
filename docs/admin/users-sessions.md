@@ -1,7 +1,13 @@
 # Users & sessions (simple)
 
-Admin → Users (`/admin/users`, API `/api/v1/admin/people…`). There are two roles, customer and
-admin. The data boundary stays in the database (RLS). A full role matrix (RBAC) is deferred.
+Admin → Users (`/admin/users`, API `/api/v1/admin/people…`). Accounts are customers or admins;
+each admin has a console role (RBAC, [rbac.md](rbac.md), 2026-11-29). The data boundary stays
+in the database (RLS).
+
+Since RBAC: disabling or enabling an **admin** account and resetting two-factor are critical
+actions (your own current code, a reason, and a second admin's approval when one can give it;
+`202` while it waits). Disabling or enabling a customer is unchanged. New invitations need
+`roles.assign` and give the console role `analyst`.
 
 - **Disable / enable an account.** Disabling:
   - ends every session at once;

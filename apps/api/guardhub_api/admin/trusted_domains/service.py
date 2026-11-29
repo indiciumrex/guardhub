@@ -1,6 +1,6 @@
 """Trusted-domain business logic (ADR-0003): add, verify, revoke, and scan through a domain.
 
-Callers must already have passed `trusted_domains_admin` (role re-read from the DB, MFA
+Callers must already have passed `rbac.require(..., hidden=True)` (role re-read from the DB, MFA
 complete). Everything runs in the caller's 'admin' RLS context, and every lookup also filters
 on the caller's id, so one admin can never see or use another admin's domains. Ownership is
 checked by the scanner's verify job, exactly like project verification; a scan is only queued

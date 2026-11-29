@@ -3,12 +3,15 @@
  * Users & sessions (Prompt 2 §5): disable / enable an account, see and end its sessions, invite
  * an admin (the one-time link is shown once) and revoke an invitation. The API enforces every
  * rule (never yourself, never the last admin, invitations bound to one e-mail and 2FA) and audits.
+ * For an admin account, disabling, enabling and a two-factor reset are critical actions (your
+ * code + a reason; they may wait for a second admin's approval, docs/admin/rbac.md).
  */
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { apiFetch } from "@/lib/api";
-import type { AccountSession } from "@/lib/admin-types";
+import { isPendingApproval, type AccountSession } from "@/lib/admin-types";
+import { StepUpFields, stepUpReady } from "./AdminRbac";
 import { useErrorMessage } from "@/lib/use-error-message";
 
 function useAction() {
@@ -46,16 +49,32 @@ export function AccountActions({
   email,
   disabled,
   isSelf,
+  isAdmin = false,
+  canManage = true,
 }: {
   userId: string;
   email: string;
   disabled: boolean;
   isSelf: boolean;
+  /** An admin account: disabling, enabling it is a critical action (code + reason + approval). */
+  isAdmin?: boolean;
+  /** The signed-in admin holds users.manage (else only the sessions list is shown). */
+  canManage?: boolean;
 }) {
   const t = useTranslations("adminCenter.people");
+  const tRbac = useTranslations("adminCenter.rbac");
   const format = useFormatter();
   const { busy, error, run } = useAction();
   const [reason, setReason] = useState("");
+  const [stepCode, setStepCode] = useState("");
+  const [note, setNote] = useState<string | null>(null);
+  const critical = async (path: string, body: object) => {
+    setNote(null);
+    const r = await run<unknown>(path, "POST", body);
+    if (r && isPendingApproval(r)) setNote(tRbac("pending"));
+    if (r) setStepCode("");
+    return r;
+  };
   const [list, setList] = useState<AccountSession[] | null>(null);
   const [resetOpen, setResetOpen] = useState(false);
   const [resetReason, setResetReason] = useState("");
@@ -72,16 +91,32 @@ export function AccountActions({
   return (
     <div className="space-y-2 text-xs">
       <div className="flex flex-wrap items-center gap-2">
-        {disabled ? (
-          <button
-            type="button"
-            className="gh-btn-secondary min-h-9 px-3 py-1"
-            aria-label={t("enableNamed", { email })}
-            disabled={busy}
-            onClick={() => void run(`${base}/enable`, "POST")}
-          >
-            {t("enable")}
-          </button>
+        {!canManage ? null : disabled ? (
+          <>
+            {isAdmin ? (
+              <StepUpFields
+                idPrefix={`enable-${userId}`}
+                reason={reason}
+                code={stepCode}
+                onReason={setReason}
+                onCode={setStepCode}
+                disabled={busy}
+              />
+            ) : null}
+            <button
+              type="button"
+              className="gh-btn-secondary min-h-9 px-3 py-1"
+              aria-label={t("enableNamed", { email })}
+              disabled={busy || (isAdmin && !stepUpReady(reason, stepCode))}
+              onClick={() =>
+                void (isAdmin
+                  ? critical(`${base}/enable`, { reason: reason.trim(), code: stepCode })
+                  : run(`${base}/enable`, "POST"))
+              }
+            >
+              {t("enable")}
+            </button>
+          </>
         ) : isSelf ? null : (
           <>
             <label htmlFor={`reason-${userId}`} className="sr-only">
@@ -96,12 +131,25 @@ export function AccountActions({
               onChange={(e) => setReason(e.target.value)}
               className="gh-input w-40 py-1 text-xs"
             />
+            {isAdmin ? (
+              <StepUpFields
+                idPrefix={`disable-${userId}`}
+                code={stepCode}
+                onCode={setStepCode}
+                disabled={busy}
+                withReason={false}
+              />
+            ) : null}
             <button
               type="button"
               className="gh-btn-secondary min-h-9 px-3 py-1"
               aria-label={t("disableNamed", { email })}
-              disabled={busy}
-              onClick={() => void run(`${base}/disable`, "POST", { reason })}
+              disabled={busy || (isAdmin && !stepUpReady(reason, stepCode))}
+              onClick={() =>
+                void (isAdmin
+                  ? critical(`${base}/disable`, { reason: reason.trim(), code: stepCode })
+                  : run(`${base}/disable`, "POST", { reason }))
+              }
             >
               {t("disable")}
             </button>
@@ -117,7 +165,7 @@ export function AccountActions({
         >
           {list === null ? t("showSessions") : t("hideSessions")}
         </button>
-        {isSelf ? null : (
+        {isSelf || !canManage ? null : (
           <button
             type="button"
             className="gh-btn-secondary min-h-9 px-3 py-1"
@@ -136,7 +184,7 @@ export function AccountActions({
           className="flex flex-wrap items-end gap-2"
           onSubmit={async (e) => {
             e.preventDefault();
-            const r = await run(`${base}/reset-two-factor`, "POST", {
+            const r = await critical(`${base}/reset-two-factor`, {
               reason: resetReason.trim(),
               code: ownCode,
             });
@@ -198,34 +246,39 @@ export function AccountActions({
                   {t("sessionUntil", { when: at(s.expires_at) })} ·{" "}
                   <span className="font-mono">{s.ip_hash}</span>
                 </span>
+                {canManage ? (
+                  <button
+                    type="button"
+                    className="gh-btn-secondary min-h-8 px-2 py-0.5"
+                    disabled={busy}
+                    onClick={async () => {
+                      if (await run(`${base}/sessions/end`, "POST", { jti: s.jti }))
+                        await loadSessions();
+                    }}
+                  >
+                    {t("endSession")}
+                  </button>
+                ) : null}
+              </li>
+            ))}
+            {canManage ? (
+              <li>
                 <button
                   type="button"
                   className="gh-btn-secondary min-h-8 px-2 py-0.5"
                   disabled={busy}
                   onClick={async () => {
-                    if (await run(`${base}/sessions/end`, "POST", { jti: s.jti }))
-                      await loadSessions();
+                    if (await run(`${base}/sessions/end`, "POST", {})) await loadSessions();
                   }}
                 >
-                  {t("endSession")}
+                  {t("endAll")}
                 </button>
               </li>
-            ))}
-            <li>
-              <button
-                type="button"
-                className="gh-btn-secondary min-h-8 px-2 py-0.5"
-                disabled={busy}
-                onClick={async () => {
-                  if (await run(`${base}/sessions/end`, "POST", {})) await loadSessions();
-                }}
-              >
-                {t("endAll")}
-              </button>
-            </li>
+            ) : null}
           </ul>
         )
       ) : null}
+      {note ? <p role="status">{note}</p> : null}
       <ErrorText error={error} />
     </div>
   );

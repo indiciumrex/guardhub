@@ -33,7 +33,7 @@ from sqlalchemy import select
 
 from guardhub_api.admin.trusted_domains import service as td_service
 from guardhub_api.admin.trusted_domains.ownership import PROOF_MAX_AGE, TRUSTED_DOMAIN_METHOD
-from guardhub_api.admin.trusted_domains.router import TrustedDomainsAdmin
+from guardhub_api.auth import rbac
 from guardhub_api.auth.security import SessionClaims
 from guardhub_api.common.errors import NotFoundError
 from guardhub_api.common.redis import get_redis
@@ -193,12 +193,12 @@ router = APIRouter(prefix="/admin/sites", tags=["admin"])
 
 
 @router.get("")
-async def get_sites(claims: TrustedDomainsAdmin) -> list[SiteView]:
+async def get_sites(claims: rbac.ScansViewHidden) -> list[SiteView]:
     return await list_sites(claims)
 
 
 @router.post("/{source}/{item_id}/reverify")
 async def post_reverify(
-    source: SiteSource, item_id: uuid.UUID, claims: TrustedDomainsAdmin
+    source: SiteSource, item_id: uuid.UUID, claims: rbac.ScansOperateHidden
 ) -> list[SiteView]:
     return await reverify(get_redis(), claims, source, item_id)

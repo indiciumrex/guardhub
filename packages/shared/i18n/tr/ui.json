@@ -169,7 +169,22 @@
     "ownership_required": "Bu kontroller doğrulanmış site gerektirir. Sahiplik kanıtı olmadan asla çalışmazlar.",
     "plan_not_available": "Bu plan buradan satın alınamaz.",
     "checkout_unavailable": "Ödeme sayfası açılamadı. Lütfen biraz sonra tekrar deneyin.",
-    "terms_not_published": "Aktif test koşulları henüz yayımlanmadı."
+    "terms_not_published": "Aktif test koşulları henüz yayımlanmadı.",
+    "permission_denied": "Konsol rolünüz bu işleme izin vermiyor.",
+    "step_up_required": "Güncel doğrulama kodunuzla onaylayın.",
+    "reason_required": "Bir gerekçe yazın (en az 3 karakter).",
+    "approval_pending": "Aynı istek zaten onay bekliyor.",
+    "approval_not_found": "Bu onay isteği bulunamadı.",
+    "approval_not_pending": "Bu onay isteği için zaten karar verildi.",
+    "approval_expired": "Bu onay isteğinin süresi doldu. Yeniden isteyin.",
+    "self_approval_forbidden": "Kendi isteğinizi başka bir yönetici onaylamalı.",
+    "subject_cannot_approve": "Sizi ilgilendiren bir işlemi onaylayamazsınız.",
+    "action_not_available": "Bu işlem istenemez.",
+    "approval_target_invalid": "Hedef bir hesap olmalı.",
+    "last_super_admin": "Son etkin süper yönetici kalmalı.",
+    "cannot_change_own_role": "Rolünüzü başka bir yönetici değiştirmeli.",
+    "not_an_admin": "Yalnızca yöneticilerin konsol rolü olur.",
+    "admin_role_invalid": "Konsol rollerinden birini seçin."
   },
   "severity": {
     "critical": "Kritik",
@@ -1443,7 +1458,7 @@
     },
     "people": {
       "title": "Kullanıcılar ve oturumlar",
-      "intro": "Hesaplar, oturumlar, yönetici davetleri ve başarısız girişler. Yalnızca müşteri ve yönetici: rol matrisi yok.",
+      "intro": "Hesaplar, konsol rolleri, onaylar, oturumlar, yönetici davetleri ve başarısız girişler.",
       "policyTitle": "Güvenlik politikası",
       "enforced": "API tarafından uygulanır",
       "policy": {
@@ -1451,7 +1466,7 @@
         "adminMfa": "Yönetim konsolu, iki adımlı doğrulanmış bir oturum ve her istekte veritabanından okunan yönetici rolü ister.",
         "disabled": "Devre dışı bir hesap giriş yapamaz. Oturumları anında sona erer, API anahtarları durur ve zamanlanmış taramaları bekletilir.",
         "invites": "Yönetici daveti bir kez, 72 saat boyunca ve yalnızca davet edilen e-postayla iki adımlı girişten sonra çalışır.",
-        "rbac": "Roller müşteri ve yöneticidir. Veri sınırları veritabanı tarafından uygulanır (satır düzeyi güvenlik). Tam bir rol matrisi bu sürümün parçası değildir."
+        "rbac": "Her yöneticinin, neler yapabileceğini belirleyen ve her istekte veritabanından okunan bir konsol rolü vardır. Kritik işlemler kendi doğrulama kodunuzu, bir gerekçeyi ve onaylayabilecek biri varsa ikinci bir yöneticinin onayını ister. Veri sınırları veritabanı tarafından uygulanır (satır düzeyi güvenlik)."
       },
       "invitesTitle": "Yönetici davetleri",
       "invitesIntro": "Bağlantıyı güvendiğiniz bir kanaldan gönderin. Yalnızca bir kez gösterilir.",
@@ -1526,6 +1541,78 @@
       "resetConfirm": "Sıfırla",
       "resetHelp": "Bu hesabın tüm oturumlarını sonlandırır ve kurtarma kodlarını siler. Hesap parolasıyla giriş yapıp iki adımlı girişi yeniden kurmalıdır."
     },
+    "rbac": {
+      "pending": "Onaya gönderildi. Aynı yetkiye sahip başka bir yöneticinin 24 saat içinde onaylaması gerekiyor.",
+      "roleChanged": "Konsol rolü değiştirildi.",
+      "noRole": "Konsol rolü yok (erişim yok)",
+      "roleLabel": "Konsol rolü",
+      "changeRole": "Rolü değiştir",
+      "changeRoleNamed": "{email} hesabının konsol rolünü değiştir",
+      "saveRole": "Rolü değiştir",
+      "confirm": "Onayla",
+      "cancel": "Vazgeç",
+      "stepUp": {
+        "reason": "Gerekçe (denetim kaydı)",
+        "code": "Sizin doğrulama kodunuz",
+        "help": "Kritik bir işlem: kendi güncel doğrulama kodunuzla onaylayın. Onaylayabilecek başka bir yönetici varsa işlem onun onayını bekler."
+      },
+      "roles": {
+        "super_admin": "Süper yönetici",
+        "system_admin": "Sistem yöneticisi",
+        "security_admin": "Güvenlik yöneticisi",
+        "module_manager": "Modül yöneticisi",
+        "scan_operator": "Tarama operatörü",
+        "support": "Destek",
+        "finance": "Finans",
+        "analyst": "Analist"
+      },
+      "actions": {
+        "admin_role_assign": "Konsol rolünü değiştirme",
+        "active_release": "Durdurma anahtarını kaldırma",
+        "user_admin_disable": "Bir yöneticiyi devre dışı bırakma",
+        "user_admin_enable": "Bir yöneticiyi etkinleştirme",
+        "user_two_factor_reset": "İki adımlı doğrulamayı sıfırlama",
+        "module_active_enable": "Aktif bir modülü açma"
+      },
+      "approvals": {
+        "title": "Onaylar",
+        "intro": "Kritik işlemler burada ikinci bir yöneticiyi bekler. Başka bir yönetici onaylayabiliyorken kendi isteğinizi onaylayamazsınız; her karar için güncel doğrulama kodunuz gerekir.",
+        "empty": "Onay isteği yok.",
+        "pendingCount": "{count, plural, =0 {Bekleyen yok} one {# bekliyor} other {# bekliyor}}",
+        "colAction": "İşlem",
+        "colTarget": "Hedef",
+        "colRequestedBy": "İsteyen",
+        "colReason": "Gerekçe",
+        "colStatus": "Durum",
+        "colExpires": "Son geçerlilik",
+        "colDecide": "Karar",
+        "yours": "Sizin isteğiniz",
+        "approve": "Onayla",
+        "reject": "Reddet",
+        "approveNamed": "Onayla: {action}",
+        "rejectNamed": "Reddet: {action}",
+        "status": {
+          "pending": "Bekliyor",
+          "approved": "Onaylandı",
+          "rejected": "Reddedildi",
+          "expired": "Süresi doldu",
+          "executed": "Tamamlandı"
+        }
+      }
+    },
+    "intel": {
+      "kev": "Aktif olarak istismar ediliyor (KEV)",
+      "kevTitle": "CISA'nın Bilinen İstismar Edilen Açıklar (KEV) kataloğunda: saldırganlar bu açığı kullanıyor.",
+      "kevAdded": "{date} tarihinden beri CISA KEV'de",
+      "ransomware": "Fidye yazılımı saldırılarında kullanılıyor",
+      "epss": "EPSS {score} ({percentile}. yüzdelik dilim)",
+      "epssTitle": "FIRST EPSS: bu CVE'nin önümüzdeki 30 gün içinde istismar edilme olasılığı tahmini ve puanlanan tüm CVE'ler arasındaki sırası.",
+      "statusLine": "Tehdit istihbaratı: KEV {kev}; EPSS {epss}; izlenen CVE sayısı: {tracked}.",
+      "updated": "{when} tarihinde güncellendi",
+      "stale": "güncel değil, son güncelleme {when}",
+      "never": "henüz alınmadı",
+      "unavailable": "Tehdit istihbaratı durumu alınamadı."
+    },
     "consoleBar": {
       "safetyTitle": "Güvenlik",
       "killSwitch": "Acil durdurma",
@@ -1589,19 +1676,6 @@
         "gateUnmeasured": "Ölçülmedi",
         "notACheck": "Kontrol değil"
       }
-    },
-    "intel": {
-      "kev": "Aktif olarak istismar ediliyor (KEV)",
-      "kevTitle": "CISA'nın Bilinen İstismar Edilen Açıklar (KEV) kataloğunda: saldırganlar bu açığı kullanıyor.",
-      "kevAdded": "{date} tarihinden beri CISA KEV'de",
-      "ransomware": "Fidye yazılımı saldırılarında kullanılıyor",
-      "epss": "EPSS {score} ({percentile}. yüzdelik dilim)",
-      "epssTitle": "FIRST EPSS: bu CVE'nin önümüzdeki 30 gün içinde istismar edilme olasılığı tahmini ve puanlanan tüm CVE'ler arasındaki sırası.",
-      "statusLine": "Tehdit istihbaratı: KEV {kev}; EPSS {epss}; izlenen CVE sayısı: {tracked}.",
-      "updated": "{when} tarihinde güncellendi",
-      "stale": "güncel değil, son güncelleme {when}",
-      "never": "henüz alınmadı",
-      "unavailable": "Tehdit istihbaratı durumu alınamadı."
     }
   },
   "platformBanner": {
