@@ -73,6 +73,9 @@ ROUTES: dict[tuple[str, str], str] = {
     ("GET", "/api/v1/admin/findings"): "findings.view",
     ("PUT", "/api/v1/admin/findings/{fingerprint}/triage"): "findings.triage",
     ("GET", "/api/v1/admin/intel/status"): "intel.view",
+    # cost & resource visibility, docs/admin/cost.md
+    ("GET", "/api/v1/admin/cost"): "cost.view",
+    ("PUT", "/api/v1/admin/cost/prices"): "config.manage",
     # risk, policy and SLA, docs/admin/risk-policy-sla.md
     ("GET", "/api/v1/admin/risk/findings"): "findings.view",
     ("GET", "/api/v1/admin/risk/summary"): "findings.view",

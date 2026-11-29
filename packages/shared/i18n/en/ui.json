@@ -821,7 +821,8 @@
       "observe": "Observe-only scan",
       "customers": "Customers",
       "risk": "Risk, policy & SLA",
-      "support": "Support access"
+      "support": "Support access",
+      "cost": "Cost & resources"
     },
     "common": {
       "lifecycle": {
@@ -2193,6 +2194,94 @@
         "noProjectsBody": "This customer has no projects.",
         "closedTitle": "The customer view is closed",
         "closedBody": "This support access is not active for you: it expired, was revoked, or was requested by another admin."
+      }
+    },
+    "cost": {
+      "title": "Cost & resources",
+      "intro": "Scans, scan time, requests, findings and failures per customer, per module and in total, from what GuardHub already records. A figure that is not recorded says so; it is never guessed.",
+      "notBillingLabel": "Internal estimate",
+      "notBilling": "This page is an internal resource estimate for running GuardHub. It is not customer billing: nothing here charges, invoices or changes what a customer pays.",
+      "daysLabel": "Period",
+      "days": "{days} days",
+      "totalsHeading": "Totals",
+      "totalsIntro": "Scans started in the last {days} days.",
+      "tile": {
+        "scans": "Scans",
+        "scanTime": "Total scan time",
+        "scanTimeHint": "Wall-clock time of {timed} scans with a start and end time",
+        "p50p95": "Scan time p50 / p95",
+        "queueWait": "Queue wait p50 {p50} / p95 {p95}",
+        "failures": "Failures and timeouts",
+        "failuresHint": "{failed} failed, {timedOut} timed out, {cancelled} cancelled",
+        "requests": "Requests sent",
+        "requestsHint": "Recorded for {logged} of {active} active-test scans",
+        "findings": "Findings",
+        "estimate": "Estimated cost"
+      },
+      "notRecorded": "not recorded",
+      "noPrices": "No unit prices set",
+      "noPricesHint": "Set unit prices below to see an estimate",
+      "estimateTitle": "Internal resource estimate, not a customer charge",
+      "noteRequests": "Requests are recorded only for active tests, in the active request log, which is kept for {days} days. Passive scans do not record a request count, so their requests show as not recorded rather than zero.",
+      "noteDuration": "Scan time is wall-clock time from start to end of a whole scan. Time per check is not recorded.",
+      "truncated": "Only the most recent 50,000 scans of this period are included.",
+      "emptyTitle": "No scans in this period",
+      "emptyBody": "When scans run, their time, requests and findings appear here.",
+      "tenantsHeading": "Per customer",
+      "tenantsIntro": "One row per account that started scans, most scan time first. E-mail addresses are masked, as in the reports; open a customer for details.",
+      "tenantsTruncated": "Only the first 500 accounts are shown.",
+      "modulesHeading": "Per module",
+      "modulesIntro": "One row per check that was part of a scan in this period.",
+      "modulesTiming": "Counts only: a scan runs its checks in parallel and only the whole scan is timed, so scan time is per scan, not per module.",
+      "activeCheck": "Active test",
+      "topHeading": "Longest scans",
+      "topIntro": "The ten scans with the longest scan time in this period.",
+      "topEmpty": "No finished scans in this period.",
+      "kind": {
+        "customer": "Customer",
+        "admin": "Admin account",
+        "anonymous": "Without an account"
+      },
+      "outcome": {
+        "completed": "Completed",
+        "failed": "Failed",
+        "timed_out": "Timed out",
+        "cancelled": "Cancelled",
+        "unfinished": "Not finished"
+      },
+      "col": {
+        "account": "Account",
+        "scans": "Scans",
+        "failures": "Failed / timed out",
+        "scanTime": "Scan time",
+        "p50": "p50",
+        "p95": "p95",
+        "requests": "Requests sent",
+        "findings": "Findings",
+        "estimate": "Estimate",
+        "check": "Check",
+        "runs": "Runs",
+        "couldNotRun": "Could not run",
+        "scan": "Scan",
+        "target": "Site",
+        "outcome": "Outcome",
+        "duration": "Scan time",
+        "checks": "Checks"
+      },
+      "prices": {
+        "heading": "Unit prices",
+        "intro": "Optional. With unit prices set, the page shows an internal estimate: scan minutes times the price per scan minute, plus recorded requests times the price per 1,000 requests. Every change is recorded in the audit log.",
+        "currency": "Currency",
+        "perScanMinute": "Price per scan minute",
+        "per1kRequests": "Price per 1,000 requests",
+        "reason": "Reason (optional)",
+        "notSet": "Not set",
+        "format": "A decimal number such as 0.05 (up to 6 decimal places), or empty for not set. Currency: a three-letter code such as EUR.",
+        "save": "Save unit prices",
+        "clear": "Remove unit prices",
+        "saved": "Unit prices saved.",
+        "readOnly": "Changing unit prices needs the configuration permission.",
+        "lastChanged": "Last changed {when} (UTC) by {who}"
       }
     }
   },

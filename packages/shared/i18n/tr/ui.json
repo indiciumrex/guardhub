@@ -821,7 +821,8 @@
       "observe": "Yalnızca gözlem taraması",
       "customers": "Müşteriler",
       "risk": "Risk, politika ve SLA",
-      "support": "Destek erişimi"
+      "support": "Destek erişimi",
+      "cost": "Maliyet ve kaynaklar"
     },
     "common": {
       "lifecycle": {
@@ -2193,6 +2194,94 @@
         "noProjectsBody": "Bu müşterinin projesi yok.",
         "closedTitle": "Müşteri görünümü kapalı",
         "closedBody": "Bu destek erişimi sizin için etkin değil: süresi dolmuş, iptal edilmiş ya da başka bir yönetici tarafından istenmiş."
+      }
+    },
+    "cost": {
+      "title": "Maliyet ve kaynaklar",
+      "intro": "GuardHub'ın zaten kaydettiği verilerden müşteri, modül ve toplam bazında taramalar, tarama süresi, istekler, bulgular ve başarısızlıklar. Kaydedilmeyen bir değer kaydedilmediği belirtilerek gösterilir; asla tahmin edilmez.",
+      "notBillingLabel": "Dahili tahmin",
+      "notBilling": "Bu sayfa, GuardHub'ı çalıştırmanın dahili bir kaynak tahminidir. Müşteri faturalandırması değildir: buradaki hiçbir şey ücret almaz, fatura kesmez ve bir müşterinin ödediği tutarı değiştirmez.",
+      "daysLabel": "Dönem",
+      "days": "{days} gün",
+      "totalsHeading": "Toplamlar",
+      "totalsIntro": "Son {days} günde başlatılan taramalar.",
+      "tile": {
+        "scans": "Taramalar",
+        "scanTime": "Toplam tarama süresi",
+        "scanTimeHint": "Başlangıç ve bitiş zamanı olan {timed} taramanın gerçek süresi",
+        "p50p95": "Tarama süresi p50 / p95",
+        "queueWait": "Kuyrukta bekleme p50 {p50} / p95 {p95}",
+        "failures": "Başarısızlıklar ve zaman aşımları",
+        "failuresHint": "{failed} başarısız, {timedOut} zaman aşımı, {cancelled} iptal",
+        "requests": "Gönderilen istekler",
+        "requestsHint": "{active} aktif test taramasının {logged} tanesi için kaydedildi",
+        "findings": "Bulgular",
+        "estimate": "Tahmini maliyet"
+      },
+      "notRecorded": "kaydedilmedi",
+      "noPrices": "Birim fiyat ayarlanmadı",
+      "noPricesHint": "Tahmin görmek için aşağıda birim fiyatları ayarlayın",
+      "estimateTitle": "Dahili kaynak tahmini, müşteriden alınan bir ücret değil",
+      "noteRequests": "İstekler yalnızca aktif testlerde, {days} gün saklanan aktif istek kaydına yazılır. Pasif taramalar istek sayısı kaydetmez; bu yüzden istekleri sıfır değil, kaydedilmedi olarak görünür.",
+      "noteDuration": "Tarama süresi, bir taramanın tamamının başlangıcından bitişine kadar geçen gerçek süredir. Kontrol başına süre kaydedilmez.",
+      "truncated": "Bu dönemin yalnızca en yeni 50.000 taraması dahil edildi.",
+      "emptyTitle": "Bu dönemde tarama yok",
+      "emptyBody": "Taramalar çalıştığında süreleri, istekleri ve bulguları burada görünür.",
+      "tenantsHeading": "Müşteri bazında",
+      "tenantsIntro": "Tarama başlatan her hesap için bir satır, en uzun tarama süresi önce. E-posta adresleri raporlardaki gibi maskelidir; ayrıntılar için müşteriyi açın.",
+      "tenantsTruncated": "Yalnızca ilk 500 hesap gösteriliyor.",
+      "modulesHeading": "Modül bazında",
+      "modulesIntro": "Bu dönemde bir taramada yer alan her kontrol için bir satır.",
+      "modulesTiming": "Yalnızca sayılar: bir tarama kontrollerini paralel çalıştırır ve yalnızca taramanın tamamının süresi ölçülür; bu yüzden tarama süresi modül başına değil, tarama başınadır.",
+      "activeCheck": "Aktif test",
+      "topHeading": "En uzun taramalar",
+      "topIntro": "Bu dönemde tarama süresi en uzun olan on tarama.",
+      "topEmpty": "Bu dönemde biten tarama yok.",
+      "kind": {
+        "customer": "Müşteri",
+        "admin": "Yönetici hesabı",
+        "anonymous": "Hesapsız"
+      },
+      "outcome": {
+        "completed": "Tamamlandı",
+        "failed": "Başarısız",
+        "timed_out": "Zaman aşımı",
+        "cancelled": "İptal edildi",
+        "unfinished": "Bitmedi"
+      },
+      "col": {
+        "account": "Hesap",
+        "scans": "Taramalar",
+        "failures": "Başarısız / zaman aşımı",
+        "scanTime": "Tarama süresi",
+        "p50": "p50",
+        "p95": "p95",
+        "requests": "Gönderilen istekler",
+        "findings": "Bulgular",
+        "estimate": "Tahmin",
+        "check": "Kontrol",
+        "runs": "Çalışma",
+        "couldNotRun": "Çalışamadı",
+        "scan": "Tarama",
+        "target": "Site",
+        "outcome": "Sonuç",
+        "duration": "Tarama süresi",
+        "checks": "Kontroller"
+      },
+      "prices": {
+        "heading": "Birim fiyatlar",
+        "intro": "İsteğe bağlı. Birim fiyatlar ayarlandığında sayfa dahili bir tahmin gösterir: tarama dakikası çarpı tarama dakikası başına fiyat, artı kaydedilen istekler çarpı 1.000 istek başına fiyat. Her değişiklik denetim kaydına yazılır.",
+        "currency": "Para birimi",
+        "perScanMinute": "Tarama dakikası başına fiyat",
+        "per1kRequests": "1.000 istek başına fiyat",
+        "reason": "Gerekçe (isteğe bağlı)",
+        "notSet": "Ayarlanmadı",
+        "format": "0.05 gibi ondalık bir sayı (en fazla 6 ondalık basamak) ya da ayarlanmamış için boş. Para birimi: EUR gibi üç harfli bir kod.",
+        "save": "Birim fiyatları kaydet",
+        "clear": "Birim fiyatları kaldır",
+        "saved": "Birim fiyatlar kaydedildi.",
+        "readOnly": "Birim fiyatları değiştirmek için yapılandırma yetkisi gerekir.",
+        "lastChanged": "Son değişiklik {when} (UTC), {who}"
       }
     }
   },

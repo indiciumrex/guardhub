@@ -134,6 +134,7 @@ export function AppNav({
   const monitoring: Item[] = [
     { href: "/admin/alerts", label: tn("alerts") },
     { href: "/admin/reports", label: tn("reports") },
+    { href: "/admin/cost", label: tn("cost") },
     { href: "/admin/audit", label: tn("audit") },
   ];
   const platform: Item[] = [
