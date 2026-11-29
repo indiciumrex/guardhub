@@ -18,6 +18,7 @@ import (
 	"net/netip"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"strings"
 	"syscall"
 	"time"
@@ -25,7 +26,9 @@ import (
 	"github.com/hksolutions/guardhub/apps/scanner/internal/active/oobserver"
 )
 
-func main() {
+func main() { os.Exit(run()) }
+
+func run() int {
 	domain := flag.String("domain", "", "interaction domain: probes are <id>.<domain>")
 	secretFile := flag.String("secret-file", "", "file holding the query bearer secret (>= 32 chars)")
 	probeListen := flag.String("probe-listen", ":8080", "probe listener (inert 204)")
@@ -37,7 +40,7 @@ func main() {
 	if d == "" || strings.ContainsAny(d, "/: ") {
 		log.Fatal("oobd: --domain is required (e.g. oob.example.net)")
 	}
-	raw, err := os.ReadFile(*secretFile)
+	raw, err := os.ReadFile(filepath.Clean(*secretFile))
 	if err != nil {
 		log.Fatal("oobd: cannot read --secret-file")
 	}
@@ -67,10 +70,12 @@ func main() {
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, os.Interrupt)
 	defer stop()
+	code := 0
 	select {
 	case err := <-errc:
 		if !errors.Is(err, http.ErrServerClosed) {
-			log.Fatalf("oobd: %v", err)
+			log.Printf("oobd: %v", err)
+			code = 1
 		}
 	case <-ctx.Done():
 	}
@@ -79,6 +84,7 @@ func main() {
 	for _, s := range servers {
 		_ = s.Shutdown(shut)
 	}
+	return code
 }
 
 func server(addr string, h http.Handler) *http.Server {

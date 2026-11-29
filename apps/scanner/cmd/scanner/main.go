@@ -15,6 +15,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"strings"
 	"syscall"
 	"time"
@@ -182,7 +183,7 @@ func activeConfig(cfg config.Config, secret string) queue.ActiveConfig {
 
 // readOOBSecret reads the production collaborator's query secret (never logged).
 func readOOBSecret(path string) (string, error) {
-	raw, err := os.ReadFile(path)
+	raw, err := os.ReadFile(filepath.Clean(path))
 	if err != nil {
 		return "", errors.New("cannot read SCANNER_ACTIVE_OOB_SECRET_FILE")
 	}
