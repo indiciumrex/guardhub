@@ -28,6 +28,8 @@ const (
 	MaxScanDeadline           = 300 * time.Second
 	DefaultVerifyDeadline     = 20 * time.Second // below the API's 25 s wait, so the scanner always answers first
 	DefaultShutdownTimeout    = 25 * time.Second
+	DefaultIntelInterval      = 12 * time.Hour
+	MinIntelInterval          = time.Hour // the feeds change daily at most; do not hammer them
 )
 
 // Config is the complete scanner configuration.
@@ -72,6 +74,11 @@ type Config struct {
 	// ActiveOOBSecretFile (SCANNER_ACTIVE_OOB_SECRET_FILE): the file holding the
 	// query secret; required with ActiveOOBDomain (read at start, never logged).
 	ActiveOOBSecretFile string
+	// IntelEnabled (SCANNER_INTEL_ENABLED, default true) runs the threat-intel
+	// refresher (CISA KEV + FIRST EPSS into Redis for the API; §18).
+	IntelEnabled bool
+	// IntelInterval (SCANNER_INTEL_INTERVAL, default 12h, at least 1h).
+	IntelInterval time.Duration
 }
 
 var oobDomainRe = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$`)
@@ -103,6 +110,8 @@ func FromLookup(lookup func(string) (string, bool)) (Config, error) {
 		CheckConcurrency:   DefaultCheckConcurrency,
 		VerifyDeadline:     DefaultVerifyDeadline,
 		ShutdownTimeout:    DefaultShutdownTimeout,
+		IntelEnabled:       true,
+		IntelInterval:      DefaultIntelInterval,
 	}
 
 	if v := get("REDIS_URL"); v != "" {
@@ -190,6 +199,20 @@ func FromLookup(lookup func(string) (string, bool)) (Config, error) {
 		if cfg.ActiveOOBSecretFile == "" {
 			return Config{}, errors.New("SCANNER_ACTIVE_OOB_DOMAIN needs SCANNER_ACTIVE_OOB_SECRET_FILE")
 		}
+	}
+
+	switch v := get("SCANNER_INTEL_ENABLED"); v {
+	case "", "true":
+	case "false":
+		cfg.IntelEnabled = false
+	default:
+		return Config{}, fmt.Errorf("SCANNER_INTEL_ENABLED: must be \"true\" or \"false\", got %q", v)
+	}
+	if cfg.IntelInterval, err = durationVar(get("SCANNER_INTEL_INTERVAL"), cfg.IntelInterval); err != nil {
+		return Config{}, fmt.Errorf("SCANNER_INTEL_INTERVAL: %w", err)
+	}
+	if cfg.IntelInterval < MinIntelInterval {
+		return Config{}, fmt.Errorf("SCANNER_INTEL_INTERVAL: must be at least %s, got %s", MinIntelInterval, cfg.IntelInterval)
 	}
 
 	cfg.ConsumerName = get("SCANNER_CONSUMER_NAME")

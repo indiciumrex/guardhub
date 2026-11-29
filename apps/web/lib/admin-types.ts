@@ -229,6 +229,35 @@ export interface FindingGroup {
   triage_updated_at: string | null;
   classification: Classification;
   score_points: number;
+  /** CISA KEV / FIRST EPSS over classification.cves (§18); null when there are no CVE ids. */
+  threat?: ThreatView | null;
+}
+
+/** Threat context of one finding: the worst over its CVEs (apps/api/guardhub_api/intel). */
+export interface ThreatView {
+  kev: boolean;
+  kev_cves: string[];
+  kev_date_added: string | null;
+  ransomware: boolean;
+  epss: number | null;
+  epss_percentile: number | null;
+  epss_cve: string | null;
+  intel_fetched_at: string | null;
+}
+
+export interface IntelFeedStatus {
+  state: "fresh" | "stale" | "never";
+  fetched_at: string | null;
+  count: number | null;
+  catalog_version?: string | null;
+  date_released?: string | null;
+}
+
+export interface IntelStatus {
+  kev: IntelFeedStatus;
+  epss: IntelFeedStatus;
+  tracked_cves: number | null;
+  stale_after_hours: number;
 }
 
 export interface RiskContribution {

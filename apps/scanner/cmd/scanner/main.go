@@ -28,6 +28,7 @@ import (
 	"github.com/hksolutions/guardhub/apps/scanner/internal/config"
 	"github.com/hksolutions/guardhub/apps/scanner/internal/egressproxy"
 	"github.com/hksolutions/guardhub/apps/scanner/internal/evidence"
+	"github.com/hksolutions/guardhub/apps/scanner/internal/intel"
 	"github.com/hksolutions/guardhub/apps/scanner/internal/observability"
 	"github.com/hksolutions/guardhub/apps/scanner/internal/probe"
 	"github.com/hksolutions/guardhub/apps/scanner/internal/queue"
@@ -147,13 +148,21 @@ func run() int {
 		"workers", cfg.Workers, "check_concurrency", cfg.CheckConcurrency,
 		"host_rps", cfg.HostRPS, "max_requests_per_scan", cfg.MaxRequestsPerScan,
 		"request_timeout", cfg.RequestTimeout.String(), "checks", svc.Registry.IDs(),
-		"active_enabled", cfg.ActiveEnabled)
+		"active_enabled", cfg.ActiveEnabled, "intel_enabled", cfg.IntelEnabled)
 	go svc.PublishInfo(ctx, queue.Info{
 		Version: os.Getenv("GUARDHUB_VERSION"), StartedAt: time.Now().UTC().Format(time.RFC3339),
 		Workers: cfg.Workers, CheckConcurrency: cfg.CheckConcurrency, HostRPS: cfg.HostRPS, HostBurst: cfg.HostBurst,
 		MaxRequestsPerScan: cfg.MaxRequestsPerScan, RequestTimeoutMS: cfg.RequestTimeout.Milliseconds(),
 		ActiveEnabled: cfg.ActiveEnabled, ActiveOOB: cfg.ActiveOOBURL != "", RepoScans: svc.RepoRegistry != nil,
 	})
+	if cfg.IntelEnabled {
+		// Threat intel (§18): public feeds into Redis for the air-gapped API. Only
+		// public CVE ids leave GuardHub (internal/intel). Same dial guard as OSV.
+		go (&intel.Refresher{
+			RDB: rdb, HTTP: &http.Client{Transport: egress}, Interval: cfg.IntelInterval,
+			StartDelay: intel.DefaultStartDelay, Logger: logger.With("component", "intel"),
+		}).Run(ctx)
+	}
 	if err := svc.Run(ctx); err != nil {
 		logger.Error("scanner stopped with error", "err", err)
 		return 1

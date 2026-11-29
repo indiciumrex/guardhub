@@ -30,7 +30,9 @@ from guardhub_api.db.session import DbContext, db_session
 from guardhub_api.findings.catalog import text_key
 from guardhub_api.findings.contract_gen import ACTIVE_CHECK_IDS, CHECK_FINDING_KEYS, RawFinding
 from guardhub_api.findings.scoring import compute_score
+from guardhub_api.findings.taxonomy import classify
 from guardhub_api.health import counters
+from guardhub_api.intel import service as intel
 from guardhub_api.jobs import client as jobs
 from guardhub_api.scans import repository
 
@@ -153,6 +155,7 @@ async def handle_event(redis: Redis, event: dict[str, Any]) -> None:
         return
     notify = False
     active_origin: str | None = None
+    cves: list[str] = []
     async with db_session(DbContext.system()) as session:
         scan = await repository.get(session, scan_id, for_update=True)
         if scan is None:
@@ -175,7 +178,7 @@ async def handle_event(redis: Redis, event: dict[str, Any]) -> None:
             scan.error = error if error in SCAN_FAILURE_CODES else "internal"
             scan.finished_at = at
         elif kind == "scan.completed":
-            await _apply_completed(session, scan, event, at)
+            cves = await _apply_completed(session, scan, event, at)
             await _record_check_health(redis, event.get("check_results"))
             notify = scan.project_id is not None
         else:
@@ -183,6 +186,8 @@ async def handle_event(redis: Redis, event: dict[str, Any]) -> None:
     if active_origin is not None:
         # an owner-target active scan ended: its origin may be tested again (owner_scan.py)
         await owner_scan.release_origin_lock(redis, active_origin, scan_id)
+    # threat intel (§18): the scanner scores these public ids (EPSS). Best effort, never raises.
+    await intel.register_cves(redis, cves)
     if notify:
         # After the commit, so the job always sees the finished scan. If this raises, the event
         # stays pending and is retried (see above).
@@ -197,10 +202,15 @@ def _ended_active_origin(scan: Scan, kind: object) -> str | None:
     return None
 
 
-async def _apply_completed(session: AsyncSession, scan: Scan, event: dict[str, Any], at: datetime) -> None:
+async def _apply_completed(
+    session: AsyncSession, scan: Scan, event: dict[str, Any], at: datetime
+) -> list[str]:
+    """Store the findings and finish the scan; returns the CVE ids they reference (threat intel)."""
     cipher = get_settings().keyring
     findings = validate_findings(event.get("findings"), set(scan.checks))
+    cves: set[str] = set()
     for raw in findings:
+        cves.update(classify(raw.check_id, raw.finding_key, dict(raw.params)).cves)
         evidence_id = uuid.uuid4()
         finding = Finding(
             scan_id=scan.id,
@@ -229,6 +239,7 @@ async def _apply_completed(session: AsyncSession, scan: Scan, event: dict[str, A
     scan.status = "done"
     scan.started_at = scan.started_at or at
     scan.finished_at = at
+    return sorted(cves)
 
 
 def failed_check_ids(check_results: object, requested: list[str]) -> list[str]:
