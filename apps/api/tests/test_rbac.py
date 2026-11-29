@@ -76,6 +76,8 @@ ROUTES: dict[tuple[str, str], str] = {
     # cost & resource visibility, docs/admin/cost.md
     ("GET", "/api/v1/admin/cost"): "cost.view",
     ("PUT", "/api/v1/admin/cost/prices"): "config.manage",
+    # anomaly detection skeleton (off until real traffic), docs/admin/anomaly.md
+    ("GET", "/api/v1/admin/anomaly/status"): "audit.read",
     # risk, policy and SLA, docs/admin/risk-policy-sla.md
     ("GET", "/api/v1/admin/risk/findings"): "findings.view",
     ("GET", "/api/v1/admin/risk/summary"): "findings.view",

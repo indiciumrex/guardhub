@@ -49,6 +49,9 @@ TUNABLES: tuple[Tunable, ...] = (
     Tunable("flags.public_scan", "flags", "bool", _const(True)),
     Tunable("flags.registration", "flags", "bool", _const(True)),
     Tunable("flags.scheduled_scans", "flags", "bool", _const(True)),
+    # Anomaly detection (docs/admin/anomaly.md): off; even when on, nothing runs until real
+    # traffic meets the data-sufficiency threshold in guardhub_api/anomaly/service.py.
+    Tunable("flags.anomaly_detection", "flags", "bool", _const(False)),
     Tunable(
         "scan.deadline_seconds",
         "scans",

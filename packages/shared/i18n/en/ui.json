@@ -1235,7 +1235,8 @@
         "rate_anon_scan_per_ip_hour": "Scans without an account per address",
         "rate_anon_scan_per_target_hour": "Scans without an account per site",
         "rate_rescan_per_project_hour": "Manual re-scans per project",
-        "rate_register_per_ip_hour": "Sign-ups per address"
+        "rate_register_per_ip_hour": "Sign-ups per address",
+        "flags_anomaly_detection": "Anomaly detection (off until real traffic)"
       }
     },
     "alerts": {
@@ -2283,6 +2284,30 @@
         "readOnly": "Changing unit prices needs the configuration permission.",
         "lastChanged": "Last changed {when} (UTC) by {who}"
       }
+    },
+    "anomaly": {
+      "title": "Anomaly detection",
+      "intro": "A skeleton that stays off until GuardHub has real traffic: it needs enough customer scans to learn what normal looks like. No machine learning, no test data.",
+      "state": {
+        "off": "Off — needs real traffic",
+        "insufficient_data": "Switched on — not enough real traffic yet",
+        "on": "On"
+      },
+      "history": "Days of real traffic",
+      "scans30d": "Real scans in the last 30 days",
+      "ofRequired": "{have} of {need} needed",
+      "setting": "Setting (configuration screen)",
+      "on": "on",
+      "off": "off",
+      "detectors": "Registered detectors",
+      "detector": {
+        "scan_failure_spike": "Scan failure-rate spike"
+      },
+      "running": "running",
+      "notRunning": "not running",
+      "signal": "Signal",
+      "spike": "{day}: {rate} of scans failed, against a baseline of {baseline}.",
+      "realTrafficNote": "Real traffic means scans by customers and public scans; scans started by admin accounts never count. Detectors run only when the setting is on and both numbers are met."
     }
   },
   "platformBanner": {

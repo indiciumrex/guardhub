@@ -7,6 +7,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { AnomalyStatusCard } from "@/components/admin/AnomalyStatusCard";
 import { ErrorList } from "@/components/admin/ErrorList";
 import { Card, HashId, KV, PageHeader, Section, StatusBadge, pct } from "@/components/admin/Stat";
 import { ButtonLink } from "@/components/ui/Button";
@@ -14,6 +15,7 @@ import { DataTable } from "@/components/ui/DataTable";
 import { serverApiFetch } from "@/lib/api-server";
 import { loadProtected } from "@/lib/auth-server";
 import type { AuditDetail, Monitoring } from "@/lib/admin-types";
+import type { AnomalyStatus } from "@/lib/anomaly-types";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("adminCenter.nav");
@@ -33,12 +35,13 @@ export default async function AdminAuditPage({
   const actor = pick(sp.actor);
   const target = pick(sp.target);
   const page = Math.max(0, Number.parseInt(sp.page ?? "0", 10) || 0);
-  const [rows, mon] = await loadProtected(() =>
+  const [rows, mon, anomaly] = await loadProtected(() =>
     Promise.all([
       serverApiFetch<AuditDetail[]>("/admin/audit", {
         query: { action, actor, target, limit: 100, offset: page * 100 },
       }),
       serverApiFetch<Monitoring>("/admin/monitoring").catch(() => null),
+      serverApiFetch<AnomalyStatus>("/admin/anomaly/status").catch(() => null),
     ]),
   );
   const t = await getTranslations("adminCenter.audit");
@@ -146,6 +149,8 @@ export default async function AdminAuditPage({
           </div>
         </Section>
       ) : null}
+
+      {anomaly ? <AnomalyStatusCard status={anomaly} /> : null}
 
       <Section id="audit-h" title={t("logHeading")} intro={t("logIntro")}>
         <form method="get" className="gh-panel flex flex-wrap items-end gap-3 px-4 py-3 text-sm">

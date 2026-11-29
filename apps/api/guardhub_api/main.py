@@ -28,6 +28,7 @@ from guardhub_api.admin.tenants import invite_router as customer_invite_router
 from guardhub_api.admin.tenants import router as tenants_router
 from guardhub_api.admin.trusted_domains.router import router as trusted_domains_router
 from guardhub_api.alerts.router import router as alerts_router
+from guardhub_api.anomaly.router import router as anomaly_router
 from guardhub_api.auth.router import router as auth_router
 from guardhub_api.billing.router import admin_router as billing_admin_router
 from guardhub_api.billing.router import router as billing_router
@@ -159,6 +160,7 @@ def create_app() -> FastAPI:
         reports_router,
         report_schedules_router,
         cost_router,
+        anomaly_router,
         integrations_admin_router,
         integrations_router,
         webhooks_router,
