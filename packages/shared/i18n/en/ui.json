@@ -1525,6 +1525,19 @@
       "resetYourCode": "Your authenticator code",
       "resetConfirm": "Reset",
       "resetHelp": "Ends every session of this account and deletes its recovery codes. It must sign in with its password and set up two-factor again."
+    },
+    "intel": {
+      "kev": "Known exploited (KEV)",
+      "kevTitle": "Listed in CISA's Known Exploited Vulnerabilities catalogue: attackers are using this vulnerability.",
+      "kevAdded": "In CISA KEV since {date}",
+      "ransomware": "Used in ransomware campaigns",
+      "epss": "EPSS {score} ({percentile, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} pct)",
+      "epssTitle": "FIRST EPSS: the estimated probability that this CVE is exploited in the next 30 days, and its rank among all scored CVEs.",
+      "statusLine": "Threat intel: KEV {kev}; EPSS {epss}; {tracked, plural, one {# CVE tracked} other {# CVEs tracked}}.",
+      "updated": "updated {when}",
+      "stale": "stale, last updated {when}",
+      "never": "not fetched yet",
+      "unavailable": "Threat intel status is unavailable."
     }
   },
   "platformBanner": {
