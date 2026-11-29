@@ -47,12 +47,13 @@ func newTestRefresher(t *testing.T, h http.Handler) (*Refresher, *miniredis.Mini
 	srv := httptest.NewServer(h)
 	t.Cleanup(srv.Close)
 	r := &Refresher{
-		RDB:       redis.NewClient(&redis.Options{Addr: mr.Addr()}),
-		HTTP:      srv.Client(),
-		KEVURL:    srv.URL + "/kev.json",
-		EPSSURL:   srv.URL + "/epss",
-		EPSSPause: time.Millisecond,
-		Now:       func() time.Time { return fixedNow },
+		RDB:          redis.NewClient(&redis.Options{Addr: mr.Addr()}),
+		HTTP:         srv.Client(),
+		KEVURL:       srv.URL + "/kev.json",
+		KEVMirrorURL: srv.URL + "/mirror/kev.json",
+		EPSSURL:      srv.URL + "/epss",
+		EPSSPause:    time.Millisecond,
+		Now:          func() time.Time { return fixedNow },
 	}
 	return r, mr
 }
@@ -90,6 +91,30 @@ func TestRefreshKEVStoresCompactMap(t *testing.T) {
 	}
 	if ttl := mr.TTL(KeyKEV); ttl != KeyTTL {
 		t.Fatalf("ttl %v", ttl)
+	}
+}
+
+func TestRefreshKEVFallsBackToCISAMirror(t *testing.T) {
+	var paths []string
+	r, mr := newTestRefresher(t, http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		paths = append(paths, req.URL.Path)
+		if req.URL.Path == "/kev.json" {
+			w.WriteHeader(http.StatusForbidden) // www.cisa.gov's CDN refusing a hosting range
+			return
+		}
+		_, _ = w.Write([]byte(kevFixture(150)))
+	}))
+	n, err := r.RefreshKEV(context.Background())
+	if err != nil || n != 150 {
+		t.Fatalf("n=%d err=%v", n, err)
+	}
+	if strings.Join(paths, " ") != "/kev.json /mirror/kev.json" {
+		t.Fatalf("paths %v", paths)
+	}
+	raw, _ := mr.Get(KeyKEV)
+	var got KEVData
+	if err := json.Unmarshal([]byte(raw), &got); err != nil || got.Source != "cisa-github-mirror" {
+		t.Fatalf("source %q err %v", got.Source, err)
 	}
 }
 
