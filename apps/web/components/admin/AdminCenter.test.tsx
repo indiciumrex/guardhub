@@ -59,18 +59,53 @@ const scan: AdminScan = {
 };
 
 describe("KillSwitch", () => {
-  it("stops everything in one click but needs a second click to release", async () => {
+  it("stops everything in one click, with nothing else asked", async () => {
+    fetchMock.mockResolvedValue(jsonResponse(200, { scope: "global", engaged: true }));
+    renderWithIntl(<KillSwitch engaged={false} />);
+    fireEvent.click(screen.getByRole("button", { name: "Stop all active tests now" }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    expect(sent(0)).toEqual({
+      url: "/api/v1/admin/active/kill",
+      method: "POST",
+      body: { engaged: true, scan_id: null },
+    });
+  });
+
+  it("releases only after a second click with a reason and your code", async () => {
     fetchMock.mockResolvedValue(jsonResponse(200, { scope: "global", engaged: false }));
     renderWithIntl(<KillSwitch engaged />);
     fireEvent.click(screen.getByRole("button", { name: /Release the kill switch/ }));
     expect(fetchMock).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "Yes, release the kill switch" }));
+    const confirm = screen.getByRole("button", { name: "Yes, release the kill switch" });
+    expect(confirm).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("Reason (audit log)"), {
+      target: { value: "drill over" },
+    });
+    fireEvent.change(screen.getByLabelText("Your authenticator code"), {
+      target: { value: "123456" },
+    });
+    fireEvent.click(confirm);
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
     expect(sent(0)).toMatchObject({
       method: "POST",
-      body: { engaged: false, scan_id: null },
+      body: { engaged: false, scan_id: null, reason: "drill over", code: "123456" },
     });
     expect(sent(0).url).toContain("/admin/active/kill");
+  });
+
+  it("says when a release waits for a second admin", async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse(202, { pending: true, approval: { id: "a1", status: "pending" } }),
+    );
+    renderWithIntl(<KillSwitch engaged />);
+    fireEvent.click(screen.getByRole("button", { name: /Release the kill switch/ }));
+    fireEvent.change(screen.getByLabelText("Reason (audit log)"), { target: { value: "done" } });
+    fireEvent.change(screen.getByLabelText("Your authenticator code"), {
+      target: { value: "654321" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Yes, release the kill switch" }));
+    expect(await screen.findByRole("status")).toHaveTextContent("Sent for approval");
+    expect(screen.getByText("Stopped (kill switch engaged)")).toBeInTheDocument();
   });
 
   it("refuses a malformed scan id without calling the API", () => {

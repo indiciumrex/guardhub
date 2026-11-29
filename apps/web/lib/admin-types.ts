@@ -479,12 +479,68 @@ export interface AdminAccount {
   id: string;
   email: string;
   role: "user" | "admin";
+  /** The console role (RBAC, docs/admin/rbac.md); admins only. */
+  admin_role?: AdminRole | null;
   locale: string;
   totp_enabled: boolean;
   created_at: string;
   disabled_at: string | null;
   last_login_at: string | null;
   sessions: number;
+}
+
+// ---- console roles and approvals (RBAC, docs/admin/rbac.md) ----
+
+export const ADMIN_ROLES = [
+  "super_admin",
+  "system_admin",
+  "security_admin",
+  "module_manager",
+  "scan_operator",
+  "support",
+  "finance",
+  "analyst",
+] as const;
+export type AdminRole = (typeof ADMIN_ROLES)[number];
+
+/** GET /admin/me: the signed-in admin's console role and permissions. */
+export interface ConsoleMe {
+  id: string;
+  email: string;
+  admin_role: AdminRole | null;
+  permissions: string[];
+  /** Wired critical action -> the permission it needs. */
+  critical: Record<string, string>;
+}
+
+export interface ApprovalView {
+  id: string;
+  action: string;
+  target: string;
+  payload: Record<string, string>;
+  reason: string;
+  requested_by: string | null;
+  requested_by_email: string | null;
+  requested_at: string;
+  status: "pending" | "approved" | "rejected" | "expired" | "executed";
+  decided_by: string | null;
+  decided_at: string | null;
+  expires_at: string;
+}
+
+/** The 202 answer of a critical action that waits for a second admin. */
+export interface PendingApproval {
+  pending: true;
+  approval: ApprovalView;
+}
+
+export function isPendingApproval(value: unknown): value is PendingApproval {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    (value as { pending?: unknown }).pending === true &&
+    typeof (value as { approval?: unknown }).approval === "object"
+  );
 }
 
 export interface AccountSession {
