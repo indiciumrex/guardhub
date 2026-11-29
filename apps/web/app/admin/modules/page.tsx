@@ -13,6 +13,7 @@ import { getTranslations } from "next-intl/server";
 import { ModuleConfig } from "@/components/admin/ModuleConfig";
 import { ModuleToggle } from "@/components/admin/ModuleToggle";
 import { HashId, PageHeader, Panel, Section, StatusBadge, pct } from "@/components/admin/Stat";
+import { ThreatIntelStatus } from "@/components/admin/ThreatIntelStatus";
 import { serverApiFetch } from "@/lib/api-server";
 import { loadProtected } from "@/lib/auth-server";
 import type { AdminModule } from "@/lib/types";
@@ -48,6 +49,8 @@ export default async function ModuleCenterPage() {
           <p className="mt-2 max-w-3xl text-sm">{t("ruleBody")}</p>
         </Panel>
       </div>
+
+      <ThreatIntelStatus />
 
       <Section id="modules-h" title={t("tableHeading")}>
         <div className="gh-panel overflow-x-auto">

@@ -17,6 +17,7 @@ from guardhub_api.ai.provider import AIStatus
 from guardhub_api.auth import rbac, stepup
 from guardhub_api.common.redis import get_redis
 from guardhub_api.health.service import HealthRow
+from guardhub_api.intel import service as intel
 from guardhub_api.modules.registry import ModuleView
 from guardhub_api.scans.schemas import ScanSummary
 
@@ -214,7 +215,14 @@ async def findings(
     locale: Locale = "en",
 ) -> list[center.FindingGroupView]:
     return await center.list_findings(
-        claims, severity=severity, check_id=check_id, triage=triage, limit=limit, offset=offset, locale=locale
+        claims,
+        severity=severity,
+        check_id=check_id,
+        triage=triage,
+        limit=limit,
+        offset=offset,
+        locale=locale,
+        redis=get_redis(),
     )
 
 
@@ -223,6 +231,12 @@ async def finding_triage(
     fingerprint: Annotated[str, Field(max_length=128)], body: TriageRequest, claims: rbac.FindingsTriage
 ) -> center.TriageView:
     return await center.set_triage(claims, fingerprint, body.status, body.note)
+
+
+@router.get("/intel/status")
+async def intel_status(claims: rbac.IntelView) -> intel.IntelStatus:
+    """Threat-intel feed freshness (CISA KEV, FIRST EPSS; §18). The scanner fetches, the API reads."""
+    return await intel.status(get_redis())
 
 
 @router.get("/monitoring")

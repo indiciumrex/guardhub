@@ -45,6 +45,7 @@ from guardhub_api.findings.contract_gen import ACTIVE_CHECK_IDS
 from guardhub_api.findings.scoring import SEVERITY_ORDER, SEVERITY_WEIGHTS, compute_score
 from guardhub_api.findings.taxonomy import Classification, classify
 from guardhub_api.health import service as health_svc
+from guardhub_api.intel import service as intel
 from guardhub_api.projects.scanning import start_project_scan
 from guardhub_api.scans import repository as scan_repo
 from guardhub_api.scans.ingest import SAFE_STOP_REASONS
@@ -832,6 +833,8 @@ class FindingGroupView(BaseModel):
     triage_updated_at: datetime | None
     classification: Classification
     score_points: int  # what one occurrence takes off the 0-100 score (its severity weight)
+    # CISA KEV / FIRST EPSS over classification.cves (§18); null when the finding has no CVE ids
+    threat: intel.ThreatView | None = None
 
 
 _SEVERITY_RANK = case(
@@ -850,6 +853,7 @@ async def list_findings(
     limit: int,
     offset: int,
     locale: str,
+    redis: Redis | None = None,
 ) -> list[FindingGroupView]:
     grouped = (
         select(
@@ -924,6 +928,14 @@ async def list_findings(
                 score_points=SEVERITY_WEIGHTS.get(r.severity, 0),
             )
         )
+    if redis is not None:
+        cves = {g.fingerprint: g.classification.cves for g in out if g.classification.cves}
+        if cves:
+            # also tracks CVEs ingested before threat intel existed, so the scanner scores them
+            await intel.register_cves(redis, [c for ids in cves.values() for c in ids])
+            threats = await intel.threats_for(redis, cves)
+            for g in out:
+                g.threat = threats.get(g.fingerprint)
     return out
 
 

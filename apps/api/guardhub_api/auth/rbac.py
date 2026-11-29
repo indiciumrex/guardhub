@@ -247,3 +247,4 @@ IntegrationsManage = Annotated[SessionClaims, Depends(require("integrations.mana
 ReportsView = Annotated[SessionClaims, Depends(require("reports.view"))]
 ReportsManage = Annotated[SessionClaims, Depends(require("reports.manage"))]
 AlertsManage = Annotated[SessionClaims, Depends(require("alerts.manage"))]
+IntelView = Annotated[SessionClaims, Depends(require("intel.view"))]

@@ -109,3 +109,23 @@ func TestOOBCollaborator(t *testing.T) {
 		t.Fatalf("lab collaborator: %+v %v", cfg, err) // the lab protocol is unchanged
 	}
 }
+
+func TestIntelSettings(t *testing.T) {
+	cfg, err := FromLookup(lookupFrom(map[string]string{}))
+	if err != nil || !cfg.IntelEnabled || cfg.IntelInterval != DefaultIntelInterval {
+		t.Fatalf("defaults: %+v %v", cfg, err)
+	}
+	cfg, err = FromLookup(lookupFrom(map[string]string{"SCANNER_INTEL_ENABLED": "false", "SCANNER_INTEL_INTERVAL": "6h"}))
+	if err != nil || cfg.IntelEnabled || cfg.IntelInterval != 6*time.Hour {
+		t.Fatalf("overrides: %+v %v", cfg, err)
+	}
+	for _, bad := range []map[string]string{
+		{"SCANNER_INTEL_ENABLED": "yes"},
+		{"SCANNER_INTEL_INTERVAL": "10m"},
+		{"SCANNER_INTEL_INTERVAL": "soon"},
+	} {
+		if _, err := FromLookup(lookupFrom(bad)); err == nil {
+			t.Fatalf("accepted %v", bad)
+		}
+	}
+}

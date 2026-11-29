@@ -93,8 +93,8 @@ must never wait.
 | `intel.view` | ● | | ● | | | | | ● |
 | `cost.view` | ● | ● | | | | | ● | |
 
-`tenants.*`, `support.*`, `intel.view` and `cost.view` are reserved for features that are not
-built yet. No route uses them today.
+`tenants.*`, `support.*` and `cost.view` are reserved for features that are not built yet. No
+route uses them today.
 
 ## Route → permission
 
@@ -107,6 +107,7 @@ built yet. No route uses them today.
 | `modules.manage` | `PATCH /modules/{key}` (switching an `active_*` module on is critical), `PATCH /modules/{key}/config` |
 | `findings.view` | `GET /findings`, `/scans/{id}/risk` |
 | `findings.triage` | `PUT /findings/{fingerprint}/triage` |
+| `intel.view` | `GET /intel/status` |
 | `audit.read` | `GET /audit`, `/people/security/failed-sign-ins` |
 | `users.view` | `GET /users`, `/people/{id}/sessions`, `/people/invites` |
 | `users.manage` | `POST /people/{id}/disable`, `/enable`, `/reset-two-factor`, `/sessions/end`, `/people/invites/{id}/revoke` |

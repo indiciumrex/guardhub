@@ -1599,6 +1599,19 @@
           "executed": "Tamamlandı"
         }
       }
+    },
+    "intel": {
+      "kev": "Aktif olarak istismar ediliyor (KEV)",
+      "kevTitle": "CISA'nın Bilinen İstismar Edilen Açıklar (KEV) kataloğunda: saldırganlar bu açığı kullanıyor.",
+      "kevAdded": "{date} tarihinden beri CISA KEV'de",
+      "ransomware": "Fidye yazılımı saldırılarında kullanılıyor",
+      "epss": "EPSS {score} ({percentile}. yüzdelik dilim)",
+      "epssTitle": "FIRST EPSS: bu CVE'nin önümüzdeki 30 gün içinde istismar edilme olasılığı tahmini ve puanlanan tüm CVE'ler arasındaki sırası.",
+      "statusLine": "Tehdit istihbaratı: KEV {kev}; EPSS {epss}; izlenen CVE sayısı: {tracked}.",
+      "updated": "{when} tarihinde güncellendi",
+      "stale": "güncel değil, son güncelleme {when}",
+      "never": "henüz alınmadı",
+      "unavailable": "Tehdit istihbaratı durumu alınamadı."
     }
   },
   "platformBanner": {
