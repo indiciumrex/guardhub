@@ -1,13 +1,14 @@
 /**
  * Findings & risk (§8.3): every finding deduplicated by fingerprint (the same finding across
  * scans), with its severity, standard ids (CWE, an indicative CVSS v3.1 vector, CVE/GHSA where the
- * scanner reported them), how often it was seen, what it takes off the score, and the admin's
+ * scanner reported them, with CISA KEV / FIRST EPSS context on CVEs), how often it was seen, what it takes off the score, and the admin's
  * triage (new, verified, accepted risk, false positive, resolved).
  */
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { HashId, PageHeader, Section, StatusBadge } from "@/components/admin/Stat";
+import { ThreatBadges } from "@/components/admin/ThreatIntel";
 import { TriageControl } from "@/components/admin/TriageControl";
 import { SeverityBadge } from "@/components/scan/SeverityBadge";
 import { ButtonLink } from "@/components/ui/Button";
@@ -187,6 +188,7 @@ export default async function AdminFindingsPage({
                       {[...g.classification.cves, ...g.classification.advisories].join(", ")}
                     </span>
                   ) : null}
+                  <ThreatBadges threat={g.threat} />
                 </>
               ),
               seen: (

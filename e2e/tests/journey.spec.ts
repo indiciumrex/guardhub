@@ -331,7 +331,7 @@ test("admin: hidden (404) for a normal user, first admin promoted by the operato
   // reports: customers are masked on screen and in the CSV export
   await nav.getByRole("link", { name: "Reports" }).click();
   await expect(page.getByRole("heading", { name: "Reports", level: 1 })).toBeVisible();
-  await page.getByRole("link", { name: "Customers" }).click();
+  await page.getByRole("link", { name: "Customers", exact: true }).click();
   const report = page.getByRole("region", { name: /Customers · 30 days/ });
   await expect(report.getByText("Masked", { exact: true })).toBeVisible();
   await expect(report.getByRole("cell", { name: /\*\*\*@/ }).first()).toBeVisible();
