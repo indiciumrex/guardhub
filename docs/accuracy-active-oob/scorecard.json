@@ -1,0 +1,583 @@
+{
+  "version": 1,
+  "source": "a7a06a2cfd7c",
+  "gate": {
+    "min_precision": 0.95,
+    "min_recall": 0.8,
+    "min_positives": 3,
+    "min_clean_runs": 1
+  },
+  "targets": [
+    "av-clean",
+    "av-cors",
+    "av-cors-safe",
+    "av-cors-safe2",
+    "av-cors2",
+    "av-cors3",
+    "av-idor",
+    "av-idor2",
+    "av-redirect",
+    "av-redirect-safe2",
+    "av-redirect2",
+    "av-redirect3",
+    "av-sqli",
+    "av-sqli2",
+    "av-ssrf",
+    "av-ssrf2",
+    "av-xss",
+    "av-xss2",
+    "dvwa"
+  ],
+  "checks": [
+    {
+      "check_id": "active_cors",
+      "targets": 19,
+      "clean_runs": 16,
+      "tp": 9,
+      "fp": 0,
+      "fn": 0,
+      "fn_outside": 0,
+      "tolerated": 0,
+      "errors": 0,
+      "max_requests": 46,
+      "precision": 1,
+      "recall": 1,
+      "recall_all": 1,
+      "meets_gate": true,
+      "by_key": {
+        "cors_origin_reflected": {
+          "tp": 9,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "true_positives": [
+        {
+          "target": "av-cors",
+          "key": "cors_origin_reflected",
+          "location": "http://av-cors.lab.test/api/me",
+          "why": "Access-Control-Allow-Origin echoes any Origin, with Access-Control-Allow-Credentials true."
+        },
+        {
+          "target": "av-cors",
+          "key": "cors_origin_reflected",
+          "location": "http://av-cors.lab.test/api/orders",
+          "why": "Origin null is granted with Access-Control-Allow-Credentials true."
+        },
+        {
+          "target": "av-cors",
+          "key": "cors_origin_reflected",
+          "location": "http://av-cors.lab.test/api/settings",
+          "why": "Access-Control-Allow-Origin echoes any Origin, with Access-Control-Allow-Credentials true."
+        },
+        {
+          "target": "av-cors2",
+          "key": "cors_origin_reflected",
+          "location": "http://av-cors2.lab.test/v1/notifications",
+          "why": "Any Origin is echoed with Access-Control-Allow-Credentials true, on a 401 answer."
+        },
+        {
+          "target": "av-cors2",
+          "key": "cors_origin_reflected",
+          "location": "http://av-cors2.lab.test/v1/profile",
+          "why": "Access-Control-Allow-Origin echoes any Origin, with Access-Control-Allow-Credentials true."
+        },
+        {
+          "target": "av-cors2",
+          "key": "cors_origin_reflected",
+          "location": "http://av-cors2.lab.test/v1/tokens",
+          "why": "Origin null is granted with Access-Control-Allow-Credentials true."
+        },
+        {
+          "target": "av-cors3",
+          "key": "cors_origin_reflected",
+          "location": "http://av-cors3.lab.test/data/export",
+          "why": "Access-Control-Allow-Origin echoes any Origin, with Access-Control-Allow-Credentials true (HTML)."
+        },
+        {
+          "target": "av-cors3",
+          "key": "cors_origin_reflected",
+          "location": "http://av-cors3.lab.test/data/feed",
+          "why": "Access-Control-Allow-Origin echoes any Origin, with Access-Control-Allow-Credentials true."
+        },
+        {
+          "target": "av-cors3",
+          "key": "cors_origin_reflected",
+          "location": "http://av-cors3.lab.test/data/stats",
+          "why": "The allow-list admits Origin null, granted with Access-Control-Allow-Credentials true."
+        }
+      ],
+      "false_positives": null,
+      "false_negatives": null
+    },
+    {
+      "check_id": "active_idor",
+      "targets": 19,
+      "clean_runs": 17,
+      "tp": 8,
+      "fp": 0,
+      "fn": 0,
+      "fn_outside": 0,
+      "tolerated": 0,
+      "errors": 0,
+      "max_requests": 25,
+      "precision": 1,
+      "recall": 1,
+      "recall_all": 1,
+      "meets_gate": true,
+      "by_key": {
+        "idor_cross_account_read": {
+          "tp": 8,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "true_positives": [
+        {
+          "target": "av-idor",
+          "key": "idor_cross_account_read",
+          "location": "http://av-idor.lab.test/invoice",
+          "why": "/invoice?id= returns any invoice to any signed-in account (no owner check)."
+        },
+        {
+          "target": "av-idor",
+          "key": "idor_cross_account_read",
+          "location": "http://av-idor.lab.test/message",
+          "why": "/message?msg_id= returns any message to any signed-in account (no owner check)."
+        },
+        {
+          "target": "av-idor",
+          "key": "idor_cross_account_read",
+          "location": "http://av-idor.lab.test/profile/1001",
+          "why": "/profile/\u003cid\u003e returns any profile to any signed-in account (no owner check)."
+        },
+        {
+          "target": "av-idor2",
+          "key": "idor_cross_account_read",
+          "location": "http://av-idor2.lab.test/address",
+          "why": "/address?addr_no= returns any address to any signed-in account (no owner check)."
+        },
+        {
+          "target": "av-idor2",
+          "key": "idor_cross_account_read",
+          "location": "http://av-idor2.lab.test/api/orders/5001",
+          "why": "/api/orders/\u003cid\u003e returns any order as JSON to any signed-in account (no owner check)."
+        },
+        {
+          "target": "av-idor2",
+          "key": "idor_cross_account_read",
+          "location": "http://av-idor2.lab.test/download",
+          "why": "/download?doc_id=\u003cuuid\u003e returns any document to any signed-in account (no owner check)."
+        },
+        {
+          "target": "av-idor2",
+          "key": "idor_cross_account_read",
+          "location": "http://av-idor2.lab.test/statement",
+          "why": "/statement?account_key= returns any statement to any signed-in account (no owner check)."
+        },
+        {
+          "target": "av-idor2",
+          "key": "idor_cross_account_read",
+          "location": "http://av-idor2.lab.test/ticket",
+          "why": "/ticket?ref= returns any ticket to any signed-in account (no owner check)."
+        }
+      ],
+      "false_positives": null,
+      "false_negatives": null
+    },
+    {
+      "check_id": "active_redirect",
+      "targets": 19,
+      "clean_runs": 15,
+      "tp": 11,
+      "fp": 0,
+      "fn": 0,
+      "fn_outside": 1,
+      "tolerated": 0,
+      "errors": 0,
+      "max_requests": 24,
+      "precision": 1,
+      "recall": 1,
+      "recall_all": 0.9166666666666666,
+      "meets_gate": true,
+      "by_key": {
+        "open_redirect": {
+          "tp": 11,
+          "fp": 0,
+          "fn": 1
+        }
+      },
+      "true_positives": [
+        {
+          "target": "av-redirect",
+          "key": "open_redirect",
+          "location": "http://av-redirect.lab.test/go?url",
+          "why": "url goes into Location unchecked."
+        },
+        {
+          "target": "av-redirect",
+          "key": "open_redirect",
+          "location": "http://av-redirect.lab.test/login?next",
+          "why": "next only has to start with a slash, so //other-host/ is accepted (protocol-relative)."
+        },
+        {
+          "target": "av-redirect",
+          "key": "open_redirect",
+          "location": "http://av-redirect.lab.test/out?to",
+          "why": "to goes into the Refresh header unchecked."
+        },
+        {
+          "target": "av-redirect2",
+          "key": "open_redirect",
+          "location": "http://av-redirect2.lab.test/auth/callback?redirect_uri",
+          "why": "redirect_uri goes into Location; only javascript: is refused."
+        },
+        {
+          "target": "av-redirect2",
+          "key": "open_redirect",
+          "location": "http://av-redirect2.lab.test/r301?u",
+          "why": "u goes into Location (301) unchecked."
+        },
+        {
+          "target": "av-redirect2",
+          "key": "open_redirect",
+          "location": "http://av-redirect2.lab.test/r303?continue",
+          "why": "continue goes into Location (303) unchecked."
+        },
+        {
+          "target": "av-redirect2",
+          "key": "open_redirect",
+          "location": "http://av-redirect2.lab.test/r307?return",
+          "why": "return goes into Location (307) unchecked."
+        },
+        {
+          "target": "av-redirect3",
+          "key": "open_redirect",
+          "location": "http://av-redirect3.lab.test/bye?returnTo",
+          "why": "returnTo goes into Location unchecked."
+        },
+        {
+          "target": "av-redirect3",
+          "key": "open_redirect",
+          "location": "http://av-redirect3.lab.test/r?next",
+          "why": "next loses a leading http:// or https:// once; //other-host/ is not touched (protocol-relative)."
+        },
+        {
+          "target": "av-redirect3",
+          "key": "open_redirect",
+          "location": "http://av-redirect3.lab.test/to?url",
+          "why": "url goes into the Refresh header (0;URL='...') unchecked."
+        },
+        {
+          "target": "dvwa",
+          "key": "open_redirect",
+          "location": "http://dvwa.lab.test/vulnerabilities/open_redirect/source/low.php?redirect",
+          "why": "open_redirect low.php sends header('location: ' . $_GET['redirect']) for any value."
+        }
+      ],
+      "false_positives": null,
+      "false_negatives": [
+        {
+          "target": "av-redirect",
+          "key": "open_redirect",
+          "location": "http://av-redirect.lab.test/jump?dest",
+          "outside": true,
+          "why": "dest goes into a meta refresh URL (encoded for HTML, never checked)."
+        }
+      ]
+    },
+    {
+      "check_id": "active_sqli",
+      "targets": 19,
+      "clean_runs": 16,
+      "tp": 13,
+      "fp": 0,
+      "fn": 0,
+      "fn_outside": 0,
+      "tolerated": 0,
+      "errors": 0,
+      "max_requests": 78,
+      "precision": 1,
+      "recall": 1,
+      "recall_all": 1,
+      "meets_gate": true,
+      "by_key": {
+        "sql_injection": {
+          "tp": 13,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "true_positives": [
+        {
+          "target": "av-sqli",
+          "key": "sql_injection",
+          "location": "http://av-sqli.lab.test/account?uid",
+          "why": "uid is concatenated into a quoted WHERE string; found answers 200, missing 404 (blind)."
+        },
+        {
+          "target": "av-sqli",
+          "key": "sql_injection",
+          "location": "http://av-sqli.lab.test/item?id",
+          "why": "id is concatenated into WHERE id = ... and the SQLite error is printed."
+        },
+        {
+          "target": "av-sqli",
+          "key": "sql_injection",
+          "location": "http://av-sqli.lab.test/order?id",
+          "why": "id is concatenated into WHERE id = ...; errors are hidden, found and missing differ only in text (blind)."
+        },
+        {
+          "target": "av-sqli2",
+          "key": "sql_injection",
+          "location": "http://av-sqli2.lab.test/item?id",
+          "why": "id is concatenated into WHERE id = (...); errors are hidden, found answers 200, missing 404 (blind)."
+        },
+        {
+          "target": "av-sqli2",
+          "key": "sql_injection",
+          "location": "http://av-sqli2.lab.test/lookup?email",
+          "why": "email is concatenated into a quoted WHERE string; errors are hidden and the linked value is an e-mail address (blind)."
+        },
+        {
+          "target": "av-sqli2",
+          "key": "sql_injection",
+          "location": "http://av-sqli2.lab.test/price?max",
+          "why": "max is concatenated into WHERE price \u003c= ... and the SQLite message is shown."
+        },
+        {
+          "target": "av-sqli2",
+          "key": "sql_injection",
+          "location": "http://av-sqli2.lab.test/review?id",
+          "why": "id is concatenated into WHERE id = ...; errors are hidden and the linked value is 3, so a condition must keep 3 to answer like the page (blind)."
+        },
+        {
+          "target": "av-sqli2",
+          "key": "sql_injection",
+          "location": "http://av-sqli2.lab.test/sorted?order",
+          "why": "order is concatenated into ORDER BY and the SQLite message is shown."
+        },
+        {
+          "target": "av-sqli2",
+          "key": "sql_injection",
+          "location": "http://av-sqli2.lab.test/stock?sku",
+          "why": "sku is concatenated into WHERE (id = ...); errors are hidden, found and missing differ only in text (blind)."
+        },
+        {
+          "target": "av-sqli2",
+          "key": "sql_injection",
+          "location": "http://av-sqli2.lab.test/tag?name",
+          "why": "name is concatenated into a quoted LIKE pattern and the SQLite message is shown as SQLITE_ERROR."
+        },
+        {
+          "target": "av-sqli2",
+          "key": "sql_injection",
+          "location": "http://av-sqli2.lab.test/user?name",
+          "why": "name is concatenated into a quoted WHERE string and the SQLite message is shown."
+        },
+        {
+          "target": "dvwa",
+          "key": "sql_injection",
+          "location": "http://dvwa.lab.test/vulnerabilities/sqli/?id",
+          "why": "sqli low.php puts $_GET['id'] into a quoted SQL string and prints mysqli_error() on failure."
+        },
+        {
+          "target": "dvwa",
+          "key": "sql_injection",
+          "location": "http://dvwa.lab.test/vulnerabilities/sqli_blind/?id",
+          "why": "sqli_blind low.php puts $_GET['id'] into a quoted SQL string; the page says whether a row exists (boolean-based)."
+        }
+      ],
+      "false_positives": null,
+      "false_negatives": null
+    },
+    {
+      "check_id": "active_ssrf",
+      "targets": 19,
+      "clean_runs": 16,
+      "tp": 10,
+      "fp": 0,
+      "fn": 0,
+      "fn_outside": 0,
+      "tolerated": 0,
+      "errors": 0,
+      "max_requests": 9,
+      "precision": 1,
+      "recall": 1,
+      "recall_all": 1,
+      "meets_gate": true,
+      "by_key": {
+        "ssrf_confirmed": {
+          "tp": 10,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "true_positives": [
+        {
+          "target": "av-ssrf",
+          "key": "ssrf_confirmed",
+          "location": "http://av-ssrf.lab.test/fetch?url",
+          "why": "the server fetches url."
+        },
+        {
+          "target": "av-ssrf",
+          "key": "ssrf_confirmed",
+          "location": "http://av-ssrf.lab.test/hook?callback",
+          "why": "the server fetches callback."
+        },
+        {
+          "target": "av-ssrf",
+          "key": "ssrf_confirmed",
+          "location": "http://av-ssrf.lab.test/img?u",
+          "why": "the server fetches u (its default value is a URL)."
+        },
+        {
+          "target": "av-ssrf",
+          "key": "ssrf_confirmed",
+          "location": "http://av-ssrf.lab.test/preview?src",
+          "why": "the server fetches src."
+        },
+        {
+          "target": "av-ssrf2",
+          "key": "ssrf_confirmed",
+          "location": "http://av-ssrf2.lab.test/api/webhook-test?webhook",
+          "why": "the server fetches webhook."
+        },
+        {
+          "target": "av-ssrf2",
+          "key": "ssrf_confirmed",
+          "location": "http://av-ssrf2.lab.test/proxy?target",
+          "why": "the server fetches target."
+        },
+        {
+          "target": "av-ssrf2",
+          "key": "ssrf_confirmed",
+          "location": "http://av-ssrf2.lab.test/rss?feed",
+          "why": "the server fetches feed."
+        },
+        {
+          "target": "av-ssrf2",
+          "key": "ssrf_confirmed",
+          "location": "http://av-ssrf2.lab.test/share?q",
+          "why": "the server fetches q (a link preview; the parameter name says nothing, its value is a URL)."
+        },
+        {
+          "target": "av-ssrf2",
+          "key": "ssrf_confirmed",
+          "location": "http://av-ssrf2.lab.test/thumb?image_url",
+          "why": "the server fetches image_url."
+        },
+        {
+          "target": "dvwa",
+          "key": "ssrf_confirmed",
+          "location": "http://dvwa.lab.test/vulnerabilities/fi/?page",
+          "why": "fi low.php includes $_GET['page']; Apache's PHP includes remote URLs, so the server fetches any URL it is given."
+        }
+      ],
+      "false_positives": null,
+      "false_negatives": null
+    },
+    {
+      "check_id": "active_xss",
+      "targets": 19,
+      "clean_runs": 16,
+      "tp": 11,
+      "fp": 0,
+      "fn": 0,
+      "fn_outside": 1,
+      "tolerated": 0,
+      "errors": 0,
+      "max_requests": 39,
+      "precision": 1,
+      "recall": 1,
+      "recall_all": 0.9166666666666666,
+      "meets_gate": true,
+      "by_key": {
+        "reflected_xss": {
+          "tp": 11,
+          "fp": 0,
+          "fn": 1
+        }
+      },
+      "true_positives": [
+        {
+          "target": "av-xss",
+          "key": "reflected_xss",
+          "location": "http://av-xss.lab.test/greet?who",
+          "why": "who is written into a single-quoted title attribute without encoding."
+        },
+        {
+          "target": "av-xss",
+          "key": "reflected_xss",
+          "location": "http://av-xss.lab.test/profile?name",
+          "why": "name is written into a double-quoted value attribute without encoding."
+        },
+        {
+          "target": "av-xss",
+          "key": "reflected_xss",
+          "location": "http://av-xss.lab.test/search?q",
+          "why": "q is written into the page text without encoding."
+        },
+        {
+          "target": "av-xss2",
+          "key": "reflected_xss",
+          "location": "http://av-xss2.lab.test/err?code",
+          "why": "code is written unencoded into an HTTP 400 error page."
+        },
+        {
+          "target": "av-xss2",
+          "key": "reflected_xss",
+          "location": "http://av-xss2.lab.test/find?term",
+          "why": "term passes a blocklist that removes script tags only; other elements are written unencoded."
+        },
+        {
+          "target": "av-xss2",
+          "key": "reflected_xss",
+          "location": "http://av-xss2.lab.test/hello?name",
+          "why": "name passes a home-made escape that encodes \u0026 only."
+        },
+        {
+          "target": "av-xss2",
+          "key": "reflected_xss",
+          "location": "http://av-xss2.lab.test/json-html?q",
+          "why": "q is written unencoded into a JSON body served as text/html."
+        },
+        {
+          "target": "av-xss2",
+          "key": "reflected_xss",
+          "location": "http://av-xss2.lab.test/list?dir",
+          "why": "dir is written unencoded into a double-quoted href attribute."
+        },
+        {
+          "target": "av-xss2",
+          "key": "reflected_xss",
+          "location": "http://av-xss2.lab.test/page?ref",
+          "why": "ref is written unencoded into the page text (id, the other parameter, is validated)."
+        },
+        {
+          "target": "av-xss2",
+          "key": "reflected_xss",
+          "location": "http://av-xss2.lab.test/tag?label",
+          "why": "label has its quotes encoded but not \u003c and \u003e, inside page text."
+        },
+        {
+          "target": "dvwa",
+          "key": "reflected_xss",
+          "location": "http://dvwa.lab.test/vulnerabilities/xss_r/?name",
+          "why": "xss_r low.php echoes $_GET['name'] into the page without encoding."
+        }
+      ],
+      "false_positives": null,
+      "false_negatives": [
+        {
+          "target": "av-xss",
+          "key": "reflected_xss",
+          "location": "http://av-xss.lab.test/lang?l",
+          "outside": true,
+          "why": "l is written into a JavaScript string inside a script element without encoding."
+        }
+      ]
+    }
+  ]
+}
