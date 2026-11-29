@@ -236,7 +236,7 @@ export function TrustedDomainCard({ domain }: { domain: TrustedDomain }) {
               type="button"
               onClick={remove}
               disabled={busy !== null}
-              className="gh-btn bg-red-700 text-white hover:bg-red-800 dark:bg-red-300 dark:text-navy-950 dark:hover:bg-red-200"
+              className="gh-btn-danger"
             >
               {busy === "remove" ? tCommon("working") : t("confirmYes")}
             </button>

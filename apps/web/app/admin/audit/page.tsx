@@ -8,7 +8,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { ErrorList } from "@/components/admin/ErrorList";
-import { HashId, PageHeader, Section, StatusBadge, pct } from "@/components/admin/Stat";
+import { Card, HashId, KV, PageHeader, Section, StatusBadge, pct } from "@/components/admin/Stat";
+import { ButtonLink } from "@/components/ui/Button";
+import { DataTable } from "@/components/ui/DataTable";
 import { serverApiFetch } from "@/lib/api-server";
 import { loadProtected } from "@/lib/auth-server";
 import type { AuditDetail, Monitoring } from "@/lib/admin-types";
@@ -41,6 +43,7 @@ export default async function AdminAuditPage({
   );
   const t = await getTranslations("adminCenter.audit");
   const tc = await getTranslations("adminCenter.common");
+  const tl = await getTranslations("adminCenter.lists.audit");
   const tHealth = await getTranslations("health");
   const tConsole = await getTranslations("adminCenter.console");
   const format = await getFormatter();
@@ -64,29 +67,20 @@ export default async function AdminAuditPage({
       {mon ? (
         <Section id="mon-h" title={t("monitoringHeading")}>
           <div className="grid gap-4 lg:grid-cols-3">
-            <div className="gh-panel px-5 py-4 text-sm">
-              <h3 className="font-semibold">{t("system")}</h3>
-              <dl className="mt-2 space-y-1">
-                <div className="flex justify-between gap-3">
-                  <dt>{t("overall")}</dt>
-                  <dd>{healthLabel(mon.health.status)}</dd>
-                </div>
-                {Object.entries(mon.health.components).map(([k, v]) => (
-                  <div key={k} className="flex justify-between gap-3">
-                    <dt>{tc.has(`component.${k}`) ? tc(`component.${k}`) : k}</dt>
-                    <dd>{healthLabel(v)}</dd>
-                  </div>
-                ))}
-                <div className="flex justify-between gap-3">
-                  <dt>{tc("queue.lag")}</dt>
-                  <dd className="tabular-nums">{mon.queue.lag ?? "-"}</dd>
-                </div>
-                <div className="flex justify-between gap-3">
-                  <dt>{tc("queue.pending")}</dt>
-                  <dd className="tabular-nums">{mon.queue.pending ?? "-"}</dd>
-                </div>
-              </dl>
-              <h3 className="mt-4 font-semibold">{t("scanners")}</h3>
+            <Card id="system-h" title={t("system")}>
+              <KV
+                rows={[
+                  { key: "overall", label: t("overall"), value: healthLabel(mon.health.status) },
+                  ...Object.entries(mon.health.components).map(([k, v]) => ({
+                    key: k,
+                    label: tc.has(`component.${k}`) ? tc(`component.${k}`) : k,
+                    value: healthLabel(v),
+                  })),
+                  { key: "lag", label: tc("queue.lag"), value: mon.queue.lag ?? "-" },
+                  { key: "pending", label: tc("queue.pending"), value: mon.queue.pending ?? "-" },
+                ]}
+              />
+              <h4 className="mt-4 text-sm font-semibold">{t("scanners")}</h4>
               <ul className="mt-1 space-y-1 text-xs">
                 {mon.scanners.length === 0 ? (
                   <li className="gh-muted">{t("noScanners")}</li>
@@ -110,10 +104,9 @@ export default async function AdminAuditPage({
                   ))
                 )}
               </ul>
-            </div>
-            <div className="gh-panel overflow-x-auto px-5 py-4 text-sm">
-              <h3 className="font-semibold">{t("moduleHealth")}</h3>
-              <table className="gh-table mt-2">
+            </Card>
+            <Card id="module-health-h" title={t("moduleHealth")} bodyClassName="overflow-x-auto">
+              <table className="gh-table-admin">
                 <caption className="sr-only">{t("moduleHealth")}</caption>
                 <thead>
                   <tr>
@@ -134,9 +127,9 @@ export default async function AdminAuditPage({
                   ))}
                 </tbody>
               </table>
-            </div>
-            <div className="space-y-2">
-              <h3 className="font-semibold">{t("errors")}</h3>
+            </Card>
+            <div className="min-w-0 space-y-2">
+              <h3 className="gh-h3">{t("errors")}</h3>
               <ErrorList
                 items={[...mon.sentry.issues, ...mon.recent_errors].slice(0, 20)}
                 when={when}
@@ -155,7 +148,7 @@ export default async function AdminAuditPage({
       ) : null}
 
       <Section id="audit-h" title={t("logHeading")} intro={t("logIntro")}>
-        <form method="get" className="gh-panel flex flex-wrap items-end gap-3 px-5 py-4 text-sm">
+        <form method="get" className="gh-panel flex flex-wrap items-end gap-3 px-4 py-3 text-sm">
           <div>
             <label htmlFor="a-action" className="gh-label">
               {t("actionFilter")}
@@ -193,69 +186,79 @@ export default async function AdminAuditPage({
           <button type="submit" className="gh-btn gh-btn-secondary">
             {t("apply")}
           </button>
-          <Link href="/admin/audit" className="gh-link">
+          <Link href="/admin/audit" className="gh-link self-center">
             {t("clear")}
           </Link>
         </form>
-        <div className="gh-panel overflow-x-auto">
-          <table className="gh-table-admin">
-            <caption className="sr-only">{t("logHeading")}</caption>
-            <thead>
-              <tr>
-                <th scope="col">{t("colTime")}</th>
-                <th scope="col">{t("colActor")}</th>
-                <th scope="col">{t("colAction")}</th>
-                <th scope="col">{t("colTarget")}</th>
-                <th scope="col">{t("colChanges")}</th>
-                <th scope="col">{t("colIp")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="gh-muted">
-                    {tc("none")}
-                  </td>
-                </tr>
-              ) : (
-                rows.map((r) => (
-                  <tr key={r.id}>
-                    <td className="whitespace-nowrap text-xs">{when(r.at)}</td>
-                    <td className="break-all text-xs">
-                      {r.actor_email ?? r.actor}
-                      {r.actor_email ? (
-                        <span className="gh-muted block">
-                          <HashId value={r.actor} chars={14} />
-                        </span>
-                      ) : null}
-                    </td>
-                    <td className="font-mono text-xs">{r.action}</td>
-                    <td className="text-xs">
-                      {r.target ? <HashId value={r.target} chars={12} /> : "-"}
-                    </td>
-                    <td className="text-xs">
-                      {Object.keys(r.changes).length === 0 ? (
-                        "-"
-                      ) : (
-                        <dl>
-                          {Object.entries(r.changes).map(([k, v]) => (
-                            <div key={k}>
-                              <dt className="gh-muted inline">{k}: </dt>
-                              <dd className="inline break-all font-mono">{v}</dd>
-                            </div>
-                          ))}
-                        </dl>
-                      )}
-                    </td>
-                    <td className="text-xs">
-                      <HashId value={r.ip_hash} />
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          caption={t("logHeading")}
+          tableClassName="min-w-[56rem]"
+          search={{ label: tl("search"), placeholder: tl("placeholder") }}
+          columns={[
+            {
+              key: "time",
+              header: t("colTime"),
+              sortable: true,
+              className: "text-xs whitespace-nowrap",
+            },
+            { key: "actor", header: t("colActor"), sortable: true, className: "text-xs break-all" },
+            {
+              key: "action",
+              header: t("colAction"),
+              sortable: true,
+              className: "font-mono text-xs",
+            },
+            { key: "target", header: t("colTarget"), className: "text-xs" },
+            { key: "changes", header: t("colChanges"), className: "text-xs" },
+            { key: "ip", header: t("colIp"), className: "text-xs" },
+          ]}
+          rows={rows.map((r) => ({
+            id: String(r.id),
+            search: [r.action, r.actor, r.actor_email, r.target, ...Object.keys(r.changes)]
+              .filter(Boolean)
+              .join(" "),
+            sort: { time: r.at, actor: r.actor_email ?? r.actor, action: r.action },
+            cells: {
+              time: when(r.at),
+              actor: (
+                <>
+                  {r.actor_email ?? r.actor}
+                  {r.actor_email ? (
+                    <span className="gh-muted block">
+                      <HashId value={r.actor} chars={14} />
+                    </span>
+                  ) : null}
+                </>
+              ),
+              action: r.action,
+              target: r.target ? <HashId value={r.target} chars={12} /> : "-",
+              changes:
+                Object.keys(r.changes).length === 0 ? (
+                  "-"
+                ) : (
+                  <dl>
+                    {Object.entries(r.changes).map(([k, v]) => (
+                      <div key={k}>
+                        <dt className="gh-muted inline">{k}: </dt>
+                        <dd className="inline font-mono break-all">{v}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                ),
+              ip: <HashId value={r.ip_hash} />,
+            },
+          }))}
+          empty={{
+            title: tl("emptyTitle"),
+            body: tl("emptyBody"),
+            action:
+              action || actor || target ? (
+                <ButtonLink href="/admin/audit" variant="primary" size="sm">
+                  {t("clear")}
+                </ButtonLink>
+              ) : undefined,
+          }}
+        />
         <p className="gh-muted text-xs">{t("ipNote")}</p>
         <nav aria-label={t("pagination")} className="flex gap-4 text-sm">
           {page > 0 ? (

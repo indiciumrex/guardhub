@@ -1,13 +1,18 @@
 /**
  * The signed-in app frame (profile prompt item 4), shared by the customer panel and the admin
  * console so there is one navigation: the sidebar (AppNav) with "New scan" on top, and the page.
- * For admins it also loads the safety state (kill switch, active testing) and whether this admin
- * is a super-admin (the observe-only page answers 404 otherwise). Both lookups fail closed: an
- * unreadable kill switch shows as "unknown", never as fine.
+ * For admins it also loads the safety state (kill switch, active testing, the active-test locks,
+ * OOB) and whether this admin is a super-admin (the observe-only page answers 404 otherwise).
+ * Both lookups fail closed: an unreadable kill switch shows as "unknown", never as fine.
+ *
+ * The console uses the full viewport width (gh-console) and carries a header bar with the safety
+ * strip and the quick actions (ConsoleBar), so the sidebar does not repeat the safety block there.
+ * The customer panel keeps the centred gh-container.
  */
 import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import { LogoutButton } from "@/components/account/LogoutButton";
+import { ConsoleBar } from "@/components/admin/ConsoleBar";
 import { PoweredBy } from "@/components/brand/PoweredBy";
 import { ShieldMark } from "@/components/brand/ShieldMark";
 import { AppNav, type Safety } from "@/components/layout/AppNav";
@@ -25,6 +30,10 @@ async function adminState(): Promise<{ safety: Safety; superAdmin: boolean }> {
     safety: {
       killEngaged: active ? active.global_kill : null,
       activeOn: active ? active.effective === "on" : null,
+      approved: active ? active.approved : null,
+      scannerSwitch: active ? active.scanner_switch : null,
+      modulesOn: active ? active.modules_on.length : null,
+      oobConfigured: active ? active.oob_configured : null,
     },
     superAdmin: observe.status === "fulfilled",
   };
@@ -43,9 +52,12 @@ export async function AppShell({
   const ta = await getTranslations("account");
   const isAdmin = user.role === "admin";
   const state = isAdmin ? await adminState() : null;
+  const frame = inConsole
+    ? "gh-console py-6 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8 2xl:grid-cols-[16rem_minmax(0,1fr)] 2xl:gap-10"
+    : "gh-container py-6 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8";
   return (
-    <div className="gh-container py-6 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8">
-      <aside className="mb-6 space-y-4 lg:sticky lg:top-4 lg:mb-0 lg:self-start">
+    <div className={frame}>
+      <aside className="mb-6 min-w-0 space-y-4 lg:sticky lg:top-4 lg:mb-0 lg:self-start">
         <p className="flex items-center gap-2 text-sm font-semibold">
           <ShieldMark className="h-6 w-6 shrink-0" />
           <span>{inConsole ? t("consoleTitle") : t("panelTitle")}</span>
@@ -53,7 +65,7 @@ export async function AppShell({
         <AppNav
           isAdmin={isAdmin}
           isSuperAdmin={state?.superAdmin ?? false}
-          safety={state?.safety ?? null}
+          safety={inConsole ? null : (state?.safety ?? null)}
         />
         <div className="space-y-2 border-t border-slate-200 pt-4 text-xs dark:border-navy-800">
           {user.display_name ? <p className="font-semibold">{user.display_name}</p> : null}
@@ -62,7 +74,10 @@ export async function AppShell({
           {inConsole ? <PoweredBy className="block pt-2 text-xs" /> : null}
         </div>
       </aside>
-      <div className="min-w-0 space-y-8">{children}</div>
+      <div className="min-w-0 space-y-8">
+        {inConsole ? <ConsoleBar safety={state?.safety ?? null} /> : null}
+        {children}
+      </div>
     </div>
   );
 }

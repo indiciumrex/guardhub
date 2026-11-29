@@ -22,6 +22,7 @@ import {
   type Tone,
 } from "@/components/admin/Stat";
 import { SeverityIcon } from "@/components/scan/SeverityBadge";
+import { DataTable } from "@/components/ui/DataTable";
 import { serverApiFetch } from "@/lib/api-server";
 import { loadProtected } from "@/lib/auth-server";
 import type { AiStatus } from "@/lib/types";
@@ -129,13 +130,12 @@ export default async function AdminOverviewPage() {
             <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
               <Stat label={t("total")} value={ov.findings.total} />
               {SEVERITIES.map((s) => (
-                <div key={s} className="gh-panel px-4 py-3">
-                  <dt className="gh-eyebrow flex items-center gap-1.5">
-                    <SeverityIcon severity={s} className="h-3.5 w-3.5" />
-                    {tSev(s)}
-                  </dt>
-                  <dd className="mt-1 text-2xl font-semibold tabular-nums">{ov.findings[s]}</dd>
-                </div>
+                <Stat
+                  key={s}
+                  label={tSev(s)}
+                  value={ov.findings[s]}
+                  icon={<SeverityIcon severity={s} className="h-3.5 w-3.5 shrink-0" />}
+                />
               ))}
             </dl>
           </Section>
@@ -192,47 +192,64 @@ export default async function AdminOverviewPage() {
             {ov.modules.length === 0 ? (
               <p className="gh-muted text-sm">{t("noRuns")}</p>
             ) : (
-              <div className="gh-panel overflow-x-auto">
-                <table className="gh-table-admin">
-                  <caption className="sr-only">{t("ratesHeading")}</caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">{tc("module")}</th>
-                      <th scope="col">{t("runs")}</th>
-                      <th scope="col">{t("couldNotRun")}</th>
-                      <th scope="col">{t("safeStopped")}</th>
-                      <th scope="col">{t("successRate")}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {ov.modules.map((m) => (
-                      <tr key={m.check_id}>
-                        <th scope="row" className="font-mono text-xs font-normal">
-                          {m.check_id}
-                        </th>
-                        <td className="tabular-nums">{m.runs}</td>
-                        <td className="tabular-nums">{m.failed}</td>
-                        <td className="tabular-nums">{m.safe_stopped}</td>
-                        <td>
-                          <StatusBadge
-                            tone={
-                              m.success_rate === null
-                                ? "neutral"
-                                : m.success_rate >= 0.95
-                                  ? "ok"
-                                  : m.success_rate >= 0.8
-                                    ? "warn"
-                                    : "crit"
-                            }
-                          >
-                            {pct(m.success_rate)}
-                          </StatusBadge>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <DataTable
+                caption={t("ratesHeading")}
+                columns={[
+                  {
+                    key: "module",
+                    header: tc("module"),
+                    rowHeader: true,
+                    sortable: true,
+                    className: "font-mono text-xs font-normal",
+                  },
+                  { key: "runs", header: t("runs"), sortable: true, className: "tabular-nums" },
+                  {
+                    key: "failed",
+                    header: t("couldNotRun"),
+                    sortable: true,
+                    className: "tabular-nums",
+                  },
+                  {
+                    key: "stopped",
+                    header: t("safeStopped"),
+                    sortable: true,
+                    className: "tabular-nums",
+                  },
+                  { key: "rate", header: t("successRate"), sortable: true },
+                ]}
+                rows={ov.modules.map((m) => ({
+                  id: m.check_id,
+                  sort: {
+                    module: m.check_id,
+                    runs: m.runs,
+                    failed: m.failed,
+                    stopped: m.safe_stopped,
+                    rate: m.success_rate,
+                  },
+                  cells: {
+                    module: m.check_id,
+                    runs: m.runs,
+                    failed: m.failed,
+                    stopped: m.safe_stopped,
+                    rate: (
+                      <StatusBadge
+                        tone={
+                          m.success_rate === null
+                            ? "neutral"
+                            : m.success_rate >= 0.95
+                              ? "ok"
+                              : m.success_rate >= 0.8
+                                ? "warn"
+                                : "crit"
+                        }
+                      >
+                        {pct(m.success_rate)}
+                      </StatusBadge>
+                    ),
+                  },
+                }))}
+                empty={{ title: t("noRuns"), body: t("ratesIntro") }}
+              />
             )}
           </Section>
 
