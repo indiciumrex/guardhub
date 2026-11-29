@@ -109,6 +109,15 @@ if docker exec guardhub-blue-api-1 python -c "import socket; socket.create_conne
   echo "FAIL: api reached the internet" >&2; exit 1
 fi
 echo "api: no route to the internet"
+# air-gap except OOB (docs/admin/oob.md): the collaborator's secret is mounted into the scanner only
+for s in api api-worker; do
+  if docker inspect "guardhub-blue-$s-1" --format '{{range .Mounts}}{{.Destination}} {{end}}' | grep -q guardhub-oob; then
+    echo "FAIL: $s mounts the OOB secret" >&2; exit 1
+  fi
+done
+[[ $(docker inspect guardhub-blue-scanner-1 --format '{{range .Mounts}}{{if eq .Destination "/run/guardhub-oob"}}{{.RW}}{{end}}{{end}}') == false ]] ||
+  { echo "FAIL: the scanner's OOB secret mount is missing or writable" >&2; exit 1; }
+echo "OOB secret: scanner only, read-only"
 
 log "4) broken release must never get traffic"
 BROKEN=broken0000000

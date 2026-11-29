@@ -108,6 +108,7 @@
     "module_not_measured": "Bu kontrolün kapıyı geçen bir laboratuvar ölçümü henüz yok.",
     "active_module_off": "Seçilen aktif testlerden biri kapalı ya da bakımda.",
     "oob_not_configured": "SSRF için bant dışı toplayıcı gerekir; henüz kurulmadı.",
+    "ssrf_not_live": "SSRF müşteri sitelerinde henüz sunulmuyor.",
     "active_killed": "Aktif test durdurma anahtarı açık.",
     "scanner_active_disabled": "Aktif testi açık çalışan bir tarayıcı yok.",
     "trusted_domain_not_active": "Kanıtlanmış (etkin) ve GuardHub'a ait bir alan adı seçin.",

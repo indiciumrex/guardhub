@@ -211,6 +211,31 @@ print(f"api.github.com -> {ok}; example.com -> {bad}")
 PY
 }
 
+g_oob() { # air-gap except OOB: only the scanner holds the collaborator secret; api/api-worker reach nothing
+  local c s env dom api id code; c=$(active_color)
+  for s in api api-worker; do
+    if docker inspect "guardhub-$c-$s-1" --format '{{range .Mounts}}{{.Destination}} {{end}}' | grep -q guardhub-oob; then
+      echo "$s mounts the OOB secret"; return 1
+    fi
+  done
+  env=$(docker inspect "guardhub-$c-scanner-1" --format '{{range .Config.Env}}{{println .}}{{end}}')
+  dom=$(sed -n 's/^SCANNER_ACTIVE_OOB_DOMAIN=//p' <<<"$env"); api=$(sed -n 's/^SCANNER_ACTIVE_OOB_URL=//p' <<<"$env")
+  if [[ -z $dom ]]; then echo "OOB not configured (SSRF off); api/api-worker hold no OOB secret"; return 0; fi
+  for s in api api-worker; do
+    if docker exec "guardhub-$c-$s-1" python -c "import socket,sys; socket.create_connection((sys.argv[1], 443), 4)" "${api#https://}" 2>/dev/null; then
+      echo "$s reached the OOB collaborator"; return 1
+    fi
+  done
+  id="cdgate-$(openssl rand -hex 8)"
+  code=$(curl -s -m 10 -o /dev/null -w '%{http_code}:%{size_download}:%{redirect_url}' "http://$id.$dom/")
+  [[ $code == "204:0:" ]] || { echo "probe answered $code (want an empty 204)"; return 1; }
+  code=$(curl -s -m 10 -o /dev/null -w '%{http_code}' "$api/v1/interactions/$id")
+  [[ $code == 401 ]] || { echo "query without the secret answered $code"; return 1; }
+  printf 'Authorization: Bearer %s\n' "$(cat "$ROOT/shared/oob/secret")" |
+    curl -s -m 10 -H @- "$api/v1/interactions/$id" | grep -q '"hits":1' || { echo "the scanner's secret does not see the probe"; return 1; }
+  echo "probe -> empty 204; query: 401 without the secret, hit seen with the scanner's; api/api-worker: no route, no secret"
+}
+
 g_exposure() { # GuardHub publishes only loopback ports; postgres/redis publish nothing
   local bad
   bad=$(docker ps --format '{{.Names}} {{.Ports}}' | grep -E '^guardhub-' |
@@ -276,6 +301,7 @@ run_gates() { # run_gates <version> <neighbours-snapshot>
   gate E-health "serving colour + nginx health" g_health
   gate E-no-internet "api has no internet" g_no_internet
   gate E-egress "github-egress allow-list" g_egress_allowlist
+  gate E-oob "air-gap except OOB (scanner only)" g_oob
   gate E-exposure "no public DB/Redis/app ports" g_exposure
   gate E-neighbours "other projects untouched" g_neighbours "$2"
   gate C-secrets "env file root-only" g_secrets

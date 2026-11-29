@@ -51,6 +51,9 @@ class Settings(BaseSettings):
     # the published active-testing terms (version + SHA-256 of the exact text, set by the founder).
     # SSRF alone also needs a live OOB collaborator reported by the scanner. Empty / false = "not yet".
     customer_active_testing_go: bool = False
+    # SSRF on customer sites: its own go on top of a live OOB collaborator (docs/admin/oob.md).
+    # Off: the real collaborator is opened on owner/trusted targets first.
+    customer_active_ssrf_go: bool = False
     # Profile prompt item 3: observe-only scans WITHOUT an ownership proof (TLS, headers, cookies,
     # DNS records, page content, library versions; nothing that probes, injects or signs in), by
     # super-admins only (SUPER_ADMIN_IDS: comma-separated user ids; empty = nobody), each with a

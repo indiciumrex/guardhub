@@ -11,7 +11,7 @@ The locks are checked in this order, on every request:
 |---|---|---|---|
 | 1 | The founder's go | `CUSTOMER_ACTIVE_TESTING_GO=true` (server `.env`) | not set: **off** |
 | 2 | Final, published terms | `ACTIVE_TOS_VERSION` + `ACTIVE_TOS_SHA256`, and the file with exactly that hash in `LEGAL_DIR` (served at `/legal/active-testing`) | not set: **draft** |
-| 3 | SSRF only: live OOB collaborator | a scanner reports `active_oob`. Without it SSRF is not offered, a request for it is refused (`oob_not_configured`), and the panel and the report say "SSRF is not covered in this plan". The other modules do not need it. | **none**: SSRF not covered |
+| 3 | SSRF only: live OOB collaborator + its own go | a scanner reports `active_oob` (docs/admin/oob.md) AND `CUSTOMER_ACTIVE_SSRF_GO=true`. Without both, SSRF is not offered, a request for it is refused (`oob_not_configured` / `ssrf_not_live`), and the panel and the report say "SSRF is not covered in this plan". The other modules need neither. | collaborator live for owner targets; customer SSRF go **off** |
 | 4 | Founder approval of active testing | `ACTIVE_TESTING_APPROVED` | on (owner targets) |
 | 5 | Every requested module on | Module Center | 5 on, SSRF off |
 | 6 | Kill switch released | Scans → kill switch (an unreadable switch counts as engaged) | released |
@@ -44,8 +44,9 @@ IDOR is not offered to customers (it needs test-account cookies).
 2. Set `CUSTOMER_ACTIVE_TESTING_GO=true`.
 3. Recreate the serving colour's api and scanner, then re-run gates A–K.
 
-The OOB collaborator is no longer a go-live step: it only adds SSRF later (deploy it, verify the
-scanner reports `active_oob`, switch the SSRF module on).
+The OOB collaborator is no longer a go-live step: it only adds SSRF later. It serves owner and
+trusted targets first; SSRF on customer sites is a separate founder decision
+(`CUSTOMER_ACTIVE_SSRF_GO=true`).
 
 To roll back, remove either the go or the terms; each one alone blocks every new customer active
 scan. The

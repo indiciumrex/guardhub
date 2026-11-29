@@ -5,9 +5,10 @@ Go-live (the founder's human gate, both):
  1. the founder's go:           CUSTOMER_ACTIVE_TESTING_GO=true;
  2. final, published terms:     ACTIVE_TOS_VERSION and ACTIVE_TOS_SHA256 set AND the file with
     exactly that hash placed in LEGAL_DIR (served at /legal/active-testing; legal.py);
- 3. SSRF only: a live OOB collaborator (a scanner reports active_oob). Without it SSRF is neither
-    offered nor accepted (oob_not_configured) and the report says SSRF is not covered; the
-    other active modules do not need it (final prompt item 1);
+ 3. SSRF only, two more locks: a live OOB collaborator (a scanner reports active_oob) AND its own
+    go, CUSTOMER_ACTIVE_SSRF_GO=true (SSRF with the real collaborator is first opened on owner
+    targets only). Without both SSRF is neither offered nor accepted (oob_not_configured /
+    ssrf_not_live) and the report says SSRF is not covered; the other active modules need neither;
 The owner-target locks, unchanged:
  4. the founder's approval:     ACTIVE_TESTING_APPROVED;
  5. every requested module switched on (not in maintenance);
@@ -155,8 +156,9 @@ async def readiness(claims: SessionClaims, redis: Redis, project_id: uuid.UUID) 
     project = await _own_site(claims, project_id)
     _switch, oob = await _scanner_state(redis)
     offered = sorted(await _modules_on(list(CUSTOMER_CHECKS)))  # only the modules switched on
-    if not oob:
-        offered = [c for c in offered if c != SSRF]  # SSRF has its own gate: a live OOB
+    ssrf = oob and get_settings().customer_active_ssrf_go
+    if not ssrf:
+        offered = [c for c in offered if c != SSRF]  # SSRF has its own gates: a live OOB + its go
     blocked = await _locks(redis, project, offered)
     terms = _terms()
     return Readiness(
@@ -165,7 +167,7 @@ async def readiness(claims: SessionClaims, redis: Redis, project_id: uuid.UUID) 
         terms_version=terms[0] if terms else None,
         checks=offered,
         running_scan_id=await _running(redis, project),
-        ssrf_covered=oob,
+        ssrf_covered=ssrf,
     )
 
 
@@ -180,6 +182,8 @@ async def start(claims: SessionClaims, redis: Redis, project_id: uuid.UUID, req:
         raise UnprocessableError(
             "oob_not_configured", "SSRF needs the out-of-band collaborator, which is not set up."
         )
+    if SSRF in checks and not get_settings().customer_active_ssrf_go:
+        raise UnprocessableError("ssrf_not_live", "SSRF is not offered on customer sites yet.")
     blocked = await _locks(redis, project, checks)
     if blocked:
         raise UnprocessableError(

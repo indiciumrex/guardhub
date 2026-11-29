@@ -57,6 +57,9 @@ services:
       # Repo scans hold one in-memory snapshot (<= 48 MiB, one at a time): the GC works harder
       # well before the container limit instead of the kernel killing the scanner.
       GOMEMLIMIT: "300MiB"
+    volumes:
+      # The OOB collaborator's query secret (docs/admin/oob.md): scanner only, read-only.
+      - ${GUARDHUB_ROOT:-/opt/guardhub}/shared/oob:/run/guardhub-oob:ro
     deploy: { resources: { limits: { cpus: "0.75", memory: 384M, pids: 128 } } }
 
   github-egress:
