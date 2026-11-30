@@ -10,7 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ClaimPage() {
   const t = await getTranslations("claim");
   return (
-    <div className="max-w-2xl">
+    <div className="gh-measure">
       <h1 className="text-3xl font-bold">{t("title")}</h1>
       <div className="mt-6">
         <ClaimScan />

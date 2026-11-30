@@ -65,7 +65,7 @@ export function GitHubCallback({ code, installationId, state, setupAction }: Pro
   }
 
   return (
-    <div className="max-w-2xl space-y-4">
+    <div className="gh-measure space-y-4">
       <h1 className="text-2xl font-bold">{t("callbackTitle")}</h1>
       {body}
       <Link href="/account#github" className="gh-link text-sm">

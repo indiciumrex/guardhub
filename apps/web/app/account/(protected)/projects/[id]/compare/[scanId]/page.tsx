@@ -78,7 +78,7 @@ export default async function CompareScansPage({
   const candidates = earlierDoneScans(scans, diff.scan_id);
 
   return (
-    <div className="max-w-4xl space-y-8">
+    <div className="min-w-0 space-y-8">
       <div>
         <Link
           href={`/account/projects/${encodeURIComponent(project.id)}`}

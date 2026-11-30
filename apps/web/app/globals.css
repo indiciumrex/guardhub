@@ -51,9 +51,9 @@
   @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
 }
 
-/* The admin console uses the whole viewport: tables and grids take the width, text blocks keep
- * their own max line length (gh-measure). The customer panel and marketing pages keep
- * gh-container. */
+/* The signed-in app (admin console and customer panel) uses the whole viewport: tables and grids
+ * take the width, text blocks keep their own max line length (gh-measure). Marketing pages and
+ * the auth cards keep gh-container. */
 @utility gh-console {
   @apply w-full px-4 sm:px-6 lg:px-8 2xl:px-12;
 }

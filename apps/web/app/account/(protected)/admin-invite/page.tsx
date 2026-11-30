@@ -19,7 +19,7 @@ export default async function AdminInvitePage({
   const token = (await searchParams).token ?? "";
   const t = await getTranslations("adminInvite");
   return (
-    <div className="gh-container max-w-2xl space-y-4 py-10">
+    <div className="gh-measure space-y-4">
       <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
       <p className="gh-muted">{t("intro")}</p>
       <ul className="list-disc space-y-1 pl-5 text-sm">

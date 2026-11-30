@@ -5,9 +5,9 @@
  * OOB) and whether this admin is a super-admin (the observe-only page answers 404 otherwise).
  * Both lookups fail closed: an unreadable kill switch shows as "unknown", never as fine.
  *
- * The console uses the full viewport width (gh-console) and carries a header bar with the safety
- * strip and the quick actions (ConsoleBar), so the sidebar does not repeat the safety block there.
- * The customer panel keeps the centred gh-container.
+ * Both use the full viewport width (gh-console) with the same sidebar grid. The console also
+ * carries a header bar with the safety strip and the quick actions (ConsoleBar), so the sidebar
+ * does not repeat the safety block there.
  */
 import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
@@ -52,11 +52,8 @@ export async function AppShell({
   const ta = await getTranslations("account");
   const isAdmin = user.role === "admin";
   const state = isAdmin ? await adminState() : null;
-  const frame = inConsole
-    ? "gh-console py-6 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8 2xl:grid-cols-[16rem_minmax(0,1fr)] 2xl:gap-10"
-    : "gh-container py-6 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8";
   return (
-    <div className={frame}>
+    <div className="gh-console py-6 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8 2xl:grid-cols-[16rem_minmax(0,1fr)] 2xl:gap-10">
       <aside className="mb-6 min-w-0 space-y-4 lg:sticky lg:top-4 lg:mb-0 lg:self-start">
         <p className="flex items-center gap-2 text-sm font-semibold">
           <ShieldMark className="h-6 w-6 shrink-0" />
