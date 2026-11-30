@@ -164,8 +164,13 @@ probe_stop() { # probe_stop <file> -> PROBE_N probes, PROBE_F failed. Called dir
 FAILED=()
 gate() { # gate <name> <description> <cmd...>
   local name=$1 what=$2; shift 2
-  local out; if out=$("$@" 2>&1); then
-    log "GATE $name ok: $what${out:+ ($(tail -1 <<<"$out"))}"
+  local out last; if out=$("$@" 2>&1); then
+    last=$(tail -1 <<<"$out")
+    if [[ $last == WARNING:* ]]; then # green, but a human must look (E-oob switched SSRF off)
+      log "GATE $name ok-with-warning: $what: ${last#WARNING: }"
+    else
+      log "GATE $name ok: $what${out:+ ($last)}"
+    fi
   else
     log "GATE $name FAILED: $what: $(tail -3 <<<"$out" | tr '\n' ' ')"
     FAILED+=("$name")
@@ -218,8 +223,13 @@ print(f"api.github.com -> {ok}; example.com -> {bad}")
 PY
 }
 
-g_oob() { # air-gap except OOB: only the scanner holds the collaborator secret; api/api-worker reach nothing
-  local c s env dom api id code; c=$(active_color)
+g_oob() { # air-gap except OOB. SECURITY (blocking, always): api/api-worker hold no OOB secret and
+  # reach no collaborator; a query without the secret answers 401 whenever the query API answers at
+  # all. REACHABILITY (never blocking): probe -> empty 204 and the scanner's secret sees the hit. If
+  # it fails, active_ssrf is switched OFF and an alarm raised (guardhub_api.ops.oob_guard); if that
+  # fails, the gate is red (fail closed: never SSRF on with a dead OOB). Nothing here switches SSRF
+  # back on: that stays an audited admin action (ops/runbooks/production.md §5).
+  local c s env dom api id code qcode why sec res try; c=$(active_color)
   for s in api api-worker; do
     if docker inspect "guardhub-$c-$s-1" --format '{{range .Mounts}}{{.Destination}} {{end}}' | grep -q guardhub-oob; then
       echo "$s mounts the OOB secret"; return 1
@@ -228,26 +238,54 @@ g_oob() { # air-gap except OOB: only the scanner holds the collaborator secret; 
   env=$(docker inspect "guardhub-$c-scanner-1" --format '{{range .Config.Env}}{{println .}}{{end}}')
   dom=$(sed -n 's/^SCANNER_ACTIVE_OOB_DOMAIN=//p' <<<"$env"); api=$(sed -n 's/^SCANNER_ACTIVE_OOB_URL=//p' <<<"$env")
   if [[ -z $dom ]]; then echo "OOB not configured (SSRF off); api/api-worker hold no OOB secret"; return 0; fi
-  for s in api api-worker; do
-    if docker exec "guardhub-$c-$s-1" python -c "import socket,sys; socket.create_connection((sys.argv[1], 443), 4)" "${api#https://}" 2>/dev/null; then
+  for s in api api-worker; do # neither the query API nor a probe name
+    if docker exec "guardhub-$c-$s-1" python -c '
+import socket, sys
+for host, port in ((sys.argv[1], 443), ("cdgate-noroute." + sys.argv[2], 80)):
+    try:
+        socket.create_connection((host, port), 4).close()
+    except OSError:
+        continue
+    sys.exit(0)
+sys.exit(1)' "${api#https://}" "$dom" 2>/dev/null; then
       echo "$s reached the OOB collaborator"; return 1
     fi
   done
-  # Up to 3 tries, but only when the probe never got an answer (000: a dropped packet or a DNS blip must
-  # not roll back a good release). Any answer other than an empty 204 is red at once, no retry.
-  local try
+  # The probe: up to 3 tries, but only when it never got an answer (000: a dropped packet or a DNS
+  # blip). Any answer other than an empty 204 is a reachability failure at once, no retry.
   for try in 1 2 3; do
     id="cdgate-$(openssl rand -hex 8)"
-    code=$(curl -s -m 10 -o /dev/null -w '%{http_code}:%{size_download}:%{redirect_url}' "http://$id.$dom/")
+    code=$(curl -s -m 10 -o /dev/null -w '%{http_code}:%{size_download}:%{redirect_url}' "http://$id.$dom/" || true)
     [[ $code == 000:* ]] || break
     [[ $try == 3 ]] || { echo "probe try $try got no answer ($code); retrying"; sleep 5; }
   done
-  [[ $code == "204:0:" ]] || { echo "probe answered $code (want an empty 204)"; return 1; }
-  code=$(curl -s -m 10 -o /dev/null -w '%{http_code}' "$api/v1/interactions/$id")
-  [[ $code == 401 ]] || { echo "query without the secret answered $code"; return 1; }
-  printf 'Authorization: Bearer %s\n' "$(cat "$ROOT/shared/oob/secret")" |
-    curl -s -m 10 -H @- "$api/v1/interactions/$id" | grep -q '"hits":1' || { echo "the scanner's secret does not see the probe"; return 1; }
-  echo "probe -> empty 204; query: 401 without the secret, hit seen with the scanner's; api/api-worker: no route, no secret"
+  # SECURITY: the query WITHOUT the secret, same retry on 000. 000 after 3 tries = the query API is
+  # unreachable (a reachability failure); any answer other than 401 is red, whatever else happens.
+  for try in 1 2 3; do
+    qcode=$(curl -s -m 10 -o /dev/null -w '%{http_code}' "$api/v1/interactions/$id" || true)
+    [[ $qcode == 000 ]] || break
+    [[ $try == 3 ]] || { echo "query try $try got no answer; retrying"; sleep 5; }
+  done
+  if [[ $qcode != 000 && $qcode != 401 ]]; then echo "query without the secret answered $qcode (want 401)"; return 1; fi
+  sec="api/api-worker: no route, no secret"
+  [[ $qcode == 401 ]] && sec="query: 401 without the secret; $sec"
+  # REACHABILITY: never blocks the deploy
+  why=
+  if [[ $code != "204:0:" ]]; then why="probe answered $code (want an empty 204)"
+  elif [[ $qcode == 000 ]]; then why="the query API gave no answer"
+  elif ! printf 'Authorization: Bearer %s\n' "$(cat "$ROOT/shared/oob/secret")" |
+    curl -s -m 10 -H @- "$api/v1/interactions/$id" | grep -q '"hits":1'; then
+    why="the scanner's secret does not see the probe"
+  fi
+  if [[ -z $why ]]; then echo "probe -> empty 204; hit seen with the scanner's secret; $sec"; return 0; fi
+  echo "OOB reachability failed: $why; switching active_ssrf off"
+  if ! res=$(docker exec "guardhub-$c-api-1" python -m guardhub_api.ops.oob_guard disable-ssrf \
+    --reason "CD gate E-oob: $why" 2>&1); then
+    echo "$res"
+    echo "OOB unreachable ($why) and switching active_ssrf OFF FAILED: fail closed"; return 1
+  fi
+  echo "$res"
+  echo "WARNING: OOB unreachable: active_ssrf switched off, alarm raised ($why; $sec; re-enable by hand after recovery: runbook §5)"
 }
 
 g_exposure() { # GuardHub publishes only loopback ports; postgres/redis publish nothing

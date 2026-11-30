@@ -43,6 +43,13 @@ unlimited.
        public IP. `github-egress` allows `api.github.com` and refuses `example.com`. Only
        loopback ports are published, and postgres/redis publish none. Every other project's
        containers are unchanged (names, ids, states).
+     - **E-oob** (when the OOB collaborator is configured) has two parts. *Security, blocking:*
+       api and api-worker do not mount the OOB secret and cannot reach the collaborator, and
+       whenever the query API answers, a query without the secret gets `401` (anything else is
+       red). *Reachability, never blocking:* a probe gets an empty `204` and the scanner's secret
+       sees the hit (3 tries on no answer). If that fails, CD switches `active_ssrf` off
+       (`guardhub_api.ops.oob_guard`, audited), opens the `oob_unreachable` admin alert and logs
+       the gate as `ok-with-warning`. If switching SSRF off fails, the gate is red (fail closed).
      - **C:** `shared/.env` is `600 root`.
      - **F:** a self-scan with the new scanner and a fresh one-time token; a critical or high
        finding fails the gate.
@@ -56,7 +63,9 @@ unlimited.
      gate: stop and report" into the mechanism itself.
 3. **Module enabling is not automated by CD.** Switching on a passive module that passed its
    gate stays a separate, audited admin action (`registry.set_enabled`). Active modules stay off
-   (ADR-0008, `ACTIVE_TESTING_APPROVED`).
+   (ADR-0008, `ACTIVE_TESTING_APPROVED`). The one thing CD may do to a module is switch
+   `active_ssrf` OFF when gate E-oob finds the collaborator unreachable; it never switches
+   anything on, and switching SSRF back on stays a human admin action.
 
 ## Consequences
 

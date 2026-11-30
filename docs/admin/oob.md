@@ -60,6 +60,11 @@ It changes no firewall rule: the host already allows only 22, 80 and 443.
 - `curl -s https://q.oob.sunizeka.net/v1/interactions/anything-1234` returns `401`.
 - With the secret, the same query returns `hits >= 1` after the probe above.
 
+CD gate E-oob runs these on every deploy. The `401` check, and that api/api-worker hold no
+secret and reach no collaborator, are blocking. If the probe or the query with the secret fails,
+the deploy goes on: CD switches `active_ssrf` off and raises the `oob_unreachable` alert. It is
+switched back on by hand only (ops/runbooks/production.md §5).
+
 ## Gate M with the real collaborator
 
 `test_corpus/active/run_realoob.sh` re-measures Gate M through oobd itself (production client,
