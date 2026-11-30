@@ -184,7 +184,24 @@
     "last_super_admin": "The last active super admin must stay.",
     "cannot_change_own_role": "Another admin must change your role.",
     "not_an_admin": "Only an admin has a console role.",
-    "admin_role_invalid": "Choose one of the console roles."
+    "admin_role_invalid": "Choose one of the console roles.",
+    "account_suspended": "This account is suspended. Contact support if you think this is a mistake.",
+    "account_archived": "This account is archived. Contact support to restore it.",
+    "tenant_held": "This customer is suspended or archived. Lift that on the customer's page.",
+    "customer_not_found": "Customer not found.",
+    "customer_invite_invalid": "This link is unknown, used, revoked or expired. Ask for a new one.",
+    "password_already_set": "This customer already set a password.",
+    "already_suspended": "This customer is already suspended.",
+    "not_suspended": "This customer is not suspended.",
+    "already_archived": "This customer is already archived.",
+    "not_archived": "This customer is not archived.",
+    "override_active_module": "Active testing modules follow their own go-live gate and cannot be changed per customer.",
+    "override_gate_not_met": "This module does not meet its accuracy gate, so it cannot be switched on.",
+    "export_pending": "An export is already being prepared.",
+    "export_limit": "You can ask for up to 3 exports a day. Try again tomorrow.",
+    "export_not_found": "This export does not exist or has expired.",
+    "export_customers_only": "Data exports are for customer accounts.",
+    "invalid_text": "The text contains characters that are not allowed."
   },
   "severity": {
     "critical": "Critical",
@@ -790,7 +807,8 @@
       "integrations": "API & integrations",
       "billing": "Billing",
       "sites": "Verified sites",
-      "observe": "Observe-only scan"
+      "observe": "Observe-only scan",
+      "customers": "Customers"
     },
     "common": {
       "lifecycle": {
@@ -1572,7 +1590,11 @@
         "user_admin_disable": "Disable an admin",
         "user_admin_enable": "Enable an admin",
         "user_two_factor_reset": "Reset two-factor",
-        "module_active_enable": "Switch on an active module"
+        "module_active_enable": "Switch on an active module",
+        "tenant_suspend": "Suspend a customer",
+        "tenant_unsuspend": "Lift a customer's suspension",
+        "tenant_archive": "Archive a customer",
+        "tenant_unarchive": "Restore a customer from the archive"
       },
       "approvals": {
         "title": "Approvals",
@@ -1676,6 +1698,253 @@
         "gateUnmeasured": "Not measured",
         "notACheck": "Not a check"
       }
+    },
+    "customers": {
+      "title": "Customers",
+      "intro": "Customer accounts (one account is one tenant): plan, usage, status, modules, limits and access. Counts and dates only.",
+      "detailTitle": "Customer",
+      "boundaryTitle": "Data boundary",
+      "boundary": "These pages show metadata and counts only: never finding details, evidence or request data. Looking at a customer's content needs support access, which arrives in a following change.",
+      "viewsLabel": "Customer views",
+      "views": {
+        "current": "Customers",
+        "archived": "Archived"
+      },
+      "search": "Search customers",
+      "searchPlaceholder": "E-mail, name or company",
+      "back": "Back to customers",
+      "tabsLabel": "Customer sections",
+      "tabs": {
+        "overview": "Overview",
+        "modules": "Modules & limits",
+        "access": "Access",
+        "export": "Data export",
+        "activity": "Activity",
+        "support": "Support"
+      },
+      "cols": {
+        "email": "E-mail",
+        "customer": "Customer",
+        "status": "Status",
+        "plan": "Plan",
+        "created": "Created",
+        "lastSignIn": "Last sign-in",
+        "lastActivity": "Last activity",
+        "sites": "Sites",
+        "scans30d": "Scans (30 days)",
+        "openFindings": "Open findings"
+      },
+      "status": {
+        "active": "Active",
+        "suspended": "Suspended",
+        "archived": "Archived",
+        "disabled": "Disabled"
+      },
+      "subscription": {
+        "active": "active",
+        "trialing": "trial",
+        "past_due": "payment overdue",
+        "canceled": "cancelled"
+      },
+      "empty": {
+        "title": "No customers yet",
+        "body": "Create a customer above, or wait for the first sign-up. Each account appears here with its plan and usage.",
+        "bodyReadOnly": "Customers appear here as soon as they sign up or are invited.",
+        "action": "Create a customer",
+        "archivedTitle": "No archived customers",
+        "archivedBody": "An archived customer is hidden from the main list but keeps all of its data. Archive one from its page."
+      },
+      "create": {
+        "title": "Create a customer",
+        "intro": "The customer sets their own password with a one-time link. You never choose or see it.",
+        "mode": "How",
+        "modes": {
+          "invite": "Invitation",
+          "direct": "Create the account now"
+        },
+        "modesHelp": {
+          "invite": "The account is created when the person opens the link and sets a password.",
+          "direct": "The account exists now, with no usable password, so you can set its name, company, modules and limits first."
+        },
+        "email": "E-mail address",
+        "displayName": "Name (optional)",
+        "company": "Company (optional)",
+        "submit": "Create link",
+        "noPassword": "The link works once, for 72 hours. Send it through a channel you trust.",
+        "linkOnce": "Link created. Copy it now: it will not be shown again.",
+        "link": "One-time link",
+        "linkHelp": "The person opens the link, sets a password, then signs in and sets up two-factor authentication.",
+        "done": "Done",
+        "newLink": "Create a new set-password link"
+      },
+      "invites": {
+        "title": "Open links",
+        "intro": "One-time links that were not used yet. A new link for the same e-mail replaces the old one.",
+        "mode": "Type",
+        "expires": "Expires",
+        "revoke": "Revoke",
+        "revokeNamed": "Revoke the link for {email}"
+      },
+      "edit": {
+        "title": "Details",
+        "intro": "Name and company help you recognise the account. The note is internal.",
+        "displayName": "Name",
+        "company": "Company",
+        "note": "Internal note",
+        "noteHelp": "Only admins see this note. It is never shown to the customer. The audit log records that it changed, not what it says.",
+        "save": "Save",
+        "saved": "Saved."
+      },
+      "hold": {
+        "title": "Suspend or archive",
+        "intro": "Both are critical actions: a reason, your own authenticator code and, when another admin can approve, their approval. Nothing is deleted.",
+        "suspend": "Suspend",
+        "unsuspend": "Lift the suspension",
+        "archive": "Archive",
+        "unarchive": "Restore from archive",
+        "suspendNamed": "Suspend {email}",
+        "unsuspendNamed": "Lift the suspension of {email}",
+        "archiveNamed": "Archive {email}",
+        "unarchiveNamed": "Restore {email} from the archive",
+        "suspendHelp": "Ends every session at once, refuses sign-in, stops the account's API keys and holds its scheduled scans. You can lift it later.",
+        "unsuspendHelp": "Sign-in, API keys and schedules work again, unless the account is also archived or was disabled before.",
+        "archiveHelp": "Hides the account from the main list, refuses sign-in and holds schedules. All data is kept, and you can restore it later.",
+        "unarchiveHelp": "The account returns to the main list and can sign in again, unless it is also suspended or was disabled before.",
+        "done": "Done."
+      },
+      "overview": {
+        "since": "Since",
+        "reason": "Reason",
+        "sites": "Sites",
+        "scans": "Scans",
+        "scans30d": "{count, plural, one {# in the last 30 days} other {# in the last 30 days}}",
+        "openFindings": "Open findings",
+        "plan": "Plan",
+        "accountTitle": "Account",
+        "subscription": "Subscription",
+        "trialEnds": "Trial ends",
+        "twoFactor": "Two-factor authentication",
+        "on": "On",
+        "notYet": "Not set up yet",
+        "password": "Password",
+        "passwordSet": "Set by the customer",
+        "passwordNotSet": "Not set yet",
+        "findingsTitle": "Open findings by severity",
+        "findingsIntro": "Counts from the latest completed scan of each site. Finding details stay with the customer.",
+        "usageTitle": "Usage and limits",
+        "usageIntro": "What the account uses now against its limits. Custom limits replace the plan's value."
+      },
+      "limits": {
+        "title": "Custom limits",
+        "intro": "Replace the plan's limits for this customer only. Leave a field empty to keep the plan's value.",
+        "limit": "Limit",
+        "used": "Used",
+        "effective": "Limit",
+        "remaining": "Remaining",
+        "source": "Source",
+        "fromPlan": "Plan",
+        "custom": "Custom",
+        "fields": {
+          "max_sites": "Sites",
+          "scans_per_day": "Manual scans per day",
+          "concurrent_scans": "Scans at the same time"
+        },
+        "planValue": "Plan: {value}",
+        "help": "0 allows none. Scheduled scans follow the schedule and are not counted as manual scans.",
+        "save": "Save limits",
+        "saved": "Limits saved."
+      },
+      "modules": {
+        "title": "Modules for this customer",
+        "intro": "Switch a module off for this customer, or on when it is off for everyone but passes its accuracy gate. Active testing modules follow their own go-live gate and cannot be changed here.",
+        "search": "Search modules",
+        "searchPlaceholder": "Name or id",
+        "colModule": "Module",
+        "colGlobal": "For everyone",
+        "colOverride": "For this customer",
+        "colEffective": "In the next scan",
+        "runs": "Runs",
+        "notRun": "Does not run",
+        "choice": {
+          "default": "Same as everyone",
+          "on": "On",
+          "off": "Off",
+          "onBlocked": "On (accuracy gate not met)"
+        },
+        "globalOn": "On",
+        "globalOff": "Off",
+        "maintenance": "Maintenance",
+        "activeGate": "Active testing gate",
+        "activeLocked": "Locked: active testing",
+        "overrideNamed": "{module} for this customer",
+        "emptyTitle": "No modules",
+        "emptyBody": "Modules appear here once the scanner registers them."
+      },
+      "access": {
+        "keysTitle": "API keys",
+        "keysIntro": "Keys that act as this account. Revoking one stops it at once.",
+        "revokeAll": "Revoke all keys",
+        "revokeAllConfirm": "Revoke every active key of this account?",
+        "revoked": "Revoked.",
+        "colName": "Key",
+        "colLastUsed": "Last used",
+        "colExpires": "Expires",
+        "revoke": "Revoke",
+        "revokeNamed": "Revoke the key {name}",
+        "keyStatus": {
+          "active": "Active",
+          "expired": "Expired",
+          "revoked": "Revoked"
+        },
+        "noKeysTitle": "No API keys",
+        "noKeysBody": "This account has no API keys.",
+        "sessionsTitle": "Active sessions",
+        "sessionsIntro": "Signed-in browsers of this account. Ending them signs it out everywhere.",
+        "endAll": "End all sessions",
+        "endAllConfirm": "Sign this account out everywhere?",
+        "ended": "Sessions ended.",
+        "noSessions": "No active sessions.",
+        "unknownClient": "Unknown browser",
+        "sessionTimes": "Signed in {issued} · until {expires}"
+      },
+      "export": {
+        "title": "Data export",
+        "intro": "Prepare a JSON export of the customer's own projects, scans and findings. It goes to the customer's own account (Security → Your data) for 7 days; you only see its status and size.",
+        "request": "Prepare an export for the customer",
+        "requested": "The export is being prepared.",
+        "colRequested": "Requested",
+        "colBy": "By",
+        "colSize": "Size",
+        "colExpires": "Available until",
+        "by": {
+          "self": "Customer",
+          "admin": "Admin"
+        },
+        "status": {
+          "pending": "Preparing",
+          "ready": "Ready",
+          "failed": "Failed",
+          "expired": "Expired"
+        },
+        "emptyTitle": "No exports yet",
+        "emptyBody": "When the customer asks for their data, prepare an export here. They download it from their own account."
+      },
+      "activity": {
+        "title": "Activity",
+        "intro": "Audit log entries about this account: changes by admins and by the customer.",
+        "search": "Search activity",
+        "searchPlaceholder": "Action or actor",
+        "colWhen": "When",
+        "colAction": "Action",
+        "colActor": "By",
+        "colDetails": "Details",
+        "emptyTitle": "No activity yet",
+        "emptyBody": "Entries appear here as the account is used and changed."
+      },
+      "support": {
+        "title": "Support access",
+        "body": "Support access arrives in a following change. It will let a support admin look at this customer's content for a limited time, with the customer's consent and a second admin's approval. Until then, nothing here reaches customer content."
+      }
     }
   },
   "platformBanner": {
@@ -1765,7 +2034,24 @@
       "since": "since {when}",
       "until": "until {when}",
       "end": "Sign out",
-      "endAll": "Sign out everywhere"
+      "endAll": "Sign out everywhere",
+      "dataTitle": "Your data",
+      "dataIntro": "Download a copy of your projects, scans and findings as a JSON file. Each export is available to you for 7 days."
+    },
+    "dataExport": {
+      "request": "Prepare my data export",
+      "requested": "Your export is being prepared. It appears here when it is ready.",
+      "none": "No exports yet.",
+      "byAdmin": "Prepared by GuardHub support",
+      "bySelf": "Requested by you",
+      "expires": "available until {when}",
+      "download": "Download (JSON)",
+      "status": {
+        "pending": "Preparing",
+        "ready": "Ready",
+        "failed": "Failed",
+        "expired": "Expired"
+      }
     }
   },
   "customerActive": {
@@ -2080,5 +2366,15 @@
     "showing": "Showing {shown} of {total}",
     "noMatchTitle": "Nothing matches",
     "noMatchBody": "No row on this page matches the search or filters. Clear them to see everything again."
+  },
+  "customerInvite": {
+    "title": "Set your password",
+    "intro": "Your GuardHub account is ready for you. Choose a password to finish.",
+    "noToken": "This link has no invitation in it. Ask for a new one.",
+    "password": "New password",
+    "submit": "Set password",
+    "next": "Next, sign in and set up two-factor authentication. The link works only once.",
+    "done": "Your password is set. Sign in to set up two-factor authentication.",
+    "signIn": "Sign in"
   }
 }

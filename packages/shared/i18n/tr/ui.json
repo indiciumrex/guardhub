@@ -184,7 +184,24 @@
     "last_super_admin": "Son etkin süper yönetici kalmalı.",
     "cannot_change_own_role": "Rolünüzü başka bir yönetici değiştirmeli.",
     "not_an_admin": "Yalnızca yöneticilerin konsol rolü olur.",
-    "admin_role_invalid": "Konsol rollerinden birini seçin."
+    "admin_role_invalid": "Konsol rollerinden birini seçin.",
+    "account_suspended": "Bu hesap askıya alındı. Bunun bir hata olduğunu düşünüyorsanız destekle iletişime geçin.",
+    "account_archived": "Bu hesap arşivlendi. Geri almak için destekle iletişime geçin.",
+    "tenant_held": "Bu müşteri askıda ya da arşivde. Bunu müşterinin sayfasından kaldırın.",
+    "customer_not_found": "Müşteri bulunamadı.",
+    "customer_invite_invalid": "Bu bağlantı bilinmiyor, kullanılmış, iptal edilmiş ya da süresi dolmuş. Yeni bir bağlantı isteyin.",
+    "password_already_set": "Bu müşteri şifresini zaten belirledi.",
+    "already_suspended": "Bu müşteri zaten askıda.",
+    "not_suspended": "Bu müşteri askıda değil.",
+    "already_archived": "Bu müşteri zaten arşivde.",
+    "not_archived": "Bu müşteri arşivde değil.",
+    "override_active_module": "Aktif test modülleri kendi canlıya alma eşiğine tabidir ve müşteri bazında değiştirilemez.",
+    "override_gate_not_met": "Bu modül doğruluk eşiğini karşılamıyor, bu yüzden açılamaz.",
+    "export_pending": "Zaten bir dışa aktarım hazırlanıyor.",
+    "export_limit": "Günde en fazla 3 dışa aktarım isteyebilirsiniz. Yarın yeniden deneyin.",
+    "export_not_found": "Bu dışa aktarım yok ya da süresi dolmuş.",
+    "export_customers_only": "Veri dışa aktarımı müşteri hesapları içindir.",
+    "invalid_text": "Metin izin verilmeyen karakterler içeriyor."
   },
   "severity": {
     "critical": "Kritik",
@@ -790,7 +807,8 @@
       "integrations": "API ve entegrasyonlar",
       "billing": "Faturalandırma",
       "sites": "Doğrulanmış siteler",
-      "observe": "Yalnızca gözlem taraması"
+      "observe": "Yalnızca gözlem taraması",
+      "customers": "Müşteriler"
     },
     "common": {
       "lifecycle": {
@@ -1572,7 +1590,11 @@
         "user_admin_disable": "Bir yöneticiyi devre dışı bırakma",
         "user_admin_enable": "Bir yöneticiyi etkinleştirme",
         "user_two_factor_reset": "İki adımlı doğrulamayı sıfırlama",
-        "module_active_enable": "Aktif bir modülü açma"
+        "module_active_enable": "Aktif bir modülü açma",
+        "tenant_suspend": "Bir müşteriyi askıya al",
+        "tenant_unsuspend": "Bir müşterinin askısını kaldır",
+        "tenant_archive": "Bir müşteriyi arşivle",
+        "tenant_unarchive": "Bir müşteriyi arşivden geri al"
       },
       "approvals": {
         "title": "Onaylar",
@@ -1676,6 +1698,253 @@
         "gateUnmeasured": "Ölçülmedi",
         "notACheck": "Kontrol değil"
       }
+    },
+    "customers": {
+      "title": "Müşteriler",
+      "intro": "Müşteri hesapları (bir hesap bir kiracıdır): plan, kullanım, durum, modüller, limitler ve erişim. Yalnızca sayılar ve tarihler.",
+      "detailTitle": "Müşteri",
+      "boundaryTitle": "Veri sınırı",
+      "boundary": "Bu sayfalar yalnızca üst verileri ve sayıları gösterir: bulgu ayrıntıları, kanıtlar ya da istek verileri asla gösterilmez. Bir müşterinin içeriğine bakmak destek erişimi gerektirir; bu, sonraki bir değişiklikle gelecek.",
+      "viewsLabel": "Müşteri görünümleri",
+      "views": {
+        "current": "Müşteriler",
+        "archived": "Arşiv"
+      },
+      "search": "Müşteri ara",
+      "searchPlaceholder": "E-posta, ad ya da şirket",
+      "back": "Müşterilere dön",
+      "tabsLabel": "Müşteri bölümleri",
+      "tabs": {
+        "overview": "Genel bakış",
+        "modules": "Modüller ve limitler",
+        "access": "Erişim",
+        "export": "Veri dışa aktarma",
+        "activity": "Etkinlik",
+        "support": "Destek"
+      },
+      "cols": {
+        "email": "E-posta",
+        "customer": "Müşteri",
+        "status": "Durum",
+        "plan": "Plan",
+        "created": "Oluşturulma",
+        "lastSignIn": "Son giriş",
+        "lastActivity": "Son etkinlik",
+        "sites": "Siteler",
+        "scans30d": "Taramalar (30 gün)",
+        "openFindings": "Açık bulgular"
+      },
+      "status": {
+        "active": "Etkin",
+        "suspended": "Askıya alındı",
+        "archived": "Arşivlendi",
+        "disabled": "Devre dışı"
+      },
+      "subscription": {
+        "active": "etkin",
+        "trialing": "deneme",
+        "past_due": "ödeme gecikmiş",
+        "canceled": "iptal edildi"
+      },
+      "empty": {
+        "title": "Henüz müşteri yok",
+        "body": "Yukarıdan bir müşteri oluşturun ya da ilk kaydı bekleyin. Her hesap burada planı ve kullanımıyla görünür.",
+        "bodyReadOnly": "Müşteriler kaydolur ya da davet edilir edilmez burada görünür.",
+        "action": "Müşteri oluştur",
+        "archivedTitle": "Arşivlenmiş müşteri yok",
+        "archivedBody": "Arşivlenen bir müşteri ana listede görünmez ama tüm verilerini korur. Arşivlemeyi müşterinin sayfasından yapabilirsiniz."
+      },
+      "create": {
+        "title": "Müşteri oluştur",
+        "intro": "Müşteri şifresini tek kullanımlık bir bağlantıyla kendisi belirler. Şifreyi siz seçmez ve görmezsiniz.",
+        "mode": "Yöntem",
+        "modes": {
+          "invite": "Davet",
+          "direct": "Hesabı şimdi oluştur"
+        },
+        "modesHelp": {
+          "invite": "Hesap, kişi bağlantıyı açıp şifresini belirlediğinde oluşturulur.",
+          "direct": "Hesap şimdi, kullanılabilir bir şifre olmadan oluşturulur; böylece önce adını, şirketini, modüllerini ve limitlerini ayarlayabilirsiniz."
+        },
+        "email": "E-posta adresi",
+        "displayName": "Ad (isteğe bağlı)",
+        "company": "Şirket (isteğe bağlı)",
+        "submit": "Bağlantı oluştur",
+        "noPassword": "Bağlantı bir kez ve 72 saat boyunca çalışır. Güvendiğiniz bir kanaldan gönderin.",
+        "linkOnce": "Bağlantı oluşturuldu. Şimdi kopyalayın: bir daha gösterilmeyecek.",
+        "link": "Tek kullanımlık bağlantı",
+        "linkHelp": "Kişi bağlantıyı açar, şifresini belirler, ardından giriş yapıp iki adımlı doğrulamayı kurar.",
+        "done": "Tamam",
+        "newLink": "Yeni şifre belirleme bağlantısı oluştur"
+      },
+      "invites": {
+        "title": "Açık bağlantılar",
+        "intro": "Henüz kullanılmamış tek kullanımlık bağlantılar. Aynı e-posta için oluşturulan yeni bir bağlantı eskisinin yerini alır.",
+        "mode": "Tür",
+        "expires": "Bitiş",
+        "revoke": "İptal et",
+        "revokeNamed": "{email} bağlantısını iptal et"
+      },
+      "edit": {
+        "title": "Ayrıntılar",
+        "intro": "Ad ve şirket, hesabı tanımanıza yardımcı olur. Not yalnızca iç kullanım içindir.",
+        "displayName": "Ad",
+        "company": "Şirket",
+        "note": "İç not",
+        "noteHelp": "Bu notu yalnızca yöneticiler görür; müşteriye asla gösterilmez. Denetim kaydı notun değiştiğini kaydeder, içeriğini değil.",
+        "save": "Kaydet",
+        "saved": "Kaydedildi."
+      },
+      "hold": {
+        "title": "Askıya al ya da arşivle",
+        "intro": "İkisi de kritik işlemdir: bir gerekçe, kendi doğrulama kodunuz ve onaylayabilecek başka bir yönetici varsa onun onayı gerekir. Hiçbir şey silinmez.",
+        "suspend": "Askıya al",
+        "unsuspend": "Askıyı kaldır",
+        "archive": "Arşivle",
+        "unarchive": "Arşivden geri al",
+        "suspendNamed": "{email} hesabını askıya al",
+        "unsuspendNamed": "{email} hesabının askısını kaldır",
+        "archiveNamed": "{email} hesabını arşivle",
+        "unarchiveNamed": "{email} hesabını arşivden geri al",
+        "suspendHelp": "Tüm oturumları anında sonlandırır, girişi reddeder, hesabın API anahtarlarını durdurur ve zamanlanmış taramalarını bekletir. Daha sonra kaldırabilirsiniz.",
+        "unsuspendHelp": "Hesap aynı zamanda arşivlenmiş ya da daha önce devre dışı bırakılmış değilse giriş, API anahtarları ve zamanlamalar yeniden çalışır.",
+        "archiveHelp": "Hesabı ana listeden gizler, girişi reddeder ve zamanlamaları bekletir. Tüm veriler korunur; daha sonra geri alabilirsiniz.",
+        "unarchiveHelp": "Hesap aynı zamanda askıda ya da daha önce devre dışı bırakılmış değilse ana listeye döner ve yeniden giriş yapabilir.",
+        "done": "Tamamlandı."
+      },
+      "overview": {
+        "since": "Başlangıç",
+        "reason": "Gerekçe",
+        "sites": "Siteler",
+        "scans": "Taramalar",
+        "scans30d": "{count, plural, one {Son 30 günde #} other {Son 30 günde #}}",
+        "openFindings": "Açık bulgular",
+        "plan": "Plan",
+        "accountTitle": "Hesap",
+        "subscription": "Abonelik",
+        "trialEnds": "Deneme bitişi",
+        "twoFactor": "İki adımlı doğrulama",
+        "on": "Açık",
+        "notYet": "Henüz kurulmadı",
+        "password": "Şifre",
+        "passwordSet": "Müşteri tarafından belirlendi",
+        "passwordNotSet": "Henüz belirlenmedi",
+        "findingsTitle": "Önem derecesine göre açık bulgular",
+        "findingsIntro": "Her sitenin son tamamlanan taramasından sayılar. Bulgu ayrıntıları müşteride kalır.",
+        "usageTitle": "Kullanım ve limitler",
+        "usageIntro": "Hesabın şu anki kullanımı ve limitleri. Özel limitler planın değerinin yerini alır."
+      },
+      "limits": {
+        "title": "Özel limitler",
+        "intro": "Planın limitlerini yalnızca bu müşteri için değiştirin. Planın değerini korumak için alanı boş bırakın.",
+        "limit": "Limit",
+        "used": "Kullanılan",
+        "effective": "Limit",
+        "remaining": "Kalan",
+        "source": "Kaynak",
+        "fromPlan": "Plan",
+        "custom": "Özel",
+        "fields": {
+          "max_sites": "Siteler",
+          "scans_per_day": "Günlük elle başlatılan tarama",
+          "concurrent_scans": "Aynı anda çalışan tarama"
+        },
+        "planValue": "Plan: {value}",
+        "help": "0 hiçbirine izin vermez. Zamanlanmış taramalar zamanlamaya göre çalışır ve elle başlatılan tarama sayılmaz.",
+        "save": "Limitleri kaydet",
+        "saved": "Limitler kaydedildi."
+      },
+      "modules": {
+        "title": "Bu müşterinin modülleri",
+        "intro": "Bir modülü bu müşteri için kapatın ya da herkes için kapalı olup doğruluk eşiğini geçiyorsa açın. Aktif test modülleri kendi canlıya alma eşiğine tabidir ve burada değiştirilemez.",
+        "search": "Modül ara",
+        "searchPlaceholder": "Ad ya da kimlik",
+        "colModule": "Modül",
+        "colGlobal": "Herkes için",
+        "colOverride": "Bu müşteri için",
+        "colEffective": "Sonraki taramada",
+        "runs": "Çalışır",
+        "notRun": "Çalışmaz",
+        "choice": {
+          "default": "Herkesle aynı",
+          "on": "Açık",
+          "off": "Kapalı",
+          "onBlocked": "Açık (doğruluk eşiği karşılanmadı)"
+        },
+        "globalOn": "Açık",
+        "globalOff": "Kapalı",
+        "maintenance": "Bakımda",
+        "activeGate": "Aktif test eşiği",
+        "activeLocked": "Kilitli: aktif test",
+        "overrideNamed": "Bu müşteri için {module}",
+        "emptyTitle": "Modül yok",
+        "emptyBody": "Modüller, tarayıcı onları kaydettiğinde burada görünür."
+      },
+      "access": {
+        "keysTitle": "API anahtarları",
+        "keysIntro": "Bu hesap adına çalışan anahtarlar. İptal edilen bir anahtar anında durur.",
+        "revokeAll": "Tüm anahtarları iptal et",
+        "revokeAllConfirm": "Bu hesabın tüm etkin anahtarları iptal edilsin mi?",
+        "revoked": "İptal edildi.",
+        "colName": "Anahtar",
+        "colLastUsed": "Son kullanım",
+        "colExpires": "Bitiş",
+        "revoke": "İptal et",
+        "revokeNamed": "{name} anahtarını iptal et",
+        "keyStatus": {
+          "active": "Etkin",
+          "expired": "Süresi doldu",
+          "revoked": "İptal edildi"
+        },
+        "noKeysTitle": "API anahtarı yok",
+        "noKeysBody": "Bu hesabın API anahtarı yok.",
+        "sessionsTitle": "Etkin oturumlar",
+        "sessionsIntro": "Bu hesapla giriş yapılmış tarayıcılar. Sonlandırmak hesabın her yerden çıkışını yapar.",
+        "endAll": "Tüm oturumları sonlandır",
+        "endAllConfirm": "Bu hesabın her yerden çıkışı yapılsın mı?",
+        "ended": "Oturumlar sonlandırıldı.",
+        "noSessions": "Etkin oturum yok.",
+        "unknownClient": "Bilinmeyen tarayıcı",
+        "sessionTimes": "Giriş: {issued} · bitiş: {expires}"
+      },
+      "export": {
+        "title": "Veri dışa aktarma",
+        "intro": "Müşterinin kendi projeleri, taramaları ve bulgularıyla bir JSON dışa aktarımı hazırlayın. Dışa aktarım 7 gün boyunca müşterinin kendi hesabına (Güvenlik → Verileriniz) gider; siz yalnızca durumunu ve boyutunu görürsünüz.",
+        "request": "Müşteri için dışa aktarım hazırla",
+        "requested": "Dışa aktarım hazırlanıyor.",
+        "colRequested": "İstenme",
+        "colBy": "İsteyen",
+        "colSize": "Boyut",
+        "colExpires": "Şu tarihe kadar",
+        "by": {
+          "self": "Müşteri",
+          "admin": "Yönetici"
+        },
+        "status": {
+          "pending": "Hazırlanıyor",
+          "ready": "Hazır",
+          "failed": "Başarısız",
+          "expired": "Süresi doldu"
+        },
+        "emptyTitle": "Henüz dışa aktarım yok",
+        "emptyBody": "Müşteri verilerini istediğinde buradan bir dışa aktarım hazırlayın. Müşteri onu kendi hesabından indirir."
+      },
+      "activity": {
+        "title": "Etkinlik",
+        "intro": "Bu hesapla ilgili denetim kaydı girdileri: yöneticilerin ve müşterinin yaptığı değişiklikler.",
+        "search": "Etkinlik ara",
+        "searchPlaceholder": "İşlem ya da yapan",
+        "colWhen": "Zaman",
+        "colAction": "İşlem",
+        "colActor": "Yapan",
+        "colDetails": "Ayrıntılar",
+        "emptyTitle": "Henüz etkinlik yok",
+        "emptyBody": "Hesap kullanıldıkça ve değiştikçe girdiler burada görünür."
+      },
+      "support": {
+        "title": "Destek erişimi",
+        "body": "Destek erişimi sonraki bir değişiklikle gelecek. Bir destek yöneticisinin, müşterinin onayı ve ikinci bir yöneticinin onayıyla, bu müşterinin içeriğine sınırlı bir süre bakmasını sağlayacak. O zamana kadar buradan müşteri içeriğine ulaşılmaz."
+      }
     }
   },
   "platformBanner": {
@@ -1765,7 +2034,24 @@
       "since": "başlangıç {when}",
       "until": "bitiş {when}",
       "end": "Çıkış yap",
-      "endAll": "Her yerden çıkış yap"
+      "endAll": "Her yerden çıkış yap",
+      "dataTitle": "Verileriniz",
+      "dataIntro": "Projelerinizin, taramalarınızın ve bulgularınızın bir kopyasını JSON dosyası olarak indirin. Her dışa aktarım 7 gün boyunca kullanılabilir."
+    },
+    "dataExport": {
+      "request": "Verilerimin dışa aktarımını hazırla",
+      "requested": "Dışa aktarımınız hazırlanıyor. Hazır olduğunda burada görünür.",
+      "none": "Henüz dışa aktarım yok.",
+      "byAdmin": "GuardHub desteği hazırladı",
+      "bySelf": "Sizin isteğiniz",
+      "expires": "{when} tarihine kadar",
+      "download": "İndir (JSON)",
+      "status": {
+        "pending": "Hazırlanıyor",
+        "ready": "Hazır",
+        "failed": "Başarısız",
+        "expired": "Süresi doldu"
+      }
     }
   },
   "customerActive": {
@@ -2080,5 +2366,15 @@
     "showing": "{total} kayıttan {shown} tanesi gösteriliyor",
     "noMatchTitle": "Eşleşen kayıt yok",
     "noMatchBody": "Bu sayfadaki hiçbir satır aramaya veya filtrelere uymuyor. Hepsini yeniden görmek için filtreleri temizleyin."
+  },
+  "customerInvite": {
+    "title": "Şifrenizi belirleyin",
+    "intro": "GuardHub hesabınız sizi bekliyor. Bitirmek için bir şifre seçin.",
+    "noToken": "Bu bağlantıda davet yok. Yeni bir bağlantı isteyin.",
+    "password": "Yeni şifre",
+    "submit": "Şifreyi belirle",
+    "next": "Ardından giriş yapın ve iki adımlı doğrulamayı kurun. Bağlantı yalnızca bir kez çalışır.",
+    "done": "Şifreniz belirlendi. İki adımlı doğrulamayı kurmak için giriş yapın.",
+    "signIn": "Giriş yap"
   }
 }

@@ -671,3 +671,134 @@ export interface ObserveReadiness {
   statement_version: string;
   statement_sha256: string;
 }
+
+// ---- customers (tenants), docs/admin/tenants.md: metadata and counts only ----
+
+export const CUSTOMER_STATUSES = ["active", "suspended", "archived", "disabled"] as const;
+export type CustomerStatus = (typeof CUSTOMER_STATUSES)[number];
+
+export interface CustomerRow {
+  id: string;
+  email: string;
+  display_name: string | null;
+  company: string | null;
+  created_at: string;
+  last_login_at: string | null;
+  last_activity_at: string | null;
+  plan: string;
+  sites: number;
+  scans_30d: number;
+  open_findings: number;
+  status: CustomerStatus;
+}
+
+export const LIMIT_KEYS = ["max_sites", "scans_per_day", "concurrent_scans"] as const;
+export type LimitKey = (typeof LIMIT_KEYS)[number];
+export type LimitSet = Record<LimitKey, number>;
+export type CustomLimitSet = Record<LimitKey, number | null>;
+
+export interface CustomerUsage {
+  plan: string;
+  plan_limits: LimitSet;
+  custom: CustomLimitSet;
+  effective: LimitSet;
+  used: LimitSet;
+  remaining: LimitSet;
+}
+
+export interface CustomerInviteView {
+  id: string;
+  email: string;
+  mode: "invite" | "direct";
+  user_id: string | null;
+  created_at: string;
+  expires_at: string;
+  status: "pending" | "accepted" | "expired" | "revoked";
+}
+
+export interface CreatedCustomer {
+  customer_id: string | null;
+  invite: CustomerInviteView;
+  /** Shown once: only its keyed hash is stored. */
+  link: string;
+}
+
+export interface CustomerDetail {
+  id: string;
+  email: string;
+  display_name: string | null;
+  company: string | null;
+  /** Internal: never shown to the customer. */
+  admin_note: string | null;
+  locale: string;
+  created_at: string;
+  last_login_at: string | null;
+  last_activity_at: string | null;
+  status: CustomerStatus;
+  suspended_at: string | null;
+  suspended_reason: string | null;
+  archived_at: string | null;
+  archived_reason: string | null;
+  two_factor: boolean;
+  password_set: boolean;
+  plan: string;
+  subscription_status: string;
+  trial_ends_at: string | null;
+  sites: number;
+  scans_total: number;
+  scans_30d: number;
+  open_findings: number;
+  findings_by_severity: Record<Severity, number>;
+  usage: CustomerUsage;
+  invite: CustomerInviteView | null;
+}
+
+export interface CustomerModule {
+  key: string;
+  name: string;
+  category: string;
+  is_check: boolean;
+  is_active: boolean;
+  enabled_global: boolean;
+  maintenance: boolean;
+  min_plan: string;
+  override: boolean | null;
+  override_set_at: string | null;
+  can_enable: boolean;
+  effective: boolean;
+}
+
+export interface CustomerKey {
+  id: string;
+  name: string;
+  prefix: string;
+  scopes: string[];
+  created_at: string;
+  expires_at: string;
+  last_used_at: string | null;
+  revoked_at: string | null;
+  status: "active" | "expired" | "revoked";
+}
+
+export interface CustomerAccess {
+  api_keys: CustomerKey[];
+  sessions: AccountSession[];
+}
+
+export interface ExportView {
+  id: string;
+  status: "pending" | "ready" | "failed" | "expired";
+  requested_by: "self" | "admin";
+  created_at: string;
+  finished_at: string | null;
+  expires_at: string;
+  size_bytes: number | null;
+  error: string | null;
+}
+
+export interface ActivityRow {
+  at: string;
+  actor: string;
+  action: string;
+  metadata: Record<string, string>;
+}

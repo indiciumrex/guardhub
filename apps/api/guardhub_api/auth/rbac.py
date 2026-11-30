@@ -156,8 +156,11 @@ CRITICAL: Final[dict[str, CriticalAction]] = {
         CriticalAction("user.two_factor_reset", "users.manage", subject_is_user=True, wired=True),
         CriticalAction("module.active_enable", "modules.manage", subject_is_user=False, wired=True),
         CriticalAction("config.security_change", "config.manage", subject_is_user=False, wired=False),
-        CriticalAction("tenant.suspend", "tenants.manage", subject_is_user=False, wired=False),
-        CriticalAction("tenant.archive", "tenants.manage", subject_is_user=False, wired=False),
+        # A customer account (docs/admin/tenants.md): never an admin, so it never approves.
+        CriticalAction("tenant.suspend", "tenants.manage", subject_is_user=True, wired=True),
+        CriticalAction("tenant.unsuspend", "tenants.manage", subject_is_user=True, wired=True),
+        CriticalAction("tenant.archive", "tenants.manage", subject_is_user=True, wired=True),
+        CriticalAction("tenant.unarchive", "tenants.manage", subject_is_user=True, wired=True),
         CriticalAction("support.access", "support.approve", subject_is_user=False, wired=False),
     )
 }
@@ -248,3 +251,5 @@ ReportsView = Annotated[SessionClaims, Depends(require("reports.view"))]
 ReportsManage = Annotated[SessionClaims, Depends(require("reports.manage"))]
 AlertsManage = Annotated[SessionClaims, Depends(require("alerts.manage"))]
 IntelView = Annotated[SessionClaims, Depends(require("intel.view"))]
+TenantsView = Annotated[SessionClaims, Depends(require("tenants.view"))]
+TenantsManage = Annotated[SessionClaims, Depends(require("tenants.manage"))]

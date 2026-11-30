@@ -500,3 +500,87 @@ class ActiveRequestLog(Base):
     latency_ms: Mapped[int | None] = mapped_column(BigInteger)
     outcome: Mapped[str] = mapped_column(Text)
     recorded_at: Mapped[datetime] = _now()
+
+
+class TenantProfile(Base):
+    """Admin-only facts about one customer account (migration 0032, docs/admin/tenants.md).
+    Never shown to the customer. Admin/system only (RLS)."""
+
+    __tablename__ = "tenant_profiles"
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    company: Mapped[str | None] = mapped_column(Text)
+    admin_note: Mapped[str | None] = mapped_column(Text)
+    suspended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    suspended_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    suspended_reason: Mapped[str | None] = mapped_column(Text)
+    archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    archived_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    archived_reason: Mapped[str | None] = mapped_column(Text)
+    # True: the suspension/archive set users.disabled_at, so lifting it may clear it again.
+    holds_disable: Mapped[bool] = mapped_column(Boolean, default=False)
+    updated_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    updated_at: Mapped[datetime] = _now()
+
+
+class TenantModuleOverride(Base):
+    """A module switched off (or on, within the gate) for one customer (migration 0032)."""
+
+    __tablename__ = "tenant_module_overrides"
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    module_key: Mapped[str] = mapped_column(Text, primary_key=True)
+    enabled: Mapped[bool] = mapped_column(Boolean)
+    set_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    set_at: Mapped[datetime] = _now()
+
+
+class TenantLimits(Base):
+    """Per-customer overrides of the plan limits (migration 0032); NULL keeps the plan's value."""
+
+    __tablename__ = "tenant_limits"
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    max_sites: Mapped[int | None] = mapped_column(Integer)
+    scans_per_day: Mapped[int | None] = mapped_column(Integer)
+    concurrent_scans: Mapped[int | None] = mapped_column(Integer)
+    set_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    set_at: Mapped[datetime] = _now()
+
+
+class CustomerInvite(Base):
+    """A customer's one-time set-password link (migration 0032): keyed hash only. Admin/system only."""
+
+    __tablename__ = "customer_invites"
+    id: Mapped[uuid.UUID] = _pk()
+    email: Mapped[str] = mapped_column(Text)
+    mode: Mapped[str] = mapped_column(String)  # invite | direct
+    user_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    token_hash: Mapped[str] = mapped_column(Text)
+    invited_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    created_at: Mapped[datetime] = _now()
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class CustomerExport(Base):
+    """A customer data export's metadata (migration 0032). Only the system context writes."""
+
+    __tablename__ = "customer_exports"
+    id: Mapped[uuid.UUID] = _pk()
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
+    requested_by: Mapped[str] = mapped_column(String)  # self | admin
+    requested_by_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    status: Mapped[str] = mapped_column(String, default="pending")  # pending | ready | failed | expired
+    created_at: Mapped[datetime] = _now()
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    size_bytes: Mapped[int | None] = mapped_column(BigInteger)
+    error: Mapped[str | None] = mapped_column(Text)
+
+
+class CustomerExportFile(Base):
+    """An export's JSON bundle (migration 0032): readable only by its customer and the system."""
+
+    __tablename__ = "customer_export_files"
+    export_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("customer_exports.id"), primary_key=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
+    content: Mapped[str] = mapped_column(Text)

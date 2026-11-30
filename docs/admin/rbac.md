@@ -93,8 +93,8 @@ must never wait.
 | `intel.view` | ● | | ● | | | | | ● |
 | `cost.view` | ● | ● | | | | | ● | |
 
-`tenants.*`, `support.*` and `cost.view` are reserved for features that are not built yet. No
-route uses them today.
+`support.*` and `cost.view` are reserved for features that are not built yet. No route uses
+them today. `tenants.*` is used by customer management ([tenants.md](tenants.md)).
 
 ## Route → permission
 
@@ -108,6 +108,8 @@ route uses them today.
 | `findings.view` | `GET /findings`, `/scans/{id}/risk` |
 | `findings.triage` | `PUT /findings/{fingerprint}/triage` |
 | `intel.view` | `GET /intel/status` |
+| `tenants.view` | `GET /customers`, `/customers/invites`, `/customers/{id}`, `/customers/{id}/modules`, `/access`, `/exports`, `/activity` |
+| `tenants.manage` | `POST /customers`, `PATCH /customers/{id}`, `POST /customers/{id}/set-password-link`, `/suspend`, `/unsuspend`, `/archive`, `/unarchive` (critical), `PUT /customers/{id}/modules/{key}`, `/limits`, `POST /customers/{id}/api-keys/{key_id}/revoke`, `/api-keys/revoke-all`, `/sessions/end`, `/exports`, `POST /customers/invites/{id}/revoke` |
 | `audit.read` | `GET /audit`, `/people/security/failed-sign-ins` |
 | `users.view` | `GET /users`, `/people/{id}/sessions`, `/people/invites` |
 | `users.manage` | `POST /people/{id}/disable`, `/enable`, `/reset-two-factor`, `/sessions/end`, `/people/invites/{id}/revoke` |
@@ -129,13 +131,15 @@ route uses them today.
 | `user.two_factor_reset` | `users.manage` | `POST /people/{id}/reset-two-factor` |
 | `module.active_enable` | `modules.manage` | `PATCH /modules/{key}` switching an `active_*` module on |
 | `config.security_change` | `config.manage` | defined, not wired yet |
-| `tenant.suspend` / `tenant.archive` | `tenants.manage` | defined, for the tenant feature |
+| `tenant.suspend` / `tenant.unsuspend` | `tenants.manage` | `POST /customers/{id}/suspend`, `/unsuspend` |
+| `tenant.archive` / `tenant.unarchive` | `tenants.manage` | `POST /customers/{id}/archive`, `/unarchive` |
 | `support.access` | `support.approve` | defined, for support access |
 
 **Not critical:**
 
 - **Arming the kill switch** stays one click for every role: no code, no reason, no approval.
-- **Disabling or enabling a customer** is unchanged.
+- **Disabling or enabling a customer** on Admin → Users is unchanged. Suspending or archiving
+  one (Admin → Customers) is critical, and Users → Enable refuses while either holds.
 - **Switching any module off** is unchanged.
 
 **The flow:**

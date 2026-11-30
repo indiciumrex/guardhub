@@ -22,6 +22,8 @@ from guardhub_api.admin.people import accept_router as admin_invite_router
 from guardhub_api.admin.people import router as people_router
 from guardhub_api.admin.router import router as admin_router
 from guardhub_api.admin.sites import router as sites_router
+from guardhub_api.admin.tenants import invite_router as customer_invite_router
+from guardhub_api.admin.tenants import router as tenants_router
 from guardhub_api.admin.trusted_domains.router import router as trusted_domains_router
 from guardhub_api.alerts.router import router as alerts_router
 from guardhub_api.auth.router import router as auth_router
@@ -52,6 +54,7 @@ from guardhub_api.reports.router import router as reports_router
 from guardhub_api.reports.router import schedules_router as report_schedules_router
 from guardhub_api.scans.router import public_router
 from guardhub_api.scans.router import router as scans_router
+from guardhub_api.tenants.exports import router as exports_router
 from guardhub_api.webhooks.router import router as webhooks_router
 
 log = logging.getLogger("guardhub.http")
@@ -158,6 +161,9 @@ def create_app() -> FastAPI:
         people_router,
         approvals_router,
         admin_invite_router,
+        tenants_router,
+        customer_invite_router,
+        exports_router,
         customer_active_router,
         billing_router,
         billing_admin_router,

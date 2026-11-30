@@ -42,7 +42,7 @@ from guardhub_api.common.errors import (
 from guardhub_api.common.redis import get_redis
 from guardhub_api.common.request_meta import client_ip
 from guardhub_api.config import get_settings
-from guardhub_api.db.models import AdminInvite, AuditLog, User
+from guardhub_api.db.models import AdminInvite, AuditLog, TenantProfile, User
 from guardhub_api.db.session import DbContext, db_session
 from guardhub_api.jobs import client as jobs
 
@@ -147,6 +147,10 @@ async def _enable(
         user = await session.get(User, user_id, with_for_update=True)
         if user is None:
             raise NotFoundError("user_not_found", "User not found.")
+        profile = await session.get(TenantProfile, user_id)
+        if profile is not None and (profile.suspended_at or profile.archived_at):
+            # a suspended or archived customer is lifted on its customer page (a critical action)
+            raise ConflictError("tenant_held", "Lift the suspension or archive on the customer page instead.")
         if user.disabled_at is not None:
             user.disabled_at, user.disabled_by = None, None
             await audit.record(

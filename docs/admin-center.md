@@ -10,9 +10,9 @@ permission matrix, and step-up MFA plus approvals (two-person rule) for critical
 role changes, admin disable/enable, two-factor resets, kill-switch release and switching an
 active module on. Arming the kill switch stays one click.
 
-Deliberately not here yet (deferred): MRR, threat-intel, correlation, anomaly, SLA, policy or
-event engines, tenant management and support access (their permissions and critical actions are
-reserved in the RBAC matrix).
+Deliberately not here yet (deferred): MRR, correlation, anomaly, SLA, policy or event engines,
+and support access (its permissions and critical action are reserved in the RBAC matrix).
+Customer (tenant) management is in [admin/tenants.md](admin/tenants.md).
 
 | Section | Page | API |
 |---|---|---|
@@ -22,6 +22,7 @@ reserved in the RBAC matrix).
 | Findings & risk | `/admin/findings` | `GET /admin/findings?severity=&triage=&check_id=`, `PUT /admin/findings/{fingerprint}/triage` |
 | Audit & monitoring | `/admin/audit` | `GET /admin/audit?action=&actor=&target=`, `GET /admin/monitoring` |
 | Users, roles & approvals | `/admin/users` | `GET /admin/users`, `/admin/people…`, `PATCH /admin/people/{id}/admin-role`, `GET`/`POST /admin/approvals…`, `GET /admin/me` |
+| Customers (tenants) | `/admin/customers`, `/admin/customers/{id}` | `GET`/`POST /admin/customers…` ([admin/tenants.md](admin/tenants.md)) |
 | Trusted domains | `/admin/trusted-domains` | ADR-0003 |
 
 ## Overview
