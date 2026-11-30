@@ -226,8 +226,15 @@ g_oob() { # air-gap except OOB: only the scanner holds the collaborator secret; 
       echo "$s reached the OOB collaborator"; return 1
     fi
   done
-  id="cdgate-$(openssl rand -hex 8)"
-  code=$(curl -s -m 10 -o /dev/null -w '%{http_code}:%{size_download}:%{redirect_url}' "http://$id.$dom/")
+  # Up to 3 tries, but only when the probe never got an answer (000: a dropped packet or a DNS blip must
+  # not roll back a good release). Any answer other than an empty 204 is red at once, no retry.
+  local try
+  for try in 1 2 3; do
+    id="cdgate-$(openssl rand -hex 8)"
+    code=$(curl -s -m 10 -o /dev/null -w '%{http_code}:%{size_download}:%{redirect_url}' "http://$id.$dom/")
+    [[ $code == 000:* ]] || break
+    [[ $try == 3 ]] || { echo "probe try $try got no answer ($code); retrying"; sleep 5; }
+  done
   [[ $code == "204:0:" ]] || { echo "probe answered $code (want an empty 204)"; return 1; }
   code=$(curl -s -m 10 -o /dev/null -w '%{http_code}' "$api/v1/interactions/$id")
   [[ $code == 401 ]] || { echo "query without the secret answered $code"; return 1; }
