@@ -138,7 +138,8 @@ PROBE_PID=
 probe_start() { # probe_start <file>
   local out=$1
   : >"$out"
-  (
+  ( # the loop never holds the CD lock: a leftover loop must not silently block every later tick
+    exec 9>&-
     while [[ ! -f $out.stop ]]; do
       a=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 --resolve "$HOST:443:127.0.0.1" "https://$HOST/" || true)
       b=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 --resolve "$HOST:443:127.0.0.1" "https://$HOST/api/v1/health" || true)
@@ -148,9 +149,15 @@ probe_start() { # probe_start <file>
   ) &
   PROBE_PID=$!
 }
-probe_stop() { # probe_stop <file> -> "probes failures"
-  touch "$1.stop"; wait "$PROBE_PID" 2>/dev/null || true; rm -f "$1.stop"; PROBE_PID=
-  awk '{n++; if ($2 != 200 || $3 != 200) f++} END {printf "%d %d\n", n, f}' "$1"
+PROBE_N=0 PROBE_F=0
+probe_stop() { # probe_stop <file> -> PROBE_N probes, PROBE_F failed. Called directly, never inside
+  # $(...): in a subshell `wait` cannot wait for the loop, the stop file was removed before the loop
+  # saw it, and the rollback's second loop overwrote PROBE_PID, orphaning the first (holding the lock).
+  if [[ -n $PROBE_PID ]]; then
+    touch "$1.stop"; wait "$PROBE_PID" 2>/dev/null || true; kill "$PROBE_PID" 2>/dev/null || true
+  fi
+  rm -f "$1.stop"; PROBE_PID=
+  read -r PROBE_N PROBE_F < <(awk '{n++; if ($2 != 200 || $3 != 200) f++} END {printf "%d %d\n", n+0, f+0}' "$1")
 }
 
 # ---- gates on the serving colour -------------------------------------------------------------
@@ -333,7 +340,7 @@ cmd_deploy() {
   local v=${sha::12} cur ts report probes snap ctl n f
   cur=$(current_version)
   ts=$(date -u +%Y%m%dT%H%M%SZ); report=$CDS/runs/$v-$ts.log
-  exec 2> >(tee -a "$report" >&2)
+  exec 2> >(exec 9>&-; tee -a "$report" >&2) # tee never holds the CD lock either
   # any unexpected exit (a `die` in a helper) also halts CD and never leaves a probe loop behind
   trap 'rc=$?; [[ -n $PROBE_PID ]] && kill "$PROBE_PID" 2>/dev/null
         if ((rc)) && [[ ! -f $CDS/halt ]]; then halt "'"$v"': CD stopped (exit $rc), report '"$report"'"; fi' EXIT
@@ -357,12 +364,12 @@ cmd_deploy() {
     if [[ -f $up.bak ]] && ! grep -q ":${PORT[$(active_color)]} " "$up"; then
       cp -p "$up.bak" "$up" && nginx -t && systemctl reload nginx && log "restored the previous nginx upstream"
     fi
-    read -r n f <<<"$(probe_stop "$probes")"
+    probe_stop "$probes"; n=$PROBE_N f=$PROBE_F
     halt "$v: activate failed (K: $n probes, $f failed); ${cur:-nothing} keeps serving"; exit 1
   fi
   run_gates "$v" "$snap"
   sleep "$PROBE_TAIL"
-  read -r n f <<<"$(probe_stop "$probes")"
+  probe_stop "$probes"; n=$PROBE_N f=$PROBE_F
   if ((f == 0 && n > 0)); then log "GATE K ok: $n probes, 0 failed (deploy window)"; else
     log "GATE K FAILED: $n probes, $f failed"; FAILED+=(K); fi
   if ((${#FAILED[@]})); then
@@ -370,7 +377,7 @@ cmd_deploy() {
     probe_start "$probes.rollback"
     $ctl rollback || log "ROLLBACK FAILED: needs a human now"
     sleep 10
-    read -r n f <<<"$(probe_stop "$probes.rollback")"
+    probe_stop "$probes.rollback"; n=$PROBE_N f=$PROBE_F
     log "rollback window: $n probes, $f failed; serving $(current_version) in $(active_color)"
     halt "$v: gates ${FAILED[*]} red; rolled back to $(current_version) (report $report)"
     exit 1
