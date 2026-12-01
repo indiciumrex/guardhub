@@ -46,6 +46,9 @@ import (
 const (
 	KEVURL  = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
 	EPSSURL = "https://api.first.org/data/v1/epss"
+	// KEVMirrorURL is CISA's own copy of the same catalogue (github.com/cisagov/kev-data), used
+	// when www.cisa.gov refuses the request: its CDN answers 403 to some hosting ranges.
+	KEVMirrorURL = "https://raw.githubusercontent.com/cisagov/kev-data/develop/known_exploited_vulnerabilities.json"
 )
 
 // Redis keys and limits.
@@ -90,6 +93,7 @@ type KEVData struct {
 	DateReleased   string              `json:"date_released"`
 	FetchedAt      string              `json:"fetched_at"`
 	Count          int                 `json:"count"`
+	Source         string              `json:"source"` // "cisa" or "cisa-github-mirror"
 	Vulns          map[string]KEVEntry `json:"vulns"`
 }
 
@@ -117,9 +121,10 @@ type Refresher struct {
 	Now        func() time.Time
 
 	// Test-only overrides (empty/zero = production values).
-	KEVURL    string
-	EPSSURL   string
-	EPSSPause time.Duration
+	KEVURL       string
+	KEVMirrorURL string
+	EPSSURL      string
+	EPSSPause    time.Duration
 }
 
 func (r *Refresher) log() *slog.Logger {
@@ -278,19 +283,27 @@ func ParseKEV(body []byte, fetchedAt time.Time) (KEVData, error) {
 	return out, nil
 }
 
-// RefreshKEV downloads the catalogue and stores it under KeyKEV.
+// RefreshKEV downloads the catalogue and stores it under KeyKEV. It tries www.cisa.gov first and
+// CISA's GitHub mirror second; the same validation applies to both, so a bad mirror copy never
+// replaces good data.
 func (r *Refresher) RefreshKEV(ctx context.Context) (int, error) {
-	u := r.KEVURL
-	if u == "" {
-		u = KEVURL
+	primary, mirror := r.KEVURL, r.KEVMirrorURL
+	if primary == "" {
+		primary = KEVURL
 	}
-	body, err := r.get(ctx, u, MaxKEVBytes)
-	if err != nil {
-		return 0, err
+	if mirror == "" {
+		mirror = KEVMirrorURL
 	}
-	data, err := ParseKEV(body, r.now())
+	data, err := r.fetchKEV(ctx, primary)
+	data.Source = "cisa"
 	if err != nil {
-		return 0, err
+		var merr error
+		data, merr = r.fetchKEV(ctx, mirror)
+		if merr != nil {
+			return 0, fmt.Errorf("cisa: %w; mirror: %w", err, merr)
+		}
+		data.Source = "cisa-github-mirror"
+		r.log().Info("threat intel: KEV from CISA's GitHub mirror", "primary_err", err.Error())
 	}
 	b, err := json.Marshal(data)
 	if err != nil {
@@ -300,6 +313,14 @@ func (r *Refresher) RefreshKEV(ctx context.Context) (int, error) {
 		return 0, err
 	}
 	return data.Count, nil
+}
+
+func (r *Refresher) fetchKEV(ctx context.Context, u string) (KEVData, error) {
+	body, err := r.get(ctx, u, MaxKEVBytes)
+	if err != nil {
+		return KEVData{}, err
+	}
+	return ParseKEV(body, r.now())
 }
 
 type epssPage struct {

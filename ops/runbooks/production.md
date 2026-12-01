@@ -38,6 +38,10 @@ active colour and versions are in `/opt/guardhub/state/`.
 - CI's `release` job (main only, after every gate) pushes signed images to GHCR.
 - On the server, `/etc/cron.d/guardhub-cd` runs `/opt/guardhub/cd/cd.sh tick` every 3 minutes.
   It verifies the signatures, runs `activate` under probes, then gates E, C, F, H, J, G and K.
+- Gate E-oob's reachability part never blocks: if the OOB collaborator is unreachable, CD
+  switches `active_ssrf` off, raises the `oob_unreachable` alert and logs `GATE E-oob
+  ok-with-warning` (see §5). Its security part (api/api-worker hold no OOB secret and reach no
+  collaborator; no answer but `401` without the secret) stays blocking.
 - On any red gate it rolls back and **halts**. Log: `/var/log/guardhub-cd.log` (rotated weekly or at 10 MB, 8 kept, by
   `/etc/logrotate.d/guardhub-cd`, installed by `cd.sh` on every successful deploy); reports in
   `/opt/guardhub/state/cd/runs/`.
@@ -264,6 +268,19 @@ back under the old key. The keyring decrypts both throughout, so users notice no
 - **Suspected abuse of the free scan:** limits are per IP (5 scans/h) and per target
   (5/h) in `apps/api/guardhub_api/scans/public.py`. The audit log records `target.verified`.
 - **Disable a misbehaving check instantly:** `/admin` → Modules → switch it off. New scans skip it.
+- **OOB collaborator unreachable** (`GATE E-oob ok-with-warning: OOB unreachable: active_ssrf
+  switched off, alarm raised`, alert `oob_unreachable` on `/admin/alerts`): CD has switched
+  `active_ssrf` off (audited `module.toggle` by `system:cd-oob-guard`, plus `ops.oob_unreachable`
+  with the reason). Nothing switches it back on automatically. To re-enable after recovery:
+  1. fix the collaborator (docs/admin/oob.md: host, container, DNS, certificate);
+  2. run its three checks from the GuardHub host (`204` empty, `401` without the secret, hit seen
+     with it), then `bash /opt/guardhub/cd/cd.sh verify`: E-oob must say `ok`, not
+     `ok-with-warning`;
+  3. an admin switches `active_ssrf` on in `/admin` → Modules (audited; the founder's active-test
+     approval and Gate M still apply, and customer sites still need `CUSTOMER_ACTIVE_SSRF_GO`);
+  4. resolve the `oob_unreachable` alert by hand (an event alert never resolves on its own).
+  To switch SSRF off by hand for the same reason:
+  `guardhub-ctl.sh exec api python -m guardhub_api.ops.oob_guard disable-ssrf --reason "<why>"`.
 
 ## 6. Error tracking (Sentry protocol)
 

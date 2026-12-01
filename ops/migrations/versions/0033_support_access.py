@@ -22,7 +22,7 @@ EXPAND-ONLY: a new table, new functions and new policies. Existing policies are 
 restrictive ones only bind app.role = 'support', which the previous release never sets).
 
 Revision ID: 0033
-Revises: 0032
+Revises: 0035
 Create Date: 2026-11-30
 """
 
@@ -34,7 +34,7 @@ import re
 from alembic import op
 
 revision = "0033"
-down_revision = "0032"
+down_revision = "0035"  # after 0035 (oob_unreachable alert), which reached prod first
 branch_labels = None
 depends_on = None
 

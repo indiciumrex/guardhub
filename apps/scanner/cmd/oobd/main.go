@@ -3,9 +3,9 @@
 //	oobd --domain oob.example.net --secret-file /run/oobd/secret \
 //	     [--probe-listen :8080] [--api-listen :8081] [--trusted-proxy 172.16.0.0/12]
 //
-// It sits behind the host's reverse proxy: plain HTTP for every <id>.<domain> goes to the probe
-// listener (an empty 204, recorded); the HTTPS query name goes to the API listener (bearer
-// secret). Interactions are kept in memory for 24 hours and written as JSON lines to stdout; no
+// It sits behind the host's reverse proxy: plain HTTP for http://<domain>/<id> (or <id>.<domain>)
+// goes to the probe listener (an empty 204, recorded); https://<domain>/v1/ goes to the API
+// listener (bearer secret). Interactions are kept in memory for 24 hours and written as JSON lines to stdout; no
 // request body, header or secret is ever logged.
 package main
 
@@ -29,7 +29,7 @@ import (
 func main() { os.Exit(run()) }
 
 func run() int {
-	domain := flag.String("domain", "", "interaction domain: probes are <id>.<domain>")
+	domain := flag.String("domain", "", "interaction domain: probes are http://<domain>/<id>")
 	secretFile := flag.String("secret-file", "", "file holding the query bearer secret (>= 32 chars)")
 	probeListen := flag.String("probe-listen", ":8080", "probe listener (inert 204)")
 	apiListen := flag.String("api-listen", ":8081", "query API listener")
