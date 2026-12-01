@@ -2,12 +2,14 @@
  * Findings & risk (§8.3): every finding deduplicated by fingerprint (the same finding across
  * scans), with its severity, standard ids (CWE, an indicative CVSS v3.1 vector, CVE/GHSA where the
  * scanner reported them, with CISA KEV / FIRST EPSS context on CVEs), how often it was seen, what it takes off the score, and the admin's
- * triage (new, verified, accepted risk, false positive, resolved).
+ * triage (new, verified, accepted risk, false positive, resolved), and its priority (P1-P4 with
+ * "Why this priority", fired policy rules, duplicates and SLA; docs/admin/risk-policy-sla.md).
  */
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { HashId, PageHeader, Section, StatusBadge } from "@/components/admin/Stat";
+import { PriorityCell, priorityRank } from "@/components/admin/Risk";
 import { ThreatBadges } from "@/components/admin/ThreatIntel";
 import { TriageControl } from "@/components/admin/TriageControl";
 import { SeverityBadge } from "@/components/scan/SeverityBadge";
@@ -53,6 +55,7 @@ export default async function AdminFindingsPage({
   const tq = await getTranslations("adminCenter.consoleBar");
   const tSev = await getTranslations("severity");
   const tConsole = await getTranslations("adminCenter.console");
+  const tr = await getTranslations("adminCenter.risk");
   const format = await getFormatter();
   const when = (v: string) =>
     format.dateTime(new Date(v), { dateStyle: "short", timeStyle: "short", timeZone: "UTC" });
@@ -125,9 +128,10 @@ export default async function AdminFindingsPage({
       <Section id="groups-h" title={t("listHeading")} intro={t("cvssNote")}>
         <DataTable
           caption={t("listHeading")}
-          tableClassName="min-w-[60rem]"
+          tableClassName="min-w-[72rem]"
           search={{ label: tl("search"), placeholder: tl("placeholder") }}
           columns={[
+            { key: "priority", header: tr("colPriority"), sortable: true, className: "min-w-44" },
             { key: "finding", header: t("colFinding"), sortable: true, className: "max-w-md" },
             { key: "ids", header: t("colIds"), className: "text-xs" },
             {
@@ -156,12 +160,15 @@ export default async function AdminFindingsPage({
               ...g.classification.advisories,
             ].join(" "),
             sort: {
+              // P1 (highest score) first when ascending.
+              priority: priorityRank(g.risk),
               // Critical first when ascending.
               finding: SEVERITIES.indexOf(g.severity),
               seen: g.occurrences,
               risk: g.score_points,
             },
             cells: {
+              priority: <PriorityCell risk={g.risk} />,
               finding: (
                 <>
                   <SeverityBadge severity={g.severity} />{" "}

@@ -47,6 +47,8 @@ from guardhub_api.findings.taxonomy import Classification, classify
 from guardhub_api.health import service as health_svc
 from guardhub_api.intel import service as intel
 from guardhub_api.projects.scanning import start_project_scan
+from guardhub_api.risk import service as risk
+from guardhub_api.risk.assess import Assessment
 from guardhub_api.scans import repository as scan_repo
 from guardhub_api.scans.ingest import SAFE_STOP_REASONS
 from guardhub_api.scans.queue import JOBS_STREAM, SCANNER_GROUP
@@ -835,6 +837,9 @@ class FindingGroupView(BaseModel):
     score_points: int  # what one occurrence takes off the 0-100 score (its severity weight)
     # CISA KEV / FIRST EPSS over classification.cves (§18); null when the finding has no CVE ids
     threat: intel.ThreatView | None = None
+    # Priority (P1-P4) with its factors, fired policy rules, duplicates and SLA
+    # (risk/, docs/admin/risk-policy-sla.md); null only if it could not be assessed.
+    risk: Assessment | None = None
 
 
 _SEVERITY_RANK = case(
@@ -936,6 +941,9 @@ async def list_findings(
             threats = await intel.threats_for(redis, cves)
             for g in out:
                 g.threat = threats.get(g.fingerprint)
+    assessed = await risk.assessments_for(claims, redis, [g.fingerprint for g in out])
+    for g in out:
+        g.risk = assessed.get(g.fingerprint)
     return out
 
 
@@ -956,6 +964,9 @@ async def set_triage(claims: SessionClaims, fingerprint: str, status: str, note:
         ).scalar_one_or_none()
         if check_id is None:
             raise NotFoundError("finding_not_found", "Finding not found.")
+        if status == "accepted" and len(note) < 3 and await risk.accepted_risk_requires_reason(session):
+            # policy (docs/admin/risk-policy-sla.md): an accepted risk needs a written reason
+            raise UnprocessableError("accepted_risk_reason_required", "Accepting a risk needs a reason.")
         row = await session.get(FindingTriage, fingerprint)
         previous = row.status if row else "new"
         now = datetime.now(UTC)

@@ -202,6 +202,7 @@
     "export_not_found": "Bu dışa aktarım yok ya da süresi dolmuş.",
     "export_customers_only": "Veri dışa aktarımı müşteri hesapları içindir.",
     "invalid_text": "Metin izin verilmeyen karakterler içeriyor.",
+    "accepted_risk_reason_required": "Bir riski kabul etmek için yazılı bir gerekçe gerekir (en az 3 karakter).",
     "support_reason_invalid": "10 ile 500 karakter arasında bir gerekçe yazın.",
     "support_duration_invalid": "15 ile 240 dakika arasında bir süre seçin.",
     "support_grant_active": "Bu müşteriye zaten etkin bir destek erişiminiz var.",
@@ -819,6 +820,7 @@
       "sites": "Doğrulanmış siteler",
       "observe": "Yalnızca gözlem taraması",
       "customers": "Müşteriler",
+      "risk": "Risk, politika ve SLA",
       "support": "Destek erişimi"
     },
     "common": {
@@ -1060,7 +1062,8 @@
       "noteLabel": "Not",
       "notePlaceholder": "Not (isteğe bağlı)",
       "save": "Kaydet",
-      "saved": "Kaydedildi."
+      "saved": "Kaydedildi.",
+      "reasonPlaceholder": "Gerekçe (risk kabulü için zorunlu)"
     },
     "audit": {
       "title": "Denetim ve izleme",
@@ -1957,6 +1960,163 @@
         "emptyTitle": "Henüz etkinlik yok",
         "emptyBody": "Hesap kullanıldıkça ve değiştikçe girdiler burada görünür."
       }
+    },
+    "risk": {
+      "title": "Risk, politika ve SLA",
+      "intro": "Hangi bulguların önce, neden ve ne zamana kadar düzeltilmesi gerektiği. Belirlenimci: aynı veriler her zaman aynı önceliği verir. Müşteriler bunu görmez.",
+      "colPriority": "Öncelik",
+      "bandScore": "{band} · {score}",
+      "excluded": "Hariç tutuldu",
+      "why": "Bu öncelik neden?",
+      "factorsHeading": "Etkenler",
+      "points": "{points} puan",
+      "total": "Toplam, 0–100 aralığında: {score}",
+      "raised": "Puan {engine} veriyor; bir politika kuralı bunu {band} düzeyine yükseltti.",
+      "factor": {
+        "cvss": "CVSS temel puanı",
+        "asset_criticality": "Varlık kritikliği",
+        "verification": "Doğrulama",
+        "exposure": "İnternete açıklık",
+        "threat": "Tehdit bağlamı",
+        "triage": "İnceleme"
+      },
+      "value": {
+        "cvss": {
+          "indicative": "Gösterge niteliğinde CVSS {cvss}",
+          "severity": "Bu bulgu türü için CVSS yok: önem derecesi CVSS {cvss} sayılır"
+        },
+        "verification": {
+          "active_proof": "Aktif bir kanıtla doğrulandı",
+          "evidence": "Pasif, kayıtlı kanıtla",
+          "indicative": "Yalnızca gösterge (kanıt yok)"
+        },
+        "exposure": {
+          "internet": "Herkese açık web hedefi",
+          "repository": "Depo veya bağımlılık: doğrudan açık değil"
+        },
+        "threat": {
+          "kev": "CISA KEV'de (aktif olarak istismar ediliyor)",
+          "ransomware": "Fidye yazılımı saldırılarında kullanılıyor",
+          "epss": "EPSS yüzdelik dilimi {percentile}",
+          "none": "Bu bulgu için tehdit istihbaratı yok"
+        },
+        "triage": {
+          "new": "Henüz incelenmedi",
+          "verified": "Doğrulandı",
+          "accepted": "Risk kabul edildi: önceliği düşürüldü",
+          "false_positive": "Yanlış alarm: hariç tutuldu",
+          "resolved": "Çözüldü",
+          "reopened": "Kabul edilen riskin süresi {days} gün sonra doldu: yeniden açıldı"
+        }
+      },
+      "criticality": {
+        "low": "Düşük",
+        "medium": "Orta",
+        "high": "Yüksek",
+        "critical": "Kritik"
+      },
+      "policiesHeading": "Devreye giren politika kuralları",
+      "noPolicies": "Hiçbir politika kuralı devreye girmedi.",
+      "condition": {
+        "kev_listed": "CISA KEV'de listeleniyor",
+        "ransomware_linked": "Fidye yazılımında kullanıldığı biliniyor",
+        "epss_percentile_at_least": "EPSS yüzdelik dilimi en az {value}",
+        "severity_at_least": "Önem derecesi en az {value}",
+        "asset_criticality_at_least": "Varlık kritikliği en az {value}",
+        "secret_exposed": "Bir gizli bilgi açıkta",
+        "active_proof": "Aktif bir kanıtla doğrulandı",
+        "internet_exposed": "Herkese açık web hedefi",
+        "accepted_risk_older_than_days": "Risk en az {value} gün önce kabul edildi"
+      },
+      "conditionKind": {
+        "kev_listed": "CISA KEV'de listeleniyor",
+        "ransomware_linked": "Fidye yazılımında kullanıldığı biliniyor",
+        "epss_percentile_at_least": "EPSS yüzdelik dilimi en az…",
+        "severity_at_least": "Önem derecesi en az…",
+        "asset_criticality_at_least": "Varlık kritikliği en az…",
+        "secret_exposed": "Bir gizli bilgi açıkta",
+        "active_proof": "Aktif bir kanıtla doğrulandı",
+        "internet_exposed": "Herkese açık web hedefi",
+        "accepted_risk_older_than_days": "Risk en az … gün önce kabul edildi"
+      },
+      "effect": {
+        "min_band": "en az {band}",
+        "sla_days": "SLA {days, plural, one {# gün} other {# gün}}"
+      },
+      "flag": {
+        "escalate": "Üst kademeye aktar",
+        "reopen": "Yeniden aç"
+      },
+      "duplicatesCount": "{count, plural, one {# yinelenen} other {# yinelenen}}",
+      "duplicatesHeading": "Yinelenenler (burada listelenir, asla gizlenmez)",
+      "duplicateReason": "Aynı konumda ({location}) aynı zayıflık ({cwe})",
+      "duplicateOf": "{primary} bulgusunun yinelenenidir",
+      "sla": {
+        "status": {
+          "on_track": "Zamanında",
+          "due_soon": "Süresi yaklaşıyor",
+          "breached": "Aşıldı",
+          "met": "Karşılandı",
+          "not_applicable": "SLA yok"
+        },
+        "due": "Son tarih {date}",
+        "resolved": "{date} tarihinde çözüldü",
+        "window": "İlk görülmeden itibaren {days, plural, one {# gün} other {# gün}}",
+        "tightened": "bir politika kuralıyla kısaltıldı"
+      },
+      "summaryHeading": "SLA özeti",
+      "summaryIntro": "Önceliğe ve SLA durumuna göre açık bulgular. Yinelenenler birincil bulgunun altında bir kez sayılır; yanlış alarmlar sayılmaz.",
+      "colBand": "Düzey",
+      "open": "Açık",
+      "summaryNote": "{assessed} bulgu grubu değerlendirildi; {duplicates} yinelenen ve {excluded} yanlış alarm sayılmadı.",
+      "capped": "Yalnızca en yeni {max} bulgu grubu değerlendirildi.",
+      "urgentHeading": "Aşılanlar ve süresi yaklaşanlar",
+      "urgentIntro": "Son tarihi geçmiş ya da süresinin en fazla %{percent}'i kalmış açık bulgular; en çok gecikenler önce.",
+      "urgentEmpty": "Aşılan veya süresi yaklaşan bir şey yok.",
+      "colFinding": "Bulgu",
+      "colSla": "SLA",
+      "openFindings": "Bulgularda aç",
+      "policyHeading": "Politika kuralları",
+      "policyIntro": "Kurallar sabit bir koşul listesinden oluşturulur; buradaki hiçbir şey kod olarak çalıştırılmaz. Her değişiklik denetim kaydına yazılır.",
+      "ruleId": "Kural kimliği",
+      "ruleEnabled": "Kural açık",
+      "conditions": "Koşullar (hepsi sağlanmalı)",
+      "kindLabel": "Koşul",
+      "valueLabel": "Değer",
+      "addCondition": "Koşul ekle",
+      "removeCondition": "Koşulu kaldır",
+      "effectHeading": "Etki",
+      "minBand": "En az düzey",
+      "slaDays": "SLA günü",
+      "flagLabel": "İşaret",
+      "none": "Yok",
+      "addRule": "Kural ekle",
+      "removeRule": "Kuralı kaldır",
+      "requiresReason": "Bir riski kabul etmek yazılı bir gerekçe ister",
+      "savePolicy": "Politikayı kaydet",
+      "resetDefaults": "Varsayılanlara dön",
+      "saved": "Kaydedildi.",
+      "readOnly": "Konsol rolünüz bunu görebilir ama değiştiremez.",
+      "lastChanged": "Son değişiklik: {when}, {who}.",
+      "usingDefaults": "Varsayılanlar kullanılıyor.",
+      "invalidRule": "Bu kuralı kontrol edin: bir kimlik (a-z, 0-9, _), geçerli değerli en az bir koşul ve bir etki gerekir.",
+      "slaHeading": "SLA hedefleri",
+      "slaIntro": "Her düzey için tanınan gün sayısı, ilk görülmeden itibaren. Bir politika kuralı bunları yalnızca kısaltabilir. Süresi yaklaşıyor: sürenin en fazla %{percent}'i kaldığında.",
+      "saveSla": "SLA hedeflerini kaydet",
+      "slaOrder": "Günler 1 ile 730 arasında olmalı ve P1'den P4'e azalmamalı.",
+      "weightsHeading": "Puan nasıl hesaplanır?",
+      "weightsIntro": "Ağırlıklar kodda sabittir (yalnızca incelenmiş bir değişiklikle değişir). Puan = puanların toplamı, 0–100 aralığında tutulur. Düzeyler: P1 {p1} ve üstü, P2 {p2} ve üstü, P3 {p3} ve üstü, altı P4.",
+      "colFactor": "Etken",
+      "colValue": "Değer",
+      "colPoints": "Puan",
+      "assetsHeading": "Varlık kritikliği",
+      "assetsIntro": "Her projenin sahibi için ne kadar önemli olduğu; puanın etkenlerinden biri. Varsayılan orta. Değişiklikler denetim kaydına yazılır.",
+      "colProject": "Proje",
+      "colOwner": "Sahibi",
+      "colCriticality": "Kritiklik",
+      "criticalityLabel": "{name} kritikliği",
+      "saveCriticality": "Kaydet",
+      "assetsEmpty": "Henüz proje yok."
     },
     "support": {
       "pageTitle": "Destek erişimi",

@@ -202,6 +202,7 @@
     "export_not_found": "This export does not exist or has expired.",
     "export_customers_only": "Data exports are for customer accounts.",
     "invalid_text": "The text contains characters that are not allowed.",
+    "accepted_risk_reason_required": "Accepting a risk needs a written reason (at least 3 characters).",
     "support_reason_invalid": "Give a reason of 10 to 500 characters.",
     "support_duration_invalid": "Choose a duration between 15 and 240 minutes.",
     "support_grant_active": "You already have active support access to this customer.",
@@ -819,6 +820,7 @@
       "sites": "Verified sites",
       "observe": "Observe-only scan",
       "customers": "Customers",
+      "risk": "Risk, policy & SLA",
       "support": "Support access"
     },
     "common": {
@@ -1060,7 +1062,8 @@
       "noteLabel": "Note",
       "notePlaceholder": "Note (optional)",
       "save": "Save",
-      "saved": "Saved."
+      "saved": "Saved.",
+      "reasonPlaceholder": "Reason (required to accept a risk)"
     },
     "audit": {
       "title": "Audit & monitoring",
@@ -1957,6 +1960,163 @@
         "emptyTitle": "No activity yet",
         "emptyBody": "Entries appear here as the account is used and changed."
       }
+    },
+    "risk": {
+      "title": "Risk, policy & SLA",
+      "intro": "Which findings to fix first, why, and by when. Deterministic: the same facts always give the same priority. Customers never see this.",
+      "colPriority": "Priority",
+      "bandScore": "{band} · {score}",
+      "excluded": "Excluded",
+      "why": "Why this priority",
+      "factorsHeading": "Factors",
+      "points": "{points} points",
+      "total": "Total, kept within 0–100: {score}",
+      "raised": "The score gives {engine}; a policy rule raised it to {band}.",
+      "factor": {
+        "cvss": "CVSS base",
+        "asset_criticality": "Asset criticality",
+        "verification": "Verification",
+        "exposure": "Internet exposure",
+        "threat": "Threat context",
+        "triage": "Review"
+      },
+      "value": {
+        "cvss": {
+          "indicative": "Indicative CVSS {cvss}",
+          "severity": "No CVSS for this finding type: its severity counts as CVSS {cvss}"
+        },
+        "verification": {
+          "active_proof": "Confirmed by an active proof",
+          "evidence": "Passive, with captured evidence",
+          "indicative": "Indicative only (no evidence)"
+        },
+        "exposure": {
+          "internet": "Public web target",
+          "repository": "Repository or dependency: not directly exposed"
+        },
+        "threat": {
+          "kev": "Listed in CISA KEV (known exploited)",
+          "ransomware": "Known use in ransomware campaigns",
+          "epss": "EPSS percentile {percentile}",
+          "none": "No threat intelligence for this finding"
+        },
+        "triage": {
+          "new": "Not reviewed yet",
+          "verified": "Verified",
+          "accepted": "Risk accepted: deprioritised",
+          "false_positive": "False positive: excluded",
+          "resolved": "Resolved",
+          "reopened": "Accepted risk expired after {days} days: re-opened"
+        }
+      },
+      "criticality": {
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High",
+        "critical": "Critical"
+      },
+      "policiesHeading": "Policy rules that fired",
+      "noPolicies": "No policy rule fired.",
+      "condition": {
+        "kev_listed": "Listed in CISA KEV",
+        "ransomware_linked": "Known ransomware use",
+        "epss_percentile_at_least": "EPSS percentile at least {value}",
+        "severity_at_least": "Severity at least {value}",
+        "asset_criticality_at_least": "Asset criticality at least {value}",
+        "secret_exposed": "A secret is exposed",
+        "active_proof": "Confirmed by an active proof",
+        "internet_exposed": "Public web target",
+        "accepted_risk_older_than_days": "Risk accepted at least {value} days ago"
+      },
+      "conditionKind": {
+        "kev_listed": "Listed in CISA KEV",
+        "ransomware_linked": "Known ransomware use",
+        "epss_percentile_at_least": "EPSS percentile at least…",
+        "severity_at_least": "Severity at least…",
+        "asset_criticality_at_least": "Asset criticality at least…",
+        "secret_exposed": "A secret is exposed",
+        "active_proof": "Confirmed by an active proof",
+        "internet_exposed": "Public web target",
+        "accepted_risk_older_than_days": "Risk accepted at least … days ago"
+      },
+      "effect": {
+        "min_band": "at least {band}",
+        "sla_days": "SLA {days, plural, one {# day} other {# days}}"
+      },
+      "flag": {
+        "escalate": "Escalate",
+        "reopen": "Re-open"
+      },
+      "duplicatesCount": "{count, plural, one {# duplicate} other {# duplicates}}",
+      "duplicatesHeading": "Duplicates (listed here, never hidden)",
+      "duplicateReason": "Same weakness ({cwe}) at the same location ({location})",
+      "duplicateOf": "Duplicate of {primary}",
+      "sla": {
+        "status": {
+          "on_track": "On track",
+          "due_soon": "Due soon",
+          "breached": "Breached",
+          "met": "Met",
+          "not_applicable": "No SLA"
+        },
+        "due": "Due {date}",
+        "resolved": "Resolved {date}",
+        "window": "{days, plural, one {# day} other {# days}} from first seen",
+        "tightened": "tightened by a policy rule"
+      },
+      "summaryHeading": "SLA summary",
+      "summaryIntro": "Open findings per priority and SLA status. Duplicates count once, under their primary; false positives are left out.",
+      "colBand": "Band",
+      "open": "Open",
+      "summaryNote": "{assessed} finding groups assessed; {duplicates} duplicates and {excluded} false positives not counted.",
+      "capped": "Only the newest {max} finding groups were assessed.",
+      "urgentHeading": "Breached and due soon",
+      "urgentIntro": "Open findings past their due time or with at most {percent}% of their window left, the most overdue first.",
+      "urgentEmpty": "Nothing is breached or due soon.",
+      "colFinding": "Finding",
+      "colSla": "SLA",
+      "openFindings": "Open in Findings",
+      "policyHeading": "Policy rules",
+      "policyIntro": "Rules are built from a fixed list of conditions; nothing here runs as code. Every change is audited.",
+      "ruleId": "Rule id",
+      "ruleEnabled": "Rule on",
+      "conditions": "Conditions (all must hold)",
+      "kindLabel": "Condition",
+      "valueLabel": "Value",
+      "addCondition": "Add condition",
+      "removeCondition": "Remove condition",
+      "effectHeading": "Effect",
+      "minBand": "At least band",
+      "slaDays": "SLA days",
+      "flagLabel": "Flag",
+      "none": "None",
+      "addRule": "Add rule",
+      "removeRule": "Remove rule",
+      "requiresReason": "Accepting a risk requires a written reason",
+      "savePolicy": "Save policy",
+      "resetDefaults": "Restore defaults",
+      "saved": "Saved.",
+      "readOnly": "Your console role can view this but not change it.",
+      "lastChanged": "Last changed {when} by {who}.",
+      "usingDefaults": "Using the defaults.",
+      "invalidRule": "Check this rule: an id (a-z, 0-9, _), at least one condition with a valid value, and an effect.",
+      "slaHeading": "SLA targets",
+      "slaIntro": "Days allowed per band, counted from first seen. A policy rule can only tighten them. Due soon: at most {percent}% of the window left.",
+      "saveSla": "Save SLA targets",
+      "slaOrder": "Days must stay between 1 and 730 and must not decrease from P1 to P4.",
+      "weightsHeading": "How the score works",
+      "weightsIntro": "Fixed weights in code (changed only by a reviewed change). Score = sum of the points, kept within 0–100. Bands: P1 from {p1}, P2 from {p2}, P3 from {p3}, below that P4.",
+      "colFactor": "Factor",
+      "colValue": "Value",
+      "colPoints": "Points",
+      "assetsHeading": "Asset criticality",
+      "assetsIntro": "How much each project matters to its owner; one factor of the score. Default medium. Changes are audited.",
+      "colProject": "Project",
+      "colOwner": "Owner",
+      "colCriticality": "Criticality",
+      "criticalityLabel": "Criticality of {name}",
+      "saveCriticality": "Save",
+      "assetsEmpty": "No projects yet."
     },
     "support": {
       "pageTitle": "Support access",

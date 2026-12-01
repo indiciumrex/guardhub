@@ -231,6 +231,170 @@ export interface FindingGroup {
   score_points: number;
   /** CISA KEV / FIRST EPSS over classification.cves (§18); null when there are no CVE ids. */
   threat?: ThreatView | null;
+  /** Priority, fired policy rules, duplicates and SLA (docs/admin/risk-policy-sla.md). */
+  risk?: RiskAssessment | null;
+}
+
+// ---- risk, policy and SLA (apps/api/guardhub_api/risk, docs/admin/risk-policy-sla.md) ----
+
+export type Band = "P1" | "P2" | "P3" | "P4";
+export const BANDS: Band[] = ["P1", "P2", "P3", "P4"];
+export type SlaStatus = "on_track" | "due_soon" | "breached" | "met" | "not_applicable";
+export const SLA_STATUSES: SlaStatus[] = [
+  "breached",
+  "due_soon",
+  "on_track",
+  "met",
+  "not_applicable",
+];
+export type Criticality = "low" | "medium" | "high" | "critical";
+export const CRITICALITIES: Criticality[] = ["low", "medium", "high", "critical"];
+export type RiskFactorName =
+  "cvss" | "asset_criticality" | "verification" | "exposure" | "threat" | "triage";
+
+export interface RiskFactor {
+  name: RiskFactorName;
+  /** A machine code the UI translates (e.g. "kev", "active_proof"); `reason` is the English text. */
+  value: string;
+  points: number;
+  reason: string;
+  params: Record<string, string>;
+}
+
+export interface PolicyCondition {
+  kind: string;
+  value: string | null;
+}
+
+export interface PolicyEffect {
+  min_band: Band | null;
+  sla_days: number | null;
+  flag: "escalate" | "reopen" | null;
+}
+
+export interface FiredPolicy extends PolicyEffect {
+  id: string;
+  conditions: PolicyCondition[];
+  reasons: string[];
+}
+
+export interface DuplicateRef {
+  fingerprint: string;
+  check_id: string;
+  finding_key: string;
+  reason: string;
+  params: Record<string, string>;
+}
+
+export interface SlaView {
+  status: SlaStatus;
+  band: Band | null;
+  days: number | null;
+  started_at: string;
+  due_at: string | null;
+  resolved_at: string | null;
+  override_days: number | null;
+  reason: string;
+}
+
+export interface RiskAssessment {
+  score: number;
+  band: Band | null;
+  engine_band: Band | null;
+  excluded: boolean;
+  factors: RiskFactor[];
+  policies: FiredPolicy[];
+  flags: string[];
+  reopened: boolean;
+  effective_triage: TriageStatus;
+  verification: "active_proof" | "evidence" | "indicative";
+  exposure: "internet" | "repository";
+  sla: SlaView;
+  duplicates: DuplicateRef[];
+  duplicate_of: DuplicateRef | null;
+}
+
+export interface PrioritisedFinding {
+  fingerprint: string;
+  check_id: string;
+  finding_key: string;
+  severity: Severity;
+  title: string;
+  target_url: string;
+  location: string | null;
+  project_id: string | null;
+  project_name: string | null;
+  asset_criticality: Criticality;
+  triage: TriageStatus;
+  occurrences: number;
+  first_seen: string;
+  last_seen: string;
+  latest_scan_id: string;
+  risk: RiskAssessment;
+}
+
+export interface SlaSummary {
+  counts: Record<SlaStatus, Record<Band, number>>;
+  by_band: Record<Band, number>;
+  duplicates: number;
+  excluded: number;
+  assessed: number;
+  capped: boolean;
+  items: PrioritisedFinding[];
+  generated_at: string;
+}
+
+export interface PolicyRule {
+  id: string;
+  conditions: PolicyCondition[];
+  effect: PolicyEffect;
+  enabled: boolean;
+}
+
+export interface PolicyConfig {
+  rules: PolicyRule[];
+  accepted_risk_requires_reason: boolean;
+}
+
+export type SlaTargets = Record<Band, number>;
+
+export interface ConditionSpec {
+  kind: string;
+  value_type: "none" | "number" | "choice";
+  choices: string[];
+  minimum: number | null;
+  maximum: number | null;
+}
+
+export interface WeightRow {
+  factor: string;
+  value: string;
+  points: string;
+}
+
+export interface RiskSettings {
+  policy: PolicyConfig;
+  sla: SlaTargets;
+  default_policy: PolicyConfig;
+  default_sla: SlaTargets;
+  policy_updated_at: string | null;
+  policy_updated_by: string | null;
+  sla_updated_at: string | null;
+  sla_updated_by: string | null;
+  weights: WeightRow[];
+  band_thresholds: Record<string, number>;
+  due_soon_percent: number;
+  vocabulary: ConditionSpec[];
+  flags: string[];
+}
+
+export interface AssetView {
+  project_id: string;
+  name: string;
+  kind: string;
+  target: string;
+  owner_email: string | null;
+  asset_criticality: Criticality;
 }
 
 /** Threat context of one finding: the worst over its CVEs (apps/api/guardhub_api/intel). */
