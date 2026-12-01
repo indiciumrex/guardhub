@@ -141,9 +141,14 @@ def roles_with(permission: str) -> tuple[str, ...]:
 @dataclass(frozen=True, slots=True)
 class CriticalAction:
     key: str
-    permission: str  # held by the requester AND by whoever approves
+    permission: str  # held by whoever approves (and by the requester, unless `request` says else)
     subject_is_user: bool  # the target is an account: it never approves its own case
     wired: bool  # False: defined for a later feature, refused until then
+    request: str | None = None  # a different permission to REQUEST it (support access)
+
+    @property
+    def request_permission(self) -> str:
+        return self.request or self.permission
 
 
 CRITICAL: Final[dict[str, CriticalAction]] = {
@@ -161,7 +166,11 @@ CRITICAL: Final[dict[str, CriticalAction]] = {
         CriticalAction("tenant.unsuspend", "tenants.manage", subject_is_user=True, wired=True),
         CriticalAction("tenant.archive", "tenants.manage", subject_is_user=True, wired=True),
         CriticalAction("tenant.unarchive", "tenants.manage", subject_is_user=True, wired=True),
-        CriticalAction("support.access", "support.approve", subject_is_user=False, wired=False),
+        # Support access (docs/admin/support-access.md): requested with support.request, approved
+        # with support.approve; the target is the customer, who is never an approver.
+        CriticalAction(
+            "support.access", "support.approve", subject_is_user=False, wired=True, request="support.request"
+        ),
     )
 }
 
@@ -253,3 +262,4 @@ AlertsManage = Annotated[SessionClaims, Depends(require("alerts.manage"))]
 IntelView = Annotated[SessionClaims, Depends(require("intel.view"))]
 TenantsView = Annotated[SessionClaims, Depends(require("tenants.view"))]
 TenantsManage = Annotated[SessionClaims, Depends(require("tenants.manage"))]
+SupportRequest = Annotated[SessionClaims, Depends(require("support.request"))]

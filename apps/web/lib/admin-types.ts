@@ -2,7 +2,7 @@
  * Admin control centre payloads (apps/api/guardhub_api/admin/center.py, GUARDHUB_STANDARDS §8.3).
  * Admin-only: the API answers 404 to everyone else.
  */
-import type { HealthCheck, HealthResponse, Severity } from "./types";
+import type { HealthCheck, HealthResponse, ScanSummary, Severity } from "./types";
 
 export type Lifecycle = "queued" | "running" | "completed" | "failed" | "timed_out" | "cancelled";
 export const LIFECYCLES: Lifecycle[] = [
@@ -808,4 +808,77 @@ export interface ActivityRow {
   actor: string;
   action: string;
   metadata: Record<string, string>;
+}
+
+/** Support access (docs/admin/support-access.md, apps/api/guardhub_api/admin/support.py). */
+export type SupportGrantStatus =
+  "pending" | "active" | "expired" | "revoked" | "rejected" | "failed";
+export const SUPPORT_DURATIONS = [15, 30, 60, 120, 240] as const;
+export const SUPPORT_REASON_MIN = 10;
+export const SUPPORT_REASON_MAX = 500;
+
+export interface SupportGrant {
+  id: string;
+  tenant_id: string;
+  tenant_email: string | null;
+  requested_by: string | null;
+  requested_by_email: string | null;
+  reason: string;
+  scope: "read";
+  duration_minutes: number;
+  approval_id: string | null;
+  approval_status: string | null;
+  approved_by: string | null;
+  approved_by_email: string | null;
+  approved_at: string | null;
+  starts_at: string | null;
+  expires_at: string | null;
+  revoked_at: string | null;
+  created_at: string;
+  status: SupportGrantStatus;
+  seconds_left: number;
+  /** Requested by the signed-in admin: only then can the customer view be opened. */
+  mine: boolean;
+}
+
+export interface SupportProject {
+  id: string;
+  name: string;
+  kind: "site" | "repo";
+  target_url: string;
+  verified: boolean;
+  scan_frequency: string;
+  created_at: string;
+  last_scan: ScanSummary | null;
+}
+
+/** What the customer sees about support access to their account (never who). */
+export interface CustomerSupportGrant {
+  id: string;
+  by: "support";
+  reason: string;
+  scope: "read";
+  duration_minutes: number;
+  requested_at: string;
+  starts_at: string | null;
+  expires_at: string | null;
+  revoked_at: string | null;
+  status: SupportGrantStatus;
+}
+
+export function supportTone(
+  status: SupportGrantStatus,
+): "ok" | "warn" | "crit" | "info" | "neutral" | "locked" {
+  if (status === "active") return "warn";
+  if (status === "pending") return "info";
+  if (status === "failed") return "crit";
+  return "neutral";
+}
+
+/** mm:ss of the time left (minutes may exceed 59: a grant lasts at most 240 minutes). */
+export function formatCountdown(seconds: number): string {
+  const s = Math.max(0, Math.floor(seconds));
+  const mm = Math.floor(s / 60);
+  const ss = s % 60;
+  return `${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}`;
 }
