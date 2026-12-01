@@ -147,3 +147,41 @@ func TestInteractionsExpireAndAreCapped(t *testing.T) {
 		t.Fatalf("expired ids kept: %v", l.order)
 	}
 }
+
+func TestPathBasedProbeIDs(t *testing.T) {
+	var logs bytes.Buffer
+	l := newListener(&logs)
+	cases := []struct{ host, target, want string }{
+		{"oob.example.net", "/abc1234-xyz", "abc1234-xyz"},
+		{"OOB.EXAMPLE.NET:80", "/ABC1234-XYZ/more?x=1", "abc1234-xyz"},
+		{"oob.example.net.", "/abc1234-xyz/", "abc1234-xyz"},
+		{"oob.example.net", "/", ""},                        // no id
+		{"oob.example.net", "/v1/interactions/abc1234", ""}, // "v1" is not an id
+		{"oob.example.net", "/short", ""},                   // too short for an id
+		{"oob.example.net", "/../etc/passwd", ""},
+		{"other.example.org", "/abc1234-xyz", ""}, // not our host: not recorded
+		{"x.oob.example.net.evil.org", "/abc1234-xyz", ""},
+	}
+	for _, c := range cases {
+		if got := l.PathID(c.host, strings.SplitN(c.target, "?", 2)[0]); got != c.want {
+			t.Errorf("PathID(%q, %q) = %q, want %q", c.host, c.target, got, c.want)
+		}
+		w := probe(t, l, http.MethodGet, c.host, c.target, "203.0.113.7:4444", nil, "")
+		if w.Code != http.StatusNoContent || w.Body.Len() != 0 || w.Header().Get("Location") != "" {
+			t.Fatalf("%s%s: %d %q", c.host, c.target, w.Code, w.Body.String())
+		}
+	}
+	if hits, _ := l.Lookup("abc1234-xyz"); hits != 3 {
+		t.Fatalf("path id hits = %d, want 3", hits)
+	}
+	if n := strings.Count(logs.String(), "\n"); n != 3 {
+		t.Fatalf("logged %d lines, want 3: %s", n, logs.String())
+	}
+	if !strings.Contains(logs.String(), `"path":"/ABC1234-XYZ/more"`) {
+		t.Fatalf("the path is not logged: %s", logs.String())
+	}
+	w, out := query(t, l, "abc1234-xyz", "Bearer "+testSecret)
+	if w.Code != http.StatusOK || out["hits"] != float64(3) {
+		t.Fatalf("query: %d %v", w.Code, out)
+	}
+}

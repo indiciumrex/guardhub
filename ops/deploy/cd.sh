@@ -241,7 +241,7 @@ g_oob() { # air-gap except OOB. SECURITY (blocking, always): api/api-worker hold
   for s in api api-worker; do # neither the query API nor a probe name
     if docker exec "guardhub-$c-$s-1" python -c '
 import socket, sys
-for host, port in ((sys.argv[1], 443), ("cdgate-noroute." + sys.argv[2], 80)):
+for host, port in ((sys.argv[1], 443), (sys.argv[2], 80)):
     try:
         socket.create_connection((host, port), 4).close()
     except OSError:
@@ -255,7 +255,7 @@ sys.exit(1)' "${api#https://}" "$dom" 2>/dev/null; then
   # blip). Any answer other than an empty 204 is a reachability failure at once, no retry.
   for try in 1 2 3; do
     id="cdgate-$(openssl rand -hex 8)"
-    code=$(curl -s -m 10 -o /dev/null -w '%{http_code}:%{size_download}:%{redirect_url}' "http://$id.$dom/" || true)
+    code=$(curl -s -m 10 -o /dev/null -w '%{http_code}:%{size_download}:%{redirect_url}' "http://$dom/$id" || true) # path-based: one A record, no wildcard
     [[ $code == 000:* ]] || break
     [[ $try == 3 ]] || { echo "probe try $try got no answer ($code); retrying"; sleep 5; }
   done
