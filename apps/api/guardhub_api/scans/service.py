@@ -177,11 +177,17 @@ def _progress(scan: Scan, live: dict[str, str], locale: str) -> list[ProgressIte
     return items
 
 
+async def get_owned(session: AsyncSession, claims: SessionClaims, scan_id: uuid.UUID) -> Scan:
+    """The caller's own scan (RLS-scoped session + owner check), else 404 for anyone else's."""
+    scan = await repository.get(session, scan_id)
+    if scan is None or scan.user_id != claims.user_id:
+        raise NotFoundError("scan_not_found", "Scan not found.")
+    return scan
+
+
 async def owned_view(redis: Redis, claims: SessionClaims, scan_id: uuid.UUID, locale: str) -> ScanView:
     async with db_session(DbContext.for_user(claims.user_id, claims.role)) as session:
-        scan = await repository.get(session, scan_id)
-        if scan is None or scan.user_id != claims.user_id:
-            raise NotFoundError("scan_not_found", "Scan not found.")
+        scan = await get_owned(session, claims, scan_id)
         return await build_view(session, redis, scan, locale)
 
 

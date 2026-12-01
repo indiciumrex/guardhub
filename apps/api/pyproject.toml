@@ -21,6 +21,7 @@ dependencies = [
   "arq==0.28.0",
   "aiosmtplib==5.1.2",
   "httpx==0.28.1",
+  "reportlab==5.0.1",
 ]
 
 [dependency-groups]
@@ -32,6 +33,7 @@ dev = [
   "ruff>=0.8",
   "mypy>=1.13",
   "aiosmtpd==1.4.6",
+  "types-reportlab>=5.1.0.20261122",
 ]
 
 [tool.uv]

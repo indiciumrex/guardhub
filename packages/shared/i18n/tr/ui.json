@@ -410,7 +410,9 @@
     "findingsHeading": "{count, plural, =0 {Sorun bulunamadı} one {# sorun bulundu} other {# sorun bulundu}}",
     "cleanTitle": "Harika haber: hiçbir sorun bulmadık",
     "cleanBody": "Kontrollerimizin hiçbiri açıkta kalmış bir gizli bilgi, erişime açık bir yönetim sayfası ya da zayıf bir HTTPS ayarı bulmadı. Büyük değişikliklerden sonra yeniden tarayarak durumu takip edin.",
-    "partialSafeStop": "Bazı kontroller siteyi korumak için bilerek erken durdu (güvenli durma: istek bütçesi veya sitede zorlanma belirtileri): {names}. Bu raporun onlara ait kısmı eksiktir; bu bir hata değildir."
+    "partialSafeStop": "Bazı kontroller siteyi korumak için bilerek erken durdu (güvenli durma: istek bütçesi veya sitede zorlanma belirtileri): {names}. Bu raporun onlara ait kısmı eksiktir; bu bir hata değildir.",
+    "downloadPdf": "PDF raporunu indir",
+    "downloadPdfHint": "Bu taramanın, müşterinize gönderebileceğiniz sunuma hazır raporu."
   },
   "finding": {
     "whatsExposed": "Ne açıkta?",

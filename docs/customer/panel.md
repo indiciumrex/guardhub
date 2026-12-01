@@ -21,6 +21,7 @@ before its ownership proof.
     and `POST /auth/sessions/end`. Only the account's own sessions; another account's session
     id does nothing. Audited as `auth.sessions_ended`.
 - **Reports.** The scan report page (plain language, fixes, evidence) and the scan comparison and
-  score trend, as before.
+  score trend, as before. A finished scan can be downloaded as a PDF report for the customer's
+  own client: see [scan-pdf-report.md](scan-pdf-report.md).
 
 Active tests on customer sites are not part of this: see Phase 5B (built, off).

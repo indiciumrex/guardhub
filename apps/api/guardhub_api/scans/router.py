@@ -5,13 +5,13 @@ from __future__ import annotations
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Header, Query, Request, status
+from fastapi import APIRouter, Header, Query, Request, Response, status
 
 from guardhub_api.auth import service as auth_service
 from guardhub_api.auth.deps import FullSession
 from guardhub_api.common.redis import get_redis
 from guardhub_api.common.request_meta import client_ip, resolve_locale
-from guardhub_api.scans import compare, public
+from guardhub_api.scans import compare, public, report
 from guardhub_api.scans import service as scan_service
 from guardhub_api.scans.schemas import ChallengeRequest, ScanDiffView, ScanView
 
@@ -66,3 +66,22 @@ async def get_scan_diff(
     user = await auth_service.get_user(claims)
     resolved = resolve_locale(locale, user.locale, request.headers.get("accept-language"))
     return await compare.owned_diff(claims, scan_id, against, resolved)
+
+
+@router.get("/{scan_id}/report.pdf", response_class=Response)
+async def get_scan_report_pdf(
+    scan_id: uuid.UUID, request: Request, claims: FullSession, locale: LocaleQuery = None
+) -> Response:
+    """The scan's PDF report (English or Turkish), for the scan's owner only; audited."""
+    user = await auth_service.get_user(claims)
+    resolved = resolve_locale(locale, user.locale, request.headers.get("accept-language"))
+    content, name = await report.owned_pdf(get_redis(), claims, scan_id, resolved)
+    return Response(
+        content=content,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="{name}"',
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
