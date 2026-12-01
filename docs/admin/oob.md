@@ -8,9 +8,9 @@ Production uses `oobd` (`apps/scanner/cmd/oobd`) on a host the founder controls.
 
 | Part | Where | What it does |
 |---|---|---|
-| Probe names | `http://<scan>-<token>.oob.sunizeka.net/` | DNS: wildcard A record pointing at the collaborator host. Each probe gets its own name: 32 hex of the scan id, then 24 hex of a random token, which is 57 characters and fits one DNS label. |
+| Probe URLs | `http://oob.sunizeka.net/<scan>-<token>` | Path-based: one A record for `oob.sunizeka.net` pointing at the collaborator host, no wildcard DNS. Each probe gets its own path: 32 hex of the scan id, then 24 hex of a random token (57 characters). The listener records the first path segment as the id (the host is always `oob.sunizeka.net`); `<id>.oob.sunizeka.net` is still understood should a wildcard record ever exist. |
 | Probe listener | `guardhub-oob:8080`, behind the host's nginx | Every request gets an empty `204`, with no content, no redirect and nothing reflected. A hit is recorded for `<id>` with source IP, time, method and path. The body, headers and query string are never kept. |
-| Query API | `https://q.oob.sunizeka.net/v1/interactions/<id>` | Needs `Authorization: Bearer <secret>`. Returns `{"id","hits","first_seen"}` and `401` without the secret. Let's Encrypt certificate, renewed by the host's certbot. |
+| Query API | `https://oob.sunizeka.net/v1/interactions/<id>` | Needs `Authorization: Bearer <secret>`. Returns `{"id","hits","first_seen"}` and `401` without the secret. Let's Encrypt certificate, renewed by the host's certbot. |
 | Retention | in memory | Ids are kept for 24 hours, at most 100 000. The JSON-lines log goes to the container log (10 MB × 5). |
 
 DNS-only interactions (a target that resolves the name but cannot make an HTTP request) are not
@@ -32,7 +32,7 @@ the scanner.
 ## Scanner settings (GuardHub `.env`)
 
 ```
-SCANNER_ACTIVE_OOB_URL=https://q.oob.sunizeka.net
+SCANNER_ACTIVE_OOB_URL=https://oob.sunizeka.net
 SCANNER_ACTIVE_OOB_DOMAIN=oob.sunizeka.net
 SCANNER_ACTIVE_OOB_SECRET_FILE=/run/guardhub-oob/secret
 ```
@@ -56,8 +56,8 @@ It changes no firewall rule: the host already allows only 22, 80 and 443.
 
 ## Checks
 
-- `curl -si http://anything-1234.oob.sunizeka.net/` returns `204` with no body and no `Location`.
-- `curl -s https://q.oob.sunizeka.net/v1/interactions/anything-1234` returns `401`.
+- `curl -si http://oob.sunizeka.net/anything-1234` returns `204` with no body and no `Location`.
+- `curl -s https://oob.sunizeka.net/v1/interactions/anything-1234` returns `401`.
 - With the secret, the same query returns `hits >= 1` after the probe above.
 
 CD gate E-oob runs these on every deploy. The `401` check, and that api/api-worker hold no
@@ -68,7 +68,7 @@ switched back on by hand only (ops/runbooks/production.md §5).
 ## Gate M with the real collaborator
 
 `test_corpus/active/run_realoob.sh` re-measures Gate M through oobd itself (production client,
-per-probe `<scan>-<token>.oob.sunizeka.net`, HTTPS query with the secret). Run on 2026-11-29 at
+per-probe name `<scan>-<token>.oob.sunizeka.net` at the time, HTTPS query with the secret). Run on 2026-11-29 at
 lab revision `a7a06a2cfd7c` over every av-* site and DVWA: `active_ssrf` 10 TP, 0 FP, 0 FN
 (precision and recall 100%), and the other five modules are unchanged at 0 FP. oobd logged
 exactly 10 `gatem…` interactions, one per true positive. Scorecards:
@@ -77,3 +77,13 @@ exactly 10 `gatem…` interactions, one per true positive. Scorecards:
 Only HTTP callbacks are recorded. Logging DNS lookups would need `oob.sunizeka.net` delegated
 (NS) to the collaborator host; that is a DNS change and is not made, since the measured recall
 does not need it.
+
+## Why path-based (2026-12-01)
+
+Until 2026-11-30 each probe had its own host name under a wildcard record (`*.oob.sunizeka.net`)
+and the query API lived on `q.oob.sunizeka.net`. The DNS provider did not serve the wildcard
+reliably (the zone was republished without it twice), which made every SSRF probe a silent miss
+and the CD gate E-oob red. Probes and the query API now share the one name `oob.sunizeka.net`,
+which only needs a plain A record. Detection is the same: an HTTP callback carrying a unique,
+unguessable id. DNS-only interactions were out of scope before and still are. The old
+`q.oob.sunizeka.net` certificate is no longer used by nginx.

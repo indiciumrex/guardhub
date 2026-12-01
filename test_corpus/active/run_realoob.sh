@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Gate M, measured with the REAL OOB collaborator (docs/admin/oob.md) instead of the lab's
 # laboob. It uses the same production path as run.sh step 3 (`scanner activelab`). SSRF probes
-# carry http://<id>.<oob-domain>/ and the scanner asks oobd's HTTPS query API, with the shared
+# carry http://<oob-domain>/<id> (path-based) and the scanner asks oobd's HTTPS query API, with the shared
 # secret, whether the lab target fetched it.
 #
 #   OOB_SECRET_FILE=/path/to/secret bash test_corpus/active/run_realoob.sh OUT_DIR
@@ -15,7 +15,7 @@ set -Eeuo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 OUT="$(mkdir -p "$1" && cd "$1" && pwd)"
 SECRET=${OOB_SECRET_FILE:?OOB_SECRET_FILE: the collaborator query secret (a file, never a value)}
-OOB_API=${OOB_API:-https://q.oob.sunizeka.net}
+OOB_API=${OOB_API:-https://oob.sunizeka.net}
 OOB_DOMAIN=${OOB_DOMAIN:-oob.sunizeka.net}
 cd "$HERE/.."
 P=guardhub-lab-oob
@@ -46,7 +46,7 @@ done
 tools guardhub-lab-tools:local sh /a/login-dvwa.sh /m/dvwa-session.json
 tools guardhub-lab-tools:local sh /a/login-avidor.sh /m/av-idor-session.json
 # the targets reach the real collaborator (else every SSRF positive would be a silent miss)
-tools guardhub-lab-tools:local sh -c "curl -s -o /dev/null -w '%{http_code}' http://reach-check-$(openssl rand -hex 4).$OOB_DOMAIN/ | grep -qx 204" ||
+tools guardhub-lab-tools:local sh -c "curl -s -o /dev/null -w '%{http_code}' http://$OOB_DOMAIN/reach-check-$(openssl rand -hex 4) | grep -qx 204" ||
   { echo "the lab cannot reach the collaborator" >&2; exit 1; }
 mkdir -p "$OUT/scorecards"
 tools -e SCANNER_ALLOW_PRIVATE_HOSTS="$hosts" guardhub-lab-tools:local \
