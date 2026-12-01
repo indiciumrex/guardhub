@@ -49,11 +49,15 @@
       "critical_finding": "Kritik bulgular",
       "scan_failures": "Başarısız taramalar",
       "worker_offline": "Tarayıcı çevrimdışı (dakika)",
-      "api_errors": "API hataları (5xx)"
+      "api_errors": "API hataları (5xx)",
+      "oob_unreachable": "OOB toplayıcısına ulaşılamıyor"
     },
     "subject": "[GuardHub] Uyarı: {label}",
     "subjectEscalated": "[GuardHub] Eskalasyon, onaylanmadı: {label}",
-    "body": "{label}: {value} (eşik {threshold}). Uyarıyı yönetim konsolunda açın:"
+    "body": "{label}: {value} (eşik {threshold}). Uyarıyı yönetim konsolunda açın:",
+    "event": {
+      "oob_unreachable": "Dağıtım kontrolü OOB toplayıcısına ulaşamadığı için active_ssrf modülü otomatik olarak kapatıldı: toplayıcı olmadan kör SSRF doğrulanamaz. Toplayıcı yeniden yanıt verdiğinde bir yönetici modülü elle açmalıdır (Yönetim → Modüller). Uyarıyı yönetim konsolunda açın:"
+    }
   },
   "reportMail": {
     "subject": {

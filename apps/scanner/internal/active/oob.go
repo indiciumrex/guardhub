@@ -86,11 +86,12 @@ type ScanScoped interface {
 }
 
 // DomainCollaborator talks to the production collaborator (cmd/oobd): each probe gets its own
-// host name, http://<scan>-<token>.<Domain>/ (DNS-label sized: 32 + 1 + 24 characters), and
-// the scanner asks the query API (HTTPS, bearer secret) for that id only.
+// path on the collaborator's one host name, http://<Domain>/<scan>-<token> (the id is 32 + 1 + 24
+// characters), and the scanner asks the query API (HTTPS, bearer secret) for that id only.
+// Path-based, so it needs one A record for <Domain> and no wildcard DNS.
 type DomainCollaborator struct {
 	Domain string       // e.g. "oob.example.net"
-	API    string       // e.g. "https://q.oob.example.net" (no trailing slash)
+	API    string       // e.g. "https://oob.example.net" (no trailing slash)
 	Secret string       // the shared query secret (from a file on the server, never in the repo)
 	Prefix string       // the scan id, lowercase hex (set by ForScan)
 	HTTP   *http.Client // guarded transport (the collaborator is not the target)
@@ -112,7 +113,7 @@ func (c DomainCollaborator) ForScan(scanID string) Collaborator {
 	return c
 }
 
-// Label is the interaction id (one DNS label) for token.
+// Label is the interaction id for token (the first path segment of the probe URL).
 func (c DomainCollaborator) Label(token string) string {
 	t := strings.ToLower(token)
 	if len(t) > 24 {
@@ -126,7 +127,7 @@ func (c DomainCollaborator) Label(token string) string {
 
 // URL implements Collaborator.
 func (c DomainCollaborator) URL(token string) string {
-	return "http://" + c.Label(token) + "." + c.Domain + "/"
+	return "http://" + c.Domain + "/" + c.Label(token)
 }
 
 // Seen implements Collaborator.

@@ -61,7 +61,7 @@ func TestDomainCollaboratorRoundTrip(t *testing.T) {
 	c := base.ForScan("3F2504E0-4F89-11D3-9A0C-0305E82C3301").(DomainCollaborator)
 	tok := NewToken()
 	u := c.URL(tok)
-	if u != "http://3f2504e04f8911d39a0c0305e82c3301-"+tok[:24]+".oob.example.net/" || len(c.Label(tok)) > 63 {
+	if u != "http://oob.example.net/3f2504e04f8911d39a0c0305e82c3301-"+tok[:24] || len(c.Label(tok)) > 63 {
 		t.Fatalf("url %q", u)
 	}
 	ctx := context.Background()
