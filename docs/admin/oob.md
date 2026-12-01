@@ -71,7 +71,9 @@ switched back on by hand only (ops/runbooks/production.md §5).
 per-probe name `<scan>-<token>.oob.sunizeka.net` at the time, HTTPS query with the secret). Run on 2026-11-29 at
 lab revision `a7a06a2cfd7c` over every av-* site and DVWA: `active_ssrf` 10 TP, 0 FP, 0 FN
 (precision and recall 100%), and the other five modules are unchanged at 0 FP. oobd logged
-exactly 10 `gatem…` interactions, one per true positive. Scorecards:
+exactly 10 `gatem…` interactions, one per true positive. Re-measured path-based (`http://oob.sunizeka.net/<scan>-<token>`) on 2026-12-01 at lab
+revision `a10db6076c3a`: `active_ssrf` 10 TP, 0 FP, 0 FN again, the other five modules 0 FP and
+0 FN, and oobd logged exactly 10 `gatem…` interactions. Scorecards (latest run):
 [`docs/accuracy-active-oob/`](../accuracy-active-oob/README.md).
 
 Only HTTP callbacks are recorded. Logging DNS lookups would need `oob.sunizeka.net` delegated
