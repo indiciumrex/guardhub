@@ -93,7 +93,7 @@ must never wait.
 | `intel.view` | ● | | ● | | | | | ● |
 | `cost.view` | ● | ● | | | | | ● | |
 
-`cost.view` is reserved for a feature that is not built yet. No route uses it today.
+`cost.view` reads cost & resource visibility ([cost.md](cost.md)).
 `tenants.*` is used by customer management ([tenants.md](tenants.md)); `support.*` by support
 access ([support-access.md](support-access.md)): `support.request` requests it and opens the
 read-only customer view, `support.approve` approves and revokes it.
@@ -110,6 +110,7 @@ read-only customer view, `support.approve` approves and revokes it.
 | `findings.view` | `GET /findings`, `/scans/{id}/risk`, `/risk/findings`, `/risk/summary`, `/risk/settings`, `/risk/assets` |
 | `findings.triage` | `PUT /findings/{fingerprint}/triage`, `/projects/{id}/criticality` (asset criticality) |
 | `intel.view` | `GET /intel/status` |
+| `cost.view` | `GET /cost` ([cost.md](cost.md)) |
 | `tenants.view` | `GET /customers`, `/customers/invites`, `/customers/{id}`, `/customers/{id}/modules`, `/access`, `/exports`, `/activity`, `/support-access`; `GET /support/grants`; `POST /support/grants/{id}/revoke` (plus: own grant with `support.request`, or `support.approve`) |
 | `tenants.manage` | `POST /customers`, `PATCH /customers/{id}`, `POST /customers/{id}/set-password-link`, `/suspend`, `/unsuspend`, `/archive`, `/unarchive` (critical), `PUT /customers/{id}/modules/{key}`, `/limits`, `POST /customers/{id}/api-keys/{key_id}/revoke`, `/api-keys/revoke-all`, `/sessions/end`, `/exports`, `POST /customers/invites/{id}/revoke` |
 | `support.request` | `POST /customers/{id}/support-access` (critical: `support.access`); `GET /support/grants/{id}/projects`, `/projects/{project_id}/scans`, `/scans/{scan_id}` (only the requester's own active grant) |
@@ -119,7 +120,7 @@ read-only customer view, `support.approve` approves and revokes it.
 | `roles.assign` | `PATCH /people/{id}/admin-role`, `POST /people/invites` |
 | `approvals.view` | `GET`/`POST /approvals`, `POST /approvals/{id}/approve`, `/reject`. The action's own permission is checked as well. |
 | `billing.view` / `billing.manage` | `GET /billing` / `PUT /billing/plans/{key}`, `POST /billing/subscriptions` |
-| `config.view` / `config.manage` | `GET /config` / `PUT /config/settings/{key}`, `POST /config/settings/{key}/reset`, `POST /config/history/{id}/revert`, `PUT /risk/policy`, `/risk/sla` ([risk-policy-sla.md](risk-policy-sla.md)) |
+| `config.view` / `config.manage` | `GET /config` / `PUT /config/settings/{key}`, `POST /config/settings/{key}/reset`, `POST /config/history/{id}/revert`, `PUT /risk/policy`, `/risk/sla` ([risk-policy-sla.md](risk-policy-sla.md)), `PUT /cost/prices` ([cost.md](cost.md)) |
 | `integrations.view` / `integrations.manage` | `GET /integrations/keys`, `/integrations/traffic`, `/webhooks` / `POST /integrations/keys…`, `/webhooks…` |
 | `reports.view` / `reports.manage` | `GET /reports/{kind}`, `/report-schedules` / `PUT /report-schedules/{frequency}` |
 | `alerts.manage` | `POST /alerts/{id}/acknowledge`, `/resolve`, `PUT /alerts/rules/{kind}`, `POST /alerts/rules/{kind}/mute` |

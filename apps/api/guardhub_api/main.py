@@ -39,6 +39,7 @@ from guardhub_api.common.observability import init_observability
 from guardhub_api.common.redis import close_redis, get_redis
 from guardhub_api.common.request_meta import client_ip
 from guardhub_api.config import get_settings
+from guardhub_api.cost.router import router as cost_router
 from guardhub_api.db.session import dispose_engine
 from guardhub_api.github.router import router as github_router
 from guardhub_api.health.router import router as health_router
@@ -157,6 +158,7 @@ def create_app() -> FastAPI:
         alerts_admin_router,
         reports_router,
         report_schedules_router,
+        cost_router,
         integrations_admin_router,
         integrations_router,
         webhooks_router,
