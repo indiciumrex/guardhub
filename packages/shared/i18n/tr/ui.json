@@ -1235,7 +1235,8 @@
         "rate_anon_scan_per_ip_hour": "Adres başına hesapsız tarama",
         "rate_anon_scan_per_target_hour": "Site başına hesapsız tarama",
         "rate_rescan_per_project_hour": "Proje başına elle yeniden tarama",
-        "rate_register_per_ip_hour": "Adres başına kayıt"
+        "rate_register_per_ip_hour": "Adres başına kayıt",
+        "flags_anomaly_detection": "Anomali tespiti (gerçek trafik olana kadar kapalı)"
       }
     },
     "alerts": {
@@ -2287,6 +2288,30 @@
         "readOnly": "Birim fiyatları değiştirmek için yapılandırma yetkisi gerekir.",
         "lastChanged": "Son değişiklik {when} (UTC), {who}"
       }
+    },
+    "anomaly": {
+      "title": "Anomali tespiti",
+      "intro": "GuardHub'da gerçek trafik olana kadar kapalı kalan bir iskelet: neyin normal olduğunu görmek için yeterli müşteri taraması gerekir. Makine öğrenmesi yok, test verisi yok.",
+      "state": {
+        "off": "Kapalı — gerçek trafik gerektirir",
+        "insufficient_data": "Açık — henüz yeterli gerçek trafik yok",
+        "on": "Açık"
+      },
+      "history": "Gerçek trafik günü",
+      "scans30d": "Son 30 gündeki gerçek taramalar",
+      "ofRequired": "Gereken {need}, mevcut {have}",
+      "setting": "Ayar (yapılandırma ekranı)",
+      "on": "açık",
+      "off": "kapalı",
+      "detectors": "Kayıtlı dedektörler",
+      "detector": {
+        "scan_failure_spike": "Tarama başarısızlık oranında ani artış"
+      },
+      "running": "çalışıyor",
+      "notRunning": "çalışmıyor",
+      "signal": "Sinyal",
+      "spike": "{day}: taramaların {rate} kadarı başarısız oldu; olağan düzey {baseline}.",
+      "realTrafficNote": "Gerçek trafik, müşterilerin taramaları ve hesapsız taramalardır; yönetici hesaplarının başlattığı taramalar hiçbir zaman sayılmaz. Dedektörler yalnızca ayar açıkken ve iki koşul da karşılandığında çalışır."
     }
   },
   "platformBanner": {
