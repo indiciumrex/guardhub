@@ -23,7 +23,7 @@ export default async function AccountScanPage({ params }: { params: Promise<{ id
   );
   const t = await getTranslations("project");
   return (
-    <div className="max-w-4xl space-y-6">
+    <div className="min-w-0 space-y-6">
       {scan.project_id ? (
         <Link href={`/account/projects/${scan.project_id}`} className="gh-link text-sm">
           {t("backToProject")}

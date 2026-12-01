@@ -11,6 +11,7 @@ import {
 } from "@/components/account/NotificationHistory";
 import { NotificationSettingsForm } from "@/components/account/NotificationSettingsForm";
 import { NotificationTestButtons } from "@/components/account/NotificationTestButtons";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { serverApiFetch } from "@/lib/api-server";
 import { loadProtected } from "@/lib/auth-server";
 import type {
@@ -47,31 +48,31 @@ export default async function NotificationsPage({
     ]),
   );
   const t = await getTranslations("notifications");
+  const tc = await getTranslations("customer");
   const projectNames = Object.fromEntries(projects.map((project) => [project.id, project.name]));
 
   return (
-    <div className="max-w-4xl space-y-10">
-      <div>
-        <h1 className="text-3xl font-bold">{t("title")}</h1>
-        <p className="gh-muted mt-2">{t("intro")}</p>
+    <div className="space-y-10">
+      <PageHeader eyebrow={tc("eyebrow")} title={t("title")} intro={t("intro")} />
+
+      <div className="grid items-start gap-6 xl:grid-cols-2">
+        <section aria-labelledby="alert-settings-heading" className="gh-card min-w-0 p-6">
+          <h2 id="alert-settings-heading" className="text-xl font-semibold">
+            {t("settingsHeading")}
+          </h2>
+          <div className="mt-4">
+            <NotificationSettingsForm initial={settings} />
+          </div>
+        </section>
+
+        <section aria-labelledby="alert-test-heading" className="min-w-0 space-y-3">
+          <h2 id="alert-test-heading" className="text-xl font-semibold">
+            {t("testHeading")}
+          </h2>
+          <p className="gh-muted gh-measure text-sm">{t("testIntro")}</p>
+          <NotificationTestButtons slackConfigured={settings.slack_configured} />
+        </section>
       </div>
-
-      <section aria-labelledby="alert-settings-heading" className="gh-card max-w-2xl p-6">
-        <h2 id="alert-settings-heading" className="text-xl font-semibold">
-          {t("settingsHeading")}
-        </h2>
-        <div className="mt-4">
-          <NotificationSettingsForm initial={settings} />
-        </div>
-      </section>
-
-      <section aria-labelledby="alert-test-heading" className="space-y-3">
-        <h2 id="alert-test-heading" className="text-xl font-semibold">
-          {t("testHeading")}
-        </h2>
-        <p className="gh-muted text-sm">{t("testIntro")}</p>
-        <NotificationTestButtons slackConfigured={settings.slack_configured} />
-      </section>
 
       <section aria-labelledby="alert-history-heading" className="space-y-4">
         <h2 id="alert-history-heading" className="text-xl font-semibold">
