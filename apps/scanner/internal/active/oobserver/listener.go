@@ -2,7 +2,8 @@ package oobserver
 
 // Listener is the production out-of-band collaborator (cmd/oobd, ADR-0008 §6).
 //
-// Probe side (any <id>.<Domain>, plain HTTP behind the host's reverse proxy): every request is
+// Probe side (plain HTTP behind the host's reverse proxy): http://<Domain>/<id>[/...] (path-based,
+// needs only one A record) or http://<id>.<Domain>/ (needs wildcard DNS). Every request is
 // answered with an empty 204 — never content, never a redirect, nothing from the request is
 // reflected — and recorded as an interaction for <id> (source IP, time, method, path). Bodies
 // and headers are never read or kept.
@@ -146,10 +147,33 @@ func (l *Listener) Lookup(id string) (int, time.Time) {
 	return rec.hits, rec.first
 }
 
-// Probe is the inert side: an empty 204 for every request, recorded when the Host is <id>.<Domain>.
+// PathID returns the interaction id for a request to http://<Domain>/<id>[/...]: the first path
+// segment, when the Host is exactly <Domain>; "" otherwise.
+func (l *Listener) PathID(host, path string) string {
+	h := strings.ToLower(strings.TrimSuffix(host, "."))
+	if hh, _, err := net.SplitHostPort(h); err == nil {
+		h = strings.TrimSuffix(hh, ".")
+	}
+	if l.Domain == "" || h != strings.ToLower(l.Domain) {
+		return ""
+	}
+	seg, _, _ := strings.Cut(strings.TrimPrefix(path, "/"), "/")
+	seg = strings.ToLower(seg)
+	if !LabelRe.MatchString(seg) {
+		return ""
+	}
+	return seg
+}
+
+// Probe is the inert side: an empty 204 for every request, recorded when the request names an id
+// (http://<Domain>/<id> or http://<id>.<Domain>/).
 func (l *Listener) Probe() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if id := l.ID(r.Host); id != "" {
+		id := l.ID(r.Host)
+		if id == "" {
+			id = l.PathID(r.Host, r.URL.Path)
+		}
+		if id != "" {
 			at := l.now().UTC()
 			l.record(id, at)
 			l.logLine(id, at, r)

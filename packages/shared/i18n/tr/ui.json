@@ -1236,7 +1236,7 @@
     },
     "alerts": {
       "title": "Uyarılar",
-      "intro": "Platform için operasyonel uyarılar: kritik bulgular, başarısız taramalar, çevrimdışı tarayıcı ve API hataları. Her dakika denetlenir.",
+      "intro": "Platform için operasyonel uyarılar: kritik bulgular, başarısız taramalar, çevrimdışı tarayıcı, API hataları ve ulaşılamayan OOB toplayıcısı (dağıtım kontrolü bildirir). Her dakika denetlenir.",
       "openTitle": "Açık uyarılar",
       "openCount": "{count, plural, one {# açık uyarı} other {# açık uyarı}}",
       "noOpen": "Açık uyarı yok",
@@ -1245,6 +1245,9 @@
       "acknowledge": "Onayla",
       "resolve": "Çöz",
       "valueVsThreshold": "Şu an {value}, eşik {threshold}",
+      "eventDetail": {
+        "oob_unreachable": "Dağıtım kontrolü OOB toplayıcısına ulaşamadı ve active_ssrf modülünü kapattı. Toplayıcı yeniden yanıt verdiğinde modülü Modüller bölümünden elle açın, ardından bu uyarıyı çözüldü olarak işaretleyin."
+      },
       "openedAt": "Açıldı: {when}",
       "lastSeen": "son görülme {when}",
       "emailed": "E-posta gönderildi",
@@ -1260,7 +1263,8 @@
         "critical_finding": "Kritik bulgular",
         "scan_failures": "Başarısız taramalar",
         "worker_offline": "Tarayıcı çevrimdışı",
-        "api_errors": "API hataları (5xx)"
+        "api_errors": "API hataları (5xx)",
+        "oob_unreachable": "OOB toplayıcısına ulaşılamıyor"
       },
       "ruleHelp": {
         "critical_finding": "Pencere içinde tüm taramalarda kaydedilen kritik bulgular.",

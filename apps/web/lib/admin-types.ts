@@ -370,10 +370,17 @@ export interface ConfigView {
 
 // ---- operational alerts (GET /admin/alerts, Prompt 2 §2) ----
 
-export type OpsAlertKind = "critical_finding" | "scan_failures" | "worker_offline" | "api_errors";
+export type OpsAlertRuleKind =
+  "critical_finding" | "scan_failures" | "worker_offline" | "api_errors";
+/** Event alerts have no rule (nothing to measure): raised by CD gate E-oob, resolved by an admin. */
+export type OpsAlertEventKind = "oob_unreachable";
+export type OpsAlertKind = OpsAlertRuleKind | OpsAlertEventKind;
+export const OPS_ALERT_EVENT_KINDS: readonly OpsAlertEventKind[] = ["oob_unreachable"];
+export const isOpsAlertEvent = (kind: OpsAlertKind): kind is OpsAlertEventKind =>
+  (OPS_ALERT_EVENT_KINDS as readonly string[]).includes(kind);
 
 export interface OpsAlertRule {
-  kind: OpsAlertKind;
+  kind: OpsAlertRuleKind;
   enabled: boolean;
   threshold: number;
   window_minutes: number;
