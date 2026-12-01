@@ -5,7 +5,7 @@
 #   bash ops/oob/install.sh <git-sha>
 #
 # Additive only: one container (guardhub-oob, on the reverse proxy's network, no published port),
-# one nginx site file, one Let's Encrypt certificate for q.oob.sunizeka.net, one secret file. No
+# one nginx site file, one Let's Encrypt certificate for oob.sunizeka.net, one secret file. No
 # firewall rule, no other site and no other container is touched. nginx is reloaded only after
 # `nginx -t` passes. The secret is generated here when missing and is never printed.
 set -Eeuo pipefail
@@ -13,7 +13,7 @@ SHA=${1:?usage: install.sh <git-sha>}
 HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
 DOMAIN=oob.sunizeka.net
-QUERY=q.$DOMAIN
+QUERY=$DOMAIN                             # path-based: probes and the query API share one name
 NGINX=nginx                               # the host's shared reverse proxy container
 NET=proxy                                 # its network (the collaborator joins it, nothing else)
 SITE=/var/www/nginx/sites-enabled/guardhub-oob.conf
@@ -58,4 +58,4 @@ fi
 cp "$HERE/nginx-guardhub-oob.conf" "$SITE"
 reload || { restore; echo "nginx -t failed: site file restored" >&2; exit 1; }
 rm -f "$SITE.prev"
-log "nginx: *.$DOMAIN -> probes, https://$QUERY/v1/ -> query API"
+log "nginx: http://$DOMAIN/<id> -> probes, https://$QUERY/v1/ -> query API"

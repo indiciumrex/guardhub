@@ -49,11 +49,15 @@
       "critical_finding": "Critical findings",
       "scan_failures": "Scan failures",
       "worker_offline": "Scanner offline (minutes)",
-      "api_errors": "API errors (5xx)"
+      "api_errors": "API errors (5xx)",
+      "oob_unreachable": "OOB collaborator unreachable"
     },
     "subject": "[GuardHub] Alert: {label}",
     "subjectEscalated": "[GuardHub] Escalated, not acknowledged: {label}",
-    "body": "{label}: {value} (threshold {threshold}). Open the alert in the admin console:"
+    "body": "{label}: {value} (threshold {threshold}). Open the alert in the admin console:",
+    "event": {
+      "oob_unreachable": "The deploy check could not reach the OOB collaborator, so the active_ssrf module was switched off automatically: blind SSRF cannot be confirmed without it. Once the collaborator answers again, an admin switches the module back on by hand (Admin → Modules). Open the alert in the admin console:"
+    }
   },
   "reportMail": {
     "subject": {

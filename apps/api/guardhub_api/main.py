@@ -22,10 +22,13 @@ from guardhub_api.admin.people import accept_router as admin_invite_router
 from guardhub_api.admin.people import router as people_router
 from guardhub_api.admin.router import router as admin_router
 from guardhub_api.admin.sites import router as sites_router
+from guardhub_api.admin.support import customer_router as support_customer_router
+from guardhub_api.admin.support import router as support_router
 from guardhub_api.admin.tenants import invite_router as customer_invite_router
 from guardhub_api.admin.tenants import router as tenants_router
 from guardhub_api.admin.trusted_domains.router import router as trusted_domains_router
 from guardhub_api.alerts.router import router as alerts_router
+from guardhub_api.anomaly.router import router as anomaly_router
 from guardhub_api.auth.router import router as auth_router
 from guardhub_api.billing.router import admin_router as billing_admin_router
 from guardhub_api.billing.router import router as billing_router
@@ -37,6 +40,7 @@ from guardhub_api.common.observability import init_observability
 from guardhub_api.common.redis import close_redis, get_redis
 from guardhub_api.common.request_meta import client_ip
 from guardhub_api.config import get_settings
+from guardhub_api.cost.router import router as cost_router
 from guardhub_api.db.session import dispose_engine
 from guardhub_api.github.router import router as github_router
 from guardhub_api.health.router import router as health_router
@@ -155,6 +159,8 @@ def create_app() -> FastAPI:
         alerts_admin_router,
         reports_router,
         report_schedules_router,
+        cost_router,
+        anomaly_router,
         integrations_admin_router,
         integrations_router,
         webhooks_router,
@@ -162,6 +168,8 @@ def create_app() -> FastAPI:
         approvals_router,
         admin_invite_router,
         tenants_router,
+        support_router,
+        support_customer_router,
         customer_invite_router,
         exports_router,
         customer_active_router,

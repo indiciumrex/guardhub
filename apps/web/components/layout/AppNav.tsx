@@ -124,7 +124,9 @@ export function AppNav({
     { href: "/admin", label: tn("overview"), match: (p) => p === "/admin" },
     { href: "/admin/scans", label: tn("scans") },
     { href: "/admin/findings", label: tn("findings") },
+    { href: "/admin/risk", label: tn("risk") },
     { href: "/admin/customers", label: tn("customers") },
+    { href: "/admin/support", label: tn("support") },
     { href: "/admin/sites", label: tn("sites") },
     { href: "/admin/trusted-domains", label: tn("trustedDomains") },
     ...(isSuperAdmin ? [{ href: "/admin/observe", label: tn("observe") }] : []),
@@ -132,6 +134,7 @@ export function AppNav({
   const monitoring: Item[] = [
     { href: "/admin/alerts", label: tn("alerts") },
     { href: "/admin/reports", label: tn("reports") },
+    { href: "/admin/cost", label: tn("cost") },
     { href: "/admin/audit", label: tn("audit") },
   ];
   const platform: Item[] = [

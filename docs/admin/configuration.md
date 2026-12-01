@@ -11,7 +11,7 @@ GuardHub behaves exactly as before.
 | Group | Settings |
 |---|---|
 | Maintenance | `maintenance.enabled`, `maintenance.message` (max 280 characters) |
-| Feature flags | `flags.public_scan`, `flags.registration`, `flags.scheduled_scans` |
+| Feature flags | `flags.public_scan`, `flags.registration`, `flags.scheduled_scans`, `flags.anomaly_detection` (default off; see [anomaly.md](anomaly.md)) |
 | Scans | `scan.deadline_seconds` (30 to 300) |
 | Concurrency | `scheduler.batch` (1 to 100), `scheduler.max_inflight` (1 to 50) |
 | Rate limits (per hour) | challenges per address, scans without an account per address and per site, manual re-scans per project, sign-ups per address |

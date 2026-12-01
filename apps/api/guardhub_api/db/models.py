@@ -63,6 +63,9 @@ class Project(Base):
     repo_id: Mapped[int | None] = mapped_column(BigInteger)  # GitHub's stable numeric repository id
     repo_full_name: Mapped[str | None] = mapped_column(Text)  # owner/name, refreshed from GitHub
     created_at: Mapped[datetime] = _now()
+    # Admin-only input of the priority score (migration 0034, docs/admin/risk-policy-sla.md):
+    # low | medium | high | critical. Changed only in an admin/system context (DB trigger).
+    asset_criticality: Mapped[str] = mapped_column(Text, server_default="medium")
 
 
 class GitHubInstallation(Base):
@@ -259,6 +262,17 @@ class PlatformSetting(Base):
     """An admin override of one registry tunable (platform/registry.py), migration 0019. Admin/system only."""
 
     __tablename__ = "platform_settings"
+    key: Mapped[str] = mapped_column(Text, primary_key=True)
+    value: Mapped[object] = mapped_column(JSONB)
+    updated_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    updated_at: Mapped[datetime] = _now()
+
+
+class RiskSetting(Base):
+    """The admin's policy rules ('policy') or SLA days ('sla'), migration 0034. Admin/system only.
+    No row = the defaults in guardhub_api/risk/policy.py and sla.py."""
+
+    __tablename__ = "risk_settings"
     key: Mapped[str] = mapped_column(Text, primary_key=True)
     value: Mapped[object] = mapped_column(JSONB)
     updated_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
@@ -584,3 +598,25 @@ class CustomerExportFile(Base):
     export_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("customer_exports.id"), primary_key=True)
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
     content: Mapped[str] = mapped_column(Text)
+
+
+class SupportGrant(Base):
+    """Time-limited, read-only support access to one customer (migration 0033,
+    docs/admin/support-access.md). Admin/system read it; only the system context writes it."""
+
+    __tablename__ = "support_grants"
+    id: Mapped[uuid.UUID] = _pk()
+    tenant_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
+    requested_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    reason: Mapped[str] = mapped_column(Text)
+    scope: Mapped[str] = mapped_column(String, default="read")  # read (the only scope)
+    duration_minutes: Mapped[int] = mapped_column(Integer)
+    approval_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    approved_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    starts_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    revoked_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    expiry_recorded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = _now()

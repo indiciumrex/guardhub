@@ -233,7 +233,10 @@ async def require_approval(
     if len(reason) < 3:
         raise UnprocessableError("reason_required", "Give a reason (at least 3 characters).")
     subject = _subject(spec, target)
-    await rbac.check(claims, spec.permission)
+    await rbac.check(claims, spec.request_permission)
+    # Only someone who may approve the action can be its sole approver (support access is
+    # requested with support.request and approved with support.approve).
+    can_approve = rbac.allowed(await rbac.console_role(claims.user_id), spec.permission)
     await stepup.verify(claims, code, via=action)
     now = datetime.now(UTC)
     async with db_session(_ctx(claims)) as session:
@@ -250,6 +253,8 @@ async def require_approval(
         if duplicate is not None:
             raise ConflictError("approval_pending", "The same request is already waiting for approval.")
         others = await other_approvers(session, spec, requester=claims.user_id, subject=subject)
+        if others == 0 and not can_approve:
+            raise ConflictError("no_approver_available", "No other admin can approve this request.")
         sole = others == 0
         row = AdminApproval(
             action=action,

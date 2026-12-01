@@ -1,7 +1,9 @@
 /**
  * One customer (tenant), docs/admin/tenants.md: overview, modules & limits, access, data export,
  * activity and support. Metadata and counts only: no finding content, evidence or request data
- * is fetched or shown here (customer content is a separate, controlled path: support access).
+ * is fetched or shown here, except on the Support tab while the signed-in admin holds an active,
+ * approved support grant (docs/admin/support-access.md): that read-only view comes from the API's
+ * support context, which the database limits to this customer and the grant's time window.
  * The API enforces tenants.view / tenants.manage; this page only hides controls a role lacks.
  */
 import type { ReactNode } from "react";
@@ -18,6 +20,7 @@ import {
   NewSetPasswordLink,
 } from "@/components/admin/CustomerControls";
 import { CustomerStatusBadge } from "@/components/admin/CustomerStatus";
+import { SupportTab } from "@/components/admin/SupportViews";
 import { KV, PageHeader, Panel, Stat, StatusBadge } from "@/components/admin/Stat";
 import { SeverityBadge } from "@/components/scan/SeverityBadge";
 import { DataTable } from "@/components/ui/DataTable";
@@ -64,10 +67,16 @@ export default async function CustomerPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ tab?: string | string[] }>;
+  searchParams: Promise<{
+    tab?: string | string[];
+    grant?: string | string[];
+    project?: string | string[];
+    scan?: string | string[];
+  }>;
 }) {
   const { id } = await params;
-  const { tab: rawTab } = await searchParams;
+  const { tab: rawTab, grant, project, scan } = await searchParams;
+  const one = (v: string | string[] | undefined) => (typeof v === "string" && v ? v : null);
   const tab: Tab = TABS.includes(rawTab as Tab) ? (rawTab as Tab) : "overview";
   const base = `/admin/customers/${encodeURIComponent(id)}`;
   const [customer, me] = await Promise.all([
@@ -75,7 +84,8 @@ export default async function CustomerPage({
     load<ConsoleMe>("/admin/me"),
   ]);
   if (!customer) notFound();
-  const canManage = new Set(me?.permissions ?? []).has("tenants.manage");
+  const permissions = new Set(me?.permissions ?? []);
+  const canManage = permissions.has("tenants.manage");
 
   const t = await getTranslations("adminCenter.customers");
   const tConsole = await getTranslations("adminCenter.console");
@@ -599,12 +609,14 @@ export default async function CustomerPage({
   }
 
   if (tab === "support") {
-    // Hook for the next change: support access (`support.access`, a critical action with its own
-    // approval, docs/admin/rbac.md). Until then no route here reaches customer content.
     body = (
-      <Panel id="support-h" title={t("support.title")} emphasis="info">
-        <p className="text-sm">{t("support.body")}</p>
-      </Panel>
+      <SupportTab
+        userId={customer.id}
+        permissions={permissions}
+        grantId={one(grant)}
+        projectId={one(project)}
+        scanId={one(scan)}
+      />
     );
   }
 

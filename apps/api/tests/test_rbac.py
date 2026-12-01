@@ -73,6 +73,19 @@ ROUTES: dict[tuple[str, str], str] = {
     ("GET", "/api/v1/admin/findings"): "findings.view",
     ("PUT", "/api/v1/admin/findings/{fingerprint}/triage"): "findings.triage",
     ("GET", "/api/v1/admin/intel/status"): "intel.view",
+    # cost & resource visibility, docs/admin/cost.md
+    ("GET", "/api/v1/admin/cost"): "cost.view",
+    ("PUT", "/api/v1/admin/cost/prices"): "config.manage",
+    # anomaly detection skeleton (off until real traffic), docs/admin/anomaly.md
+    ("GET", "/api/v1/admin/anomaly/status"): "audit.read",
+    # risk, policy and SLA, docs/admin/risk-policy-sla.md
+    ("GET", "/api/v1/admin/risk/findings"): "findings.view",
+    ("GET", "/api/v1/admin/risk/summary"): "findings.view",
+    ("GET", "/api/v1/admin/risk/settings"): "findings.view",
+    ("PUT", "/api/v1/admin/risk/policy"): "config.manage",
+    ("PUT", "/api/v1/admin/risk/sla"): "config.manage",
+    ("GET", "/api/v1/admin/risk/assets"): "findings.view",
+    ("PUT", "/api/v1/admin/projects/{project_id}/criticality"): "findings.triage",
     ("GET", "/api/v1/admin/monitoring"): "console.view",
     ("GET", "/api/v1/admin/trusted-domains"): "scans.view",
     ("POST", "/api/v1/admin/trusted-domains"): "scans.operate",
@@ -142,6 +155,14 @@ ROUTES: dict[tuple[str, str], str] = {
     ("GET", "/api/v1/admin/customers/{user_id}/exports"): "tenants.view",
     ("POST", "/api/v1/admin/customers/{user_id}/exports"): "tenants.manage",
     ("GET", "/api/v1/admin/customers/{user_id}/activity"): "tenants.view",
+    # support access (docs/admin/support-access.md)
+    ("POST", "/api/v1/admin/customers/{user_id}/support-access"): "support.request",
+    ("GET", "/api/v1/admin/customers/{user_id}/support-access"): "tenants.view",
+    ("GET", "/api/v1/admin/support/grants"): "tenants.view",
+    ("POST", "/api/v1/admin/support/grants/{grant_id}/revoke"): "tenants.view",
+    ("GET", "/api/v1/admin/support/grants/{grant_id}/projects"): "support.request",
+    ("GET", "/api/v1/admin/support/grants/{grant_id}/projects/{project_id}/scans"): "support.request",
+    ("GET", "/api/v1/admin/support/grants/{grant_id}/scans/{scan_id}"): "support.request",
 }
 
 
@@ -281,7 +302,7 @@ async def test_critical_requests_are_refused_before_any_state_change(monkeypatch
     monkeypatch.setattr(rbac.service, "current_roles", current_roles)
     with pytest.raises(UnprocessableError) as exc:
         await approvals.require_approval(
-            claims, action="support.access", target="t", reason="why", code="123456"
+            claims, action="config.security_change", target="t", reason="why", code="123456"
         )
     assert exc.value.code == "action_not_available"  # defined, not wired yet
     with pytest.raises(UnprocessableError) as exc:
@@ -299,6 +320,23 @@ async def test_critical_requests_are_refused_before_any_state_change(monkeypatch
             claims, action="active.release", target="global", reason="resume", code=None
         )
     assert exc.value.code == "permission_denied"
+    with pytest.raises(ForbiddenError) as exc:  # scan_operator lacks support.request
+        await approvals.require_approval(
+            claims, action="support.access", target=str(uuid.uuid4()), reason="customer asked", code=None
+        )
+    assert exc.value.code == "permission_denied"
+
+
+def test_support_access_is_requested_and_approved_by_different_permissions() -> None:
+    spec = rbac.CRITICAL["support.access"]
+    assert spec.wired and not spec.subject_is_user
+    assert spec.request_permission == "support.request" and spec.permission == "support.approve"
+    assert set(rbac.roles_with("support.request")) == {"super_admin", "support"}
+    assert set(rbac.roles_with("support.approve")) == {"super_admin", "security_admin"}
+    # every other critical action is requested with the permission that approves it
+    for key, action in rbac.CRITICAL.items():
+        if key != "support.access":
+            assert action.request_permission == action.permission, key
 
 
 async def test_step_up_needs_a_code() -> None:

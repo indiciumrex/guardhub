@@ -10,9 +10,10 @@ permission matrix, and step-up MFA plus approvals (two-person rule) for critical
 role changes, admin disable/enable, two-factor resets, kill-switch release and switching an
 active module on. Arming the kill switch stays one click.
 
-Deliberately not here yet (deferred): MRR, correlation, anomaly, SLA, policy or event engines,
-and support access (its permissions and critical action are reserved in the RBAC matrix).
-Customer (tenant) management is in [admin/tenants.md](admin/tenants.md).
+Deliberately not here yet (deferred): MRR, correlation, anomaly or event engines, and support
+access (its permissions and critical action are reserved in the RBAC matrix).
+Customer (tenant) management is in [admin/tenants.md](admin/tenants.md). The risk engine
+(priority P1-P4), policy engine and SLA are in [admin/risk-policy-sla.md](admin/risk-policy-sla.md).
 
 | Section | Page | API |
 |---|---|---|
@@ -20,6 +21,7 @@ Customer (tenant) management is in [admin/tenants.md](admin/tenants.md).
 | Module Center | `/admin/modules` | `GET /admin/modules`, `GET /admin/modules/stats`, `PATCH /admin/modules/{key}`, `PATCH /admin/modules/{key}/config`, `GET /admin/modules/{key}/changelog` |
 | Scan orchestration | `/admin/scans`, `/admin/scans/{id}` | `GET /admin/orchestration`, `GET /admin/scans/detailed?stage=`, `GET /admin/scans/{id}`, `POST /admin/scans/{id}/cancel`, `POST /admin/scans/{id}/rerun`, `GET /admin/scans/{id}/risk`, `GET`/`POST /admin/active/kill` |
 | Findings & risk | `/admin/findings` | `GET /admin/findings?severity=&triage=&check_id=`, `PUT /admin/findings/{fingerprint}/triage` |
+| Risk, policy & SLA | `/admin/risk` | `GET /admin/risk/findings`, `/risk/summary`, `/risk/settings`, `/risk/assets`, `PUT /admin/risk/policy`, `/risk/sla`, `/admin/projects/{id}/criticality` ([admin/risk-policy-sla.md](admin/risk-policy-sla.md)) |
 | Audit & monitoring | `/admin/audit` | `GET /admin/audit?action=&actor=&target=`, `GET /admin/monitoring` |
 | Users, roles & approvals | `/admin/users` | `GET /admin/users`, `/admin/people…`, `PATCH /admin/people/{id}/admin-role`, `GET`/`POST /admin/approvals…`, `GET /admin/me` |
 | Customers (tenants) | `/admin/customers`, `/admin/customers/{id}` | `GET`/`POST /admin/customers…` ([admin/tenants.md](admin/tenants.md)) |
@@ -91,7 +93,11 @@ Customer (tenant) management is in [admin/tenants.md](admin/tenants.md).
     labelled as such, and GuardHub's own severity still decides the score.
   - **CVE/GHSA ids:** where the scanner reported them.
   - Source: `findings/taxonomy.py`.
-- **Triage:** new, verified, accepted risk, false positive, resolved.
+- **Priority:** each group has a band (P1-P4) and a 0-100 priority score with its factors
+  ("Why this priority"), the policy rules that fired, cross-check duplicates and its SLA status
+  ([admin/risk-policy-sla.md](admin/risk-policy-sla.md)). Customers never see it.
+- **Triage:** new, verified, accepted risk (a reason is required by default), false positive,
+  resolved.
   - Stored per fingerprint in `finding_triage` (admin and system only, RLS).
   - Audited as `finding.triage`.
   - Customers never see it, and it never changes their findings.

@@ -45,7 +45,7 @@ observe routes also still need the `SUPER_ADMIN_IDS` list.
 | `security_admin` | Accounts, sessions, two-factor resets, triage, audit, the kill switch. |
 | `module_manager` | Module switches and settings. |
 | `scan_operator` | Runs, cancels and re-runs scans; trusted domains. |
-| `support` | Reads accounts and scans; may request support access (later). |
+| `support` | Reads accounts and scans; requests support access ([support-access.md](support-access.md)). |
 | `finance` | Plans and subscriptions (charging stays off). |
 | `analyst` | Read-only: scans, findings, reports. |
 
@@ -93,8 +93,10 @@ must never wait.
 | `intel.view` | ● | | ● | | | | | ● |
 | `cost.view` | ● | ● | | | | | ● | |
 
-`support.*` and `cost.view` are reserved for features that are not built yet. No route uses
-them today. `tenants.*` is used by customer management ([tenants.md](tenants.md)).
+`cost.view` reads cost & resource visibility ([cost.md](cost.md)).
+`tenants.*` is used by customer management ([tenants.md](tenants.md)); `support.*` by support
+access ([support-access.md](support-access.md)): `support.request` requests it and opens the
+read-only customer view, `support.approve` approves and revokes it.
 
 ## Route → permission
 
@@ -105,18 +107,20 @@ them today. `tenants.*` is used by customer management ([tenants.md](tenants.md)
 | `scans.view` | `GET /scans`, `/scans/detailed`, `/scans/{id}`, `/orchestration`, `/active/owner-scan`, `/trusted-domains`, `/sites` |
 | `scans.operate` | `POST /scans/{id}/cancel`, `/scans/{id}/rerun`, `/active/owner-scan`, `/trusted-domains…` (add, verify, delete, scan), `/sites/…/reverify`; `GET`/`POST /observe-scans` |
 | `modules.manage` | `PATCH /modules/{key}` (switching an `active_*` module on is critical), `PATCH /modules/{key}/config` |
-| `findings.view` | `GET /findings`, `/scans/{id}/risk` |
-| `findings.triage` | `PUT /findings/{fingerprint}/triage` |
+| `findings.view` | `GET /findings`, `/scans/{id}/risk`, `/risk/findings`, `/risk/summary`, `/risk/settings`, `/risk/assets` |
+| `findings.triage` | `PUT /findings/{fingerprint}/triage`, `/projects/{id}/criticality` (asset criticality) |
 | `intel.view` | `GET /intel/status` |
-| `tenants.view` | `GET /customers`, `/customers/invites`, `/customers/{id}`, `/customers/{id}/modules`, `/access`, `/exports`, `/activity` |
+| `cost.view` | `GET /cost` ([cost.md](cost.md)) |
+| `tenants.view` | `GET /customers`, `/customers/invites`, `/customers/{id}`, `/customers/{id}/modules`, `/access`, `/exports`, `/activity`, `/support-access`; `GET /support/grants`; `POST /support/grants/{id}/revoke` (plus: own grant with `support.request`, or `support.approve`) |
 | `tenants.manage` | `POST /customers`, `PATCH /customers/{id}`, `POST /customers/{id}/set-password-link`, `/suspend`, `/unsuspend`, `/archive`, `/unarchive` (critical), `PUT /customers/{id}/modules/{key}`, `/limits`, `POST /customers/{id}/api-keys/{key_id}/revoke`, `/api-keys/revoke-all`, `/sessions/end`, `/exports`, `POST /customers/invites/{id}/revoke` |
-| `audit.read` | `GET /audit`, `/people/security/failed-sign-ins` |
+| `support.request` | `POST /customers/{id}/support-access` (critical: `support.access`); `GET /support/grants/{id}/projects`, `/projects/{project_id}/scans`, `/scans/{scan_id}` (only the requester's own active grant) |
+| `audit.read` | `GET /audit`, `/people/security/failed-sign-ins`, `/anomaly/status` ([anomaly.md](anomaly.md)) |
 | `users.view` | `GET /users`, `/people/{id}/sessions`, `/people/invites` |
 | `users.manage` | `POST /people/{id}/disable`, `/enable`, `/reset-two-factor`, `/sessions/end`, `/people/invites/{id}/revoke` |
 | `roles.assign` | `PATCH /people/{id}/admin-role`, `POST /people/invites` |
 | `approvals.view` | `GET`/`POST /approvals`, `POST /approvals/{id}/approve`, `/reject`. The action's own permission is checked as well. |
 | `billing.view` / `billing.manage` | `GET /billing` / `PUT /billing/plans/{key}`, `POST /billing/subscriptions` |
-| `config.view` / `config.manage` | `GET /config` / `PUT /config/settings/{key}`, `POST /config/settings/{key}/reset`, `POST /config/history/{id}/revert` |
+| `config.view` / `config.manage` | `GET /config` / `PUT /config/settings/{key}`, `POST /config/settings/{key}/reset`, `POST /config/history/{id}/revert`, `PUT /risk/policy`, `/risk/sla` ([risk-policy-sla.md](risk-policy-sla.md)), `PUT /cost/prices` ([cost.md](cost.md)) |
 | `integrations.view` / `integrations.manage` | `GET /integrations/keys`, `/integrations/traffic`, `/webhooks` / `POST /integrations/keys…`, `/webhooks…` |
 | `reports.view` / `reports.manage` | `GET /reports/{kind}`, `/report-schedules` / `PUT /report-schedules/{frequency}` |
 | `alerts.manage` | `POST /alerts/{id}/acknowledge`, `/resolve`, `PUT /alerts/rules/{kind}`, `POST /alerts/rules/{kind}/mute` |
@@ -133,7 +137,7 @@ them today. `tenants.*` is used by customer management ([tenants.md](tenants.md)
 | `config.security_change` | `config.manage` | defined, not wired yet |
 | `tenant.suspend` / `tenant.unsuspend` | `tenants.manage` | `POST /customers/{id}/suspend`, `/unsuspend` |
 | `tenant.archive` / `tenant.unarchive` | `tenants.manage` | `POST /customers/{id}/archive`, `/unarchive` |
-| `support.access` | `support.approve` | defined, for support access |
+| `support.access` | requested with `support.request`, approved with `support.approve` | `POST /customers/{id}/support-access` ([support-access.md](support-access.md)) |
 
 **Not critical:**
 
@@ -167,6 +171,10 @@ them today. `tenants.*` is used by customer management ([tenants.md](tenants.md)
    today), the request is approved by them at once with the fresh code from step 1. It is
    recorded with `sole_approver: true` (audit `approval.approved` with `self: true`), and the
    action runs in the same call.
+
+   This needs the requester to hold the action's approve permission. For `support.access` that
+   is `support.approve`, while requesting needs only `support.request`: a requester who cannot
+   approve, with nobody else to do it, gets `409 no_approver_available`.
 5. **Expiry.** A pending approval expires 24 hours after the request. Approving it then answers
    `409 approval_expired`, and it shows as `expired`.
 6. **Execution.** An approved action runs through its registered executor, which re-checks

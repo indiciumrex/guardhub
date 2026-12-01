@@ -68,7 +68,7 @@ type Config struct {
 	// is the production collaborator's query API (https only).
 	ActiveOOBURL string
 	// ActiveOOBDomain (SCANNER_ACTIVE_OOB_DOMAIN): the production collaborator's
-	// interaction domain (probes are http://<id>.<domain>/). Empty = the lab
+	// interaction domain (probes are http://<domain>/<id>). Empty = the lab
 	// collaborator protocol (cmd/laboob).
 	ActiveOOBDomain string
 	// ActiveOOBSecretFile (SCANNER_ACTIVE_OOB_SECRET_FILE): the file holding the

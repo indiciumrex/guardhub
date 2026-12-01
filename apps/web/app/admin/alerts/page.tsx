@@ -9,7 +9,7 @@ import { OpsAlertActions, OpsAlertRuleForm } from "@/components/admin/OpsAlertCo
 import { PageHeader, Panel, StatusBadge, type Tone } from "@/components/admin/Stat";
 import { serverApiFetch } from "@/lib/api-server";
 import { loadProtected } from "@/lib/auth-server";
-import type { OpsAlert, OpsAlertsView } from "@/lib/admin-types";
+import { isOpsAlertEvent, type OpsAlert, type OpsAlertsView } from "@/lib/admin-types";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("adminCenter.alerts");
@@ -21,6 +21,7 @@ const KIND_TONE: Record<OpsAlert["kind"], Tone> = {
   scan_failures: "warn",
   worker_offline: "crit",
   api_errors: "warn",
+  oob_unreachable: "crit",
 };
 
 export default async function AdminAlertsPage() {
@@ -83,7 +84,9 @@ export default async function AdminAlertsPage() {
                         <span className="font-semibold">{t(`kind.${a.kind}`)}</span>
                       </div>
                       <p className="text-sm">
-                        {t("valueVsThreshold", { value: a.value, threshold: a.threshold })}
+                        {isOpsAlertEvent(a.kind)
+                          ? t(`eventDetail.${a.kind}`)
+                          : t("valueVsThreshold", { value: a.value, threshold: a.threshold })}
                       </p>
                       <p className="gh-muted text-xs">
                         {t("openedAt", { when: when(a.opened_at) })} ·{" "}
@@ -170,7 +173,7 @@ export default async function AdminAlertsPage() {
                       <td className="text-sm">{t(`kind.${a.kind}`)}</td>
                       <td>{statusBadge(a)}</td>
                       <td className="text-xs tabular-nums">
-                        {a.value} / {a.threshold}
+                        {isOpsAlertEvent(a.kind) ? "-" : `${a.value} / ${a.threshold}`}
                       </td>
                       <td className="text-xs whitespace-nowrap">{when(a.opened_at)}</td>
                       <td className="text-xs whitespace-nowrap">{when(a.resolved_at)}</td>

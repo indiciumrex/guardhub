@@ -170,7 +170,7 @@ def test_worker_registration() -> None:
                      client.BUILD_CUSTOMER_EXPORT}  # fmt: skip
     notify = next(f for f in worker.FUNCTIONS if f.name == client.NOTIFY_SCAN)
     assert notify.max_tries == 3
-    trials, reports, alerts, tick, recheck, purge, exports = worker.CRON_JOBS
+    trials, reports, alerts, tick, recheck, purge, exports, support = worker.CRON_JOBS
     assert (
         trials.name == "cron:end_expired_trials"
         and trials.unique
@@ -192,6 +192,9 @@ def test_worker_registration() -> None:
     # docs/admin/tenants.md: expired customer exports are deleted once a day
     assert exports.name == "cron:purge_customer_exports" and exports.unique and not exports.run_at_startup
     assert (exports.hour, exports.minute) == ({3}, {25})
+    # docs/admin/support-access.md: the end of each support access is audited every 5 minutes
+    assert support.name == "cron:record_support_expiries" and support.unique and not support.run_at_startup
+    assert support.minute == set(range(0, 60, 5))
     assert worker.WorkerSettings.job_serializer is client.serialize_job or callable(
         worker.WorkerSettings.job_serializer
     )

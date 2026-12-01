@@ -201,7 +201,18 @@
     "export_limit": "Günde en fazla 3 dışa aktarım isteyebilirsiniz. Yarın yeniden deneyin.",
     "export_not_found": "Bu dışa aktarım yok ya da süresi dolmuş.",
     "export_customers_only": "Veri dışa aktarımı müşteri hesapları içindir.",
-    "invalid_text": "Metin izin verilmeyen karakterler içeriyor."
+    "invalid_text": "Metin izin verilmeyen karakterler içeriyor.",
+    "accepted_risk_reason_required": "Bir riski kabul etmek için yazılı bir gerekçe gerekir (en az 3 karakter).",
+    "support_reason_invalid": "10 ile 500 karakter arasında bir gerekçe yazın.",
+    "support_duration_invalid": "15 ile 240 dakika arasında bir süre seçin.",
+    "support_grant_active": "Bu müşteriye zaten etkin bir destek erişiminiz var.",
+    "support_grant_not_found": "Bu destek erişimi bulunamadı.",
+    "support_grant_not_yours": "Bu destek erişimini yalnızca onu isteyen yönetici kullanabilir.",
+    "support_grant_inactive": "Bu destek erişimi etkin değil.",
+    "support_grant_revoked": "Bu destek erişimi iptal edildi.",
+    "support_grant_ended": "Bu destek erişimi zaten sona erdi.",
+    "support_grant_mismatch": "Onay bu destek erişimiyle eşleşmiyor.",
+    "no_approver_available": "Şu anda bu isteği onaylayabilecek başka bir yönetici yok."
   },
   "severity": {
     "critical": "Kritik",
@@ -808,7 +819,10 @@
       "billing": "Faturalandırma",
       "sites": "Doğrulanmış siteler",
       "observe": "Yalnızca gözlem taraması",
-      "customers": "Müşteriler"
+      "customers": "Müşteriler",
+      "risk": "Risk, politika ve SLA",
+      "support": "Destek erişimi",
+      "cost": "Maliyet ve kaynaklar"
     },
     "common": {
       "lifecycle": {
@@ -1049,7 +1063,8 @@
       "noteLabel": "Not",
       "notePlaceholder": "Not (isteğe bağlı)",
       "save": "Kaydet",
-      "saved": "Kaydedildi."
+      "saved": "Kaydedildi.",
+      "reasonPlaceholder": "Gerekçe (risk kabulü için zorunlu)"
     },
     "audit": {
       "title": "Denetim ve izleme",
@@ -1220,12 +1235,13 @@
         "rate_anon_scan_per_ip_hour": "Adres başına hesapsız tarama",
         "rate_anon_scan_per_target_hour": "Site başına hesapsız tarama",
         "rate_rescan_per_project_hour": "Proje başına elle yeniden tarama",
-        "rate_register_per_ip_hour": "Adres başına kayıt"
+        "rate_register_per_ip_hour": "Adres başına kayıt",
+        "flags_anomaly_detection": "Anomali tespiti (gerçek trafik olana kadar kapalı)"
       }
     },
     "alerts": {
       "title": "Uyarılar",
-      "intro": "Platform için operasyonel uyarılar: kritik bulgular, başarısız taramalar, çevrimdışı tarayıcı ve API hataları. Her dakika denetlenir.",
+      "intro": "Platform için operasyonel uyarılar: kritik bulgular, başarısız taramalar, çevrimdışı tarayıcı, API hataları ve ulaşılamayan OOB toplayıcısı (dağıtım kontrolü bildirir). Her dakika denetlenir.",
       "openTitle": "Açık uyarılar",
       "openCount": "{count, plural, one {# açık uyarı} other {# açık uyarı}}",
       "noOpen": "Açık uyarı yok",
@@ -1234,6 +1250,9 @@
       "acknowledge": "Onayla",
       "resolve": "Çöz",
       "valueVsThreshold": "Şu an {value}, eşik {threshold}",
+      "eventDetail": {
+        "oob_unreachable": "Dağıtım kontrolü OOB toplayıcısına ulaşamadı ve active_ssrf modülünü kapattı. Toplayıcı yeniden yanıt verdiğinde modülü Modüller bölümünden elle açın, ardından bu uyarıyı çözüldü olarak işaretleyin."
+      },
       "openedAt": "Açıldı: {when}",
       "lastSeen": "son görülme {when}",
       "emailed": "E-posta gönderildi",
@@ -1249,7 +1268,8 @@
         "critical_finding": "Kritik bulgular",
         "scan_failures": "Başarısız taramalar",
         "worker_offline": "Tarayıcı çevrimdışı",
-        "api_errors": "API hataları (5xx)"
+        "api_errors": "API hataları (5xx)",
+        "oob_unreachable": "OOB toplayıcısına ulaşılamıyor"
       },
       "ruleHelp": {
         "critical_finding": "Pencere içinde tüm taramalarda kaydedilen kritik bulgular.",
@@ -1594,7 +1614,8 @@
         "tenant_suspend": "Bir müşteriyi askıya al",
         "tenant_unsuspend": "Bir müşterinin askısını kaldır",
         "tenant_archive": "Bir müşteriyi arşivle",
-        "tenant_unarchive": "Bir müşteriyi arşivden geri al"
+        "tenant_unarchive": "Bir müşteriyi arşivden geri al",
+        "support_access": "Bir müşteriye destek erişimi"
       },
       "approvals": {
         "title": "Onaylar",
@@ -1940,11 +1961,357 @@
         "colDetails": "Ayrıntılar",
         "emptyTitle": "Henüz etkinlik yok",
         "emptyBody": "Hesap kullanıldıkça ve değiştikçe girdiler burada görünür."
-      },
-      "support": {
-        "title": "Destek erişimi",
-        "body": "Destek erişimi sonraki bir değişiklikle gelecek. Bir destek yöneticisinin, müşterinin onayı ve ikinci bir yöneticinin onayıyla, bu müşterinin içeriğine sınırlı bir süre bakmasını sağlayacak. O zamana kadar buradan müşteri içeriğine ulaşılmaz."
       }
+    },
+    "risk": {
+      "title": "Risk, politika ve SLA",
+      "intro": "Hangi bulguların önce, neden ve ne zamana kadar düzeltilmesi gerektiği. Belirlenimci: aynı veriler her zaman aynı önceliği verir. Müşteriler bunu görmez.",
+      "colPriority": "Öncelik",
+      "bandScore": "{band} · {score}",
+      "excluded": "Hariç tutuldu",
+      "why": "Bu öncelik neden?",
+      "factorsHeading": "Etkenler",
+      "points": "{points} puan",
+      "total": "Toplam, 0–100 aralığında: {score}",
+      "raised": "Puan {engine} veriyor; bir politika kuralı bunu {band} düzeyine yükseltti.",
+      "factor": {
+        "cvss": "CVSS temel puanı",
+        "asset_criticality": "Varlık kritikliği",
+        "verification": "Doğrulama",
+        "exposure": "İnternete açıklık",
+        "threat": "Tehdit bağlamı",
+        "triage": "İnceleme"
+      },
+      "value": {
+        "cvss": {
+          "indicative": "Gösterge niteliğinde CVSS {cvss}",
+          "severity": "Bu bulgu türü için CVSS yok: önem derecesi CVSS {cvss} sayılır"
+        },
+        "verification": {
+          "active_proof": "Aktif bir kanıtla doğrulandı",
+          "evidence": "Pasif, kayıtlı kanıtla",
+          "indicative": "Yalnızca gösterge (kanıt yok)"
+        },
+        "exposure": {
+          "internet": "Herkese açık web hedefi",
+          "repository": "Depo veya bağımlılık: doğrudan açık değil"
+        },
+        "threat": {
+          "kev": "CISA KEV'de (aktif olarak istismar ediliyor)",
+          "ransomware": "Fidye yazılımı saldırılarında kullanılıyor",
+          "epss": "EPSS yüzdelik dilimi {percentile}",
+          "none": "Bu bulgu için tehdit istihbaratı yok"
+        },
+        "triage": {
+          "new": "Henüz incelenmedi",
+          "verified": "Doğrulandı",
+          "accepted": "Risk kabul edildi: önceliği düşürüldü",
+          "false_positive": "Yanlış alarm: hariç tutuldu",
+          "resolved": "Çözüldü",
+          "reopened": "Kabul edilen riskin süresi {days} gün sonra doldu: yeniden açıldı"
+        }
+      },
+      "criticality": {
+        "low": "Düşük",
+        "medium": "Orta",
+        "high": "Yüksek",
+        "critical": "Kritik"
+      },
+      "policiesHeading": "Devreye giren politika kuralları",
+      "noPolicies": "Hiçbir politika kuralı devreye girmedi.",
+      "condition": {
+        "kev_listed": "CISA KEV'de listeleniyor",
+        "ransomware_linked": "Fidye yazılımında kullanıldığı biliniyor",
+        "epss_percentile_at_least": "EPSS yüzdelik dilimi en az {value}",
+        "severity_at_least": "Önem derecesi en az {value}",
+        "asset_criticality_at_least": "Varlık kritikliği en az {value}",
+        "secret_exposed": "Bir gizli bilgi açıkta",
+        "active_proof": "Aktif bir kanıtla doğrulandı",
+        "internet_exposed": "Herkese açık web hedefi",
+        "accepted_risk_older_than_days": "Risk en az {value} gün önce kabul edildi"
+      },
+      "conditionKind": {
+        "kev_listed": "CISA KEV'de listeleniyor",
+        "ransomware_linked": "Fidye yazılımında kullanıldığı biliniyor",
+        "epss_percentile_at_least": "EPSS yüzdelik dilimi en az…",
+        "severity_at_least": "Önem derecesi en az…",
+        "asset_criticality_at_least": "Varlık kritikliği en az…",
+        "secret_exposed": "Bir gizli bilgi açıkta",
+        "active_proof": "Aktif bir kanıtla doğrulandı",
+        "internet_exposed": "Herkese açık web hedefi",
+        "accepted_risk_older_than_days": "Risk en az … gün önce kabul edildi"
+      },
+      "effect": {
+        "min_band": "en az {band}",
+        "sla_days": "SLA {days, plural, one {# gün} other {# gün}}"
+      },
+      "flag": {
+        "escalate": "Üst kademeye aktar",
+        "reopen": "Yeniden aç"
+      },
+      "duplicatesCount": "{count, plural, one {# yinelenen} other {# yinelenen}}",
+      "duplicatesHeading": "Yinelenenler (burada listelenir, asla gizlenmez)",
+      "duplicateReason": "Aynı konumda ({location}) aynı zayıflık ({cwe})",
+      "duplicateOf": "{primary} bulgusunun yinelenenidir",
+      "sla": {
+        "status": {
+          "on_track": "Zamanında",
+          "due_soon": "Süresi yaklaşıyor",
+          "breached": "Aşıldı",
+          "met": "Karşılandı",
+          "not_applicable": "SLA yok"
+        },
+        "due": "Son tarih {date}",
+        "resolved": "{date} tarihinde çözüldü",
+        "window": "İlk görülmeden itibaren {days, plural, one {# gün} other {# gün}}",
+        "tightened": "bir politika kuralıyla kısaltıldı"
+      },
+      "summaryHeading": "SLA özeti",
+      "summaryIntro": "Önceliğe ve SLA durumuna göre açık bulgular. Yinelenenler birincil bulgunun altında bir kez sayılır; yanlış alarmlar sayılmaz.",
+      "colBand": "Düzey",
+      "open": "Açık",
+      "summaryNote": "{assessed} bulgu grubu değerlendirildi; {duplicates} yinelenen ve {excluded} yanlış alarm sayılmadı.",
+      "capped": "Yalnızca en yeni {max} bulgu grubu değerlendirildi.",
+      "urgentHeading": "Aşılanlar ve süresi yaklaşanlar",
+      "urgentIntro": "Son tarihi geçmiş ya da süresinin en fazla %{percent}'i kalmış açık bulgular; en çok gecikenler önce.",
+      "urgentEmpty": "Aşılan veya süresi yaklaşan bir şey yok.",
+      "colFinding": "Bulgu",
+      "colSla": "SLA",
+      "openFindings": "Bulgularda aç",
+      "policyHeading": "Politika kuralları",
+      "policyIntro": "Kurallar sabit bir koşul listesinden oluşturulur; buradaki hiçbir şey kod olarak çalıştırılmaz. Her değişiklik denetim kaydına yazılır.",
+      "ruleId": "Kural kimliği",
+      "ruleEnabled": "Kural açık",
+      "conditions": "Koşullar (hepsi sağlanmalı)",
+      "kindLabel": "Koşul",
+      "valueLabel": "Değer",
+      "addCondition": "Koşul ekle",
+      "removeCondition": "Koşulu kaldır",
+      "effectHeading": "Etki",
+      "minBand": "En az düzey",
+      "slaDays": "SLA günü",
+      "flagLabel": "İşaret",
+      "none": "Yok",
+      "addRule": "Kural ekle",
+      "removeRule": "Kuralı kaldır",
+      "requiresReason": "Bir riski kabul etmek yazılı bir gerekçe ister",
+      "savePolicy": "Politikayı kaydet",
+      "resetDefaults": "Varsayılanlara dön",
+      "saved": "Kaydedildi.",
+      "readOnly": "Konsol rolünüz bunu görebilir ama değiştiremez.",
+      "lastChanged": "Son değişiklik: {when}, {who}.",
+      "usingDefaults": "Varsayılanlar kullanılıyor.",
+      "invalidRule": "Bu kuralı kontrol edin: bir kimlik (a-z, 0-9, _), geçerli değerli en az bir koşul ve bir etki gerekir.",
+      "slaHeading": "SLA hedefleri",
+      "slaIntro": "Her düzey için tanınan gün sayısı, ilk görülmeden itibaren. Bir politika kuralı bunları yalnızca kısaltabilir. Süresi yaklaşıyor: sürenin en fazla %{percent}'i kaldığında.",
+      "saveSla": "SLA hedeflerini kaydet",
+      "slaOrder": "Günler 1 ile 730 arasında olmalı ve P1'den P4'e azalmamalı.",
+      "weightsHeading": "Puan nasıl hesaplanır?",
+      "weightsIntro": "Ağırlıklar kodda sabittir (yalnızca incelenmiş bir değişiklikle değişir). Puan = puanların toplamı, 0–100 aralığında tutulur. Düzeyler: P1 {p1} ve üstü, P2 {p2} ve üstü, P3 {p3} ve üstü, altı P4.",
+      "colFactor": "Etken",
+      "colValue": "Değer",
+      "colPoints": "Puan",
+      "assetsHeading": "Varlık kritikliği",
+      "assetsIntro": "Her projenin sahibi için ne kadar önemli olduğu; puanın etkenlerinden biri. Varsayılan orta. Değişiklikler denetim kaydına yazılır.",
+      "colProject": "Proje",
+      "colOwner": "Sahibi",
+      "colCriticality": "Kritiklik",
+      "criticalityLabel": "{name} kritikliği",
+      "saveCriticality": "Kaydet",
+      "assetsEmpty": "Henüz proje yok."
+    },
+    "support": {
+      "pageTitle": "Destek erişimi",
+      "pageIntro": "Bir müşterinin tarama içeriğine süreli ve salt okunur erişim. Her istek bir gerekçe, sizin güncel doğrulama kodunuz ve ikinci bir yöneticinin onayını gerektirir. Her görüntüleme denetim kaydına yazılır ve müşteriye bildirilir.",
+      "liveTitle": "Etkin ve bekleyen",
+      "liveIntro": "Önce etkin erişimler, kalan süreyle birlikte. İptal etmek erişimi hemen sonlandırır.",
+      "historyTitle": "Geçmiş",
+      "grantsTitle": "Bu müşteriye destek erişimi",
+      "grantsIntro": "Bu müşteri için istekler ve erişimler, en yenisi önce. Müşteri her birini gerekçesi ve süresiyle \"GuardHub destek\" olarak görür.",
+      "emptyTitle": "Henüz destek erişimi yok",
+      "emptyBody": "İstekler ve erişimler burada görünür.",
+      "activeTitle": "Destek erişiminiz var",
+      "activeBody": "Bu müşterinin tarama içeriğine salt okunur erişiminiz etkin.",
+      "openView": "Müşteri görünümünü aç",
+      "you": "siz",
+      "minutes": "{count} dakika",
+      "expiresIn": "{time} içinde sona eriyor",
+      "revoke": "İptal et",
+      "withdraw": "Geri çek",
+      "revokeConfirm": "Bu destek erişimi şimdi sonlandırılsın mı?",
+      "withdrawConfirm": "Bu istek geri çekilsin mi?",
+      "status": {
+        "pending": "Onay bekliyor",
+        "active": "Etkin",
+        "expired": "Süresi doldu",
+        "revoked": "İptal edildi",
+        "rejected": "Reddedildi",
+        "failed": "Etkinleştirilemedi"
+      },
+      "cols": {
+        "customer": "Müşteri",
+        "requested": "İstek zamanı",
+        "by": "İsteyen",
+        "reason": "Gerekçe",
+        "duration": "Süre",
+        "status": "Durum",
+        "approvedBy": "Onaylayan",
+        "actions": "İşlemler"
+      },
+      "request": {
+        "title": "Destek erişimi iste",
+        "intro": "Bu müşterinin projelerine, taramalarına ve bulgularına sınırlı bir süre için salt okunur erişim. Tarama başlatamaz, hiçbir şeyi değiştiremezsiniz.",
+        "reason": "Gerekçe (müşteriye gösterilir)",
+        "reasonHelp": "{min} ile {max} karakter arası. Müşteri bu gerekçeyi görür.",
+        "duration": "Süre",
+        "minutes": "{count} dakika",
+        "submit": "Erişim iste",
+        "help": "Tek onaylayabilecek kişi siz değilseniz, destek erişimini onaylayabilen ikinci bir yöneticinin onayı gerekir.",
+        "pending": "İstek gönderildi. İkinci bir yöneticinin onayını bekliyor.",
+        "granted": "Destek erişimi etkin."
+      },
+      "banner": {
+        "title": "Destek erişimi",
+        "readOnly": "salt okunur",
+        "expiresIn": "{time} içinde sona eriyor",
+        "ended": "sona erdi",
+        "customer": "Müşteri: {customer}",
+        "reason": "Gerekçe: {reason}"
+      },
+      "view": {
+        "title": "Müşteri görünümü",
+        "breadcrumb": "Müşteri görünümü",
+        "projects": "Projeler",
+        "scans": "Taramalar",
+        "scan": "Tarama",
+        "status": "Durum",
+        "score": "Puan",
+        "finished": "Bitiş",
+        "noFindings": "Bu taramada bulgu yok.",
+        "created": "Başlangıç",
+        "open": "Aç",
+        "noScans": "Henüz tarama yok",
+        "noScansBody": "Bu proje henüz taranmadı.",
+        "name": "Proje",
+        "target": "Hedef",
+        "lastScan": "Son tarama",
+        "noProjects": "Proje yok",
+        "noProjectsBody": "Bu müşterinin projesi yok.",
+        "closedTitle": "Müşteri görünümü kapalı",
+        "closedBody": "Bu destek erişimi sizin için etkin değil: süresi dolmuş, iptal edilmiş ya da başka bir yönetici tarafından istenmiş."
+      }
+    },
+    "cost": {
+      "title": "Maliyet ve kaynaklar",
+      "intro": "GuardHub'ın zaten kaydettiği verilerden müşteri, modül ve toplam bazında taramalar, tarama süresi, istekler, bulgular ve başarısızlıklar. Kaydedilmeyen bir değer kaydedilmediği belirtilerek gösterilir; asla tahmin edilmez.",
+      "notBillingLabel": "Dahili tahmin",
+      "notBilling": "Bu sayfa, GuardHub'ı çalıştırmanın dahili bir kaynak tahminidir. Müşteri faturalandırması değildir: buradaki hiçbir şey ücret almaz, fatura kesmez ve bir müşterinin ödediği tutarı değiştirmez.",
+      "daysLabel": "Dönem",
+      "days": "{days} gün",
+      "totalsHeading": "Toplamlar",
+      "totalsIntro": "Son {days} günde başlatılan taramalar.",
+      "tile": {
+        "scans": "Taramalar",
+        "scanTime": "Toplam tarama süresi",
+        "scanTimeHint": "Başlangıç ve bitiş zamanı olan {timed} taramanın gerçek süresi",
+        "p50p95": "Tarama süresi p50 / p95",
+        "queueWait": "Kuyrukta bekleme p50 {p50} / p95 {p95}",
+        "failures": "Başarısızlıklar ve zaman aşımları",
+        "failuresHint": "{failed} başarısız, {timedOut} zaman aşımı, {cancelled} iptal",
+        "requests": "Gönderilen istekler",
+        "requestsHint": "{active} aktif test taramasının {logged} tanesi için kaydedildi",
+        "findings": "Bulgular",
+        "estimate": "Tahmini maliyet"
+      },
+      "notRecorded": "kaydedilmedi",
+      "noPrices": "Birim fiyat ayarlanmadı",
+      "noPricesHint": "Tahmin görmek için aşağıda birim fiyatları ayarlayın",
+      "estimateTitle": "Dahili kaynak tahmini, müşteriden alınan bir ücret değil",
+      "noteRequests": "İstekler yalnızca aktif testlerde, {days} gün saklanan aktif istek kaydına yazılır. Pasif taramalar istek sayısı kaydetmez; bu yüzden istekleri sıfır değil, kaydedilmedi olarak görünür.",
+      "noteDuration": "Tarama süresi, bir taramanın tamamının başlangıcından bitişine kadar geçen gerçek süredir. Kontrol başına süre kaydedilmez.",
+      "truncated": "Bu dönemin yalnızca en yeni 50.000 taraması dahil edildi.",
+      "emptyTitle": "Bu dönemde tarama yok",
+      "emptyBody": "Taramalar çalıştığında süreleri, istekleri ve bulguları burada görünür.",
+      "tenantsHeading": "Müşteri bazında",
+      "tenantsIntro": "Tarama başlatan her hesap için bir satır, en uzun tarama süresi önce. E-posta adresleri raporlardaki gibi maskelidir; ayrıntılar için müşteriyi açın.",
+      "tenantsTruncated": "Yalnızca ilk 500 hesap gösteriliyor.",
+      "modulesHeading": "Modül bazında",
+      "modulesIntro": "Bu dönemde bir taramada yer alan her kontrol için bir satır.",
+      "modulesTiming": "Yalnızca sayılar: bir tarama kontrollerini paralel çalıştırır ve yalnızca taramanın tamamının süresi ölçülür; bu yüzden tarama süresi modül başına değil, tarama başınadır.",
+      "activeCheck": "Aktif test",
+      "topHeading": "En uzun taramalar",
+      "topIntro": "Bu dönemde tarama süresi en uzun olan on tarama.",
+      "topEmpty": "Bu dönemde biten tarama yok.",
+      "kind": {
+        "customer": "Müşteri",
+        "admin": "Yönetici hesabı",
+        "anonymous": "Hesapsız"
+      },
+      "outcome": {
+        "completed": "Tamamlandı",
+        "failed": "Başarısız",
+        "timed_out": "Zaman aşımı",
+        "cancelled": "İptal edildi",
+        "unfinished": "Bitmedi"
+      },
+      "col": {
+        "account": "Hesap",
+        "scans": "Taramalar",
+        "failures": "Başarısız / zaman aşımı",
+        "scanTime": "Tarama süresi",
+        "p50": "p50",
+        "p95": "p95",
+        "requests": "Gönderilen istekler",
+        "findings": "Bulgular",
+        "estimate": "Tahmin",
+        "check": "Kontrol",
+        "runs": "Çalışma",
+        "couldNotRun": "Çalışamadı",
+        "scan": "Tarama",
+        "target": "Site",
+        "outcome": "Sonuç",
+        "duration": "Tarama süresi",
+        "checks": "Kontroller"
+      },
+      "prices": {
+        "heading": "Birim fiyatlar",
+        "intro": "İsteğe bağlı. Birim fiyatlar ayarlandığında sayfa dahili bir tahmin gösterir: tarama dakikası çarpı tarama dakikası başına fiyat, artı kaydedilen istekler çarpı 1.000 istek başına fiyat. Her değişiklik denetim kaydına yazılır.",
+        "currency": "Para birimi",
+        "perScanMinute": "Tarama dakikası başına fiyat",
+        "per1kRequests": "1.000 istek başına fiyat",
+        "reason": "Gerekçe (isteğe bağlı)",
+        "notSet": "Ayarlanmadı",
+        "format": "0.05 gibi ondalık bir sayı (en fazla 6 ondalık basamak) ya da ayarlanmamış için boş. Para birimi: EUR gibi üç harfli bir kod.",
+        "save": "Birim fiyatları kaydet",
+        "clear": "Birim fiyatları kaldır",
+        "saved": "Birim fiyatlar kaydedildi.",
+        "readOnly": "Birim fiyatları değiştirmek için yapılandırma yetkisi gerekir.",
+        "lastChanged": "Son değişiklik {when} (UTC), {who}"
+      }
+    },
+    "anomaly": {
+      "title": "Anomali tespiti",
+      "intro": "GuardHub'da gerçek trafik olana kadar kapalı kalan bir iskelet: neyin normal olduğunu görmek için yeterli müşteri taraması gerekir. Makine öğrenmesi yok, test verisi yok.",
+      "state": {
+        "off": "Kapalı — gerçek trafik gerektirir",
+        "insufficient_data": "Açık — henüz yeterli gerçek trafik yok",
+        "on": "Açık"
+      },
+      "history": "Gerçek trafik günü",
+      "scans30d": "Son 30 gündeki gerçek taramalar",
+      "ofRequired": "Gereken {need}, mevcut {have}",
+      "setting": "Ayar (yapılandırma ekranı)",
+      "on": "açık",
+      "off": "kapalı",
+      "detectors": "Kayıtlı dedektörler",
+      "detector": {
+        "scan_failure_spike": "Tarama başarısızlık oranında ani artış"
+      },
+      "running": "çalışıyor",
+      "notRunning": "çalışmıyor",
+      "signal": "Sinyal",
+      "spike": "{day}: taramaların {rate} kadarı başarısız oldu; olağan düzey {baseline}.",
+      "realTrafficNote": "Gerçek trafik, müşterilerin taramaları ve hesapsız taramalardır; yönetici hesaplarının başlattığı taramalar hiçbir zaman sayılmaz. Dedektörler yalnızca ayar açıkken ve iki koşul da karşılandığında çalışır."
     }
   },
   "platformBanner": {
@@ -2052,6 +2419,33 @@
         "failed": "Başarısız",
         "expired": "Süresi doldu"
       }
+    },
+    "supportAccess": {
+      "noticeLabel": "Destek erişimi",
+      "notice": "GuardHub destek ekibinin {until} (UTC) saatine kadar hesabınıza salt okunur erişimi var. Gerekçe: {reason}",
+      "details": "Ayrıntılar",
+      "title": "Hesabınıza destek erişimi",
+      "intro": "GuardHub destek ekibinin size yardım etmek için taramalarınıza bakması gerektiğinde, bunu GuardHub'da ikinci bir kişinin onaylaması gerekir; erişim salt okunurdur ve kendiliğinden sona erer. Her erişim burada listelenir.",
+      "who": "GuardHub destek",
+      "minutes": "{count} dakika",
+      "cols": {
+        "when": "İstek zamanı",
+        "who": "Kim",
+        "reason": "Gerekçe",
+        "duration": "Süre",
+        "until": "Bitiş",
+        "status": "Durum"
+      },
+      "status": {
+        "pending": "İstendi",
+        "active": "Şu an etkin",
+        "expired": "Sona erdi",
+        "revoked": "Erken sonlandırıldı",
+        "rejected": "Onaylanmadı",
+        "failed": "Onaylanmadı"
+      },
+      "emptyTitle": "Destek erişimi yok",
+      "emptyBody": "GuardHub destek ekibinin hesabınıza hiç erişimi olmadı."
     }
   },
   "customerActive": {

@@ -201,7 +201,18 @@
     "export_limit": "You can ask for up to 3 exports a day. Try again tomorrow.",
     "export_not_found": "This export does not exist or has expired.",
     "export_customers_only": "Data exports are for customer accounts.",
-    "invalid_text": "The text contains characters that are not allowed."
+    "invalid_text": "The text contains characters that are not allowed.",
+    "accepted_risk_reason_required": "Accepting a risk needs a written reason (at least 3 characters).",
+    "support_reason_invalid": "Give a reason of 10 to 500 characters.",
+    "support_duration_invalid": "Choose a duration between 15 and 240 minutes.",
+    "support_grant_active": "You already have active support access to this customer.",
+    "support_grant_not_found": "This support access does not exist.",
+    "support_grant_not_yours": "Only the admin who requested this support access can use it.",
+    "support_grant_inactive": "This support access is not active.",
+    "support_grant_revoked": "This support access was revoked.",
+    "support_grant_ended": "This support access has already ended.",
+    "support_grant_mismatch": "The approval does not match this support access.",
+    "no_approver_available": "No other admin can approve this request right now."
   },
   "severity": {
     "critical": "Critical",
@@ -808,7 +819,10 @@
       "billing": "Billing",
       "sites": "Verified sites",
       "observe": "Observe-only scan",
-      "customers": "Customers"
+      "customers": "Customers",
+      "risk": "Risk, policy & SLA",
+      "support": "Support access",
+      "cost": "Cost & resources"
     },
     "common": {
       "lifecycle": {
@@ -1049,7 +1063,8 @@
       "noteLabel": "Note",
       "notePlaceholder": "Note (optional)",
       "save": "Save",
-      "saved": "Saved."
+      "saved": "Saved.",
+      "reasonPlaceholder": "Reason (required to accept a risk)"
     },
     "audit": {
       "title": "Audit & monitoring",
@@ -1220,12 +1235,13 @@
         "rate_anon_scan_per_ip_hour": "Scans without an account per address",
         "rate_anon_scan_per_target_hour": "Scans without an account per site",
         "rate_rescan_per_project_hour": "Manual re-scans per project",
-        "rate_register_per_ip_hour": "Sign-ups per address"
+        "rate_register_per_ip_hour": "Sign-ups per address",
+        "flags_anomaly_detection": "Anomaly detection (off until real traffic)"
       }
     },
     "alerts": {
       "title": "Alerts",
-      "intro": "Operational alerts for the platform: critical findings, failing scans, an offline scanner and API errors. Checked every minute.",
+      "intro": "Operational alerts for the platform: critical findings, failing scans, an offline scanner, API errors and an unreachable OOB collaborator (raised by the deploy check). Checked every minute.",
       "openTitle": "Open alerts",
       "openCount": "{count, plural, one {# open alert} other {# open alerts}}",
       "noOpen": "No open alerts",
@@ -1234,6 +1250,9 @@
       "acknowledge": "Acknowledge",
       "resolve": "Resolve",
       "valueVsThreshold": "Now {value}, threshold {threshold}",
+      "eventDetail": {
+        "oob_unreachable": "The deploy check could not reach the OOB collaborator and switched active_ssrf off. Once it answers again, switch the module back on by hand under Modules, then resolve this alert."
+      },
       "openedAt": "Opened {when}",
       "lastSeen": "last seen {when}",
       "emailed": "E-mailed",
@@ -1249,7 +1268,8 @@
         "critical_finding": "Critical findings",
         "scan_failures": "Scan failures",
         "worker_offline": "Scanner offline",
-        "api_errors": "API errors (5xx)"
+        "api_errors": "API errors (5xx)",
+        "oob_unreachable": "OOB collaborator unreachable"
       },
       "ruleHelp": {
         "critical_finding": "Critical findings recorded in the window, across all scans.",
@@ -1594,7 +1614,8 @@
         "tenant_suspend": "Suspend a customer",
         "tenant_unsuspend": "Lift a customer's suspension",
         "tenant_archive": "Archive a customer",
-        "tenant_unarchive": "Restore a customer from the archive"
+        "tenant_unarchive": "Restore a customer from the archive",
+        "support_access": "Support access to a customer"
       },
       "approvals": {
         "title": "Approvals",
@@ -1940,11 +1961,357 @@
         "colDetails": "Details",
         "emptyTitle": "No activity yet",
         "emptyBody": "Entries appear here as the account is used and changed."
-      },
-      "support": {
-        "title": "Support access",
-        "body": "Support access arrives in a following change. It will let a support admin look at this customer's content for a limited time, with the customer's consent and a second admin's approval. Until then, nothing here reaches customer content."
       }
+    },
+    "risk": {
+      "title": "Risk, policy & SLA",
+      "intro": "Which findings to fix first, why, and by when. Deterministic: the same facts always give the same priority. Customers never see this.",
+      "colPriority": "Priority",
+      "bandScore": "{band} · {score}",
+      "excluded": "Excluded",
+      "why": "Why this priority",
+      "factorsHeading": "Factors",
+      "points": "{points} points",
+      "total": "Total, kept within 0–100: {score}",
+      "raised": "The score gives {engine}; a policy rule raised it to {band}.",
+      "factor": {
+        "cvss": "CVSS base",
+        "asset_criticality": "Asset criticality",
+        "verification": "Verification",
+        "exposure": "Internet exposure",
+        "threat": "Threat context",
+        "triage": "Review"
+      },
+      "value": {
+        "cvss": {
+          "indicative": "Indicative CVSS {cvss}",
+          "severity": "No CVSS for this finding type: its severity counts as CVSS {cvss}"
+        },
+        "verification": {
+          "active_proof": "Confirmed by an active proof",
+          "evidence": "Passive, with captured evidence",
+          "indicative": "Indicative only (no evidence)"
+        },
+        "exposure": {
+          "internet": "Public web target",
+          "repository": "Repository or dependency: not directly exposed"
+        },
+        "threat": {
+          "kev": "Listed in CISA KEV (known exploited)",
+          "ransomware": "Known use in ransomware campaigns",
+          "epss": "EPSS percentile {percentile}",
+          "none": "No threat intelligence for this finding"
+        },
+        "triage": {
+          "new": "Not reviewed yet",
+          "verified": "Verified",
+          "accepted": "Risk accepted: deprioritised",
+          "false_positive": "False positive: excluded",
+          "resolved": "Resolved",
+          "reopened": "Accepted risk expired after {days} days: re-opened"
+        }
+      },
+      "criticality": {
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High",
+        "critical": "Critical"
+      },
+      "policiesHeading": "Policy rules that fired",
+      "noPolicies": "No policy rule fired.",
+      "condition": {
+        "kev_listed": "Listed in CISA KEV",
+        "ransomware_linked": "Known ransomware use",
+        "epss_percentile_at_least": "EPSS percentile at least {value}",
+        "severity_at_least": "Severity at least {value}",
+        "asset_criticality_at_least": "Asset criticality at least {value}",
+        "secret_exposed": "A secret is exposed",
+        "active_proof": "Confirmed by an active proof",
+        "internet_exposed": "Public web target",
+        "accepted_risk_older_than_days": "Risk accepted at least {value} days ago"
+      },
+      "conditionKind": {
+        "kev_listed": "Listed in CISA KEV",
+        "ransomware_linked": "Known ransomware use",
+        "epss_percentile_at_least": "EPSS percentile at least…",
+        "severity_at_least": "Severity at least…",
+        "asset_criticality_at_least": "Asset criticality at least…",
+        "secret_exposed": "A secret is exposed",
+        "active_proof": "Confirmed by an active proof",
+        "internet_exposed": "Public web target",
+        "accepted_risk_older_than_days": "Risk accepted at least … days ago"
+      },
+      "effect": {
+        "min_band": "at least {band}",
+        "sla_days": "SLA {days, plural, one {# day} other {# days}}"
+      },
+      "flag": {
+        "escalate": "Escalate",
+        "reopen": "Re-open"
+      },
+      "duplicatesCount": "{count, plural, one {# duplicate} other {# duplicates}}",
+      "duplicatesHeading": "Duplicates (listed here, never hidden)",
+      "duplicateReason": "Same weakness ({cwe}) at the same location ({location})",
+      "duplicateOf": "Duplicate of {primary}",
+      "sla": {
+        "status": {
+          "on_track": "On track",
+          "due_soon": "Due soon",
+          "breached": "Breached",
+          "met": "Met",
+          "not_applicable": "No SLA"
+        },
+        "due": "Due {date}",
+        "resolved": "Resolved {date}",
+        "window": "{days, plural, one {# day} other {# days}} from first seen",
+        "tightened": "tightened by a policy rule"
+      },
+      "summaryHeading": "SLA summary",
+      "summaryIntro": "Open findings per priority and SLA status. Duplicates count once, under their primary; false positives are left out.",
+      "colBand": "Band",
+      "open": "Open",
+      "summaryNote": "{assessed} finding groups assessed; {duplicates} duplicates and {excluded} false positives not counted.",
+      "capped": "Only the newest {max} finding groups were assessed.",
+      "urgentHeading": "Breached and due soon",
+      "urgentIntro": "Open findings past their due time or with at most {percent}% of their window left, the most overdue first.",
+      "urgentEmpty": "Nothing is breached or due soon.",
+      "colFinding": "Finding",
+      "colSla": "SLA",
+      "openFindings": "Open in Findings",
+      "policyHeading": "Policy rules",
+      "policyIntro": "Rules are built from a fixed list of conditions; nothing here runs as code. Every change is audited.",
+      "ruleId": "Rule id",
+      "ruleEnabled": "Rule on",
+      "conditions": "Conditions (all must hold)",
+      "kindLabel": "Condition",
+      "valueLabel": "Value",
+      "addCondition": "Add condition",
+      "removeCondition": "Remove condition",
+      "effectHeading": "Effect",
+      "minBand": "At least band",
+      "slaDays": "SLA days",
+      "flagLabel": "Flag",
+      "none": "None",
+      "addRule": "Add rule",
+      "removeRule": "Remove rule",
+      "requiresReason": "Accepting a risk requires a written reason",
+      "savePolicy": "Save policy",
+      "resetDefaults": "Restore defaults",
+      "saved": "Saved.",
+      "readOnly": "Your console role can view this but not change it.",
+      "lastChanged": "Last changed {when} by {who}.",
+      "usingDefaults": "Using the defaults.",
+      "invalidRule": "Check this rule: an id (a-z, 0-9, _), at least one condition with a valid value, and an effect.",
+      "slaHeading": "SLA targets",
+      "slaIntro": "Days allowed per band, counted from first seen. A policy rule can only tighten them. Due soon: at most {percent}% of the window left.",
+      "saveSla": "Save SLA targets",
+      "slaOrder": "Days must stay between 1 and 730 and must not decrease from P1 to P4.",
+      "weightsHeading": "How the score works",
+      "weightsIntro": "Fixed weights in code (changed only by a reviewed change). Score = sum of the points, kept within 0–100. Bands: P1 from {p1}, P2 from {p2}, P3 from {p3}, below that P4.",
+      "colFactor": "Factor",
+      "colValue": "Value",
+      "colPoints": "Points",
+      "assetsHeading": "Asset criticality",
+      "assetsIntro": "How much each project matters to its owner; one factor of the score. Default medium. Changes are audited.",
+      "colProject": "Project",
+      "colOwner": "Owner",
+      "colCriticality": "Criticality",
+      "criticalityLabel": "Criticality of {name}",
+      "saveCriticality": "Save",
+      "assetsEmpty": "No projects yet."
+    },
+    "support": {
+      "pageTitle": "Support access",
+      "pageIntro": "Time-limited, read-only access to one customer's scan content. Every request needs a reason, your own current code and a second admin's approval. Every view is audited and the customer is told.",
+      "liveTitle": "Active and pending",
+      "liveIntro": "Active grants first, with the time left. Revoking ends access at once.",
+      "historyTitle": "History",
+      "grantsTitle": "Support access to this customer",
+      "grantsIntro": "Requests and grants for this customer, newest first. The customer sees each one as \"GuardHub support\", with the reason and the time.",
+      "emptyTitle": "No support access yet",
+      "emptyBody": "Requests and grants appear here.",
+      "activeTitle": "You have support access",
+      "activeBody": "Your read-only access to this customer's scan content is active.",
+      "openView": "Open customer view",
+      "you": "you",
+      "minutes": "{count, plural, one {# minute} other {# minutes}}",
+      "expiresIn": "expires in {time}",
+      "revoke": "Revoke",
+      "withdraw": "Withdraw",
+      "revokeConfirm": "End this support access now?",
+      "withdrawConfirm": "Withdraw this request?",
+      "status": {
+        "pending": "Waiting for approval",
+        "active": "Active",
+        "expired": "Expired",
+        "revoked": "Revoked",
+        "rejected": "Rejected",
+        "failed": "Not activated"
+      },
+      "cols": {
+        "customer": "Customer",
+        "requested": "Requested",
+        "by": "Requested by",
+        "reason": "Reason",
+        "duration": "Duration",
+        "status": "Status",
+        "approvedBy": "Approved by",
+        "actions": "Actions"
+      },
+      "request": {
+        "title": "Request support access",
+        "intro": "Read-only access to this customer's projects, scans and findings for a limited time. You cannot start scans or change anything.",
+        "reason": "Reason (shown to the customer)",
+        "reasonHelp": "{min} to {max} characters. The customer sees this reason.",
+        "duration": "Duration",
+        "minutes": "{count, plural, one {# minute} other {# minutes}}",
+        "submit": "Request access",
+        "help": "A second admin who can approve support access must approve it, unless you are the only one.",
+        "pending": "Request sent. It waits for a second admin's approval.",
+        "granted": "Support access is active."
+      },
+      "banner": {
+        "title": "Support access",
+        "readOnly": "read-only",
+        "expiresIn": "expires in {time}",
+        "ended": "ended",
+        "customer": "Customer: {customer}",
+        "reason": "Reason: {reason}"
+      },
+      "view": {
+        "title": "Customer view",
+        "breadcrumb": "Customer view",
+        "projects": "Projects",
+        "scans": "Scans",
+        "scan": "Scan",
+        "status": "Status",
+        "score": "Score",
+        "finished": "Finished",
+        "noFindings": "This scan has no findings.",
+        "created": "Started",
+        "open": "Open",
+        "noScans": "No scans yet",
+        "noScansBody": "This project has not been scanned.",
+        "name": "Project",
+        "target": "Target",
+        "lastScan": "Last scan",
+        "noProjects": "No projects",
+        "noProjectsBody": "This customer has no projects.",
+        "closedTitle": "The customer view is closed",
+        "closedBody": "This support access is not active for you: it expired, was revoked, or was requested by another admin."
+      }
+    },
+    "cost": {
+      "title": "Cost & resources",
+      "intro": "Scans, scan time, requests, findings and failures per customer, per module and in total, from what GuardHub already records. A figure that is not recorded says so; it is never guessed.",
+      "notBillingLabel": "Internal estimate",
+      "notBilling": "This page is an internal resource estimate for running GuardHub. It is not customer billing: nothing here charges, invoices or changes what a customer pays.",
+      "daysLabel": "Period",
+      "days": "{days} days",
+      "totalsHeading": "Totals",
+      "totalsIntro": "Scans started in the last {days} days.",
+      "tile": {
+        "scans": "Scans",
+        "scanTime": "Total scan time",
+        "scanTimeHint": "Wall-clock time of {timed} scans with a start and end time",
+        "p50p95": "Scan time p50 / p95",
+        "queueWait": "Queue wait p50 {p50} / p95 {p95}",
+        "failures": "Failures and timeouts",
+        "failuresHint": "{failed} failed, {timedOut} timed out, {cancelled} cancelled",
+        "requests": "Requests sent",
+        "requestsHint": "Recorded for {logged} of {active} active-test scans",
+        "findings": "Findings",
+        "estimate": "Estimated cost"
+      },
+      "notRecorded": "not recorded",
+      "noPrices": "No unit prices set",
+      "noPricesHint": "Set unit prices below to see an estimate",
+      "estimateTitle": "Internal resource estimate, not a customer charge",
+      "noteRequests": "Requests are recorded only for active tests, in the active request log, which is kept for {days} days. Passive scans do not record a request count, so their requests show as not recorded rather than zero.",
+      "noteDuration": "Scan time is wall-clock time from start to end of a whole scan. Time per check is not recorded.",
+      "truncated": "Only the most recent 50,000 scans of this period are included.",
+      "emptyTitle": "No scans in this period",
+      "emptyBody": "When scans run, their time, requests and findings appear here.",
+      "tenantsHeading": "Per customer",
+      "tenantsIntro": "One row per account that started scans, most scan time first. E-mail addresses are masked, as in the reports; open a customer for details.",
+      "tenantsTruncated": "Only the first 500 accounts are shown.",
+      "modulesHeading": "Per module",
+      "modulesIntro": "One row per check that was part of a scan in this period.",
+      "modulesTiming": "Counts only: a scan runs its checks in parallel and only the whole scan is timed, so scan time is per scan, not per module.",
+      "activeCheck": "Active test",
+      "topHeading": "Longest scans",
+      "topIntro": "The ten scans with the longest scan time in this period.",
+      "topEmpty": "No finished scans in this period.",
+      "kind": {
+        "customer": "Customer",
+        "admin": "Admin account",
+        "anonymous": "Without an account"
+      },
+      "outcome": {
+        "completed": "Completed",
+        "failed": "Failed",
+        "timed_out": "Timed out",
+        "cancelled": "Cancelled",
+        "unfinished": "Not finished"
+      },
+      "col": {
+        "account": "Account",
+        "scans": "Scans",
+        "failures": "Failed / timed out",
+        "scanTime": "Scan time",
+        "p50": "p50",
+        "p95": "p95",
+        "requests": "Requests sent",
+        "findings": "Findings",
+        "estimate": "Estimate",
+        "check": "Check",
+        "runs": "Runs",
+        "couldNotRun": "Could not run",
+        "scan": "Scan",
+        "target": "Site",
+        "outcome": "Outcome",
+        "duration": "Scan time",
+        "checks": "Checks"
+      },
+      "prices": {
+        "heading": "Unit prices",
+        "intro": "Optional. With unit prices set, the page shows an internal estimate: scan minutes times the price per scan minute, plus recorded requests times the price per 1,000 requests. Every change is recorded in the audit log.",
+        "currency": "Currency",
+        "perScanMinute": "Price per scan minute",
+        "per1kRequests": "Price per 1,000 requests",
+        "reason": "Reason (optional)",
+        "notSet": "Not set",
+        "format": "A decimal number such as 0.05 (up to 6 decimal places), or empty for not set. Currency: a three-letter code such as EUR.",
+        "save": "Save unit prices",
+        "clear": "Remove unit prices",
+        "saved": "Unit prices saved.",
+        "readOnly": "Changing unit prices needs the configuration permission.",
+        "lastChanged": "Last changed {when} (UTC) by {who}"
+      }
+    },
+    "anomaly": {
+      "title": "Anomaly detection",
+      "intro": "A skeleton that stays off until GuardHub has real traffic: it needs enough customer scans to learn what normal looks like. No machine learning, no test data.",
+      "state": {
+        "off": "Off — needs real traffic",
+        "insufficient_data": "Switched on — not enough real traffic yet",
+        "on": "On"
+      },
+      "history": "Days of real traffic",
+      "scans30d": "Real scans in the last 30 days",
+      "ofRequired": "{have} of {need} needed",
+      "setting": "Setting (configuration screen)",
+      "on": "on",
+      "off": "off",
+      "detectors": "Registered detectors",
+      "detector": {
+        "scan_failure_spike": "Scan failure-rate spike"
+      },
+      "running": "running",
+      "notRunning": "not running",
+      "signal": "Signal",
+      "spike": "{day}: {rate} of scans failed, against a baseline of {baseline}.",
+      "realTrafficNote": "Real traffic means scans by customers and public scans; scans started by admin accounts never count. Detectors run only when the setting is on and both numbers are met."
     }
   },
   "platformBanner": {
@@ -2052,6 +2419,33 @@
         "failed": "Failed",
         "expired": "Expired"
       }
+    },
+    "supportAccess": {
+      "noticeLabel": "Support access",
+      "notice": "GuardHub support has read-only access to your account until {until} (UTC). Reason: {reason}",
+      "details": "Details",
+      "title": "Support access to your account",
+      "intro": "When GuardHub support needs to look at your scans to help you, a second person at GuardHub must approve it, access is read-only and ends on its own. Every time it happened is listed here.",
+      "who": "GuardHub support",
+      "minutes": "{count, plural, one {# minute} other {# minutes}}",
+      "cols": {
+        "when": "Requested",
+        "who": "Who",
+        "reason": "Reason",
+        "duration": "Duration",
+        "until": "Until",
+        "status": "Status"
+      },
+      "status": {
+        "pending": "Requested",
+        "active": "Active now",
+        "expired": "Ended",
+        "revoked": "Ended early",
+        "rejected": "Not approved",
+        "failed": "Not approved"
+      },
+      "emptyTitle": "No support access",
+      "emptyBody": "GuardHub support has never had access to your account."
     }
   },
   "customerActive": {

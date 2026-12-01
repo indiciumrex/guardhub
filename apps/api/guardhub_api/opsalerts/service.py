@@ -6,6 +6,11 @@ Four rules, evaluated every minute by api-jobs (`evaluate`):
 - worker_offline: no scanner reading the job stream for >= threshold minutes;
 - api_errors: API 5xx responses in the window >= threshold (opsalerts/counters.py).
 
+One event alert, with no rule row (nothing to measure, never resolved on its own):
+- oob_unreachable: CD gate E-oob found the OOB collaborator unreachable and switched active_ssrf
+  off (guardhub_api.ops.oob_guard opens it with `raise_event`). It is mailed to every admin once,
+  by the evaluator in api-jobs (the one process with egress); an admin resolves it by hand.
+
 While a condition holds there is exactly one unresolved alert for its kind (opened once, then
 updated); when it clears, the alert resolves on its own. Alerts are always recorded in-app.
 E-mail goes to every admin once when an alert opens, unless the rule is muted or its e-mail is
@@ -45,6 +50,8 @@ log = logging.getLogger(__name__)
 
 Kind = Literal["critical_finding", "scan_failures", "worker_offline", "api_errors"]
 KINDS: tuple[Kind, ...] = ("critical_finding", "scan_failures", "worker_offline", "api_errors")
+EventKind = Literal["oob_unreachable"]
+EVENT_KINDS: tuple[EventKind, ...] = ("oob_unreachable",)
 SCANNER_DOWN_KEY = "gh:ops:scanner-down-since"
 MUTE_CHOICES = (0, 60, 240, 1440)  # minutes; 0 = unmute
 RECENT_LIMIT = 50
@@ -117,6 +124,10 @@ async def evaluate(redis: Redis, now: datetime | None = None) -> dict[str, int]:
             log.exception("ops_alert_measure_failed", extra={"kind": rule.kind})
             continue
         mails += await _apply(rule, value, now, report, opened)
+    try:
+        mails += await _event_mails(now, opened)
+    except Exception:  # the measured rules' mails still go out
+        log.exception("ops_alert_event_mails_failed")
     for mail in mails:
         report["mails"] += await _send(mail)
     for alert_id in opened:  # signed webhooks (Prompt 2 section 4); never blocks the alerts themselves
@@ -188,6 +199,69 @@ async def _apply(
     return mails
 
 
+# ---- event alerts (no rule row) ----
+
+
+async def raise_event(
+    session: AsyncSession, kind: EventKind, *, actor: str, detail: dict[str, str], now: datetime | None = None
+) -> tuple[OpsAlert, bool]:
+    """Open the one unresolved alert of `kind`, or refresh it. Returns (alert, newly opened).
+
+    Recorded in-app at once and audited; the e-mail and the webhook go out from api-jobs on its
+    next pass (`_event_mails`), since only api-jobs has egress.
+    """
+    now = now or datetime.now(UTC)
+    current = (
+        await session.execute(
+            select(OpsAlert).where(OpsAlert.kind == kind, OpsAlert.status != "resolved").with_for_update()
+        )
+    ).scalar_one_or_none()
+    if current is not None:
+        current.value, current.last_seen_at = current.value + 1, now
+        current.detail = {**(current.detail if isinstance(current.detail, dict) else {}), **detail}
+        await session.flush()
+        return current, False
+    current = OpsAlert(
+        kind=kind, status="open", value=1, threshold=1, detail=dict(detail), opened_at=now, last_seen_at=now
+    )
+    session.add(current)
+    await session.flush()
+    await audit.record(
+        session,
+        actor=actor,
+        action="ops_alert.opened",
+        target=str(current.id),
+        metadata={"kind": kind, **detail},
+    )
+    return current, True
+
+
+async def _event_mails(now: datetime, opened: list[uuid.UUID]) -> list[Mail]:
+    """Claim the opening mail of every unresolved event alert not mailed yet (once per alert)."""
+    mails: list[Mail] = []
+    async with db_session(DbContext.system()) as session:
+        rows = (
+            (
+                await session.execute(
+                    select(OpsAlert)
+                    .where(
+                        OpsAlert.kind.in_(EVENT_KINDS),
+                        OpsAlert.status != "resolved",
+                        OpsAlert.emailed_at.is_(None),
+                    )
+                    .with_for_update(skip_locked=True)
+                )
+            )
+            .scalars()
+            .all()
+        )
+        for alert in rows:
+            alert.emailed_at = now  # claimed: one opening mail per alert, even if sending fails
+            mails.append(Mail(alert.id, alert.kind, alert.value, alert.threshold, escalation=False))
+            opened.append(alert.id)
+    return mails
+
+
 # ---- e-mail ----
 
 
@@ -199,9 +273,12 @@ def build_mail(mail: Mail, locale: str) -> AlertMessage:
     subject = render.text(
         loc, "opsAlert.subjectEscalated" if mail.escalation else "opsAlert.subject", label=label
     )
-    body = render.text(
-        loc, "opsAlert.body", label=label, value=str(mail.value), threshold=str(mail.threshold)
-    )
+    if mail.kind in EVENT_KINDS:  # no count to report: a fixed explanation
+        body = render.text(loc, f"opsAlert.event.{mail.kind}")
+    else:
+        body = render.text(
+            loc, "opsAlert.body", label=label, value=str(mail.value), threshold=str(mail.threshold)
+        )
     return AlertMessage(subject=render.one_line(subject), text=f"{body}\n\n{link}\n", html="", slack="")
 
 
