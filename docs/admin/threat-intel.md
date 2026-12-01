@@ -26,6 +26,7 @@ downloads the feeds into Redis; the API only reads Redis.
 
 ```
 scanner ──GET──▶ www.cisa.gov (KEV JSON)          ──▶ Redis gh:intel:kev
+          (fallback: CISA's GitHub mirror, raw.githubusercontent.com/cisagov/kev-data)
 scanner ──GET──▶ api.first.org/data/v1/epss?cve=… ──▶ Redis gh:intel:epss
 API (ingest) ──SADD──▶ Redis gh:intel:cves ◀── scanner reads which CVEs to score
 API (admin views) ◀── GET gh:intel:kev / gh:intel:epss (5-minute in-process cache)
@@ -35,7 +36,10 @@ The scanner uses the same dial guard as its OSV lookups (no private/internal add
 
 ## What is sent
 
-- **KEV:** nothing. A plain GET of the public catalogue.
+- **KEV:** nothing. A plain GET of the public catalogue. www.cisa.gov's CDN answers 403 to some
+  hosting ranges (it does to GuardHub's production host), so when it refuses, the scanner reads
+  CISA's own copy at github.com/cisagov/kev-data. Both copies go through the same validation;
+  `gh:intel:kev` records which one was used in `source`.
 - **EPSS:** only CVE identifiers (public ids such as `CVE-2021-44228`), at most 100 per request,
   one request every 1.5 s, at most 5000 ids per refresh. Never a customer, site, URL, project,
   finding, package version or anything else about a customer.

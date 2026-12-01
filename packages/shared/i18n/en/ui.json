@@ -1241,7 +1241,7 @@
     },
     "alerts": {
       "title": "Alerts",
-      "intro": "Operational alerts for the platform: critical findings, failing scans, an offline scanner and API errors. Checked every minute.",
+      "intro": "Operational alerts for the platform: critical findings, failing scans, an offline scanner, API errors and an unreachable OOB collaborator (raised by the deploy check). Checked every minute.",
       "openTitle": "Open alerts",
       "openCount": "{count, plural, one {# open alert} other {# open alerts}}",
       "noOpen": "No open alerts",
@@ -1250,6 +1250,9 @@
       "acknowledge": "Acknowledge",
       "resolve": "Resolve",
       "valueVsThreshold": "Now {value}, threshold {threshold}",
+      "eventDetail": {
+        "oob_unreachable": "The deploy check could not reach the OOB collaborator and switched active_ssrf off. Once it answers again, switch the module back on by hand under Modules, then resolve this alert."
+      },
       "openedAt": "Opened {when}",
       "lastSeen": "last seen {when}",
       "emailed": "E-mailed",
@@ -1265,7 +1268,8 @@
         "critical_finding": "Critical findings",
         "scan_failures": "Scan failures",
         "worker_offline": "Scanner offline",
-        "api_errors": "API errors (5xx)"
+        "api_errors": "API errors (5xx)",
+        "oob_unreachable": "OOB collaborator unreachable"
       },
       "ruleHelp": {
         "critical_finding": "Critical findings recorded in the window, across all scans.",
