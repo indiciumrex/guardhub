@@ -559,7 +559,7 @@
   },
   "cookie_depth": {
     "name": "Çerez kapsamı",
-    "description": "Secure, HttpOnly ve SameSite işaretlerinin ötesine bakar: __Host- ve __Secure- önekli çerezlerin tarayıcıların uyguladığı kurallara uyup uymadığına ve oturum çerezlerinin tüm alt alan adlarıyla paylaşılıp paylaşılmadığına.",
+    "description": "Secure, HttpOnly ve SameSite işaretlerinin ötesine bakar: __Host- ve __Secure- önekli çerezlerin tarayıcıların uyguladığı kurallara uyup uymadığına, oturum çerezlerinin tüm alt alan adlarıyla paylaşılıp paylaşılmadığına ve bir çerezin SameSite özniteliğinin geçerli, kullanılabilir bir değer olup olmadığına.",
     "findings": {
       "cookie_prefix_invalid": {
         "title": "Tarayıcılar \"{cookie_name}\" çerezinizi reddediyor",
@@ -572,6 +572,18 @@
         "summary": "\"{cookie_name}\" oturum çerezi Domain={domain} ile ayarlanmış; bu yüzden tarayıcılar onu {domain} adresine ve altındaki her alt alan adına gönderiyor.",
         "why": "Domain özniteliği olmayan bir çerez yalnızca onu ayarlayan sunucuya geri gönderilir. Domain={domain} ile ise her alt alan adı kullanıcılarınızın oturum çerezini alır: unutulmuş bir test sunucusu, üçüncü bir tarafın işlettiği bir pazarlama sitesi, sarkan bir DNS kaydı üzerinden ele geçirilmiş bir alt alan adı ya da kullanıcı içeriği barındıran bir sayfa. Bunlardan herhangi biri çerezi okuyup kullanıcılarınızın kimliğine bürünebilir. Saldırı bir alt alan adının ele geçirilmesini gerektirir; risk düşük ama gerçektir.",
         "fix": "1. \"{cookie_name}\" çerezinden `Domain=` özniteliğini kaldırın (çoğu çatıda oturum çerezinin domain ayarını boş bırakın). Çerez böylece yalnızca bu sunucuya ait olur.\n2. Daha iyisi, tarayıcıların tam olarak sizin sunucunuza kilitlediği `__Host-` önekiyle yeniden adlandırın (`__Host-session; Path=/; Secure; HttpOnly; SameSite=Lax`).\n3. Birkaç alt alan adının gerçekten tek bir girişe ihtiyacı varsa, paylaşılan bir çerez yerine ayrı bir kimlik doğrulama sunucusu ve kısa ömürlü belirteçler kullanın.\n4. Taramayı tekrar çalıştırın."
+      },
+      "cookie_samesite_none_insecure": {
+        "title": "Tarayıcılar \"{cookie_name}\" çerezinizi reddediyor (Secure olmadan SameSite=None)",
+        "summary": "\"{cookie_name}\" çerezi Secure özniteliği olmadan SameSite=None kullanıyor. Tarayıcılar her SameSite=None çerezinin Secure olmasını zorunlu kılar, bu yüzden bu çerezi hiç kaydetmez.",
+        "why": "SameSite=None, tarayıcıya çerezi siteler arası isteklerde de göndermesini söyler; bu yalnızca HTTPS üzerinde güvenli olduğundan RFC 6265bis ve güncel tüm tarayıcılar böyle bir çerezin ayrıca Secure özniteliği taşımasını zorunlu kılar. Bu çerezde SameSite=None var ama Secure yok, bu yüzden tarayıcı onu kaydetmek yerine atar. Çerez ne için kullanılıyorsa sessizce çalışmayı bırakır; bu bir oturum ya da giriş çerezi ise kullanıcılarınız oturumda kalamaz. SameSite=None ayarlanması ayrıca çerezin siteler arası taşınmak istendiği anlamına gelir; bu kadar geniş olması gerekip gerekmediğini gözden geçirin.",
+        "fix": "1. Uygulamanızın \"{cookie_name}\" çerezini nerede ayarladığını bulun (çatının çerez ayarları ya da bir `Set-Cookie` başlığı).\n2. Çerezin gerçekten siteler arası isteklerde gönderilmesi gerekiyorsa `Secure` özniteliğini ekleyin ve siteyi HTTPS üzerinden sunun: `SameSite=None; Secure`.\n3. Siteler arası gitmesi gerekmiyorsa `None`'ı bırakıp `SameSite=Lax` (ya da `Strict`) kullanın.\n4. Taramayı tekrar çalıştırın."
+      },
+      "cookie_samesite_invalid": {
+        "title": "\"{cookie_name}\" çerezinizde tanınmayan bir SameSite değeri var: \"{value}\"",
+        "summary": "\"{cookie_name}\" çerezi SameSite={value} ayarlıyor; bu, tarayıcıların anladığı değerlerden (Strict, Lax veya None) biri olmadığı için yok sayılıyor.",
+        "why": "SameSite özniteliği çerezin siteler arası isteklerde gönderilip gönderilmeyeceğini belirler ve tarayıcılar yalnızca tam olarak Strict, Lax ve None değerlerini kabul eder. \"{value}\" bunlardan biri değil — genellikle bir yazım hatası — bu yüzden tarayıcı onu yok sayar ve varsayılanına, Lax'a döner. Ayarladığınızı sandığınız koruma gerçekte geçerli değildir: Strict demek istediyseniz çerez düşündüğünüzden daha açıkta kalır, None demek istediyseniz siteler arası hiç gönderilmez ve o işlev bozulur. Her iki durumda da bu uyumsuzluk sessizdir.",
+        "fix": "1. Uygulamanızın \"{cookie_name}\" çerezini nerede ayarladığını bulun ve SameSite değerini düzeltin.\n2. Tam olarak `SameSite=Strict`, `SameSite=Lax` veya `SameSite=None; Secure` kullanın (büyük/küçük harf önemli değildir, ama sözcük bunlardan biri olmalıdır).\n3. Taramayı tekrar çalıştırın."
       }
     }
   },

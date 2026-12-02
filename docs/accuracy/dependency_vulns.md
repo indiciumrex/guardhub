@@ -1,6 +1,6 @@
 # `dependency_vulns` accuracy
 
-Lab source revision `f8b94312e6c9`. Verdict: **meets the gate**.
+Lab source revision `d6f79a0ff144`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|

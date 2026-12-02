@@ -135,6 +135,8 @@ CHECK_FINDING_KEYS: dict[str, dict[str, Severity]] = {
     'cookie_depth': {
         'cookie_prefix_invalid': 'low',
         'cookie_domain_too_broad': 'low',
+        'cookie_samesite_none_insecure': 'low',
+        'cookie_samesite_invalid': 'low',
     },
     'exposed_files': {
         'database_dump_exposed': 'critical',

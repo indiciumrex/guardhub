@@ -171,8 +171,10 @@ var FindingKeys = map[string]map[string]Severity{
 		"dkim_key_too_short":    SeverityMedium,
 	},
 	"cookie_depth": {
-		"cookie_prefix_invalid":   SeverityLow,
-		"cookie_domain_too_broad": SeverityLow,
+		"cookie_prefix_invalid":         SeverityLow,
+		"cookie_domain_too_broad":       SeverityLow,
+		"cookie_samesite_none_insecure": SeverityLow,
+		"cookie_samesite_invalid":       SeverityLow,
 	},
 	"exposed_files": {
 		"database_dump_exposed":  SeverityCritical,

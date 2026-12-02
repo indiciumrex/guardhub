@@ -29,7 +29,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MANIFESTS = os.path.join(HERE, "..", "..", "manifests")
 # check -> the oracle output field holding its keys
 CHECKS = {"header_quality": "keys", "cookie_depth": "cookie_keys", "exposed_files": "file_keys", "js_libraries": "js_keys", "content_signals": "content_keys", "js_secrets": "secret_keys"}
-COOKIE_KEYS = {"cookie_response_cacheable", "cookie_prefix_invalid", "cookie_domain_too_broad"}
+COOKIE_KEYS = {
+    "cookie_response_cacheable",
+    "cookie_prefix_invalid",
+    "cookie_domain_too_broad",
+    "cookie_samesite_none_insecure",
+    "cookie_samesite_invalid",
+}
 
 
 def skipped_targets() -> set[str]:

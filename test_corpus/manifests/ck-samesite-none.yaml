@@ -1,0 +1,8 @@
+target: ck-samesite-none
+origin: https://ck-samesite-none.lab.test
+description: >
+  clean.lab.test with Set-Cookie: sessionid=lab; Path=/; HttpOnly; SameSite=None (SameSite=None without Secure: browsers reject the cookie (positive: cookie_samesite_none_insecure; security_headers: Secure missing)).
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets]
+expect:
+  - {check: cookie_depth, key: cookie_samesite_none_insecure, location: "https://ck-samesite-none.lab.test/#set-cookie=sessionid", params: {cookie_name: "sessionid"}, why: "Header oracle (tough-cookie 5.1.2 + raw Set-Cookie attributes): sessionid has SameSite=None without Secure, which browsers reject (RFC 6265bis §5.5), so the cookie is never stored."}
+  - {check: security_headers, key: cookie_flags_missing, location: "https://ck-samesite-none.lab.test/#set-cookie=sessionid", why: "The Set-Cookie header (nginx/ck.conf) has no Secure attribute on an https response (SameSite=None is a valid value, so only Secure is reported missing here)."}
