@@ -163,7 +163,9 @@
       "observe": true,
       "finding_keys": [
         { "key": "cookie_prefix_invalid", "severity": "low", "params": ["cookie_name", "reason"] },
-        { "key": "cookie_domain_too_broad", "severity": "low", "params": ["cookie_name", "domain"] }
+        { "key": "cookie_domain_too_broad", "severity": "low", "params": ["cookie_name", "domain"] },
+        { "key": "cookie_samesite_none_insecure", "severity": "low", "params": ["cookie_name"] },
+        { "key": "cookie_samesite_invalid", "severity": "low", "params": ["cookie_name", "value"] }
       ]
     },
     {

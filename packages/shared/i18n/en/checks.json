@@ -559,7 +559,7 @@
   },
   "cookie_depth": {
     "name": "Cookie scope",
-    "description": "Looks past the Secure, HttpOnly and SameSite flags: whether cookies with the __Host- and __Secure- prefixes follow the rules browsers enforce, and whether session cookies are shared with every subdomain.",
+    "description": "Looks past the Secure, HttpOnly and SameSite flags: whether cookies with the __Host- and __Secure- prefixes follow the rules browsers enforce, whether session cookies are shared with every subdomain, and whether a cookie's SameSite attribute is a valid, usable value.",
     "findings": {
       "cookie_prefix_invalid": {
         "title": "Browsers refuse your cookie \"{cookie_name}\"",
@@ -572,6 +572,18 @@
         "summary": "The session cookie \"{cookie_name}\" is set with Domain={domain}, so browsers send it to {domain} and to every subdomain under it.",
         "why": "Without a Domain attribute a cookie goes back only to the host that set it. With Domain={domain}, every subdomain receives your users' session cookie: a forgotten staging server, a marketing site run by a third party, a subdomain taken over through a dangling DNS record, or a page with user content. Any of them can read the cookie and impersonate your users. The attack needs control of one subdomain, so the risk is low but real.",
         "fix": "1. Remove the `Domain=` attribute from the \"{cookie_name}\" cookie (in most frameworks, leave the session cookie domain setting empty). The cookie then stays host-only.\n2. Better still, rename it with the `__Host-` prefix (`__Host-session; Path=/; Secure; HttpOnly; SameSite=Lax`), which browsers lock to your exact host.\n3. If several subdomains really need one login, use a dedicated authentication host and short-lived tokens instead of a shared cookie.\n4. Run the scan again."
+      },
+      "cookie_samesite_none_insecure": {
+        "title": "Browsers reject your cookie \"{cookie_name}\" (SameSite=None without Secure)",
+        "summary": "The cookie \"{cookie_name}\" uses SameSite=None but has no Secure attribute. Browsers require every SameSite=None cookie to be Secure, so they refuse to store this one at all.",
+        "why": "SameSite=None tells the browser to send the cookie on cross-site requests, which is only safe over HTTPS, so RFC 6265bis and every current browser require such a cookie to also carry the Secure attribute. Because this cookie has SameSite=None but not Secure, the browser drops it instead of storing it. Whatever the cookie was for silently stops working, and if it is a login or session cookie your users cannot stay signed in. Setting SameSite=None also means the cookie was meant to travel cross-site, so review whether it needs to be that broad at all.",
+        "fix": "1. Find where your application sets \"{cookie_name}\" (framework cookie settings or a `Set-Cookie` header).\n2. If the cookie really must be sent on cross-site requests, add the `Secure` attribute and serve the site over HTTPS: `SameSite=None; Secure`.\n3. If it does not need to go cross-site, drop `None` and use `SameSite=Lax` (or `Strict`) instead.\n4. Run the scan again."
+      },
+      "cookie_samesite_invalid": {
+        "title": "Your cookie \"{cookie_name}\" has an unrecognized SameSite value \"{value}\"",
+        "summary": "The cookie \"{cookie_name}\" sets SameSite={value}, which is not one of the values browsers understand (Strict, Lax or None), so the setting is ignored.",
+        "why": "The SameSite attribute controls whether a cookie is sent on cross-site requests, and browsers accept only the exact values Strict, Lax and None. \"{value}\" is not one of them — usually a typo — so the browser ignores it and falls back to its default, Lax. The protection you thought you configured is not the one you get: if you meant Strict the cookie is more exposed than you intended, and if you meant None it is never sent cross-site and that feature breaks. Either way the mismatch is silent.",
+        "fix": "1. Find where your application sets \"{cookie_name}\" and correct the SameSite value.\n2. Use exactly `SameSite=Strict`, `SameSite=Lax`, or `SameSite=None; Secure` (capitalisation does not matter, but the word must be one of these).\n3. Run the scan again."
       }
     }
   },

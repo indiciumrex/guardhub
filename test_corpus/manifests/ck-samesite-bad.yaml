@@ -1,0 +1,8 @@
+target: ck-samesite-bad
+origin: https://ck-samesite-bad.lab.test
+description: >
+  clean.lab.test with Set-Cookie: sid=lab; Path=/; Secure; HttpOnly; SameSite=Strictt (unrecognised SameSite value (positive: cookie_samesite_invalid; security_headers: SameSite missing)).
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets]
+expect:
+  - {check: cookie_depth, key: cookie_samesite_invalid, location: "https://ck-samesite-bad.lab.test/#set-cookie=sid", params: {cookie_name: "sid", value: "Strictt"}, why: "Header oracle (raw Set-Cookie attributes): sid sets SameSite=Strictt, which is not one of Strict/Lax/None, so browsers ignore it and fall back to Lax."}
+  - {check: security_headers, key: cookie_flags_missing, location: "https://ck-samesite-bad.lab.test/#set-cookie=sid", why: "Go's net/http parses the unrecognised SameSite value as the default mode, so security_headers reports SameSite missing for this cookie (nginx/ck.conf). cookie_depth reports the distinct fact that the value present is invalid."}

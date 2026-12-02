@@ -90,6 +90,14 @@ _BY_CHECK: dict[str, _Entry] = {
     ),
     "header_quality": _Entry((693,), "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:N/A:N", 3.1),
     "cookie_depth": _Entry((565, 1275), "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:N/A:N", 3.1),
+    # SameSite=None without Secure: the cookie is rejected (no SameSite protection and no Secure).
+    "cookie_depth/cookie_samesite_none_insecure": _Entry(
+        (1275, 614), "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:N/A:N", 3.1
+    ),
+    # Unrecognised SameSite value: browsers fall back to Lax, so the intended policy is lost.
+    "cookie_depth/cookie_samesite_invalid": _Entry(
+        (1275,), "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:N/A:N", 3.1
+    ),
     "content_signals": _Entry((319, 829), "CVSS:3.1/AV:A/AC:H/PR:N/UI:R/S:U/C:L/I:L/A:N", 3.7),
     "content_signals/sri_missing": _Entry((353, 829), "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:C/C:L/I:L/A:N", 4.7),
     "active_xss": _Entry((79,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N", 6.1),

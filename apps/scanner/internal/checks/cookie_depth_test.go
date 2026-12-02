@@ -2,6 +2,7 @@ package checks
 
 import (
 	"net/http"
+	"strings"
 	"testing"
 )
 
@@ -72,4 +73,79 @@ func TestCookieDepthDomainScope(t *testing.T) {
 
 func TestCookieDepthNoCookies(t *testing.T) {
 	requireKeys(t, run(t, CookieDepth{}, cookieSite(t)))
+}
+
+// TestCookieDepthSameSiteNoneInsecure: SameSite=None without Secure is rejected
+// by browsers, so it is reported; the same cookie with Secure (and other valid
+// SameSite values) must not be flagged.
+func TestCookieDepthSameSiteNoneInsecure(t *testing.T) {
+	positives := []string{
+		"sessionid=a; Path=/; HttpOnly; SameSite=None", // session name, no Secure
+		"pref=a; Path=/; SameSite=none",                // value is case-insensitive
+		"t=a; SameSite=None;",                          // trailing semicolon, no Secure
+	}
+	for _, c := range positives {
+		fs := run(t, CookieDepth{}, cookieSite(t, c))
+		requireKeys(t, fs, "cookie_samesite_none_insecure")
+	}
+	clean := []string{
+		"sessionid=a; Path=/; Secure; HttpOnly; SameSite=None", // the clean lookalike: valid
+		"sid=a; SameSite=NONE; Secure",                         // case-insensitive + Secure
+		"sid=a; Path=/; Secure; HttpOnly; SameSite=Lax",        // hardened session cookie
+		"sid=a; Secure; SameSite=Strict",
+	}
+	for _, c := range clean {
+		requireKeys(t, run(t, CookieDepth{}, cookieSite(t, c)))
+	}
+}
+
+// TestCookieDepthSameSiteInvalid: an unrecognized SameSite value is reported
+// with the offending value; valid values and an empty attribute are not.
+func TestCookieDepthSameSiteInvalid(t *testing.T) {
+	cases := []struct{ cookie, value string }{
+		{"sid=a; Path=/; Secure; HttpOnly; SameSite=Strictt", "Strictt"},
+		{"sid=a; Secure; SameSite=lex", "lex"},
+		{"sid=a; Secure; SameSite=1", "1"},
+	}
+	for _, tc := range cases {
+		fs := run(t, CookieDepth{}, cookieSite(t, tc.cookie))
+		requireKeys(t, fs, "cookie_samesite_invalid")
+		if got := findKey(t, fs, "cookie_samesite_invalid").Params["value"]; got != tc.value {
+			t.Errorf("%q: value %q, want %q", tc.cookie, got, tc.value)
+		}
+	}
+	clean := []string{
+		"sid=a; Secure; SameSite=Strict",
+		"sid=a; Secure; SameSite=lax",
+		"sid=a; Secure; SameSite=None",
+		"sid=a; Secure; SameSite", // bare attribute, empty value: left to security_headers
+		"sid=a; Secure; SameSite=",
+		"sid=a; Secure", // no SameSite at all
+	}
+	for _, c := range clean {
+		requireKeys(t, run(t, CookieDepth{}, cookieSite(t, c)))
+	}
+}
+
+// TestCookieDepthNoCookieValueInEvidence: evidence must never carry a cookie's
+// value, only its name and attributes (headerPayload helpers exclude Set-Cookie
+// values on purpose; so does this check's masked payload).
+func TestCookieDepthNoCookieValueInEvidence(t *testing.T) {
+	const secret = "SUPERSECRETSESSIONVALUE123"
+	cookies := []string{
+		"__Host-sid=" + secret + "; Path=/app; Secure",    // cookie_prefix_invalid
+		"sessionid=" + secret + "; Path=/; SameSite=None", // cookie_samesite_none_insecure
+		"sid=" + secret + "; Secure; SameSite=bogus",      // cookie_samesite_invalid
+	}
+	for _, c := range cookies {
+		fs := run(t, CookieDepth{}, cookieSite(t, c))
+		if len(fs) == 0 {
+			t.Fatalf("%q produced no finding", c)
+		}
+		for _, f := range fs {
+			if strings.Contains(f.Evidence.RedactedPayload, secret) {
+				t.Errorf("%q: cookie value leaked into evidence: %q", c, f.Evidence.RedactedPayload)
+			}
+		}
+	}
 }

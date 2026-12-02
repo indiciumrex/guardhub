@@ -9,6 +9,10 @@
 // prefix (prefixSecurity "strict"); cookie_domain_too_broad = a session-named cookie the jar
 // stores as NOT host-only (a Domain attribute it accepted). Session names: sess, sid, auth,
 // token, login, never csrf/xsrf (docs/checks/cookie_depth.md).
+// cookie_samesite_none_insecure = SameSite=None without Secure (browsers reject it, so it is
+// never stored); cookie_samesite_invalid = a SameSite value that is not Strict/Lax/None (browsers
+// fall back to Lax). Both are read straight from the attributes (rawSameSiteSecure), independent
+// of the scanner.
 // Ground truth for content_signals' sri_missing (content_keys): Observatory's
 // subresource-integrity test lists the scripts it counts as foreign with their integrity
 // attribute; a listed script without integrity that loads over https (resolved against the page)
@@ -25,6 +29,23 @@ function sessionName(name) {
   return ["sess", "sid", "auth", "token", "login"].some((h) => n.includes(h));
 }
 
+// rawSameSiteSecure reads the Secure flag and the (last) SameSite value straight
+// from the Set-Cookie attributes, independently of tough-cookie's own SameSite
+// normalisation (which collapses unknown values), so the oracle can tell an
+// invalid SameSite value apart from None and from a missing attribute.
+function rawSameSiteSecure(raw) {
+  let secure = false;
+  let sameSite = null; // null = attribute absent, "" = present but empty
+  for (const part of raw.split(";").slice(1)) {
+    const i = part.indexOf("=");
+    const k = (i < 0 ? part : part.slice(0, i)).trim().toLowerCase();
+    const v = (i < 0 ? "" : part.slice(i + 1)).trim();
+    if (k === "secure") secure = true;
+    else if (k === "samesite") sameSite = v; // last one wins (RFC 6265bis)
+  }
+  return { secure, sameSite };
+}
+
 function cookieTruth(h, url, notes) {
   const keys = [];
   const seen = new Set();
@@ -39,6 +60,19 @@ function cookieTruth(h, url, notes) {
       notes.push(`tough-cookie refused ${c.key}: ${e.message}`);
       if (/prefix/i.test(e.message)) keys.push(`cookie_prefix_invalid:${c.key}`);
       continue;
+    }
+    // SameSite edge cases (attributes only, same precedence as the scanner: a
+    // cookie the browser rejects for SameSite=None-without-Secure is not scoped).
+    const { secure, sameSite } = rawSameSiteSecure(raw);
+    const ssl = sameSite === null ? null : sameSite.toLowerCase();
+    if (ssl === "none" && !secure) {
+      notes.push(`SameSite=None without Secure on ${c.key}: browser rejects the cookie`);
+      keys.push(`cookie_samesite_none_insecure:${c.key}`);
+      continue;
+    }
+    if (sameSite && !["strict", "lax", "none"].includes(ssl)) {
+      notes.push(`unrecognised SameSite=${sameSite} on ${c.key}: browser falls back to Lax`);
+      keys.push(`cookie_samesite_invalid:${c.key}`);
     }
     const stored = jar.getCookiesSync(url.toString(), { allPaths: true }).find((x) => x.key === c.key);
     notes.push(`tough-cookie stored ${c.key}: domain=${stored?.domain} hostOnly=${stored?.hostOnly}`);
