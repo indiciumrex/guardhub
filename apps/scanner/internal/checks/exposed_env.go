@@ -53,21 +53,24 @@ func (c ExposedEnv) Run(ctx context.Context, t Target) ([]evidence.Finding, erro
 		}
 	}
 
-	// One Git finding is enough: config is only probed if HEAD is not exposed.
+	// One Git finding is enough: each path is only probed if the earlier ones
+	// are not exposed (HEAD, then config, then the index's binary signature).
 	if resp, err := f.get(ctx, "/.git/HEAD"); err != nil {
 		return out, err
 	} else if gitHeadSignature(resp, base) {
 		out = append(out, evidence.New(c.ID(), "git_repository_exposed", map[string]string{"path": "/.git/HEAD"},
 			evidence.KindHttpResponse, t.URL("/.git/HEAD"), maskedExcerpt(resp.Body)))
-	} else {
-		resp, err := f.get(ctx, "/.git/config")
-		if err != nil {
-			return out, err
-		}
-		if gitConfigSignature(resp, base) {
-			out = append(out, evidence.New(c.ID(), "git_repository_exposed", map[string]string{"path": "/.git/config"},
-				evidence.KindHttpResponse, t.URL("/.git/config"), maskedExcerpt(resp.Body)))
-		}
+	} else if resp, err := f.get(ctx, "/.git/config"); err != nil {
+		return out, err
+	} else if gitConfigSignature(resp, base) {
+		out = append(out, evidence.New(c.ID(), "git_repository_exposed", map[string]string{"path": "/.git/config"},
+			evidence.KindHttpResponse, t.URL("/.git/config"), maskedExcerpt(resp.Body)))
+	} else if resp, err := f.get(ctx, "/.git/index"); err != nil {
+		return out, err
+	} else if gitIndexSignature(resp, base) {
+		out = append(out, evidence.New(c.ID(), "git_repository_exposed", map[string]string{"path": "/.git/index"},
+			evidence.KindHttpResponse, t.URL("/.git/index"),
+			"GET /.git/index -> HTTP 200, the Git index signature (\"DIRC\" + supported version). No contents are stored."))
 	}
 
 	resp, err := f.get(ctx, "/.aws/credentials")
@@ -116,6 +119,17 @@ func gitHeadSignature(resp, base *probe.Response) bool {
 
 func gitConfigSignature(resp, base *probe.Response) bool {
 	return usableFileResponse(resp, base) && strings.Contains(string(resp.Body), "[core]")
+}
+
+// gitIndexSignature: the .git/index binary header, "DIRC" followed by a
+// supported version (2, 3 or 4). usableFileResponse already excludes HTML and
+// the soft-404 baseline.
+func gitIndexSignature(resp, base *probe.Response) bool {
+	if !usableFileResponse(resp, base) || len(resp.Body) < 12 || string(resp.Body[:4]) != "DIRC" {
+		return false
+	}
+	v := uint32(resp.Body[4])<<24 | uint32(resp.Body[5])<<16 | uint32(resp.Body[6])<<8 | uint32(resp.Body[7])
+	return v >= 2 && v <= 4
 }
 
 func awsCredentialsSignature(resp, base *probe.Response) bool {

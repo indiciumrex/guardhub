@@ -143,6 +143,10 @@ CHECK_FINDING_KEYS: dict[str, dict[str, Severity]] = {
         'ds_store_exposed': 'low',
         'source_map_exposed': 'low',
         'default_page_exposed': 'info',
+        'vcs_metadata_exposed': 'high',
+        'api_docs_exposed': 'low',
+        'ci_config_exposed': 'low',
+        'phpinfo_exposed': 'medium',
     },
     'js_libraries': {
         'vulnerable_js_library': 'medium',

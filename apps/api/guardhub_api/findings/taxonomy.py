@@ -37,6 +37,14 @@ _BY_CHECK: dict[str, _Entry] = {
     "exposed_files/default_page_exposed": _Entry(
         (1188,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N", 0.0
     ),
+    "exposed_files/vcs_metadata_exposed": _Entry(
+        (527, 538), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N", 7.5
+    ),
+    "exposed_files/api_docs_exposed": _Entry((200,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N", 5.3),
+    "exposed_files/ci_config_exposed": _Entry(
+        (540, 538), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N", 5.3
+    ),
+    "exposed_files/phpinfo_exposed": _Entry((497, 200), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N", 5.3),
     "security_headers": _Entry((693,), "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:L/A:N", 4.2),
     "security_headers/hsts_missing": _Entry((319,), "CVSS:3.1/AV:A/AC:H/PR:N/UI:R/S:U/C:L/I:L/A:N", 3.7),
     "security_headers/clickjacking_unprotected": _Entry(

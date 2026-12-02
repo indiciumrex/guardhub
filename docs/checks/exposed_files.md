@@ -15,6 +15,10 @@
 | `ds_store_exposed` | low | `path` | the `.DS_Store` signature (`\x00\x00\x00\x01Bud1`) |
 | `source_map_exposed` | low | `path`, `source_count` | a same-origin version 3 source map of one of the home page's first 3 same-origin scripts, embedding original source (`sourcesContent`) |
 | `default_page_exposed` | info | `server` | the home page is the stock welcome page of nginx, Apache (Ubuntu, Debian, RHEL family, plain httpd), IIS or Caddy |
+| `vcs_metadata_exposed` | high | `path`, `system` | a Subversion working copy (`/.svn/wc.db`, the SQLite signature) or a Mercurial repository (`/.hg/requires`, its format keywords). Git stays with `exposed_env` |
+| `api_docs_exposed` | low | `path` | an OpenAPI/Swagger specification (its `openapi`/`swagger` JSON version key) or a Swagger-UI / ReDoc HTML page (its bundle marker) |
+| `ci_config_exposed` | low | `path` | a CI/CD pipeline file (GitLab, Travis, CircleCI, Jenkins, Bitbucket), each confirmed by keywords unique to that system |
+| `phpinfo_exposed` | medium | `path` | the HTML output of `phpinfo()` (its `<title>phpinfo()` title, or "PHP Version" + "Zend Engine") |
 
 **Severity (ADR-0007 rubric):**
 
@@ -23,10 +27,15 @@
 - **high:**
   - Source backups usually carry configuration secrets (wp-config.php: database password, keys).
   - Site archives usually contain the whole site.
-  - Both are directly usable by an outsider. GuardHub does not open archives, so it does not claim
+  - A served version-control directory lets the whole repository, with its history and any
+    secrets ever committed, be reconstructed.
+  - All are directly usable by an outsider. GuardHub does not open archives, so it does not claim
     "critical".
-- **low:** `.DS_Store` reveals file names, and source maps reveal front-end source. Both help an
-  attacker, but neither exposes data.
+- **medium:** `phpinfo()` output exposes the full PHP configuration, absolute paths and server
+  environment variables (which sometimes hold secrets).
+- **low:** `.DS_Store` reveals file names, source maps reveal front-end source, API documentation
+  reveals the endpoint surface, and a CI/CD file reveals the build/deploy pipeline. All help an
+  attacker, but none exposes data on its own.
 - **info:** a default page is a configuration smell, not a weakness.
 
 ## Paths (fixed list, no brute force, no wordlists)
@@ -42,9 +51,16 @@
   - `/backup.zip`, `/backup.tar.gz`;
   - `/site.zip`, `/www.zip`.
 - **macOS:** `/.DS_Store`.
+- **Version control:** `/.svn/wc.db`, `/.hg/requires` (Git is `exposed_env`).
+- **API docs:** `/swagger.json`, `/openapi.json`, `/api-docs`, `/swagger-ui.html`.
+- **CI/CD:** `/.gitlab-ci.yml`, `/.travis.yml`, `/.circleci/config.yml`, `/Jenkinsfile`,
+  `/bitbucket-pipelines.yml`.
+- **Runtime info:** `/phpinfo.php`, `/info.php`. (Apache `/server-status` and `/server-info`
+  stay with `open_admin`'s `server_status_exposed`.)
 - **Also read:** `/`, which is shared with other checks, and up to 3 scripts and their maps.
 
-At most 20 requests per scan were measured in the lab. Bodies are read up to the probe's 256 KiB cap.
+Bodies are read up to the probe's 256 KiB cap; every GET is cached and shared with the other
+checks of the scan (one per-scan request budget).
 
 ## How it works
 
@@ -65,9 +81,14 @@ Evidence never holds file contents:
 - **A `.php.bak` that the server runs.** Its output is not source.
 - **Source maps without `sourcesContent`.** File names alone are not reported. Neither are maps on
   another host and inline `data:` maps.
+- **A `swagger.json` / CI / phpinfo / VCS path that returns the site's HTML** (a SPA shell or a
+  custom page): the content signature fails, so nothing is reported even though it is a 200 that
+  differs from the soft-404 baseline.
+- **API specifications that are not OpenAPI/Swagger, and Swagger-UI pages without the bundle
+  marker. CI YAML without the system's own keywords. Pages that merely mention PHP.**
 - **Anything a catch-all (single-page app) returns for every path.**
-- **`.env`, `.git`, AWS credentials and directory listings.** These stay with `exposed_env` and
-  `info_leak`.
+- **`.env`, `.git` (HEAD/config/index), AWS credentials and directory listings.** These stay with
+  `exposed_env` and `info_leak`; `server-status`/`server-info` stay with `open_admin`.
 
 ## Validation
 
@@ -77,10 +98,17 @@ start by `test_corpus/ef-init.sh`.
 - **Generated at start, not committed:** `.gitignore` excludes `.DS_Store`, and dumps and archives
   are binary.
 - **The default page is genuine:** `ef-default` serves the nginx image's own stock page.
+  New classes have their own `ef-*` targets: `ef-svn`, `ef-hg` (version control); `ef-swaggerjson`,
+  `ef-swaggerui` (API docs); `ef-gitlabci`, `ef-jenkins` (CI/CD); `ef-phpinfo` (phpinfo). Two more
+  targets prove the adjacent extensions: `ef-gitindex` (`exposed_env` git index) and `ef-serverinfo`
+  (`open_admin` Apache mod_info).
+
 - **Negatives:**
   - `ef-schema`: a schema-only dump;
   - `ef-phprun`: an executed `.php.bak`;
   - `ef-mapnames`: a map without sources;
+  - `ef-apishell`: every forgotten-file path answers the site HTML (a distinct 200, not the
+    baseline), so only content-confirmation keeps each new class from firing;
   - `clean`.
 
 **Independent truth:** `test_corpus/oracles/files/oracle_files.py`, run by `oracles/headers/run.sh`
@@ -88,8 +116,11 @@ in CI's `header-truth` job on every site target (third-party apps one at a time)
 
 - **Fetching:** curl, following at most 3 same-host redirects (the documented rule; never a cross-host one).
 - **File types:** libmagic (`file`): "PHP script", "gzip compressed data", "Zip archive data",
-  "Apple Desktop Services Store".
+  "Apple Desktop Services Store", "SQLite 3.x database" (Subversion `wc.db`).
 - **Dumps:** a dump header plus data rows, after zcat.
 - **Source maps:** found with Python's HTML parser on the home page, then the map's JSON.
+- **Version control / API docs / CI / phpinfo:** the same content signatures the check uses, written
+  independently (Mercurial format keywords; the OpenAPI/Swagger version key or a UI bundle marker;
+  per-system CI keywords; the phpinfo title / "PHP Version" + "Zend Engine").
 
 `compare.py` fails the job on any manifest mismatch.

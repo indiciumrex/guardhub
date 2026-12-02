@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "8c94317d417a",
+  "source": "f8b94312e6c9",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -51,16 +51,26 @@
     "dns-twospf",
     "drupal",
     "dvwa",
+    "ef-apishell",
     "ef-archive",
     "ef-default",
     "ef-dsstore",
     "ef-dump",
     "ef-dumpgz",
+    "ef-gitindex",
+    "ef-gitlabci",
+    "ef-hg",
+    "ef-jenkins",
     "ef-mapnames",
     "ef-phpbak",
+    "ef-phpinfo",
     "ef-phprun",
     "ef-schema",
+    "ef-serverinfo",
     "ef-sourcemap",
+    "ef-svn",
+    "ef-swaggerjson",
+    "ef-swaggerui",
     "grafana",
     "hh-cors-cred",
     "hh-cors-null",
@@ -138,8 +148,8 @@
   "checks": [
     {
       "check_id": "content_signals",
-      "targets": 115,
-      "clean_runs": 110,
+      "targets": 125,
+      "clean_runs": 120,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -205,8 +215,8 @@
     },
     {
       "check_id": "cookie_depth",
-      "targets": 115,
-      "clean_runs": 110,
+      "targets": 125,
+      "clean_runs": 120,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -267,8 +277,8 @@
     },
     {
       "check_id": "default_creds",
-      "targets": 115,
-      "clean_runs": 111,
+      "targets": 125,
+      "clean_runs": 121,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -542,8 +552,8 @@
     },
     {
       "check_id": "dns_depth",
-      "targets": 115,
-      "clean_runs": 95,
+      "targets": 125,
+      "clean_runs": 105,
       "tp": 20,
       "fp": 0,
       "fn": 0,
@@ -734,8 +744,8 @@
     },
     {
       "check_id": "dns_email",
-      "targets": 115,
-      "clean_runs": 106,
+      "targets": 125,
+      "clean_runs": 116,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -845,15 +855,15 @@
     },
     {
       "check_id": "exposed_env",
-      "targets": 115,
-      "clean_runs": 114,
-      "tp": 3,
+      "targets": 125,
+      "clean_runs": 123,
+      "tp": 4,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
       "tolerated": 0,
       "errors": 0,
-      "max_requests": 16,
+      "max_requests": 18,
       "precision": 1,
       "recall": 1,
       "recall_all": 1,
@@ -870,12 +880,18 @@
           "fn": 0
         },
         "git_repository_exposed": {
-          "tp": 1,
+          "tp": 2,
           "fp": 0,
           "fn": 0
         }
       },
       "true_positives": [
+        {
+          "target": "ef-gitindex",
+          "key": "git_repository_exposed",
+          "location": "https://ef-gitindex.lab.test/.git/index",
+          "why": "ef-init.sh serves /.git/index with the Git index signature (\"DIRC\" + supported version); exposed_env confirms it by content, HEAD and config being absent."
+        },
         {
           "target": "leaky",
           "key": "cloud_credentials_exposed",
@@ -900,22 +916,32 @@
     },
     {
       "check_id": "exposed_files",
-      "targets": 115,
-      "clean_runs": 107,
-      "tp": 8,
+      "targets": 125,
+      "clean_runs": 109,
+      "tp": 16,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
       "tolerated": 0,
       "errors": 0,
-      "max_requests": 40,
+      "max_requests": 65,
       "precision": 1,
       "recall": 1,
       "recall_all": 1,
       "meets_gate": true,
       "by_key": {
+        "api_docs_exposed": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        },
         "archive_backup_exposed": {
           "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "ci_config_exposed": {
+          "tp": 2,
           "fp": 0,
           "fn": 0
         },
@@ -934,12 +960,22 @@
           "fp": 0,
           "fn": 0
         },
+        "phpinfo_exposed": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
         "source_backup_exposed": {
           "tp": 1,
           "fp": 0,
           "fn": 0
         },
         "source_map_exposed": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0
+        },
+        "vcs_metadata_exposed": {
           "tp": 2,
           "fp": 0,
           "fn": 0
@@ -977,10 +1013,34 @@
           "why": "Files oracle (curl + libmagic, lab run 2026-11-23): /db.sql.gz: libmagic 'gzip compressed data, max compression, from Unix'; decompressed: PostgreSQL dump header and COPY ... FROM stdin data rows."
         },
         {
+          "target": "ef-gitlabci",
+          "key": "ci_config_exposed",
+          "location": "https://ef-gitlabci.lab.test/.gitlab-ci.yml",
+          "why": "Files oracle (curl): /.gitlab-ci.yml: GitLab CI keywords (top-level stages: and job script:)."
+        },
+        {
+          "target": "ef-hg",
+          "key": "vcs_metadata_exposed",
+          "location": "https://ef-hg.lab.test/.hg/requires",
+          "why": "Files oracle (curl): /.hg/requires: Mercurial repository format requirements (revlogv1, dotencode, fncache, generaldelta, sparserevlog, store)."
+        },
+        {
+          "target": "ef-jenkins",
+          "key": "ci_config_exposed",
+          "location": "https://ef-jenkins.lab.test/Jenkinsfile",
+          "why": "Files oracle (curl): /Jenkinsfile: a declarative Jenkins pipeline (pipeline { ... stages { ... })."
+        },
+        {
           "target": "ef-phpbak",
           "key": "source_backup_exposed",
           "location": "https://ef-phpbak.lab.test/wp-config.php.bak",
           "why": "Files oracle (curl + libmagic, lab run 2026-11-23): /wp-config.php.bak: libmagic 'PHP script, ASCII text'."
+        },
+        {
+          "target": "ef-phpinfo",
+          "key": "phpinfo_exposed",
+          "location": "https://ef-phpinfo.lab.test/phpinfo.php",
+          "why": "Files oracle (curl): /phpinfo.php: phpinfo() output signature (\u003ctitle\u003ephpinfo(), 'PHP Version' and 'Zend Engine')."
         },
         {
           "target": "ef-sourcemap",
@@ -989,10 +1049,34 @@
           "why": "Files oracle (curl + Python html.parser, lab run 2026-11-23): home page script /static/app.js -\u003e /static/app.js.map: HTTP 200, version 3, 2 sources, 2 embedded (sourcesContent)."
         },
         {
+          "target": "ef-svn",
+          "key": "vcs_metadata_exposed",
+          "location": "https://ef-svn.lab.test/.svn/wc.db",
+          "why": "Files oracle (curl + libmagic): /.svn/wc.db: libmagic 'SQLite 3.x database', a Subversion working-copy database."
+        },
+        {
+          "target": "ef-swaggerjson",
+          "key": "api_docs_exposed",
+          "location": "https://ef-swaggerjson.lab.test/swagger.json",
+          "why": "Files oracle (curl + JSON): /swagger.json: an OpenAPI 3.0.1 specification (top-level \"openapi\" version key and \"paths\")."
+        },
+        {
+          "target": "ef-swaggerui",
+          "key": "api_docs_exposed",
+          "location": "https://ef-swaggerui.lab.test/swagger-ui.html",
+          "why": "Files oracle (curl): /swagger-ui.html: a Swagger UI HTML page (SwaggerUIBundle bundle marker)."
+        },
+        {
           "target": "grafana",
           "key": "source_map_exposed",
           "location": "http://grafana.lab.test:3000/public/build/runtime.a83631aa5c22ce7c0887.js.map",
           "why": "Files oracle (curl + Python html.parser, local run of the pinned image, 2026-11-23): / -\u003e same-host redirect -\u003e /login (200), whose script runtime.a83631aa5c22ce7c0887.js maps to this file: HTTP 200, version 3, 21 sources, 21 embedded (sourcesContent), served without authentication as Grafana ships. Missing from this manifest at first; CI's accuracy run 45116314006 surfaced it as a false positive."
+        },
+        {
+          "target": "juice-shop",
+          "key": "api_docs_exposed",
+          "location": "http://juice-shop.lab.test:3000/api-docs",
+          "why": "Files oracle (CI header-truth, curl: /api-docs -\u003e api-doc kind=Swagger UI) and the scanner both confirm juice-shop serves the Swagger-UI API documentation at /api-docs (SwaggerUIBundle marker), content-confirmed and distinct from the SPA shell: a real, documented exposed API-docs UI."
         }
       ],
       "false_positives": null,
@@ -1000,8 +1084,8 @@
     },
     {
       "check_id": "header_quality",
-      "targets": 115,
-      "clean_runs": 103,
+      "targets": 125,
+      "clean_runs": 113,
       "tp": 21,
       "fp": 0,
       "fn": 0,
@@ -1178,8 +1262,8 @@
     },
     {
       "check_id": "http_hardening",
-      "targets": 115,
-      "clean_runs": 109,
+      "targets": 125,
+      "clean_runs": 119,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -1261,8 +1345,8 @@
     },
     {
       "check_id": "info_leak",
-      "targets": 115,
-      "clean_runs": 109,
+      "targets": 125,
+      "clean_runs": 119,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -1376,8 +1460,8 @@
     },
     {
       "check_id": "js_libraries",
-      "targets": 115,
-      "clean_runs": 109,
+      "targets": 125,
+      "clean_runs": 119,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -1448,8 +1532,8 @@
     },
     {
       "check_id": "js_secrets",
-      "targets": 115,
-      "clean_runs": 111,
+      "targets": 125,
+      "clean_runs": 121,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -1504,15 +1588,15 @@
     },
     {
       "check_id": "open_admin",
-      "targets": 115,
-      "clean_runs": 112,
-      "tp": 3,
+      "targets": 125,
+      "clean_runs": 121,
+      "tp": 4,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
       "tolerated": 0,
       "errors": 0,
-      "max_requests": 38,
+      "max_requests": 40,
       "precision": 1,
       "recall": 1,
       "recall_all": 1,
@@ -1524,12 +1608,18 @@
           "fn": 0
         },
         "server_status_exposed": {
-          "tp": 2,
+          "tp": 3,
           "fp": 0,
           "fn": 0
         }
       },
       "true_positives": [
+        {
+          "target": "ef-serverinfo",
+          "key": "server_status_exposed",
+          "location": "https://ef-serverinfo.lab.test/server-info",
+          "why": "ef-init.sh serves an Apache mod_info HTML page at /server-info; open_admin confirms the 'Apache Server Information' marker."
+        },
         {
           "target": "grafana",
           "key": "server_status_exposed",
@@ -1699,8 +1789,8 @@
     },
     {
       "check_id": "security_headers",
-      "targets": 115,
-      "clean_runs": 108,
+      "targets": 125,
+      "clean_runs": 118,
       "tp": 16,
       "fp": 0,
       "fn": 0,
@@ -1837,8 +1927,8 @@
     },
     {
       "check_id": "subdomain_takeover",
-      "targets": 115,
-      "clean_runs": 109,
+      "targets": 125,
+      "clean_runs": 119,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -1905,8 +1995,8 @@
     },
     {
       "check_id": "tls_cert",
-      "targets": 115,
-      "clean_runs": 53,
+      "targets": 125,
+      "clean_runs": 63,
       "tp": 62,
       "fp": 0,
       "fn": 0,
@@ -2329,8 +2419,8 @@
     },
     {
       "check_id": "tls_config",
-      "targets": 115,
-      "clean_runs": 109,
+      "targets": 125,
+      "clean_runs": 119,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -2435,8 +2525,8 @@
     },
     {
       "check_id": "tls_depth",
-      "targets": 115,
-      "clean_runs": 110,
+      "targets": 125,
+      "clean_runs": 120,
       "tp": 5,
       "fp": 0,
       "fn": 0,
