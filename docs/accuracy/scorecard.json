@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "f8b94312e6c9",
+  "source": "d6f79a0ff144",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -14,6 +14,9 @@
     "ck-foreign",
     "ck-hostdomain",
     "ck-hostpath",
+    "ck-samesite-bad",
+    "ck-samesite-none",
+    "ck-samesite-none-secure",
     "ck-secure",
     "clean",
     "cs-img",
@@ -148,8 +151,8 @@
   "checks": [
     {
       "check_id": "content_signals",
-      "targets": 125,
-      "clean_runs": 120,
+      "targets": 128,
+      "clean_runs": 123,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -215,9 +218,9 @@
     },
     {
       "check_id": "cookie_depth",
-      "targets": 125,
-      "clean_runs": 120,
-      "tp": 5,
+      "targets": 128,
+      "clean_runs": 121,
+      "tp": 7,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
@@ -236,6 +239,16 @@
         },
         "cookie_prefix_invalid": {
           "tp": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        "cookie_samesite_invalid": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "cookie_samesite_none_insecure": {
+          "tp": 1,
           "fp": 0,
           "fn": 0
         }
@@ -266,6 +279,18 @@
           "why": "Header oracle (tough-cookie 5.1.2, lab run 2026-11-23): refused __Host-sid: Cookie has __Host prefix but either Secure or HostOnly attribute is not set or Path is not '/' (Path=/app)."
         },
         {
+          "target": "ck-samesite-bad",
+          "key": "cookie_samesite_invalid",
+          "location": "https://ck-samesite-bad.lab.test/#set-cookie=sid",
+          "why": "Header oracle (raw Set-Cookie attributes): sid sets SameSite=Strictt, which is not one of Strict/Lax/None, so browsers ignore it and fall back to Lax."
+        },
+        {
+          "target": "ck-samesite-none",
+          "key": "cookie_samesite_none_insecure",
+          "location": "https://ck-samesite-none.lab.test/#set-cookie=sessionid",
+          "why": "Header oracle (tough-cookie 5.1.2 + raw Set-Cookie attributes): sessionid has SameSite=None without Secure, which browsers reject (RFC 6265bis §5.5), so the cookie is never stored."
+        },
+        {
           "target": "ck-secure",
           "key": "cookie_prefix_invalid",
           "location": "https://ck-secure.lab.test/#set-cookie=__Secure-sid",
@@ -277,8 +302,8 @@
     },
     {
       "check_id": "default_creds",
-      "targets": 125,
-      "clean_runs": 121,
+      "targets": 128,
+      "clean_runs": 124,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -552,8 +577,8 @@
     },
     {
       "check_id": "dns_depth",
-      "targets": 125,
-      "clean_runs": 105,
+      "targets": 128,
+      "clean_runs": 108,
       "tp": 20,
       "fp": 0,
       "fn": 0,
@@ -744,8 +769,8 @@
     },
     {
       "check_id": "dns_email",
-      "targets": 125,
-      "clean_runs": 116,
+      "targets": 128,
+      "clean_runs": 119,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -855,8 +880,8 @@
     },
     {
       "check_id": "exposed_env",
-      "targets": 125,
-      "clean_runs": 123,
+      "targets": 128,
+      "clean_runs": 126,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -916,8 +941,8 @@
     },
     {
       "check_id": "exposed_files",
-      "targets": 125,
-      "clean_runs": 109,
+      "targets": 128,
+      "clean_runs": 112,
       "tp": 16,
       "fp": 0,
       "fn": 0,
@@ -1084,8 +1109,8 @@
     },
     {
       "check_id": "header_quality",
-      "targets": 125,
-      "clean_runs": 113,
+      "targets": 128,
+      "clean_runs": 116,
       "tp": 21,
       "fp": 0,
       "fn": 0,
@@ -1262,8 +1287,8 @@
     },
     {
       "check_id": "http_hardening",
-      "targets": 125,
-      "clean_runs": 119,
+      "targets": 128,
+      "clean_runs": 122,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -1345,8 +1370,8 @@
     },
     {
       "check_id": "info_leak",
-      "targets": 125,
-      "clean_runs": 119,
+      "targets": 128,
+      "clean_runs": 122,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -1460,8 +1485,8 @@
     },
     {
       "check_id": "js_libraries",
-      "targets": 125,
-      "clean_runs": 119,
+      "targets": 128,
+      "clean_runs": 122,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -1532,8 +1557,8 @@
     },
     {
       "check_id": "js_secrets",
-      "targets": 125,
-      "clean_runs": 121,
+      "targets": 128,
+      "clean_runs": 124,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -1588,8 +1613,8 @@
     },
     {
       "check_id": "open_admin",
-      "targets": 125,
-      "clean_runs": 121,
+      "targets": 128,
+      "clean_runs": 124,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -1789,9 +1814,9 @@
     },
     {
       "check_id": "security_headers",
-      "targets": 125,
-      "clean_runs": 118,
-      "tp": 16,
+      "targets": 128,
+      "clean_runs": 119,
+      "tp": 18,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
@@ -1809,7 +1834,7 @@
           "fn": 0
         },
         "cookie_flags_missing": {
-          "tp": 2,
+          "tp": 4,
           "fp": 0,
           "fn": 0
         },
@@ -1825,6 +1850,18 @@
         }
       },
       "true_positives": [
+        {
+          "target": "ck-samesite-bad",
+          "key": "cookie_flags_missing",
+          "location": "https://ck-samesite-bad.lab.test/#set-cookie=sid",
+          "why": "Go's net/http parses the unrecognised SameSite value as the default mode, so security_headers reports SameSite missing for this cookie (nginx/ck.conf). cookie_depth reports the distinct fact that the value present is invalid."
+        },
+        {
+          "target": "ck-samesite-none",
+          "key": "cookie_flags_missing",
+          "location": "https://ck-samesite-none.lab.test/#set-cookie=sessionid",
+          "why": "The Set-Cookie header (nginx/ck.conf) has no Secure attribute on an https response (SameSite=None is a valid value, so only Secure is reported missing here)."
+        },
         {
           "target": "ck-secure",
           "key": "cookie_flags_missing",
@@ -1927,8 +1964,8 @@
     },
     {
       "check_id": "subdomain_takeover",
-      "targets": 125,
-      "clean_runs": 119,
+      "targets": 128,
+      "clean_runs": 122,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -1995,8 +2032,8 @@
     },
     {
       "check_id": "tls_cert",
-      "targets": 125,
-      "clean_runs": 63,
+      "targets": 128,
+      "clean_runs": 66,
       "tp": 62,
       "fp": 0,
       "fn": 0,
@@ -2419,8 +2456,8 @@
     },
     {
       "check_id": "tls_config",
-      "targets": 125,
-      "clean_runs": 119,
+      "targets": 128,
+      "clean_runs": 122,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -2525,8 +2562,8 @@
     },
     {
       "check_id": "tls_depth",
-      "targets": 125,
-      "clean_runs": 120,
+      "targets": 128,
+      "clean_runs": 123,
       "tp": 5,
       "fp": 0,
       "fn": 0,
