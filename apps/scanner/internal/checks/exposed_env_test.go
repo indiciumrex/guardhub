@@ -73,6 +73,26 @@ func TestExposedEnvGitConfigOnlyMasksCredentials(t *testing.T) {
 	}
 }
 
+func TestExposedEnvGitIndexFallback(t *testing.T) {
+	// HEAD and config are not served, but .git/index is: its "DIRC" + version
+	// signature confirms an exposed Git repository.
+	index := append([]byte("DIRC\x00\x00\x00\x02\x00\x00\x00\x03"), make([]byte, 32)...)
+	srv := site(t, false, map[string]http.HandlerFunc{
+		"/.git/index": bin("application/octet-stream", index),
+	})
+	fs := run(t, ExposedEnv{}, srv.URL)
+	requireKeys(t, fs, "git_repository_exposed")
+	if fs[0].Params["path"] != "/.git/index" {
+		t.Fatalf("git path %v", fs[0].Params)
+	}
+
+	// A plain-text file at .git/index without the binary signature is not it.
+	srv2 := site(t, false, map[string]http.HandlerFunc{
+		"/.git/index": text("this is not a git index\n"),
+	})
+	requireKeys(t, run(t, ExposedEnv{}, srv2.URL))
+}
+
 func TestExposedEnvNegative(t *testing.T) {
 	// Soft-404 SPA: every path answers 200 with the HTML shell.
 	srv := site(t, true, nil)

@@ -17,17 +17,17 @@ Secret and configuration files that anyone on the internet can download:
 
 1. `/guardhub-scanner-404-probe-7f3a9c1e`: the shared soft-404 baseline. Its response is cached per scan, so it costs one request for all checks together.
 2. `/.env`, `/.env.local`, `/.env.production`, `/.env.backup`
-3. `/.git/HEAD`. `/.git/config` is requested only if `HEAD` was not exposed.
+3. `/.git/HEAD`. `/.git/config` is requested only if `HEAD` was not exposed, and `/.git/index` only if neither was.
 4. `/.aws/credentials`
 
-That is at most 8 requests. Nothing is ever written or posted.
+That is at most 9 requests. Nothing is ever written or posted.
 
 ## How it verifies (content signatures, never the status code alone)
 
 A response counts only if **all** of these hold: status 200, non-empty body, the body is **not HTML** (this filters SPA shells and soft-404 pages), and the body is **not byte-identical to the baseline** (this filters catch-all handlers).
 
 - **dotenv:** at least one `KEY=VALUE` line (`^\s*(export\s+)?[A-Za-z_][A-Za-z0-9_]*\s*=\s*\S`), and assignment lines make up at least half of the non-comment lines. `secret_count` is the number of `KEY=VALUE` lines.
-- **Git:** `HEAD` is exactly `ref: refs/...` or a 40-hex commit id; `config` contains `[core]`. At most one Git finding is reported.
+- **Git:** `HEAD` is exactly `ref: refs/...` or a 40-hex commit id; `config` contains `[core]`; `index` begins with the `DIRC` signature and a supported version (2–4). At most one Git finding is reported.
 - **AWS:** a line `aws_access_key_id = ...`.
 
 ## Evidence

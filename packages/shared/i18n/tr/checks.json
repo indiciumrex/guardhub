@@ -614,6 +614,30 @@
         "summary": "Taradığınız adres sitenizi değil, {server} yazılımının hazır karşılama sayfasını gösteriyor.",
         "why": "Varsayılan sayfa genellikle web sunucusunun bu ad için yapılandırılmadığı anlamına gelir: asıl site başka bir adrestedir ya da sunucu kurulup unutulmuştur. Ziyaretçilere ve saldırganlara hangi yazılımı çalıştırdığınızı ve sunucunun bakımsız olabileceğini söyler. Bu bir zafiyet değil, tavsiyedir.",
         "fix": "1. Bu adres sitenizi sunmalıysa, bu ad için uygulamanızı gösteren bir server bloğu ya da sanal sunucu ekleyin.\n2. Hiçbir şey sunmaması gerekiyorsa, varsayılan sunucunun hata döndürmesini ya da yönlendirme yapmasını sağlayın, örneğin nginx'te: `server { listen 80 default_server; return 444; }`.\n3. Varsayılan index sayfasını web kök dizininden kaldırın ve taramayı tekrar çalıştırın."
+      },
+      "vcs_metadata_exposed": {
+        "title": "{path} adresinde bir {system} deposu açığa çıkmış",
+        "summary": "Herkes {path} dosyasını indirebiliyor: web sunucunuzun sunduğu {system} meta verisinin bir parçası. Bir saldırgan bundan yola çıkarak kaynak kodunuzu ve tüm geçmişini yeniden oluşturabilir.",
+        "why": ".svn ve .hg gibi sürüm denetimi klasörleri sunucularınızda ve geliştiricilerin makinelerinde kalmalıdır, asla herkese açık web'de değil. Sunulduklarında içerikleri indirilebilir ve tüm depo yeniden oluşturulabilir: kaynak kod, eski sürümler, iç yorumlar ve çoğu zaman eklenip sonradan 'kaldırılan' parolalar ya da anahtarlar (geçmişte kalırlar). Saldırganların tarayıcıları bu yolları her sitede dener.",
+        "fix": "1. Meta veri klasörünü sunmayı bırakın: çalışma kopyasını değil, derlenmiş siteyi dağıtın ya da klasörü web sunucusunda engelleyin, örneğin nginx'te: `location ~ /\\.(svn|hg)(/|$) { deny all; }`.\n2. Deponun indirildiğini varsayın: bir zamanlar eklenmiş tüm parolaları, anahtarları ve belirteçleri, sonradan kaldırılmış olsalar bile değiştirin; çünkü geçmişte kalırlar.\n3. Klasörü web kök dizininden kaldırın ve taramayı tekrar çalıştırın."
+      },
+      "api_docs_exposed": {
+        "title": "API belgeleriniz {path} adresinde herkese açık",
+        "summary": "{path}, API'nizin makinece okunabilir bir tanımını sunuyor (bir OpenAPI/Swagger belirtimi ya da onun etkileşimli arayüzü).",
+        "why": "API belgeleri her uç noktayı, parametrelerini ve döndürdüğü verinin yapısını listeler; başka hiçbir yerden bağlantı verilmeyen iç veya yönetimsel yollar da buna dahildir. Bunu yayımlamak kimi zaman istenir, ama özel ya da iç bir serviste saldırgana tüm API'nizin haritasını verir. Bu tek başına bir zafiyet değildir, ama bir zafiyet bulmayı çok kolaylaştırır.",
+        "fix": "1. Bu API herkese açık olmayacaksa, belgeleri üretimde sunmayı bırakın ya da kimlik doğrulamanın arkasına alın.\n2. Bilerek herkese açıksa, yalnızca sunmak istediğiniz uç noktaları tanımladığından ve hiçbirinin iç işlemleri açığa çıkarmadığından emin olun.\n3. Yanlışlıkla yayımlandıysa dosyayı veya yolu kaldırın ve taramayı tekrar çalıştırın."
+      },
+      "ci_config_exposed": {
+        "title": "{path} adresinde bir CI/CD iş hattı yapılandırması herkese açık",
+        "summary": "Herkes {path} dosyasını okuyabiliyor: derleme ve dağıtım iş hattınızın yapılandırması.",
+        "why": "İş hattı dosyaları yazılımınızın nasıl derlendiğini, test edildiğini ve dağıtıldığını anlatır. Çoğu zaman iç sunucu adlarını, konteyner kayıt defterlerini, dağıtım hedeflerini, gizli değişkenlerin adlarını ve bazen yanlışlıkla yazılmış bir sırrı açığa çıkarır. Bir arada, saldırgana altyapınızın ve ona nasıl ulaşılacağının ayrıntılı bir resmini verir. GuardHub dosyayı içeriğinden doğrular; içeriğini saklamaz.",
+        "fix": "1. {path} dosyasını web kök dizininden kaldırın: bu dosyalar canlı sitede değil, deponuzda durmalıdır.\n2. Dosyaya doğrudan yazılmış bir sır değeri olup olmadığına bakın; varsa hemen değiştirin ve CI sisteminizin korumalı değişkenlerine taşıyın.\n3. Dağıtımınız bu dosyaları yanlışlıkla kopyalıyorsa web sunucusunda engelleyin, sonra taramayı tekrar çalıştırın."
+      },
+      "phpinfo_exposed": {
+        "title": "{path} adresinde bir phpinfo() sayfası herkese açık",
+        "summary": "{path}, PHP'nin phpinfo() işlevinin çıktısıdır ve herkes okuyabilir.",
+        "why": "phpinfo() tüm PHP yapılandırmanızı yazdırır: tam PHP sürümü ve yüklü eklentiler, mutlak dosya sistemi yolları, sunucu ortam değişkenleri (ki bunlar bazen veritabanı parolaları veya API anahtarları içerir) ve bir saldırganın istismarını uyarlamak için gereken ayarlar. Genellikle kurulumdan sonra geride bırakılmış bir test dosyasıdır. GuardHub sayfayı imzasından doğrular ve değerlerin hiçbirini saklamaz.",
+        "fix": "1. {path} dosyasını (ve diğer info.php / phpinfo.php test dosyalarını) web sunucusundan hemen silin.\n2. Sır içeren ortam değişkenleri gösterildiyse, bunları açığa çıkmış sayın ve değiştirin.\n3. `expose_php` ayarının kapalı olduğundan ve üretimde hiçbir test betiğinin phpinfo() çağırmadığından emin olun, sonra taramayı tekrar çalıştırın."
       }
     }
   },

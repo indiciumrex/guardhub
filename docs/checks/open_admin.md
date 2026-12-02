@@ -19,6 +19,7 @@ Every probe is a `GET` of a fixed path. A hit needs **status 200 (unless stated)
 | `/phpmyadmin/`, `/phpMyAdmin/`, `/pma/` | `db_admin_exposed` (high) | phpMyAdmin | `phpmyadmin` + (`pma_username`, `pma_password`, `pmahomme`, `phpmyadmin.css` or `<title>phpmyadmin`) |
 | `/adminer.php`, `/adminer/` | `db_admin_exposed` (high) | Adminer | `adminer` + (`auth[driver]` or `adminer.org`) |
 | `/server-status` | `server_status_exposed` (medium) | – | `Apache Server Status for` |
+| `/server-info` | `server_status_exposed` (medium) | – | `Apache Server Information` (mod_info) |
 | `/nginx_status` | `server_status_exposed` (medium) | – | `Active connections:` + `server accepts handled requests` |
 | `/wp-login.php` | `admin_login_exposed` (low) | – | password `<input>` + (`id="loginform"`, `wp-submit` or `user_login`) |
 | `/admin`, `/admin/login`, `/administrator/` | `admin_login_exposed` (low) | – | password `<input>` and the final URL path or `<title>` mentions "admin" |

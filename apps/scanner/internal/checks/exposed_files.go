@@ -17,6 +17,15 @@ package checks
 //   - source_map_exposed: a same-origin JavaScript source map (from the home
 //     page's first scripts) that embeds the original source (sourcesContent).
 //   - default_page_exposed: the home page is a web server's stock welcome page.
+//   - vcs_metadata_exposed: a Subversion working-copy database (.svn/wc.db, the
+//     SQLite signature) or a Mercurial repository requirements file
+//     (.hg/requires, its format keywords). Git stays with exposed_env.
+//   - api_docs_exposed: an OpenAPI/Swagger specification (its "openapi"/"swagger"
+//     JSON key) or a Swagger-UI / ReDoc HTML page (its bundle marker).
+//   - ci_config_exposed: a CI/CD pipeline file (GitLab, Travis, CircleCI,
+//     Jenkins, Bitbucket), each confirmed by keywords unique to that system.
+//   - phpinfo_exposed: the HTML output of phpinfo() (its title / PHP Version +
+//     Zend Engine markers), not merely a page that mentions PHP.
 //
 // Bodies are read up to the probe's cap (256 KiB); evidence never contains
 // file contents beyond names (tables, defined constants, source file names).
@@ -48,6 +57,25 @@ var (
 	sourceBackup = []string{"/wp-config.php.bak", "/wp-config.php~", "/wp-config.php.save", "/wp-config.php.old", "/config.php.bak", "/index.php.bak", "/index.php~"}
 	archivePaths = []string{"/backup.zip", "/backup.tar.gz", "/site.zip", "/www.zip"}
 
+	// apiDocPaths: well-known OpenAPI/Swagger spec and UI locations.
+	apiDocPaths = []string{"/swagger.json", "/openapi.json", "/api-docs", "/swagger-ui.html"}
+
+	// ciConfigPaths maps a CI/CD file to the matcher that recognises it. Each
+	// matcher needs keywords unique to that system, never the 200 alone.
+	ciConfigPaths = []struct {
+		path  string
+		match func([]byte) bool
+	}{
+		{"/.gitlab-ci.yml", isGitLabCI},
+		{"/.travis.yml", isTravisCI},
+		{"/.circleci/config.yml", isCircleCI},
+		{"/Jenkinsfile", isJenkinsfile},
+		{"/bitbucket-pipelines.yml", isBitbucketCI},
+	}
+
+	// phpinfoPaths: common phpinfo() drop files.
+	phpinfoPaths = []string{"/phpinfo.php", "/info.php"}
+
 	dumpHeaderRe  = regexp.MustCompile(`(?im)^-- (?:MySQL|MariaDB) dump|^-- PostgreSQL database dump|^\s*CREATE TABLE\b`)
 	dumpDataRe    = regexp.MustCompile(`(?im)^\s*INSERT INTO\b|^\s*COPY\s+\S+.*\bFROM stdin;`)
 	createTableRe = regexp.MustCompile(`(?im)^\s*CREATE TABLE\s+(?:IF NOT EXISTS\s+)?[` + "`" + `"]?([A-Za-z0-9_.]+)`)
@@ -56,6 +84,30 @@ var (
 	scriptSrcRe   = regexp.MustCompile(`(?is)<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["']`)
 	sourceMapRe   = regexp.MustCompile(`(?m)^[ \t]*//[#@] sourceMappingURL=([^\s'"]+)\s*$`)
 	dsStoreMagic  = []byte("\x00\x00\x00\x01Bud1")
+	sqliteMagic   = []byte("SQLite format 3\x00")
+
+	// openAPIVersionRe: an OpenAPI 3.x ("3.0.1") or Swagger 2.x ("2.0") version.
+	openAPIVersionRe = regexp.MustCompile(`^[23]\.\d`)
+
+	// phpinfoTitleRe: the <title> of phpinfo() output.
+	phpinfoTitleRe = regexp.MustCompile(`(?i)<title>\s*phpinfo\(\)`)
+
+	// Per-CI matchers: each needs tokens unique to that system.
+	gitlabStagesRe   = regexp.MustCompile(`(?m)^\s*(?:stages|before_script|after_script)\s*:`)
+	gitlabScriptRe   = regexp.MustCompile(`(?m)^\s+script\s*:`)
+	travisLangRe     = regexp.MustCompile(`(?m)^language\s*:`)
+	travisKeyRe      = regexp.MustCompile(`(?m)^\s*(?:dist|jobs|matrix|install|script|before_install|addons)\s*:`)
+	circleVersionRe  = regexp.MustCompile(`(?m)^version\s*:`)
+	circleJobsRe     = regexp.MustCompile(`(?m)^jobs\s*:`)
+	circleFlowRe     = regexp.MustCompile(`(?m)^(?:workflows|orbs)\s*:`)
+	jenkinsPipeRe    = regexp.MustCompile(`pipeline\s*\{`)
+	jenkinsStagesRe  = regexp.MustCompile(`stages\s*\{`)
+	jenkinsNodeRe    = regexp.MustCompile(`node\s*(?:\([^)]*\)\s*)?\{`)
+	jenkinsStageRe   = regexp.MustCompile(`stage\s*\(`)
+	bitbucketPipeRe  = regexp.MustCompile(`(?m)^pipelines\s*:`)
+	bitbucketStepRe  = regexp.MustCompile(`(?m)^\s*-?\s*step\s*:`)
+	hgRequirementsRe = regexp.MustCompile(`(?m)^(?:revlogv1|revlogv2|dotencode|fncache|generaldelta|sparserevlog|treemanifest|store|share-safe|revlog-compression-zstd|persistent-nodemap|exp-sparse|manifestv2|lz4revlog)$`)
+	hgTokenLineRe    = regexp.MustCompile(`^[a-z][a-z0-9._-]*$`)
 
 	// defaultPages: stock welcome pages of web servers (exact markers of the
 	// pages the packages install).
@@ -127,6 +179,60 @@ func (c ExposedFiles) Run(ctx context.Context, t Target) ([]evidence.Finding, er
 	} else if hit(resp) && bytes.HasPrefix(resp.Body, dsStoreMagic) {
 		add("ds_store_exposed", map[string]string{"path": "/.DS_Store"}, "/.DS_Store",
 			"GET /.DS_Store -> HTTP 200, "+sizeText(resp)+", starts with the .DS_Store signature (\\x00\\x00\\x00\\x01Bud1)")
+	}
+
+	// Version control: Subversion working copy and Mercurial repository
+	// metadata (git stays with exposed_env, which probes .git/HEAD|config|index).
+	if resp, err := f.get(ctx, "/.svn/wc.db"); err != nil {
+		return out, err
+	} else if hit(resp) && bytes.HasPrefix(resp.Body, sqliteMagic) {
+		add("vcs_metadata_exposed", map[string]string{"path": "/.svn/wc.db", "system": "Subversion"}, "/.svn/wc.db",
+			"GET /.svn/wc.db -> HTTP 200, "+sizeText(resp)+", starts with the SQLite 3 signature: a Subversion working-copy database.")
+	}
+	if resp, err := f.get(ctx, "/.hg/requires"); err != nil {
+		return out, err
+	} else if hit(resp) && isHgRequires(resp.Body) {
+		add("vcs_metadata_exposed", map[string]string{"path": "/.hg/requires", "system": "Mercurial"}, "/.hg/requires",
+			"GET /.hg/requires -> HTTP 200, "+sizeText(resp)+", Mercurial repository format requirements.")
+	}
+
+	// API documentation: an OpenAPI/Swagger specification or its HTML UI.
+	for _, p := range apiDocPaths {
+		resp, err := f.get(ctx, p)
+		if err != nil {
+			return out, err
+		}
+		if !hit(resp) {
+			continue
+		}
+		if kind := apiDocKind(resp.Body); kind != "" {
+			add("api_docs_exposed", map[string]string{"path": p}, p,
+				fmt.Sprintf("GET %s -> HTTP 200, %s, %s.", p, sizeText(resp), kind))
+		}
+	}
+
+	// CI/CD pipeline configuration files.
+	for _, c := range ciConfigPaths {
+		resp, err := f.get(ctx, c.path)
+		if err != nil {
+			return out, err
+		}
+		if hit(resp) && !looksLikeHTML(resp.Body) && c.match(resp.Body) {
+			add("ci_config_exposed", map[string]string{"path": c.path}, c.path,
+				fmt.Sprintf("GET %s -> HTTP 200, %s, keywords characteristic of a CI/CD pipeline file.", c.path, sizeText(resp)))
+		}
+	}
+
+	// phpinfo() output.
+	for _, p := range phpinfoPaths {
+		resp, err := f.get(ctx, p)
+		if err != nil {
+			return out, err
+		}
+		if hit(resp) && isPHPInfo(resp.Body) {
+			add("phpinfo_exposed", map[string]string{"path": p}, p,
+				fmt.Sprintf("GET %s -> HTTP 200, %s, the phpinfo() output signature (title / \"PHP Version\" + \"Zend Engine\"). No values are stored.", p, sizeText(resp)))
+		}
 	}
 
 	root, err := f.get(ctx, "/")
@@ -204,6 +310,75 @@ func archiveKind(body []byte) string {
 	}
 	return ""
 }
+
+// isHgRequires reports whether body is a Mercurial .hg/requires file: short
+// lowercase format tokens, one per line, with at least one known requirement.
+// (A served HTML page or arbitrary text does not qualify.)
+func isHgRequires(body []byte) bool {
+	if looksLikeHTML(body) || !hgRequirementsRe.Match(body) {
+		return false
+	}
+	for _, l := range strings.Split(string(body), "\n") {
+		l = strings.TrimSpace(l)
+		if l != "" && !hgTokenLineRe.MatchString(l) {
+			return false
+		}
+	}
+	return true
+}
+
+// apiDocKind confirms an OpenAPI/Swagger artefact and names it, or returns "".
+// A JSON specification must carry the "openapi"/"swagger" version key with a
+// recognised version; an HTML page must carry a Swagger-UI or ReDoc marker.
+func apiDocKind(body []byte) string {
+	var spec struct {
+		OpenAPI string `json:"openapi"`
+		Swagger string `json:"swagger"`
+	}
+	if json.Unmarshal(body, &spec) == nil {
+		if openAPIVersionRe.MatchString(spec.OpenAPI) {
+			return "an OpenAPI " + spec.OpenAPI + " specification"
+		}
+		if openAPIVersionRe.MatchString(spec.Swagger) {
+			return "a Swagger " + spec.Swagger + " specification"
+		}
+	}
+	switch {
+	case containsFold(body, "SwaggerUIBundle(") || containsFold(body, "swagger-ui-bundle"):
+		return "a Swagger UI page"
+	case containsFold(body, "redoc.standalone.js") || containsFold(body, "<redoc "):
+		return "a ReDoc API documentation page"
+	}
+	return ""
+}
+
+// isPHPInfo reports whether body is the HTML output of phpinfo(): its title,
+// or the "PHP Version" + "Zend Engine" markers every phpinfo page carries.
+// A page that merely mentions PHP is not reported.
+func isPHPInfo(body []byte) bool {
+	return phpinfoTitleRe.Match(body) ||
+		(containsFold(body, "PHP Version") && containsFold(body, "Zend Engine"))
+}
+
+// isGitLabCI: a GitLab CI file has `stages:`/`before_script:` or a job `script:`.
+func isGitLabCI(b []byte) bool { return gitlabStagesRe.Match(b) || gitlabScriptRe.Match(b) }
+
+// isTravisCI: a Travis file has a top-level `language:` and a Travis section key.
+func isTravisCI(b []byte) bool { return travisLangRe.Match(b) && travisKeyRe.Match(b) }
+
+// isCircleCI: a CircleCI config has `version:`, `jobs:` and `workflows:`/`orbs:`.
+func isCircleCI(b []byte) bool {
+	return circleVersionRe.Match(b) && circleJobsRe.Match(b) && circleFlowRe.Match(b)
+}
+
+// isJenkinsfile: a declarative (`pipeline {` + `stages {`) or scripted
+// (`node {` + `stage(`) Jenkins pipeline.
+func isJenkinsfile(b []byte) bool {
+	return (jenkinsPipeRe.Match(b) && jenkinsStagesRe.Match(b)) || (jenkinsNodeRe.Match(b) && jenkinsStageRe.Match(b))
+}
+
+// isBitbucketCI: a Bitbucket Pipelines file has `pipelines:` and a `step:`.
+func isBitbucketCI(b []byte) bool { return bitbucketPipeRe.Match(b) && bitbucketStepRe.Match(b) }
 
 func sizeText(resp *probe.Response) string {
 	if n := resp.Header.Get("Content-Length"); n != "" {

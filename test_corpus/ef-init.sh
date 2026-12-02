@@ -6,7 +6,8 @@
 set -eu
 d=/srv/ef
 [ -f "$d/.done" ] && exit 0
-for t in dump dumpgz phpbak archive dsstore sourcemap default schema phprun mapnames; do
+for t in dump dumpgz phpbak archive dsstore sourcemap default schema phprun mapnames \
+         svn hg swaggerjson swaggerui gitlabci jenkins phpinfo gitindex serverinfo apishell; do
   mkdir -p "$d/$t"
   cp /site/index.html "$d/$t/index.html"
 done
@@ -82,6 +83,95 @@ SQL
 cat > "$d/phprun/index.php.bak" <<'HTML'
 <!doctype html><html lang="en"><head><meta charset="utf-8"><title>Shop</title></head><body><p>Rendered by PHP</p></body></html>
 HTML
+
+# ---- version control (svn working copy db, mercurial requires) ----
+mkdir -p "$d/svn/.svn"
+# SQLite 3 signature ("SQLite format 3\0") + a page of a throwaway db body
+printf 'SQLite format 3\000' > "$d/svn/.svn/wc.db"
+printf 'REPOSITORY NODES WCROOT (lab fixture, not a real working copy)\n' >> "$d/svn/.svn/wc.db"
+head -c 1024 /dev/zero >> "$d/svn/.svn/wc.db"
+mkdir -p "$d/hg/.hg"
+cat > "$d/hg/.hg/requires" <<'HG'
+revlogv1
+dotencode
+fncache
+generaldelta
+sparserevlog
+store
+HG
+
+# ---- git index: the "DIRC" + version 2 signature (git stays with exposed_env) ----
+mkdir -p "$d/gitindex/.git"
+printf 'DIRC\000\000\000\002\000\000\000\003' > "$d/gitindex/.git/index"
+head -c 256 /dev/zero >> "$d/gitindex/.git/index"
+
+# ---- API documentation (OpenAPI JSON spec, Swagger UI page) ----
+cat > "$d/swaggerjson/swagger.json" <<'JSON'
+{"openapi":"3.0.1","info":{"title":"Shop API","version":"1.0.0"},"paths":{"/orders":{"get":{"summary":"List orders"}},"/admin/users":{"get":{"summary":"List users"}}}}
+JSON
+cat > "$d/swaggerui/swagger-ui.html" <<'HTML'
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Swagger UI</title><link rel="stylesheet" href="./swagger-ui.css"></head><body><div id="swagger-ui"></div><script src="./swagger-ui-bundle.js"></script><script>window.ui = SwaggerUIBundle({url:"/swagger.json",dom_id:"#swagger-ui"})</script></body></html>
+HTML
+
+# ---- CI/CD pipeline configuration (GitLab, Jenkins) ----
+cat > "$d/gitlabci/.gitlab-ci.yml" <<'YML'
+stages:
+  - build
+  - deploy
+variables:
+  DEPLOY_HOST: internal-deploy.example.test
+build-job:
+  stage: build
+  image: node:20
+  script:
+    - npm ci
+    - npm run build
+deploy-job:
+  stage: deploy
+  script:
+    - rsync -a dist/ "$DEPLOY_HOST:/var/www"
+YML
+cat > "$d/jenkins/Jenkinsfile" <<'GROOVY'
+pipeline {
+  agent any
+  stages {
+    stage('Build') {
+      steps { sh 'make build' }
+    }
+    stage('Deploy') {
+      steps { sh 'make deploy' }
+    }
+  }
+}
+GROOVY
+
+# ---- phpinfo() output ----
+cat > "$d/phpinfo/phpinfo.php" <<'HTML'
+<!doctype html><html><head><title>phpinfo()</title></head><body>
+<h1 class="p">PHP Version 8.3.6</h1>
+<table><tr><td class="e">System</td><td class="v">Linux lab 6.1 x86_64</td></tr>
+<tr><td class="e">Loaded Configuration File</td><td class="v">/etc/php/8.3/apache2/php.ini</td></tr>
+<tr><td class="e">Zend Engine</td><td class="v">v4.3.6</td></tr></table>
+</body></html>
+HTML
+
+# ---- Apache mod_info page (open_admin: server_status_exposed) ----
+cat > "$d/serverinfo/server-info" <<'HTML'
+<!doctype html><html><head><title>Server Information</title></head><body>
+<h1>Apache Server Information</h1>
+<dl><dt><a href="#modules">Loaded Modules</a></dt><dt>Server Settings</dt></dl>
+<h2>Server Settings</h2><p>Server Version: Apache/2.4.58 (Unix)</p></body></html>
+HTML
+
+# ---- clean lookalikes (ef-apishell): every forgotten-file path answers the site's
+# HTML (a distinct 200, not the soft-404 baseline), so only content-confirmation
+# keeps each class from firing. None carries its file's content signature. ----
+for f in swagger.json openapi.json swagger-ui.html .gitlab-ci.yml Jenkinsfile bitbucket-pipelines.yml phpinfo.php info.php; do
+  cp /site/index.html "$d/apishell/$f"
+done
+mkdir -p "$d/apishell/.svn" "$d/apishell/.hg"
+cp /site/index.html "$d/apishell/.svn/wc.db"
+cp /site/index.html "$d/apishell/.hg/requires"
 
 chmod -R a+rX "$d"
 touch "$d/.done"

@@ -51,6 +51,8 @@ var openAdminProbes = []pathProbe{
 		match: status200Where(`"Adminer" + "auth[driver]"|"adminer.org"`, bodyAll("adminer"), bodyAny("auth[driver]", "adminer.org"))},
 	{path: "/server-status", key: "server_status_exposed", group: "server-status",
 		match: status200All("Apache Server Status for")},
+	{path: "/server-info", key: "server_status_exposed", group: "server-status",
+		match: status200All("Apache Server Information")},
 	{path: "/nginx_status", key: "server_status_exposed", group: "server-status",
 		match: status200All("Active connections:", "server accepts handled requests")},
 	// Prometheus metrics (internal counters, routes, versions) open to anyone.

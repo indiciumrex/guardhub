@@ -181,6 +181,10 @@ var FindingKeys = map[string]map[string]Severity{
 		"ds_store_exposed":       SeverityLow,
 		"source_map_exposed":     SeverityLow,
 		"default_page_exposed":   SeverityInfo,
+		"vcs_metadata_exposed":   SeverityHigh,
+		"api_docs_exposed":       SeverityLow,
+		"ci_config_exposed":      SeverityLow,
+		"phpinfo_exposed":        SeverityMedium,
 	},
 	"js_libraries": {
 		"vulnerable_js_library": SeverityMedium,

@@ -1,0 +1,7 @@
+target: ef-hg
+origin: https://ef-hg.lab.test
+description: >
+  clean.lab.test's headers and TLS; Mercurial requirements file at /.hg/requires (positive: vcs_metadata_exposed) (test_corpus/ef-init.sh).
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets]
+expect:
+  - {check: exposed_files, key: vcs_metadata_exposed, location: "https://ef-hg.lab.test/.hg/requires", params: {path: "/.hg/requires", system: "Mercurial"}, why: "Files oracle (curl): /.hg/requires: Mercurial repository format requirements (revlogv1, dotencode, fncache, generaldelta, sparserevlog, store)."}

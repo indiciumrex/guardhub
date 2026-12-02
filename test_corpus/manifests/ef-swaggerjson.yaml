@@ -1,0 +1,7 @@
+target: ef-swaggerjson
+origin: https://ef-swaggerjson.lab.test
+description: >
+  clean.lab.test's headers and TLS; OpenAPI specification at /swagger.json (positive: api_docs_exposed) (test_corpus/ef-init.sh).
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets]
+expect:
+  - {check: exposed_files, key: api_docs_exposed, location: "https://ef-swaggerjson.lab.test/swagger.json", params: {path: "/swagger.json"}, why: "Files oracle (curl + JSON): /swagger.json: an OpenAPI 3.0.1 specification (top-level \"openapi\" version key and \"paths\")."}

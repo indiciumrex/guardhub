@@ -614,6 +614,30 @@
         "summary": "The address you scanned shows the stock welcome page of {server}, not your site.",
         "why": "A default page usually means the web server is not configured for this name: the real site is on another address, or the server was set up and forgotten. It tells visitors and attackers which software you run and that the server may not be maintained. This is advice, not a vulnerability.",
         "fix": "1. If this address should serve your site, add a server block or virtual host for this name pointing to your application.\n2. If it should not serve anything, make the default server return an error or redirect, for example in nginx: `server { listen 80 default_server; return 444; }`.\n3. Remove the default index page from the web root and run the scan again."
+      },
+      "vcs_metadata_exposed": {
+        "title": "A {system} repository is exposed at {path}",
+        "summary": "Anyone can download {path}, part of the {system} metadata your web server is handing out. From it an attacker can rebuild your source code and its full history.",
+        "why": "Version-control folders like .svn and .hg belong on your servers and developers' machines, never on the public web. When they are served, their contents can be downloaded and the whole repository reconstructed: source code, past versions, internal comments, and often passwords or keys that were committed and later 'removed' (they stay in the history). Attackers' scanners request these paths on every site.",
+        "fix": "1. Stop serving the metadata folder: deploy the built site, not the working copy, or block it in the web server, for example in nginx: `location ~ /\\.(svn|hg)(/|$) { deny all; }`.\n2. Assume the repository was downloaded: rotate any passwords, keys or tokens that were ever committed, even if later removed, because they remain in the history.\n3. Remove the folder from the web root and run the scan again."
+      },
+      "api_docs_exposed": {
+        "title": "Your API documentation is public at {path}",
+        "summary": "{path} serves a machine-readable description of your API (an OpenAPI/Swagger specification or its interactive UI).",
+        "why": "API documentation lists every endpoint, its parameters and the shape of the data it returns, including internal or administrative routes that are not linked anywhere else. Publishing it is sometimes intended, but on a private or internal service it hands an attacker a map of your whole API. This is not a vulnerability by itself; it makes finding one much easier.",
+        "fix": "1. If this API is not meant to be public, stop serving the documentation in production or put it behind authentication.\n2. If it is public on purpose, make sure it describes only the endpoints you intend to expose and that none of them reveal internal operations.\n3. Remove the file or route if it was published by mistake, then run the scan again."
+      },
+      "ci_config_exposed": {
+        "title": "A CI/CD pipeline configuration is public at {path}",
+        "summary": "Anyone can read {path}, the configuration of your build-and-deploy pipeline.",
+        "why": "Pipeline files describe how your software is built, tested and deployed. They often reveal internal host names, container registries, deployment targets, the names of secret variables, and sometimes a secret written in by mistake. Together they give an attacker a detailed picture of your infrastructure and how to reach it. GuardHub confirms the file by its contents; it does not keep them.",
+        "fix": "1. Remove {path} from the web root: these files belong in your repository, not on the live site.\n2. Check the file for any secret value written directly into it; if you find one, rotate it now and move it to your CI system's protected variables.\n3. Block such files in the web server if your deployment copies them by accident, then run the scan again."
+      },
+      "phpinfo_exposed": {
+        "title": "A phpinfo() page is public at {path}",
+        "summary": "{path} is the output of PHP's phpinfo() function, which anyone can read.",
+        "why": "phpinfo() prints your complete PHP configuration: the exact PHP version and loaded extensions, absolute file-system paths, server environment variables (which sometimes contain database passwords or API keys), and the settings an attacker needs to tailor an exploit. It is usually a test file left behind after setup. GuardHub confirms the page by its signature and stores none of the values.",
+        "fix": "1. Delete {path} (and any other info.php / phpinfo.php test files) from the web server now.\n2. If environment variables holding secrets were shown, treat them as exposed and rotate them.\n3. Make sure `expose_php` is off and that no test script calls phpinfo() in production, then run the scan again."
       }
     }
   },

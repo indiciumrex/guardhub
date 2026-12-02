@@ -175,7 +175,11 @@
         { "key": "archive_backup_exposed", "severity": "high", "params": ["path"] },
         { "key": "ds_store_exposed", "severity": "low", "params": ["path"] },
         { "key": "source_map_exposed", "severity": "low", "params": ["path", "source_count"] },
-        { "key": "default_page_exposed", "severity": "info", "params": ["server"] }
+        { "key": "default_page_exposed", "severity": "info", "params": ["server"] },
+        { "key": "vcs_metadata_exposed", "severity": "high", "params": ["path", "system"] },
+        { "key": "api_docs_exposed", "severity": "low", "params": ["path"] },
+        { "key": "ci_config_exposed", "severity": "low", "params": ["path"] },
+        { "key": "phpinfo_exposed", "severity": "medium", "params": ["path"] }
       ]
     },
     {

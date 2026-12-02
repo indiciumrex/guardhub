@@ -1,0 +1,7 @@
+target: ef-gitindex
+origin: https://ef-gitindex.lab.test
+description: >
+  clean.lab.test's headers and TLS; Git index at /.git/index (no HEAD/config) (positive: exposed_env/git_repository_exposed) (test_corpus/ef-init.sh).
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets]
+expect:
+  - {check: exposed_env, key: git_repository_exposed, location: "https://ef-gitindex.lab.test/.git/index", params: {path: "/.git/index"}, why: "ef-init.sh serves /.git/index with the Git index signature (\"DIRC\" + supported version); exposed_env confirms it by content, HEAD and config being absent."}

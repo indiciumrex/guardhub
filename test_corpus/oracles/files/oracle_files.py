@@ -7,10 +7,15 @@ Nothing here shares code with the scanner:
     (certificate checks off: content, not TLS, is judged here), following at most 3 same-host
     redirects as the documented rule says (a cross-host redirect is never followed);
   - file types come from libmagic (`file`): "PHP script", "gzip compressed data", "Zip archive
-    data", "Apple Desktop Services Store";
+    data", "Apple Desktop Services Store", "SQLite 3.x database";
   - a dump counts only with data rows (INSERT INTO / COPY ... FROM stdin), after zcat for .gz;
   - source maps are found with Python's HTML parser on the home page, then the map's JSON;
-  - default pages: the stock welcome page titles of the web servers.
+  - default pages: the stock welcome page titles of the web servers;
+  - version control: a Subversion working-copy db (.svn/wc.db, SQLite by libmagic) or a Mercurial
+    requirements file (.hg/requires, its format keywords);
+  - API docs: an OpenAPI/Swagger spec (its "openapi"/"swagger" JSON key) or a Swagger-UI/ReDoc page;
+  - CI/CD: a GitLab/Travis/CircleCI/Jenkins/Bitbucket pipeline file, by keywords unique to each;
+  - phpinfo: the phpinfo() output signature (its title, or "PHP Version" + "Zend Engine").
 A path whose body equals the answer for a path that cannot exist (soft 404) never counts.
 A key is "<key>:<path>" (compare.py matches it with the expectation's location path).
 """
@@ -30,6 +35,16 @@ DUMPS = ["/backup.sql", "/dump.sql", "/db.sql", "/database.sql", "/backup.sql.gz
 SOURCES = ["/wp-config.php.bak", "/wp-config.php~", "/wp-config.php.save", "/wp-config.php.old",
            "/config.php.bak", "/index.php.bak", "/index.php~"]
 ARCHIVES = ["/backup.zip", "/backup.tar.gz", "/site.zip", "/www.zip"]
+VCS = [("/.svn/wc.db", "Subversion"), ("/.hg/requires", "Mercurial")]
+APIDOCS = ["/swagger.json", "/openapi.json", "/api-docs", "/swagger-ui.html"]
+CICONFIG = ["/.gitlab-ci.yml", "/.travis.yml", "/.circleci/config.yml", "/Jenkinsfile",
+            "/bitbucket-pipelines.yml"]
+PHPINFO = ["/phpinfo.php", "/info.php"]
+HG_REQS = {"revlogv1", "revlogv2", "dotencode", "fncache", "generaldelta", "sparserevlog",
+           "treemanifest", "store", "share-safe", "revlog-compression-zstd", "persistent-nodemap",
+           "exp-sparse", "manifestv2", "lz4revlog"}
+HG_TOKEN = re.compile(r"^[a-z][a-z0-9._-]*$")
+OPENAPI_VER = re.compile(r"^[23]\.\d")
 DEFAULT_TITLES = {
     "Welcome to nginx!": "nginx",
     "Apache2 Ubuntu Default Page: It works": "Apache (Ubuntu)",
@@ -77,6 +92,57 @@ def fetch(url: str) -> tuple[int, str, bytes, str]:
 
 def magic(body: bytes) -> str:
     return subprocess.run(["file", "-b", "-"], input=body, capture_output=True).stdout.decode().strip()
+
+
+def looks_html(body: bytes) -> bool:
+    return re.search(rb"(?i)<!doctype html|<html[\s>]|<head[\s>]|<body[\s>]", body[:2048]) is not None
+
+
+def is_hg_requires(body: bytes) -> bool:
+    """A Mercurial .hg/requires: lowercase format tokens, one per line, at least one known."""
+    if looks_html(body):
+        return False
+    lines = [ln.strip() for ln in body.decode("utf-8", "replace").splitlines() if ln.strip()]
+    return bool(lines) and all(HG_TOKEN.match(ln) for ln in lines) and any(ln in HG_REQS for ln in lines)
+
+
+def api_doc_kind(body: bytes) -> str | None:
+    """An OpenAPI/Swagger spec (its version key) or a Swagger-UI/ReDoc HTML page."""
+    try:
+        spec = json.loads(body)
+    except (ValueError, UnicodeDecodeError):
+        spec = None
+    if isinstance(spec, dict):
+        if isinstance(spec.get("openapi"), str) and OPENAPI_VER.match(spec["openapi"]):
+            return f"OpenAPI {spec['openapi']}"
+        if isinstance(spec.get("swagger"), str) and OPENAPI_VER.match(spec["swagger"]):
+            return f"Swagger {spec['swagger']}"
+    low = body.lower()
+    if b"swaggeruibundle(" in low or b"swagger-ui-bundle" in low:
+        return "Swagger UI"
+    if b"redoc.standalone.js" in low or b"<redoc " in low:
+        return "ReDoc"
+    return None
+
+
+def is_phpinfo(body: bytes) -> bool:
+    low = body.lower()
+    return b"<title>phpinfo()" in low or (b"php version" in low and b"zend engine" in low)
+
+
+# Per-CI matchers: each needs tokens unique to that system (never 200 alone, never HTML).
+_CI = {
+    "/.gitlab-ci.yml": lambda t: bool(re.search(r"(?m)^\s*(?:stages|before_script|after_script)\s*:", t)
+                                      or re.search(r"(?m)^\s+script\s*:", t)),
+    "/.travis.yml": lambda t: bool(re.search(r"(?m)^language\s*:", t)
+                                   and re.search(r"(?m)^\s*(?:dist|jobs|matrix|install|script|before_install|addons)\s*:", t)),
+    "/.circleci/config.yml": lambda t: bool(re.search(r"(?m)^version\s*:", t) and re.search(r"(?m)^jobs\s*:", t)
+                                            and re.search(r"(?m)^(?:workflows|orbs)\s*:", t)),
+    "/Jenkinsfile": lambda t: bool((re.search(r"pipeline\s*\{", t) and re.search(r"stages\s*\{", t))
+                                   or (re.search(r"node\s*(?:\([^)]*\)\s*)?\{", t) and re.search(r"stage\s*\(", t))),
+    "/bitbucket-pipelines.yml": lambda t: bool(re.search(r"(?m)^pipelines\s*:", t)
+                                               and re.search(r"(?m)^\s*-?\s*step\s*:", t)),
+}
 
 
 class Scripts(HTMLParser):
@@ -163,6 +229,43 @@ def truth(origin: str) -> dict:
         notes.append(f"/.DS_Store: libmagic '{m[:60]}'")
         if m.startswith("Apple Desktop Services Store"):
             keys.append("ds_store_exposed:/.DS_Store")
+    for p, system in VCS:
+        r = hit(p)
+        if not r:
+            continue
+        if p.endswith("wc.db"):
+            m = magic(r[1])
+            notes.append(f"{p}: libmagic '{m[:60]}'")
+            if m.startswith("SQLite 3.x database"):
+                keys.append(f"vcs_metadata_exposed:{p}")
+        elif is_hg_requires(r[1]):
+            notes.append(f"{p}: {system} repository requirements")
+            keys.append(f"vcs_metadata_exposed:{p}")
+    for p in APIDOCS:
+        r = hit(p)
+        if not r:
+            continue
+        kind = api_doc_kind(r[1])
+        notes.append(f"{p}: api-doc kind={kind}")
+        if kind:
+            keys.append(f"api_docs_exposed:{p}")
+    for p in CICONFIG:
+        r = hit(p)
+        if not r:
+            continue
+        text = r[1].decode("utf-8", "replace")
+        ok = not looks_html(r[1]) and _CI[p](text)
+        notes.append(f"{p}: ci-config match={ok}")
+        if ok:
+            keys.append(f"ci_config_exposed:{p}")
+    for p in PHPINFO:
+        r = hit(p)
+        if not r:
+            continue
+        ok = is_phpinfo(r[1])
+        notes.append(f"{p}: phpinfo signature={ok}")
+        if ok:
+            keys.append(f"phpinfo_exposed:{p}")
     if root_code == 200:
         page = Scripts()
         page.feed(root.decode("utf-8", "replace"))

@@ -131,6 +131,27 @@ func TestOpenAdminPhpMyAdminAtRoot(t *testing.T) {
 	}
 }
 
+func TestOpenAdminServerInfo(t *testing.T) {
+	// Apache mod_info page exposed: /server-status is not served, /server-info is.
+	srv := site(t, false, map[string]http.HandlerFunc{
+		"/server-info": html(`<html><head><title>Server Information</title></head><body><h1>Apache Server Information</h1><dl><dt>Server Settings</dt></dl></body></html>`),
+	})
+	f := findKey(t, run(t, OpenAdmin{}, srv.URL), "server_status_exposed")
+	if f.Params["path"] != "/server-info" {
+		t.Fatalf("%+v", f.Params)
+	}
+
+	// A page that merely mentions the words is not the mod_info page.
+	doc := site(t, false, map[string]http.HandlerFunc{
+		"/server-info": html(`<title>Info</title><p>Our Apache server is private; no information here.</p>`),
+	})
+	for _, f := range run(t, OpenAdmin{}, doc.URL) {
+		if f.FindingKey == "server_status_exposed" {
+			t.Fatalf("plain page reported as server-info: %+v", f)
+		}
+	}
+}
+
 func TestOpenAdminPrometheusMetrics(t *testing.T) {
 	metrics := "# HELP http_requests_total Total requests.\n# TYPE http_requests_total counter\nhttp_requests_total{route=\"/api\"} 42\n"
 	srv := site(t, false, map[string]http.HandlerFunc{"/metrics": func(w http.ResponseWriter, _ *http.Request) {
