@@ -18,6 +18,9 @@ Every probe is a `GET` of a fixed path. A hit needs **status 200 (unless stated)
 | `/rails/info/properties` | `debug_endpoint_exposed` (high) | Rails info page | `Rails version` + `Ruby version` |
 | `/phpmyadmin/`, `/phpMyAdmin/`, `/pma/` | `db_admin_exposed` (high) | phpMyAdmin | `phpmyadmin` + (`pma_username`, `pma_password`, `pmahomme`, `phpmyadmin.css` or `<title>phpmyadmin`) |
 | `/adminer.php`, `/adminer/` | `db_admin_exposed` (high) | Adminer | `adminer` + (`auth[driver]` or `adminer.org`) |
+| `/` | `db_admin_exposed` (high) | Elasticsearch | JSON + `"cluster_name"` + `You Know, for Search` (the REST-root tagline) |
+| `/`, `/_utils/` | `db_admin_exposed` (high) | Apache CouchDB | JSON `{"couchdb":"Welcome"` + `"version"` (REST root), or `fauxton` (the Fauxton UI) |
+| `/`, `/app/kibana` | `db_admin_exposed` (high) | Kibana | `kbn-injected-metadata` (single-page-app shell marker; `spaShell`) |
 | `/server-status` | `server_status_exposed` (medium) | – | `Apache Server Status for` |
 | `/server-info` | `server_status_exposed` (medium) | – | `Apache Server Information` (mod_info) |
 | `/nginx_status` | `server_status_exposed` (medium) | – | `Active connections:` + `server accepts handled requests` |
@@ -28,7 +31,7 @@ Every probe is a `GET` of a fixed path. A hit needs **status 200 (unless stated)
 
 Django debug pages (`DEBUG = True`) are detected by `info_leak` (`debug_mode_enabled`) on its 404 probe, so they are not reported twice here.
 
-Requests: at most 19 (18 paths + the shared baseline), or fewer when groups match.
+Requests: at most 24 (23 paths + the shared baseline), or fewer when groups match (the Elasticsearch, CouchDB and Kibana root signatures reuse the single cached `/` GET).
 
 ## Evidence
 
@@ -41,8 +44,9 @@ For example, `debug_console_exposed`: "{product} debug console is publicly reach
 ## False-positive risk: low (medium for `admin_login_exposed`)
 
 - Signatures are product markup, not words that appear in normal prose (tested: a "telescopes for sale" page, a status page saying "operational", and a prose mention of phpMyAdmin are all rejected).
-- A 403/401 with the signature text does not count as exposure.
-- SPA catch-alls are rejected by the baseline comparison; a catch-all that contains a login form everywhere is rejected too (tested).
+- A 403/401 with the signature text does not count as exposure (tested: a secured Elasticsearch answering 401 at `/` is rejected).
+- The Elasticsearch and CouchDB REST-root signatures require a JSON content-type, so a prose HTML page that quotes the markers (`"cluster_name"`, `You Know, for Search`, `"couchdb":"Welcome"`) is rejected (tested).
+- SPA catch-alls are rejected by the baseline comparison; a catch-all that contains a login form everywhere is rejected too (tested). Kibana is the exception by design: its product marker `kbn-injected-metadata` identifies the app even though its shell answers every path (`spaShell`).
 - `admin_login_exposed` can match a customer-facing login titled "Admin"; it is low severity for that reason.
 
 ## Why it is do-no-harm
