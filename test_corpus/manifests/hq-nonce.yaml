@@ -7,3 +7,9 @@ expect:
   - check: header_quality
     key: csp_base_uri_missing
     why: "Google CSP Evaluator (csp_evaluator 1.1.8 checkMultipleMissingBaseUriDirective, lab run 2026-11-22): missing base-uri finding for the nonce policy (clean.lab.test: none)."
+  - check: header_quality
+    key: csp_trusted_types_missing
+    why: >-
+      The headers oracle (independent raw CSP3 parse) confirms this strict nonce + strict-dynamic
+      policy has no `require-trusted-types-for 'script'`, so an injected DOM sink can still run
+      (clean.lab.test and hq-tt.lab.test, which do require Trusted Types, are negative).

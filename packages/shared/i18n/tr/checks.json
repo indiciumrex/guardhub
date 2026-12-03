@@ -471,6 +471,12 @@
         "why": "Flash gibi eklentiler güncel tarayıcılarda artık çalışmadığından bu bugün düşük riskli bir eksiktir. Yine de sayfaya sokulan <object>/<embed> etiketlerinin her yerden içerik yüklemesine izin verir ve Mozilla Observatory notunuzu düşürür. Ayarlamak hiçbir şeye mal olmaz.",
         "fix": "1. Content-Security-Policy başlığınıza `object-src 'none'` ekleyin (neredeyse hiçbir sitenin <object> veya <embed> etiketine ihtiyacı yoktur).\n2. <object> ile PDF gibi içerik gömüyorsanız yalnızca kendi kaynağınıza izin verin: `object-src 'self'`.\n3. Taramayı tekrar çalıştırın."
       },
+      "csp_trusted_types_missing": {
+        "title": "Katı CSP, Trusted Types zorunlu kılmıyor",
+        "summary": "Sayfalarınız katı bir Content-Security-Policy (nonce veya hash) kullanıyor ama Trusted Types'ı açmıyor; bu yüzden DOM tabanlı bir enjeksiyon hâlâ betik çalıştırabilir.",
+        "why": "nonce veya hash temelli bir CSP, enjekte edilen <script> etiketlerini durdurur ama DOM XSS'i durdurmaz: saldırganın kontrolündeki bir metni element.innerHTML veya document.write gibi bir çıkışa yazan kod yine çalışır. `require-trusted-types-for 'script'`, bu güvensiz atamaları bir Trusted Types politikasından geçmedikçe tarayıcıya reddettirir ve aksi hâlde katı olan bir sayfadaki son yaygın XSS yolunu kapatır. Bu bir açık değil, bir sıkılaştırma iyi uygulamasıdır.",
+        "fix": "1. Content-Security-Policy'nize `require-trusted-types-for 'script'` ekleyin ve uygulamanızın oluşturduğu politikaları `trusted-types <ad> ...` ile tanımlayın.\n2. DOM çıkış atamalarını bir Trusted Types politikasına (`trustedTypes.createPolicy(...)`) sarın veya bunu yapan bir kütüphane kullanın.\n3. Önce `Content-Security-Policy-Report-Only` ile yayına alıp ihlalleri bulun, sonra zorunlu kılın.\n4. nginx: mevcut CSP `add_header` satırınıza `require-trusted-types-for 'script'` ekleyin.\n5. Taramayı tekrar çalıştırın."
+      },
       "permissions_policy_missing": {
         "title": "Permissions-Policy başlığı yok",
         "summary": "Sayfalarınız, kendilerinin ve gömülü içeriklerin hangi güçlü tarayıcı özelliklerini (kamera, mikrofon, konum ve diğerleri) kullanabileceğini belirtmiyor.",

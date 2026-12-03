@@ -173,6 +173,29 @@ for (const origin of process.argv.slice(2)) {
       if (all.length) {
         const parsed = all.map((p) => new CspParser(p).csp);
         if (checkMultipleMissingBaseUriDirective(parsed).length) target.keys.push("csp_base_uri_missing");
+        // Trusted Types: strict (nonce, or hash+strict-dynamic) script policy without
+        // require-trusted-types-for 'script'; raw CSP3 first-wins parse, independent of
+        // csp_evaluator, mirroring the scanner's parseCSP.
+        const dirs = (policy) => {
+          const d = {};
+          for (const part of policy.split(";")) {
+            const f = part.trim().split(/\s+/).filter(Boolean);
+            if (!f.length) continue;
+            const name = f[0].toLowerCase();
+            if (!(name in d)) d[name] = f.slice(1);
+          }
+          return d;
+        };
+        const enf = all.map(dirs);
+        const strict = enf.some((d) => {
+          const s = d["script-src"] || d["default-src"] || [];
+          const nonce = s.some((v) => /^'nonce-/i.test(v));
+          const hash = s.some((v) => /^'(sha256|sha384|sha512)-/i.test(v));
+          const sd = s.some((v) => v.toLowerCase() === "'strict-dynamic'");
+          return nonce || (hash && sd);
+        });
+        const hasTT = enf.some((d) => (d["require-trusted-types-for"] || []).some((v) => v.toLowerCase() === "'script'"));
+        if (strict && !hasTT) target.keys.push("csp_trusted_types_missing");
       }
       if (!(r.headers.get("permissions-policy") || "").trim()) target.keys.push("permissions_policy_missing");
       if (!(r.headers.get("cross-origin-opener-policy") || "").trim()) target.keys.push("coop_missing");

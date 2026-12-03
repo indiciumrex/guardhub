@@ -116,6 +116,7 @@ CHECK_FINDING_KEYS: dict[str, dict[str, Severity]] = {
         'csp_unsafe_eval': 'low',
         'csp_base_uri_missing': 'low',
         'csp_object_src_unrestricted': 'info',
+        'csp_trusted_types_missing': 'info',
         'permissions_policy_missing': 'info',
         'coop_missing': 'info',
         'cookie_response_cacheable': 'medium',

@@ -1,10 +1,10 @@
 # `header_quality` accuracy
 
-Lab source revision `d6f79a0ff144`. Verdict: **meets the gate**.
+Lab source revision `fb9a8b229d82`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 21 | 0 | 0 | 0 | 0 | 128 | 116 | 0 |
+| 100.0% | 100.0% | 100.0% | 26 | 0 | 0 | 0 | 0 | 130 | 114 | 0 |
 
 ## By finding
 
@@ -14,6 +14,7 @@ Lab source revision `d6f79a0ff144`. Verdict: **meets the gate**.
 | `coop_missing` | 8 | 0 | 0 |
 | `csp_base_uri_missing` | 1 | 0 | 0 |
 | `csp_object_src_unrestricted` | 1 | 0 | 0 |
+| `csp_trusted_types_missing` | 5 | 0 | 0 |
 | `csp_unsafe_eval` | 2 | 0 | 0 |
 | `permissions_policy_missing` | 8 | 0 | 0 |
 
@@ -25,7 +26,7 @@ None.
 
 None.
 
-## True positives (21)
+## True positives (26)
 
 - `drupal` / `coop_missing` at `http://drupal.lab.test/core/install.php`: Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://drupal.lab.test/core/install.php without a Cross-Origin-Opener-Policy header, as the app ships.
 - `drupal` / `permissions_policy_missing` at `http://drupal.lab.test/core/install.php`: Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://drupal.lab.test/core/install.php without a Permissions-Policy header, as the app ships.
@@ -33,14 +34,19 @@ None.
 - `dvwa` / `permissions_policy_missing` at `http://dvwa.lab.test/login.php`: Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://dvwa.lab.test/login.php without a Permissions-Policy header, as the app ships.
 - `grafana` / `coop_missing` at `http://grafana.lab.test:3000/login`: Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://grafana.lab.test:3000/login without a Cross-Origin-Opener-Policy header, as the app ships.
 - `grafana` / `permissions_policy_missing` at `http://grafana.lab.test:3000/login`: Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://grafana.lab.test:3000/login without a Permissions-Policy header, as the app ships.
+- `hh-csp-strict` / `csp_trusted_types_missing` at `http://hh-csp-strict.lab.test/`: The headers oracle (independent raw CSP3 parse) confirms this nonce-based strict policy has no `require-trusted-types-for 'script'`; scanner and oracle agree (clean.lab.test, hq-tt: negative).
 - `hq-cache` / `cookie_response_cacheable` at `https://hq-cache.lab.test/#set-cookie=__Host-sid`: Oracle fetch of / (lab run 2026-11-22): Set-Cookie __Host-sid with Cache-Control 'public, max-age=600' and no private/no-store/no-cache (RFC 9111 §5.2.2: shared caches may store it).
 - `hq-eval` / `csp_unsafe_eval` at `https://hq-eval.lab.test/`: Mozilla HTTP Observatory (@mdn/mdn-http-observatory 1.4.8, lab run 2026-11-22): content-security-policy result csp-implemented-with-unsafe-eval, policy.unsafeEval=true (clean.lab.test: false).
 - `hq-nonce` / `csp_base_uri_missing` at `https://hq-nonce.lab.test/`: Google CSP Evaluator (csp_evaluator 1.1.8 checkMultipleMissingBaseUriDirective, lab run 2026-11-22): missing base-uri finding for the nonce policy (clean.lab.test: none).
+- `hq-nonce` / `csp_trusted_types_missing` at `https://hq-nonce.lab.test/`: The headers oracle (independent raw CSP3 parse) confirms this strict nonce + strict-dynamic policy has no `require-trusted-types-for 'script'`, so an injected DOM sink can still run (clean.lab.test and hq-tt.lab.test, which do require Trusted Types, are negative).
 - `hq-noperm` / `coop_missing` at `https://hq-noperm.lab.test/`: Oracle fetch of / (lab run 2026-11-22): HTML 200 without a Cross-Origin-Opener-Policy header (clean.lab.test sends one).
 - `hq-noperm` / `permissions_policy_missing` at `https://hq-noperm.lab.test/`: Oracle fetch of / (guardhub-lab oracle, node fetch, lab run 2026-11-22): HTML 200 without a Permissions-Policy header (clean.lab.test sends one).
 - `hq-object` / `csp_object_src_unrestricted` at `https://hq-object.lab.test/`: Mozilla HTTP Observatory (@mdn/mdn-http-observatory 1.4.8, lab run 2026-11-22): policy.unsafeObjects=true (clean.lab.test: false).
+- `hq-ttmiss` / `csp_trusted_types_missing` at `https://hq-ttmiss.lab.test/`: The headers oracle (independent raw CSP3 parse) confirms a strict nonce policy with base-uri set but no `require-trusted-types-for 'script'`: the lone finding here isolates Trusted Types from base-uri (clean.lab.test: none).
 - `juice-shop` / `coop_missing` at `http://juice-shop.lab.test:3000/`: Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://juice-shop.lab.test:3000/ without a Cross-Origin-Opener-Policy header, as the app ships.
 - `juice-shop` / `permissions_policy_missing` at `http://juice-shop.lab.test:3000/`: Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://juice-shop.lab.test:3000/ without a Permissions-Policy header, as the app ships.
+- `ks-inline` / `csp_trusted_types_missing` at `https://ks-inline.lab.test/`: The headers oracle (independent raw CSP3 parse) confirms this nonce-based strict policy has no `require-trusted-types-for 'script'`; scanner and oracle agree (clean.lab.test, hq-tt: negative).
+- `ks-public` / `csp_trusted_types_missing` at `https://ks-public.lab.test/`: The headers oracle (independent raw CSP3 parse) confirms this nonce-based strict policy has no `require-trusted-types-for 'script'`; scanner and oracle agree (clean.lab.test, hq-tt: negative).
 - `leaky` / `coop_missing` at `http://leaky.lab.test/`: Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://leaky.lab.test/ without a Cross-Origin-Opener-Policy header, as the app ships.
 - `leaky` / `permissions_policy_missing` at `http://leaky.lab.test/`: Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://leaky.lab.test/ without a Permissions-Policy header, as the app ships.
 - `phpmyadmin` / `coop_missing` at `http://phpmyadmin.lab.test/`: Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://phpmyadmin.lab.test/ without a Cross-Origin-Opener-Policy header, as the app ships.

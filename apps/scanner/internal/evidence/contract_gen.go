@@ -154,6 +154,7 @@ var FindingKeys = map[string]map[string]Severity{
 		"csp_unsafe_eval":             SeverityLow,
 		"csp_base_uri_missing":        SeverityLow,
 		"csp_object_src_unrestricted": SeverityInfo,
+		"csp_trusted_types_missing":   SeverityInfo,
 		"permissions_policy_missing":  SeverityInfo,
 		"coop_missing":                SeverityInfo,
 		"cookie_response_cacheable":   SeverityMedium,

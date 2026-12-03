@@ -12,6 +12,9 @@ package checks
 //     script URLs to the attacker, defeating the nonce (Google CSP Evaluator).
 //   - csp_object_src_unrestricted: neither object-src nor default-src limits
 //     plugins/embeds (info: no current browser runs plugins).
+//   - csp_trusted_types_missing: a strict (nonce, or hash + strict-dynamic)
+//     script policy that does not require Trusted Types for scripts
+//     (require-trusted-types-for 'script'); an injected DOM sink can still run.
 //   - permissions_policy_missing / coop_missing: info, best practice.
 //   - cookie_response_cacheable: a response that sets a cookie explicitly
 //     allows shared caches (CDN, proxy) to store it: one visitor's cookie can
@@ -68,6 +71,9 @@ func (c HeaderQuality) Run(ctx context.Context, t Target) ([]evidence.Finding, e
 			}
 			if objectsOpen(all) {
 				add("csp_object_src_unrestricted", map[string]string{}, payload)
+			}
+			if trustedTypesMissing(all) {
+				add("csp_trusted_types_missing", map[string]string{}, payload)
 			}
 		}
 		if strings.TrimSpace(resp.Header.Get("Permissions-Policy")) == "" {
@@ -155,6 +161,44 @@ func objectsOpen(policies []cspPolicy) bool {
 		}
 	}
 	return true
+}
+
+// trustedTypesMissing: some enforced policy is strict (nonce-based, or
+// hashes with 'strict-dynamic') yet no enforced policy turns on Trusted Types
+// for scripts (require-trusted-types-for 'script'). On such a page an injected
+// DOM sink (innerHTML, document.write) can still run script; Trusted Types
+// closes that class of DOM XSS. Scoped to strict policies — the same gate
+// baseURIOpen uses — so it only advises pages that already invested in a
+// nonce/hash CSP, never pages with a loose or absent script policy.
+func trustedTypesMissing(policies []cspPolicy) bool {
+	strict := false
+	for _, p := range policies {
+		if ttForScript(p) {
+			return false
+		}
+		srcs, _ := scriptSources(p)
+		var nonce, hash, strictDynamic bool
+		for _, s := range srcs {
+			switch {
+			case strings.HasPrefix(s, "'nonce-"):
+				nonce = true
+			case strings.HasPrefix(s, "'sha256-"), strings.HasPrefix(s, "'sha384-"), strings.HasPrefix(s, "'sha512-"):
+				hash = true
+			case s == "'strict-dynamic'":
+				strictDynamic = true
+			}
+		}
+		if nonce || (hash && strictDynamic) {
+			strict = true
+		}
+	}
+	return strict
+}
+
+// ttForScript reports whether a policy enables Trusted Types for scripts.
+func ttForScript(p cspPolicy) bool {
+	v, ok := p["require-trusted-types-for"]
+	return ok && contains(v, "'script'")
 }
 
 // broadObjectSources: Observatory's DANGEROUSLY_BROAD set (mdn-http-observatory
