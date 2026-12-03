@@ -2,7 +2,8 @@ package checks
 
 // js_secrets (ADR-0007, "content signals: keys in JS bundles"): credentials
 // shipped to every visitor's browser, in the home page's HTML (inline scripts,
-// attributes) or in its same-origin scripts (docs/checks/js_secrets.md).
+// attributes), in its same-origin scripts, or in the ORIGINAL SOURCE a script's
+// source map embeds (docs/checks/js_secrets.md).
 //
 // The provider rules are repo_secrets' (secret_rules.go): a fixed prefix or
 // structure only that provider's credentials have, plus the placeholder and
@@ -17,15 +18,25 @@ package checks
 //
 // Scripts: the first 10 <script src> tags of the home page, at most 6
 // same-origin ones fetched, each read up to the probe's 256 KiB. Cross-origin
-// scripts are never fetched. Evidence holds masked values only.
+// scripts are never fetched. For every fetched same-origin script, its source
+// map is followed exactly as exposed_files' source_map_exposed does (a
+// SourceMap/X-SourceMap header, else the last //# sourceMappingURL= comment;
+// same-origin, non-data: maps only), and the original source the map embeds
+// (sourcesContent) is scanned too: a credential minification stripped from the
+// delivered bundle is still shipped, in full, inside the map. A map larger than
+// the probe's 256 KiB is truncated and so never parses: the finding is missed,
+// never guessed. Evidence holds masked values only.
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
+	"net/url"
 	"sort"
 	"strings"
 
 	"github.com/hksolutions/guardhub/apps/scanner/internal/evidence"
+	"github.com/hksolutions/guardhub/apps/scanner/internal/probe"
 	"github.com/hksolutions/guardhub/apps/scanner/internal/repo"
 )
 
@@ -46,8 +57,9 @@ func (c JSSecrets) Run(ctx context.Context, t Target) ([]evidence.Finding, error
 		return nil, f.done()
 	}
 	type source struct {
-		url  string
-		body []byte
+		url     string
+		body    []byte
+		fromMap bool
 	}
 	sources := []source{{url: root.URL.String(), body: root.Body}}
 	fetched := 0
@@ -68,6 +80,15 @@ func (c JSSecrets) Run(ctx context.Context, t Target) ([]evidence.Finding, error
 			continue // an HTML answer is an error page or a catch-all, not the script
 		}
 		sources = append(sources, source{url: js.String(), body: resp.Body})
+		// Reconstruct the original source from the script's source map: a
+		// credential stripped by minification is still shipped in the map.
+		mapURL, orig, ok, err := sourceMapReconstruct(ctx, f, js, resp)
+		if err != nil {
+			return nil, err
+		}
+		if ok {
+			sources = append(sources, source{url: mapURL, body: orig, fromMap: true})
+		}
 	}
 	var out []evidence.Finding
 	for _, s := range sources {
@@ -83,7 +104,11 @@ func (c JSSecrets) Run(ctx context.Context, t Target) ([]evidence.Finding, error
 			default:
 				continue // generic_secret: not used on browser code
 			}
-			payload := fmt.Sprintf("rule %s in %s (line %d): value %s", h.rule, s.url, h.line, evidence.MaskSecret(h.firstValue))
+			where := s.url
+			if s.fromMap {
+				where = "the original source embedded in source map " + s.url
+			}
+			payload := fmt.Sprintf("rule %s in %s (line %d): value %s", h.rule, where, h.line, evidence.MaskSecret(h.firstValue))
 			if n := len(h.values); n > 1 {
 				payload += fmt.Sprintf(" and %d more", n-1)
 			}
@@ -96,4 +121,60 @@ func (c JSSecrets) Run(ctx context.Context, t Target) ([]evidence.Finding, error
 	}
 	sort.SliceStable(out, func(i, j int) bool { return strings.Compare(out[i].Evidence.Location, out[j].Evidence.Location) < 0 })
 	return out, f.done()
+}
+
+// sourceMapReconstruct follows a fetched same-origin script to its source map
+// and returns (map URL, the original source the map embeds). Discovery matches
+// exposed_files' source_map_exposed exactly: a SourceMap or X-SourceMap
+// response header, else the last //# sourceMappingURL= comment in the script's
+// last 4 KiB; only a same-origin, non-data: map is fetched. A truncated map
+// (over the probe's 256 KiB) never parses, so nothing is reconstructed. Every
+// non-empty sourcesContent entry is joined with newlines, so one credential is
+// reported once per (map, rule) regardless of which source file holds it.
+func sourceMapReconstruct(ctx context.Context, f *fetcher, script *url.URL, resp *probe.Response) (string, []byte, bool, error) {
+	ref := resp.Header.Get("SourceMap")
+	if ref == "" {
+		ref = resp.Header.Get("X-SourceMap")
+	}
+	if ref == "" {
+		tail := resp.Body
+		if len(tail) > 4096 {
+			tail = tail[len(tail)-4096:]
+		}
+		if mm := sourceMapRe.FindAllSubmatch(tail, -1); len(mm) > 0 {
+			ref = string(mm[len(mm)-1][1])
+		}
+	}
+	if ref == "" || strings.HasPrefix(ref, "data:") {
+		return "", nil, false, nil
+	}
+	mapURL, ok := sameOrigin(script, ref)
+	if !ok {
+		return "", nil, false, nil
+	}
+	mresp, err := f.getURL(ctx, mapURL.String())
+	if err != nil {
+		return "", nil, false, err
+	}
+	if mresp == nil || mresp.StatusCode != 200 || mresp.RedirectRefused || mresp.Truncated {
+		return "", nil, false, nil
+	}
+	var sm struct {
+		Version        int       `json:"version"`
+		SourcesContent []*string `json:"sourcesContent"`
+	}
+	if json.Unmarshal(mresp.Body, &sm) != nil || sm.Version != 3 {
+		return "", nil, false, nil
+	}
+	var b strings.Builder
+	for _, s := range sm.SourcesContent {
+		if s != nil && strings.TrimSpace(*s) != "" {
+			b.WriteString(*s)
+			b.WriteByte('\n')
+		}
+	}
+	if b.Len() == 0 {
+		return "", nil, false, nil
+	}
+	return mapURL.String(), []byte(b.String()), true, nil
 }

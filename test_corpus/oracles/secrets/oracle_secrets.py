@@ -6,11 +6,19 @@ Nothing here shares code with the scanner:
   - the home page is fetched with curl (at most 3 same-host redirects, the documented rule) and
     its <script src> tags are read with Python's HTML parser; every same-origin script is fetched
     (cross-origin ones never are);
-  - gitleaks v8.21.2, unmodified with its default rules, scans the page and the scripts;
+  - for every same-origin script, its source map is followed exactly as the scanner documents (a
+    SourceMap/X-SourceMap response header, else the last //# sourceMappingURL= comment in the last
+    4 KiB; same-origin, non-data: maps only) and the original source it embeds (sourcesContent) is
+    written out and scanned too. A map over 256 KiB is the scanner's truncation point, so it is not
+    reconstructed. The raw map JSON is fetched outside the scan directory, so gitleaks never scans
+    the map file itself (only the delivered scripts and the reconstructed source);
+  - gitleaks v8.21.2, unmodified with its default rules, scans the page, the scripts and the
+    reconstructed source;
   - its findings are kept only for the credential kinds js_secrets declares (docs/checks/
     js_secrets.md); gitleaks rules for publishable browser keys (gcp-api-key) and its generic
     rule are out of that scope and listed in the notes only.
-Key: "<key>:<url>#<GuardHub rule id>", the scanner's evidence location.
+Key: "<key>:<url>#<GuardHub rule id>", the scanner's evidence location; for a credential found in
+reconstructed source, <url> is the source map's URL (one key per map and rule).
 """
 
 from __future__ import annotations
@@ -51,6 +59,10 @@ RULES = {
     "telegram-bot-api-token": ("telegram_bot_token", "secret_in_javascript"),
 }
 
+# the scanner's source-map comment (exposed_files sourceMapRe), applied to the last 4 KiB
+SMAP_RE = re.compile(r"(?m)^[ \t]*//[#@] sourceMappingURL=([^\s'\"]+)\s*$")
+BODY_CAP = 256 * 1024  # the probe's body cap: a larger map is truncated and never parses
+
 
 def same_host_hop(src: str, dst: str) -> bool:
     a, b = urlparse(src), urlparse(dst)
@@ -64,22 +76,32 @@ def same_host_hop(src: str, dst: str) -> bool:
     return b.port in (None, 443) or b.port == a.port
 
 
-def fetch(url: str, dest: str) -> tuple[int, str, str]:
-    """(status, content type, final URL) after at most 3 same-host redirects; body in dest."""
+def fetch(url: str, dest: str, hdr: str) -> tuple[int, str, str, dict]:
+    """(status, content type, final URL, response headers) after at most 3 same-host redirects;
+    body in dest, the final response's headers dumped to hdr."""
     for _ in range(4):
-        out = subprocess.run(["curl", "-sS", "-k", "--max-time", "15", "-o", dest,
+        out = subprocess.run(["curl", "-sS", "-k", "--max-time", "15", "-o", dest, "-D", hdr,
                               "-w", "%{http_code} %{redirect_url} %{content_type}", url],
                              capture_output=True, text=True)
         if out.returncode not in (0, 23, 63):
-            return 0, "", url
+            return 0, "", url, {}
         code, _, rest = out.stdout.partition(" ")
         loc, _, ctype = rest.partition(" ")
         st = int(code or 0)
         if st in (301, 302, 303, 307, 308) and loc and same_host_hop(url, loc):
             url = loc
             continue
-        return st, ctype, url
-    return 0, "", url
+        headers: dict[str, str] = {}
+        try:
+            with open(hdr, encoding="utf-8", errors="replace") as f:
+                for line in f:
+                    if ":" in line and not line[:1].isspace() and not line.startswith("HTTP/"):
+                        k, _, v = line.partition(":")
+                        headers[k.strip().lower()] = v.strip()
+        except OSError:
+            pass
+        return st, ctype, url, headers
+    return 0, "", url, {}
 
 
 class Scripts(HTMLParser):
@@ -94,12 +116,69 @@ class Scripts(HTMLParser):
                     self.src.append(v)
 
 
+def source_map_ref(body_path: str, headers: dict) -> str:
+    """The source-map reference a script declares: a SourceMap/X-SourceMap header, else the last
+    //# sourceMappingURL= comment in the last 4 KiB of the body."""
+    ref = headers.get("sourcemap") or headers.get("x-sourcemap") or ""
+    if not ref:
+        try:
+            with open(body_path, "rb") as f:
+                tail = f.read()[-4096:].decode("utf-8", "replace")
+        except OSError:
+            return ""
+        m = SMAP_RE.findall(tail)
+        ref = m[-1] if m else ""
+    return ref.strip()
+
+
+def reconstruct_source_map(work: str, scratch: str, tag: str, body_path: str, script_url: str,
+                           headers: dict, files: dict, notes: list) -> None:
+    """Follow a script to its source map and write the original source (sourcesContent) into work,
+    each file keyed to the map URL. The raw map is fetched into scratch, not work, so gitleaks
+    scans only the reconstructed source, never the map JSON (which holds the secret as a string)."""
+    ref = source_map_ref(body_path, headers)
+    if not ref or ref.startswith("data:"):
+        return
+    map_url = urljoin(script_url, ref).split("#")[0]
+    pm, ps = urlparse(map_url), urlparse(script_url)
+    if (pm.scheme, pm.netloc.lower()) != (ps.scheme, ps.netloc.lower()):
+        return
+    mpath = os.path.join(scratch, f"{tag}.map")
+    st, _, _, _ = fetch(map_url, mpath, mpath + ".hdr")
+    if st != 200:
+        notes.append(f"source map {map_url}: HTTP {st}")
+        return
+    if os.path.getsize(mpath) > BODY_CAP:
+        notes.append(f"source map {map_url}: over 256 KiB, not reconstructed (scanner truncates)")
+        return
+    try:
+        with open(mpath, encoding="utf-8", errors="replace") as f:
+            sm = json.load(f)
+    except (OSError, json.JSONDecodeError):
+        notes.append(f"source map {map_url}: not JSON")
+        return
+    if not isinstance(sm, dict) or sm.get("version") != 3:
+        notes.append(f"source map {map_url}: not a version 3 map")
+        return
+    contents = [c for c in (sm.get("sourcesContent") or []) if isinstance(c, str) and c.strip()]
+    if not contents:
+        notes.append(f"source map {map_url}: no sourcesContent (nothing to reconstruct)")
+        return
+    notes.append(f"source map {map_url}: version 3, {len(contents)} source(s) reconstructed")
+    for j, c in enumerate(contents):
+        sname = f"{tag}_src{j}.js"
+        with open(os.path.join(work, sname), "w", encoding="utf-8") as f:
+            f.write(c)
+        files[sname] = map_url  # a gitleaks finding here keys to the map URL
+
+
 def truth(origin: str) -> dict:
     keys, notes = set(), []
     work = tempfile.mkdtemp()
+    scratch = tempfile.mkdtemp()  # header dumps and raw source maps: never scanned by gitleaks
     try:
         files = {}
-        st, ctype, page = fetch(origin + "/", os.path.join(work, "f0.html"))
+        st, ctype, page, _ = fetch(origin + "/", os.path.join(work, "f0.html"), os.path.join(scratch, "f0.hdr"))
         if st == 0:
             return {"secret_keys": [], "notes": [f"fetch failed: {origin}/"]}
         notes.append(f"GET / -> {st} {page}")
@@ -116,12 +195,14 @@ def truth(origin: str) -> dict:
             if (pu.scheme, pu.netloc.lower()) != (base.scheme, base.netloc.lower()):
                 continue
             name = f"f{i}.js"
-            s, ct, final = fetch(u, os.path.join(work, name))
+            body = os.path.join(work, name)
+            s, ct, final, hdrs = fetch(u, body, os.path.join(scratch, name + ".hdr"))
             if s == 200 and "html" not in ct.lower():
-                files[name] = u
-            else:
-                os.remove(os.path.join(work, name))
-        report = os.path.join(tempfile.mkdtemp(), "r.json")
+                files[name] = final
+                reconstruct_source_map(work, scratch, f"f{i}", body, final, hdrs, files, notes)
+            elif os.path.exists(body):
+                os.remove(body)
+        report = os.path.join(scratch, "r.json")
         subprocess.run(["gitleaks", "detect", "--no-git", "--no-banner", "--source", work,
                         "--report-format", "json", "--report-path", report, "--exit-code", "0"],
                        capture_output=True, text=True, check=True)
@@ -146,6 +227,7 @@ def truth(origin: str) -> dict:
         return {"secret_keys": sorted(keys), "notes": notes}
     finally:
         shutil.rmtree(work, ignore_errors=True)
+        shutil.rmtree(scratch, ignore_errors=True)
 
 
 if __name__ == "__main__":
