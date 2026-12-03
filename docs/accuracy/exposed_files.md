@@ -1,10 +1,10 @@
 # `exposed_files` accuracy
 
-Lab source revision `fb9a8b229d82`. Verdict: **meets the gate**.
+Lab source revision `15f62cf90683`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 16 | 0 | 0 | 0 | 0 | 130 | 114 | 0 |
+| 100.0% | 100.0% | 100.0% | 20 | 0 | 0 | 0 | 0 | 134 | 114 | 0 |
 
 ## By finding
 
@@ -18,7 +18,7 @@ Lab source revision `fb9a8b229d82`. Verdict: **meets the gate**.
 | `ds_store_exposed` | 1 | 0 | 0 |
 | `phpinfo_exposed` | 1 | 0 | 0 |
 | `source_backup_exposed` | 1 | 0 | 0 |
-| `source_map_exposed` | 2 | 0 | 0 |
+| `source_map_exposed` | 6 | 0 | 0 |
 | `vcs_metadata_exposed` | 2 | 0 | 0 |
 
 ## False positives (0)
@@ -29,7 +29,7 @@ None.
 
 None.
 
-## True positives (16)
+## True positives (20)
 
 - `ef-archive` / `archive_backup_exposed` at `https://ef-archive.lab.test/backup.tar.gz`: Files oracle (curl + libmagic, lab run 2026-11-23): /backup.tar.gz: libmagic 'gzip compressed data, from Unix'.
 - `ef-default` / `default_page_exposed` at `https://ef-default.lab.test/`: Files oracle (curl + Python html.parser, lab run 2026-11-23): home page title 'Welcome to nginx!', the nginx image's own stock page (copied by ef-init.sh).
@@ -47,4 +47,8 @@ None.
 - `ef-swaggerui` / `api_docs_exposed` at `https://ef-swaggerui.lab.test/swagger-ui.html`: Files oracle (curl): /swagger-ui.html: a Swagger UI HTML page (SwaggerUIBundle bundle marker).
 - `grafana` / `source_map_exposed` at `http://grafana.lab.test:3000/public/build/runtime.a83631aa5c22ce7c0887.js.map`: Files oracle (curl + Python html.parser, local run of the pinned image, 2026-11-23): / -> same-host redirect -> /login (200), whose script runtime.a83631aa5c22ce7c0887.js maps to this file: HTTP 200, version 3, 21 sources, 21 embedded (sourcesContent), served without authentication as Grafana ships. Missing from this manifest at first; CI's accuracy run 45116314006 surfaced it as a false positive.
 - `juice-shop` / `api_docs_exposed` at `http://juice-shop.lab.test:3000/api-docs`: Files oracle (CI header-truth, curl: /api-docs -> api-doc kind=Swagger UI) and the scanner both confirm juice-shop serves the Swagger-UI API documentation at /api-docs (SwaggerUIBundle marker), content-confirmed and distinct from the SPA shell: a real, documented exposed API-docs UI.
+- `ks-smap-clean` / `source_map_exposed` at `https://ks-smap-clean.lab.test/static/app.min.js.map`: Files oracle (curl + Python html.parser, lab run 2026-12-03): /static/app.min.js -> /static/app.min.js.map, HTTP 200, version 3, 2 embedded sources (sourcesContent); gitleaks finds no credential in the reconstructed source.
+- `ks-smap-gh` / `source_map_exposed` at `https://ks-smap-gh.lab.test/static/app.min.js.map`: Files oracle (curl + Python html.parser, lab run 2026-12-03): /static/app.min.js -> /static/app.min.js.map, HTTP 200, version 3, 2 embedded sources (sourcesContent).
+- `ks-smap-live` / `source_map_exposed` at `https://ks-smap-live.lab.test/static/app.min.js.map`: Files oracle (curl + Python html.parser, lab run 2026-12-03): /static/app.min.js -> /static/app.min.js.map, HTTP 200, version 3, 2 embedded sources (sourcesContent).
+- `ks-smap-test` / `source_map_exposed` at `https://ks-smap-test.lab.test/static/app.min.js.map`: Files oracle (curl + Python html.parser, lab run 2026-12-03): /static/app.min.js -> /static/app.min.js.map, HTTP 200, version 3, 1 embedded source (sourcesContent).
 

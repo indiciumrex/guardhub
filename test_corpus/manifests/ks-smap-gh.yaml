@@ -1,0 +1,10 @@
+target: ks-smap-gh
+origin: https://ks-smap-gh.lab.test
+description: >
+  clean.lab.test's headers and TLS; a minified same-origin bundle whose version-3 source map embeds
+  the original source, and that source holds a GitHub personal access token (positive:
+  source_map_exposed + secret_in_javascript via source-map reconstruction) (test_corpus/ks/smap-gh).
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets]
+expect:
+  - {check: exposed_files, key: source_map_exposed, location: "https://ks-smap-gh.lab.test/static/app.min.js.map", why: "Files oracle (curl + Python html.parser, lab run 2026-12-03): /static/app.min.js -> /static/app.min.js.map, HTTP 200, version 3, 2 embedded sources (sourcesContent)."}
+  - {check: js_secrets, key: secret_in_javascript, location: "https://ks-smap-gh.lab.test/static/app.min.js.map#github_pat", why: "gitleaks v8.21.2 default rules on the source the map reconstructs (lab run 2026-12-03): github-pat in ../src/auth.ts, which minification stripped from the delivered bundle."}
