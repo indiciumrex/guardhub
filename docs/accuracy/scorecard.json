@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "d6f79a0ff144",
+  "source": "fb9a8b229d82",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -90,6 +90,8 @@
     "hq-noperm",
     "hq-object",
     "hq-private",
+    "hq-tt",
+    "hq-ttmiss",
     "hq-wasm",
     "js-bootstrap",
     "js-cdn",
@@ -151,8 +153,8 @@
   "checks": [
     {
       "check_id": "content_signals",
-      "targets": 128,
-      "clean_runs": 123,
+      "targets": 130,
+      "clean_runs": 125,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -218,8 +220,8 @@
     },
     {
       "check_id": "cookie_depth",
-      "targets": 128,
-      "clean_runs": 121,
+      "targets": 130,
+      "clean_runs": 123,
       "tp": 7,
       "fp": 0,
       "fn": 0,
@@ -302,8 +304,8 @@
     },
     {
       "check_id": "default_creds",
-      "targets": 128,
-      "clean_runs": 124,
+      "targets": 130,
+      "clean_runs": 126,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -577,8 +579,8 @@
     },
     {
       "check_id": "dns_depth",
-      "targets": 128,
-      "clean_runs": 108,
+      "targets": 130,
+      "clean_runs": 110,
       "tp": 20,
       "fp": 0,
       "fn": 0,
@@ -769,8 +771,8 @@
     },
     {
       "check_id": "dns_email",
-      "targets": 128,
-      "clean_runs": 119,
+      "targets": 130,
+      "clean_runs": 121,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -880,8 +882,8 @@
     },
     {
       "check_id": "exposed_env",
-      "targets": 128,
-      "clean_runs": 126,
+      "targets": 130,
+      "clean_runs": 128,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -941,8 +943,8 @@
     },
     {
       "check_id": "exposed_files",
-      "targets": 128,
-      "clean_runs": 112,
+      "targets": 130,
+      "clean_runs": 114,
       "tp": 16,
       "fp": 0,
       "fn": 0,
@@ -1109,9 +1111,9 @@
     },
     {
       "check_id": "header_quality",
-      "targets": 128,
-      "clean_runs": 116,
-      "tp": 21,
+      "targets": 130,
+      "clean_runs": 114,
+      "tp": 26,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
@@ -1140,6 +1142,11 @@
         },
         "csp_object_src_unrestricted": {
           "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "csp_trusted_types_missing": {
+          "tp": 5,
           "fp": 0,
           "fn": 0
         },
@@ -1192,6 +1199,12 @@
           "why": "Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://grafana.lab.test:3000/login without a Permissions-Policy header, as the app ships."
         },
         {
+          "target": "hh-csp-strict",
+          "key": "csp_trusted_types_missing",
+          "location": "http://hh-csp-strict.lab.test/",
+          "why": "The headers oracle (independent raw CSP3 parse) confirms this nonce-based strict policy has no `require-trusted-types-for 'script'`; scanner and oracle agree (clean.lab.test, hq-tt: negative)."
+        },
+        {
           "target": "hq-cache",
           "key": "cookie_response_cacheable",
           "location": "https://hq-cache.lab.test/#set-cookie=__Host-sid",
@@ -1208,6 +1221,12 @@
           "key": "csp_base_uri_missing",
           "location": "https://hq-nonce.lab.test/",
           "why": "Google CSP Evaluator (csp_evaluator 1.1.8 checkMultipleMissingBaseUriDirective, lab run 2026-11-22): missing base-uri finding for the nonce policy (clean.lab.test: none)."
+        },
+        {
+          "target": "hq-nonce",
+          "key": "csp_trusted_types_missing",
+          "location": "https://hq-nonce.lab.test/",
+          "why": "The headers oracle (independent raw CSP3 parse) confirms this strict nonce + strict-dynamic policy has no `require-trusted-types-for 'script'`, so an injected DOM sink can still run (clean.lab.test and hq-tt.lab.test, which do require Trusted Types, are negative)."
         },
         {
           "target": "hq-noperm",
@@ -1228,6 +1247,12 @@
           "why": "Mozilla HTTP Observatory (@mdn/mdn-http-observatory 1.4.8, lab run 2026-11-22): policy.unsafeObjects=true (clean.lab.test: false)."
         },
         {
+          "target": "hq-ttmiss",
+          "key": "csp_trusted_types_missing",
+          "location": "https://hq-ttmiss.lab.test/",
+          "why": "The headers oracle (independent raw CSP3 parse) confirms a strict nonce policy with base-uri set but no `require-trusted-types-for 'script'`: the lone finding here isolates Trusted Types from base-uri (clean.lab.test: none)."
+        },
+        {
           "target": "juice-shop",
           "key": "coop_missing",
           "location": "http://juice-shop.lab.test:3000/",
@@ -1238,6 +1263,18 @@
           "key": "permissions_policy_missing",
           "location": "http://juice-shop.lab.test:3000/",
           "why": "Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://juice-shop.lab.test:3000/ without a Permissions-Policy header, as the app ships."
+        },
+        {
+          "target": "ks-inline",
+          "key": "csp_trusted_types_missing",
+          "location": "https://ks-inline.lab.test/",
+          "why": "The headers oracle (independent raw CSP3 parse) confirms this nonce-based strict policy has no `require-trusted-types-for 'script'`; scanner and oracle agree (clean.lab.test, hq-tt: negative)."
+        },
+        {
+          "target": "ks-public",
+          "key": "csp_trusted_types_missing",
+          "location": "https://ks-public.lab.test/",
+          "why": "The headers oracle (independent raw CSP3 parse) confirms this nonce-based strict policy has no `require-trusted-types-for 'script'`; scanner and oracle agree (clean.lab.test, hq-tt: negative)."
         },
         {
           "target": "leaky",
@@ -1287,8 +1324,8 @@
     },
     {
       "check_id": "http_hardening",
-      "targets": 128,
-      "clean_runs": 122,
+      "targets": 130,
+      "clean_runs": 124,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -1370,8 +1407,8 @@
     },
     {
       "check_id": "info_leak",
-      "targets": 128,
-      "clean_runs": 122,
+      "targets": 130,
+      "clean_runs": 124,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -1485,8 +1522,8 @@
     },
     {
       "check_id": "js_libraries",
-      "targets": 128,
-      "clean_runs": 122,
+      "targets": 130,
+      "clean_runs": 124,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -1557,8 +1594,8 @@
     },
     {
       "check_id": "js_secrets",
-      "targets": 128,
-      "clean_runs": 124,
+      "targets": 130,
+      "clean_runs": 126,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -1613,8 +1650,8 @@
     },
     {
       "check_id": "open_admin",
-      "targets": 128,
-      "clean_runs": 124,
+      "targets": 130,
+      "clean_runs": 126,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -1814,8 +1851,8 @@
     },
     {
       "check_id": "security_headers",
-      "targets": 128,
-      "clean_runs": 119,
+      "targets": 130,
+      "clean_runs": 121,
       "tp": 18,
       "fp": 0,
       "fn": 0,
@@ -1964,8 +2001,8 @@
     },
     {
       "check_id": "subdomain_takeover",
-      "targets": 128,
-      "clean_runs": 122,
+      "targets": 130,
+      "clean_runs": 124,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -2032,8 +2069,8 @@
     },
     {
       "check_id": "tls_cert",
-      "targets": 128,
-      "clean_runs": 66,
+      "targets": 130,
+      "clean_runs": 68,
       "tp": 62,
       "fp": 0,
       "fn": 0,
@@ -2456,8 +2493,8 @@
     },
     {
       "check_id": "tls_config",
-      "targets": 128,
-      "clean_runs": 122,
+      "targets": 130,
+      "clean_runs": 124,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -2562,8 +2599,8 @@
     },
     {
       "check_id": "tls_depth",
-      "targets": 128,
-      "clean_runs": 123,
+      "targets": 130,
+      "clean_runs": 125,
       "tp": 5,
       "fp": 0,
       "fn": 0,

@@ -5,3 +5,8 @@ description: >
 checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets]
 expect:
   - {check: js_secrets, key: secret_in_javascript, location: "https://ks-inline.lab.test/#stripe_live_secret", why: "gitleaks v8.21.2 default rules (local lab run 2026-11-23): stripe-access-token, sk_live_ prefix, in the home page's inline script (line 2)."}
+  - check: header_quality
+    key: csp_trusted_types_missing
+    why: >-
+      The headers oracle (independent raw CSP3 parse) confirms this nonce-based strict policy has
+      no `require-trusted-types-for 'script'`; scanner and oracle agree (clean.lab.test, hq-tt: negative).

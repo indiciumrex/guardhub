@@ -471,6 +471,12 @@
         "why": "Plugins such as Flash no longer run in current browsers, so this is a low-risk gap today. It still lets injected <object>/<embed> tags load content from anywhere, and it lowers your Mozilla Observatory grade. Setting it costs nothing.",
         "fix": "1. Add `object-src 'none'` to your Content-Security-Policy (almost no site needs <object> or <embed>).\n2. If you do embed PDFs or similar with <object>, list only your own origin: `object-src 'self'`.\n3. Run the scan again."
       },
+      "csp_trusted_types_missing": {
+        "title": "Strict CSP does not require Trusted Types",
+        "summary": "Your pages run a strict Content-Security-Policy (nonces or hashes) but do not turn on Trusted Types, so a DOM-based injection can still run script.",
+        "why": "A nonce- or hash-based CSP stops injected <script> tags, but it does not stop DOM XSS: code that writes attacker-controlled strings into a sink like element.innerHTML or document.write still executes. `require-trusted-types-for 'script'` makes the browser reject those unsafe assignments unless they pass a Trusted Types policy, closing the last common XSS path on an otherwise strict page. This is a hardening best practice, not a vulnerability.",
+        "fix": "1. Add `require-trusted-types-for 'script'` to your Content-Security-Policy, and declare the policies your app creates with `trusted-types <name> ...`.\n2. Wrap DOM sink assignments in a Trusted Types policy (`trustedTypes.createPolicy(...)`), or use a library that does.\n3. Roll it out first with `Content-Security-Policy-Report-Only` to find violations, then enforce.\n4. nginx: add `require-trusted-types-for 'script'` to your existing CSP `add_header`.\n5. Run the scan again."
+      },
       "permissions_policy_missing": {
         "title": "No Permissions-Policy header",
         "summary": "Your pages do not say which powerful browser features (camera, microphone, location and others) they and embedded content may use.",

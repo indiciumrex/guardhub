@@ -73,8 +73,10 @@ func TestHeaderQualityUnsafeEval(t *testing.T) {
 }
 
 func TestHeaderQualityBaseURI(t *testing.T) {
+	// a strict nonce policy without base-uri also lacks Trusted Types (both fire)
 	requireKeys(t, run(t, HeaderQuality{}, hqSite(t, map[string]string{
-		"Content-Security-Policy": "script-src 'nonce-r4nd0m' 'strict-dynamic'; object-src 'none'"}, "")), "csp_base_uri_missing")
+		"Content-Security-Policy": "script-src 'nonce-r4nd0m' 'strict-dynamic'; object-src 'none'"}, "")),
+		"csp_base_uri_missing", "csp_trusted_types_missing")
 	// no nonce/hash: a <base> cannot defeat a host allowlist any more than the allowlist allows
 	requireKeys(t, run(t, HeaderQuality{}, hqSite(t, map[string]string{
 		"Content-Security-Policy": "default-src 'self'; object-src 'none'"}, "")))
@@ -84,7 +86,35 @@ func TestHeaderQualityBaseURI(t *testing.T) {
 	requireKeys(t, run(t, HeaderQuality{}, hqSite(t, map[string]string{
 		"Content-Security-Policy": "script-src 'sha256-AbC='; object-src 'none'"}, "")))
 	requireKeys(t, run(t, HeaderQuality{}, hqSite(t, map[string]string{
-		"Content-Security-Policy": "script-src 'sha256-AbC=' 'strict-dynamic'; object-src 'none'"}, "")), "csp_base_uri_missing")
+		"Content-Security-Policy": "script-src 'sha256-AbC=' 'strict-dynamic'; object-src 'none'"}, "")),
+		"csp_base_uri_missing", "csp_trusted_types_missing")
+}
+
+func TestHeaderQualityTrustedTypes(t *testing.T) {
+	// strict nonce policy, base-uri set, no require-trusted-types-for: fires TT only
+	requireKeys(t, run(t, HeaderQuality{}, hqSite(t, map[string]string{
+		"Content-Security-Policy": "script-src 'nonce-abc' 'strict-dynamic'; base-uri 'none'; object-src 'none'"}, "")),
+		"csp_trusted_types_missing")
+	// same, but Trusted Types required: no finding
+	requireKeys(t, run(t, HeaderQuality{}, hqSite(t, map[string]string{
+		"Content-Security-Policy": "script-src 'nonce-abc' 'strict-dynamic'; base-uri 'none'; object-src 'none'; require-trusted-types-for 'script'"}, "")))
+	// hash + strict-dynamic is strict too
+	requireKeys(t, run(t, HeaderQuality{}, hqSite(t, map[string]string{
+		"Content-Security-Policy": "script-src 'sha256-AbC=' 'strict-dynamic'; base-uri 'none'; object-src 'none'"}, "")),
+		"csp_trusted_types_missing")
+	// not strict (host allowlist): Trusted Types not advised here
+	requireKeys(t, run(t, HeaderQuality{}, hqSite(t, map[string]string{
+		"Content-Security-Policy": "default-src 'self'; object-src 'none'; base-uri 'none'"}, "")))
+	// hash without strict-dynamic is not strict
+	requireKeys(t, run(t, HeaderQuality{}, hqSite(t, map[string]string{
+		"Content-Security-Policy": "script-src 'sha256-AbC='; base-uri 'none'; object-src 'none'"}, "")))
+	// require-trusted-types-for without 'script' does not count
+	requireKeys(t, run(t, HeaderQuality{}, hqSite(t, map[string]string{
+		"Content-Security-Policy": "script-src 'nonce-abc' 'strict-dynamic'; base-uri 'none'; object-src 'none'; require-trusted-types-for"}, "")),
+		"csp_trusted_types_missing")
+	// a second policy supplying Trusted Types suppresses it
+	requireKeys(t, run(t, HeaderQuality{}, hqSite(t, map[string]string{
+		"Content-Security-Policy": "script-src 'nonce-abc' 'strict-dynamic'; base-uri 'none'; object-src 'none', require-trusted-types-for 'script'"}, "")))
 }
 
 func TestHeaderQualityObjectSrc(t *testing.T) {

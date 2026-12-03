@@ -1,10 +1,10 @@
 # `js_secrets` accuracy
 
-Lab source revision `d6f79a0ff144`. Verdict: **meets the gate**.
+Lab source revision `fb9a8b229d82`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 4 | 0 | 0 | 0 | 0 | 128 | 124 | 0 |
+| 100.0% | 100.0% | 100.0% | 4 | 0 | 0 | 0 | 0 | 130 | 126 | 0 |
 
 ## By finding
 
