@@ -49,6 +49,19 @@ var openAdminProbes = []pathProbe{
 		match: status200Where(`"Adminer" + "auth[driver]"|"adminer.org"`, bodyAll("adminer"), bodyAny("auth[driver]", "adminer.org"))},
 	{path: "/adminer/", key: "db_admin_exposed", product: "Adminer",
 		match: status200Where(`"Adminer" + "auth[driver]"|"adminer.org"`, bodyAll("adminer"), bodyAny("auth[driver]", "adminer.org"))},
+	// Data stores whose HTTP API or web admin UI is reachable from the
+	// internet. A product-specific marker is required; as with phpMyAdmin, a
+	// reachable login or landing page still counts (the tool is reachable).
+	{path: "/", key: "db_admin_exposed", product: "Elasticsearch", group: "elasticsearch", match: elasticsearchMatch},
+	{path: "/", key: "db_admin_exposed", product: "Apache CouchDB", group: "couchdb", match: couchdbMatch},
+	{path: "/_utils/", key: "db_admin_exposed", product: "Apache CouchDB", group: "couchdb",
+		match: status200Where(`CouchDB Fauxton ("fauxton")`, bodyAll("fauxton"))},
+	// Kibana serves its single-page shell at every path, so its real UI equals
+	// the soft-404 baseline: match on the product marker with spaShell set.
+	{path: "/", key: "db_admin_exposed", product: "Kibana", group: "kibana",
+		match: status200Where(`Kibana shell ("kbn-injected-metadata")`, bodyAll("kbn-injected-metadata")), spaShell: true},
+	{path: "/app/kibana", key: "db_admin_exposed", product: "Kibana", group: "kibana",
+		match: status200Where(`Kibana shell ("kbn-injected-metadata")`, bodyAll("kbn-injected-metadata")), spaShell: true},
 	{path: "/server-status", key: "server_status_exposed", group: "server-status",
 		match: status200All("Apache Server Status for")},
 	{path: "/server-info", key: "server_status_exposed", group: "server-status",
@@ -74,6 +87,31 @@ var openAdminProbes = []pathProbe{
 func phpMyAdminMatch(r *probe.Response) (string, bool) {
 	return status200Where(`"phpMyAdmin" + login form markers`,
 		bodyAll("phpmyadmin"), bodyAny("pma_username", "pma_password", "pmahomme", "phpmyadmin.css", "<title>phpmyadmin"))(r)
+}
+
+// isJSON reports whether the response is served as JSON (so a prose HTML page
+// that merely quotes a product's JSON cannot match a REST-root signature).
+func isJSON(r *probe.Response) bool {
+	return strings.Contains(strings.ToLower(r.Header.Get("Content-Type")), "json")
+}
+
+// elasticsearchMatch: the Elasticsearch REST root, whose JSON carries the
+// cluster name and the engine's fixed tagline. An open root means the whole
+// cluster's data is readable and writable over HTTP (a 401 does not match).
+func elasticsearchMatch(r *probe.Response) (string, bool) {
+	if r.StatusCode == 200 && isJSON(r) && bodyAll(`"cluster_name"`, "you know, for search")(r.Body) {
+		return `Elasticsearch root ("cluster_name" + "You Know, for Search")`, true
+	}
+	return "", false
+}
+
+// couchdbMatch: the CouchDB REST root ({"couchdb":"Welcome",...}). An open
+// root means the database server answers anyone over HTTP.
+func couchdbMatch(r *probe.Response) (string, bool) {
+	if r.StatusCode == 200 && isJSON(r) && bodyAll(`"couchdb"`, "welcome", `"version"`)(r.Body) {
+		return `CouchDB root ("couchdb":"Welcome" + version)`, true
+	}
+	return "", false
 }
 
 // installerTitleRe: page titles of install/setup wizards.

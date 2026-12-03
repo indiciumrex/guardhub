@@ -173,3 +173,65 @@ func TestOpenAdminPrometheusMetrics(t *testing.T) {
 		}
 	}
 }
+
+// jsonResp serves body as JSON with the given status (REST-root signatures
+// require a JSON content-type, so a prose HTML page cannot match them).
+func jsonResp(status int, body string) http.HandlerFunc {
+	return func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json; charset=UTF-8")
+		w.WriteHeader(status)
+		_, _ = w.Write([]byte(body))
+	}
+}
+
+func TestOpenAdminDataStores(t *testing.T) {
+	// Elasticsearch REST root: cluster name + the engine's fixed tagline.
+	es := site(t, false, map[string]http.HandlerFunc{
+		"/": jsonResp(200, `{"name":"node-1","cluster_name":"docker-cluster","cluster_uuid":"aBcD","version":{"number":"8.11.0","lucene_version":"9.8.0"},"tagline":"You Know, for Search"}`),
+	})
+	if f := findKey(t, run(t, OpenAdmin{}, es.URL), "db_admin_exposed"); f.Params["product"] != "Elasticsearch" || f.Params["path"] != "/" {
+		t.Fatalf("elasticsearch params %v", f.Params)
+	}
+
+	// CouchDB REST root ({"couchdb":"Welcome",...}).
+	couch := site(t, false, map[string]http.HandlerFunc{
+		"/": jsonResp(200, `{"couchdb":"Welcome","version":"3.3.2","uuid":"x","vendor":{"name":"The Apache Software Foundation"}}`),
+	})
+	if f := findKey(t, run(t, OpenAdmin{}, couch.URL), "db_admin_exposed"); f.Params["product"] != "Apache CouchDB" || f.Params["path"] != "/" {
+		t.Fatalf("couchdb params %v", f.Params)
+	}
+
+	// CouchDB with only the Fauxton UI reachable (root is not the API here).
+	fauxton := site(t, false, map[string]http.HandlerFunc{
+		"/_utils/": html(`<!doctype html><html><head><title>Project Fauxton</title></head><body><div id="fauxton"></div></body></html>`),
+	})
+	if f := findKey(t, run(t, OpenAdmin{}, fauxton.URL), "db_admin_exposed"); f.Params["product"] != "Apache CouchDB" || f.Params["path"] != "/_utils/" {
+		t.Fatalf("fauxton params %v", f.Params)
+	}
+
+	// Kibana: the single-page shell is served at every path (spaShell), so its
+	// real UI equals the soft-404 baseline; the product marker still matches.
+	kibana := `<!doctype html><html><head><title>Elastic</title></head><body><kbn-injected-metadata data="{}"></kbn-injected-metadata><div class="kbnWelcomeView"></div></body></html>`
+	fs := run(t, OpenAdmin{}, newCatchAll(t, kibana))
+	requireKeys(t, fs, "db_admin_exposed")
+	if f := findKey(t, fs, "db_admin_exposed"); f.Params["product"] != "Kibana" {
+		t.Fatalf("kibana params %v", f.Params)
+	}
+}
+
+func TestOpenAdminDataStoresNegative(t *testing.T) {
+	// Prose HTML that quotes the markers but is not the JSON REST API.
+	prose := site(t, false, map[string]http.HandlerFunc{
+		"/": html(`<title>Our stack</title><p>We run Elasticsearch ("You Know, for Search"); its cluster_name is private. CouchDB "Welcome" with a version too.</p>`),
+	})
+	requireKeys(t, run(t, OpenAdmin{}, prose.URL))
+
+	// Secured Elasticsearch: the markers are present but the status is 401.
+	es401 := site(t, false, map[string]http.HandlerFunc{
+		"/": jsonResp(401, `{"error":{"reason":"missing authentication credentials"},"cluster_name":"c","tagline":"You Know, for Search"}`),
+	})
+	requireKeys(t, run(t, OpenAdmin{}, es401.URL))
+
+	// A page that merely mentions Kibana, without the shell marker.
+	requireKeys(t, run(t, OpenAdmin{}, newCatchAll(t, `<title>Kibana tips</title><p>How to install kibana on your server.</p>`)))
+}
