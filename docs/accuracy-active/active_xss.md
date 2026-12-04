@@ -1,16 +1,16 @@
 # `active_xss` accuracy
 
-Lab source revision `03106298dd00`. Verdict: **meets the gate**.
+Lab source revision `5fe6d83fdd5b`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 84.6% | 11 | 0 | 0 | 2 | 0 | 26 | 22 | 0 |
+| 100.0% | 100.0% | 85.7% | 12 | 0 | 0 | 2 | 0 | 27 | 22 | 0 |
 
 ## By finding
 
 | Finding key | TP | FP | FN |
 |---|---|---|---|
-| `reflected_xss` | 11 | 0 | 2 |
+| `reflected_xss` | 12 | 0 | 2 |
 
 ## False positives (0)
 
@@ -21,8 +21,9 @@ None.
 - `av-xss` / `reflected_xss` at `http://av-xss.lab.test/lang?l` (outside the declared scope): l is written into a JavaScript string inside a script element without encoding.
 - `webgoat` / `reflected_xss` at `http://webgoat.lab.test:8080/WebGoat/CrossSiteScripting/attack5a?field1` (outside the declared scope): Cross Site Scripting lesson 7: field1 comes back in the JSON feedback that the lesson page renders as HTML.
 
-## True positives (11)
+## True positives (12)
 
+- `av-spa` / `reflected_xss` at `http://av-spa.lab.test/api/search?q`: q is written into the page text without encoding; the endpoint is named only in an inline <script>.
 - `av-xss` / `reflected_xss` at `http://av-xss.lab.test/greet?who`: who is written into a single-quoted title attribute without encoding.
 - `av-xss` / `reflected_xss` at `http://av-xss.lab.test/profile?name`: name is written into a double-quoted value attribute without encoding.
 - `av-xss` / `reflected_xss` at `http://av-xss.lab.test/search?q`: q is written into the page text without encoding.

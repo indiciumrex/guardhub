@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "03106298dd00",
+  "source": "5fe6d83fdd5b",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -25,6 +25,7 @@
     "av-redirect-safe2",
     "av-redirect2",
     "av-redirect3",
+    "av-spa",
     "av-sqli",
     "av-sqli2",
     "av-ssrf",
@@ -38,8 +39,8 @@
   "checks": [
     {
       "check_id": "active_cors",
-      "targets": 26,
-      "clean_runs": 23,
+      "targets": 27,
+      "clean_runs": 24,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -119,8 +120,8 @@
     },
     {
       "check_id": "active_idor",
-      "targets": 26,
-      "clean_runs": 24,
+      "targets": 27,
+      "clean_runs": 25,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -194,8 +195,8 @@
     },
     {
       "check_id": "active_redirect",
-      "targets": 26,
-      "clean_runs": 21,
+      "targets": 27,
+      "clean_runs": 22,
       "tp": 11,
       "fp": 0,
       "fn": 0,
@@ -302,8 +303,8 @@
     },
     {
       "check_id": "active_sqli",
-      "targets": 26,
-      "clean_runs": 21,
+      "targets": 27,
+      "clean_runs": 22,
       "tp": 14,
       "fp": 0,
       "fn": 0,
@@ -421,8 +422,8 @@
     },
     {
       "check_id": "active_ssrf",
-      "targets": 26,
-      "clean_runs": 23,
+      "targets": 27,
+      "clean_runs": 24,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -508,9 +509,9 @@
     },
     {
       "check_id": "active_xss",
-      "targets": 26,
+      "targets": 27,
       "clean_runs": 22,
-      "tp": 11,
+      "tp": 12,
       "fp": 0,
       "fn": 0,
       "fn_outside": 2,
@@ -519,16 +520,22 @@
       "max_requests": 39,
       "precision": 1,
       "recall": 1,
-      "recall_all": 0.8461538461538461,
+      "recall_all": 0.8571428571428571,
       "meets_gate": true,
       "by_key": {
         "reflected_xss": {
-          "tp": 11,
+          "tp": 12,
           "fp": 0,
           "fn": 2
         }
       },
       "true_positives": [
+        {
+          "target": "av-spa",
+          "key": "reflected_xss",
+          "location": "http://av-spa.lab.test/api/search?q",
+          "why": "q is written into the page text without encoding; the endpoint is named only in an inline \u003cscript\u003e."
+        },
         {
           "target": "av-xss",
           "key": "reflected_xss",
