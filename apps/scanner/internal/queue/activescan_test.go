@@ -9,7 +9,26 @@ import (
 	"testing"
 
 	"github.com/hksolutions/guardhub/apps/scanner/internal/active"
+	"github.com/hksolutions/guardhub/apps/scanner/internal/activescan"
 )
+
+func TestCoverageEvent(t *testing.T) {
+	cov := coverageEvent(
+		activescan.Coverage{PagesCrawled: 7, PointsTested: 12},
+		[]CheckResult{
+			{CheckID: "active_xss", Status: "done"},
+			{CheckID: "active_sqli", Status: "failed"}, // did not finish → not "ran"
+			{CheckID: "active_idor", Status: "done"},
+		},
+		42,
+	)
+	if cov.PagesCrawled != 7 || cov.PointsTested != 12 || cov.Requests != 42 {
+		t.Fatalf("counts wrong: %+v", cov)
+	}
+	if got := cov.ActiveChecks; len(got) != 2 || got[0] != "active_xss" || got[1] != "active_idor" {
+		t.Fatalf("active_checks should list only the completed checks, got %v", got)
+	}
+}
 
 // activeTarget: a lab app that proves ownership with the well-known file
 // (when token != "") and reflects ?q= unencoded. It records every request.
@@ -174,6 +193,17 @@ func TestActiveScanEndToEnd(t *testing.T) {
 		if r.(map[string]any)["status"] != "done" {
 			t.Fatalf("check not done: %v", r)
 		}
+	}
+	cov, ok := done["coverage"].(map[string]any)
+	if !ok {
+		t.Fatalf("scan.completed carries no coverage: %v", done)
+	}
+	if cov["requests"].(float64) <= 0 || cov["pages_crawled"].(float64) < 1 {
+		t.Fatalf("coverage counts missing: %v", cov)
+	}
+	ran := cov["active_checks"].([]any)
+	if len(ran) == 0 {
+		t.Fatalf("coverage lists no active checks that ran: %v", cov)
 	}
 	for _, r := range at.probed() {
 		if strings.Contains(r, "logout") {

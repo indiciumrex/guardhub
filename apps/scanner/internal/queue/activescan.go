@@ -176,7 +176,7 @@ func (s *Service) runActiveScan(jobCtx context.Context, job Job) error {
 	if sc, ok := collab.(active.ScanScoped); ok {
 		collab = sc.ForScan(job.ScanID) // interaction ids carry the scan id
 	}
-	findings, results := runActiveChecks(scanCtx, client, scope, job.Checks, sessions, collab)
+	findings, results, cov := runActiveChecks(scanCtx, client, scope, job.Checks, sessions, collab)
 	if jobCtx.Err() != nil {
 		return errShutdown
 	}
@@ -185,7 +185,7 @@ func (s *Service) runActiveScan(jobCtx context.Context, job Job) error {
 		return fmt.Errorf("publish active.request_log: %w", err)
 	}
 	ev := ScanCompleted{V: ProtocolVersion, Type: EventScanCompleted, ScanID: job.ScanID, At: rfc3339(s.now()),
-		Findings: findings, CheckResults: results}
+		Findings: findings, CheckResults: results, Coverage: coverageEvent(cov, results, client.Sent())}
 	if err := publishEvent(jobCtx, s.RDB, ev); err != nil {
 		return fmt.Errorf("publish scan.completed: %w", err)
 	}
@@ -196,8 +196,8 @@ func (s *Service) runActiveScan(jobCtx context.Context, job Job) error {
 // runActiveChecks is activescan.Run with the scan's error codes (shared with
 // the lab harness, cmd/scanner activelab).
 func runActiveChecks(ctx context.Context, client *active.Client, scope active.Scope, ids []string,
-	sessions activeSessions, collab active.Collaborator) ([]evidence.Finding, []CheckResult) {
-	findings, outs := activescan.Run(ctx, client, scope, ids, sessions.A, sessions.B, collab, nil)
+	sessions activeSessions, collab active.Collaborator) ([]evidence.Finding, []CheckResult, activescan.Coverage) {
+	findings, outs, cov := activescan.Run(ctx, client, scope, ids, sessions.A, sessions.B, collab, nil)
 	results := make([]CheckResult, 0, len(outs))
 	for _, o := range outs {
 		switch {
@@ -209,7 +209,25 @@ func runActiveChecks(ctx context.Context, client *active.Client, scope active.Sc
 			results = append(results, CheckResult{CheckID: o.CheckID, Status: string(progress.Failed), Error: strPtr(activeErrCode(ctx, o.Err))})
 		}
 	}
-	return findings, results
+	return findings, results, cov
+}
+
+// coverageEvent is the scan.completed coverage payload: what discovery reached
+// (pages, injection points), the requests that passed every fence, and the
+// active checks that completed.
+func coverageEvent(cov activescan.Coverage, results []CheckResult, requests int) *Coverage {
+	ran := make([]string, 0, len(results))
+	for _, r := range results {
+		if r.Status == string(progress.Done) {
+			ran = append(ran, r.CheckID)
+		}
+	}
+	return &Coverage{
+		PagesCrawled: cov.PagesCrawled,
+		PointsTested: cov.PointsTested,
+		Requests:     requests,
+		ActiveChecks: ran,
+	}
 }
 
 func activeErrCode(ctx context.Context, err error) string {

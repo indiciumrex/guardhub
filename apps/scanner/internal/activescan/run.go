@@ -18,6 +18,13 @@ type Outcome struct {
 	Err     error
 }
 
+// Coverage is how much of the site discovery reached, for the report's "scan
+// coverage" (how thorough the active scan was). It is never a security signal.
+type Coverage struct {
+	PagesCrawled int // same-origin pages discovery fetched
+	PointsTested int // injection points (link/query params, GET-form inputs) fed to the checks
+}
+
 // Run is the one active-scan path (the queue's active_scan job and the lab
 // harness): discovery from the origin's "/" (as session A when given) plus any
 // start URLs (a route list: same-origin pages links do not reach, e.g. a
@@ -27,7 +34,7 @@ type Outcome struct {
 // the same error; a check that spends its own module budget fails alone and
 // the next check runs. Findings so far are kept.
 func Run(ctx context.Context, client *active.Client, scope active.Scope, ids []string,
-	sessA, sessB *active.Session, collab active.Collaborator, start []*url.URL) ([]evidence.Finding, []Outcome) {
+	sessA, sessB *active.Session, collab active.Collaborator, start []*url.URL) ([]evidence.Finding, []Outcome, Coverage) {
 	byID := map[string]Check{}
 	for _, c := range All() {
 		byID[c.ID()] = c
@@ -63,7 +70,7 @@ func Run(ctx context.Context, client *active.Client, scope active.Scope, ids []s
 		}
 		outs = append(outs, Outcome{id, nil})
 	}
-	return findings, outs
+	return findings, outs, Coverage{PagesCrawled: len(pages), PointsTested: len(points)}
 }
 
 // withRoot returns the origin's "/" followed by the same-origin start URLs

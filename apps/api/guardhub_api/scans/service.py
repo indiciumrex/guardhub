@@ -29,6 +29,7 @@ from guardhub_api.modules.registry import enabled_check_ids
 from guardhub_api.platform import service as platform
 from guardhub_api.scans import queue, repository
 from guardhub_api.scans.schemas import (
+    ActiveCoverage,
     EvidenceView,
     FindingView,
     ProgressItem,
@@ -225,6 +226,10 @@ async def build_view(session: AsyncSession, redis: Redis, scan: Scan, locale: st
         except RedisError:
             log.warning("progress_unavailable", extra={"scan_id": str(scan.id)})
     counts = SeverityCounts(**count_by_severity(f.severity for f in findings))
+    coverage = ActiveCoverage.model_validate(scan.active_coverage) if scan.active_coverage else None
     return ScanView(
-        **_summary(scan, counts).model_dump(), progress=_progress(scan, live, locale), findings=findings
+        **_summary(scan, counts).model_dump(),
+        progress=_progress(scan, live, locale),
+        findings=findings,
+        coverage=coverage,
     )

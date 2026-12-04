@@ -69,9 +69,20 @@ class FindingView(BaseModel):
     status: Literal["open", "fixed", "ignored"]
 
 
+class ActiveCoverage(BaseModel):
+    """How much of the site an active scan reached (the report's "scan coverage"). Never a
+    security signal: how thorough the crawl was, not what it found."""
+
+    pages_crawled: int
+    points_tested: int
+    requests: int
+    active_checks: list[str]
+
+
 class ScanView(ScanSummary):
     progress: list[ProgressItem]
     findings: list[FindingView]
+    coverage: ActiveCoverage | None = None  # active scans only; null for passive/repo scans
 
 
 class DiffItem(BaseModel):

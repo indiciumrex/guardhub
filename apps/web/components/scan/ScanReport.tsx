@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { isSafeStop, type ScanView } from "@/lib/types";
 import { hostOf } from "@/lib/navigation";
+import { CoverageSummary } from "./CoverageSummary";
 import { FindingCard } from "./FindingCard";
 import { ScoreGauge } from "./ScoreGauge";
 import { SEVERITY_ORDER } from "./SeverityBadge";
@@ -65,6 +66,8 @@ export function ScanReport({ scan, actions }: { scan: ScanView; actions?: ReactN
           </p>
         ) : null}
       </section>
+
+      {scan.coverage ? <CoverageSummary coverage={scan.coverage} progress={scan.progress} /> : null}
 
       <section aria-labelledby="findings-heading">
         <h2 id="findings-heading" className="mb-4 text-xl font-bold">

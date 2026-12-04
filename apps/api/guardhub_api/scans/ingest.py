@@ -35,6 +35,7 @@ from guardhub_api.health import counters
 from guardhub_api.intel import service as intel
 from guardhub_api.jobs import client as jobs
 from guardhub_api.scans import repository
+from guardhub_api.scans.schemas import ActiveCoverage
 
 log = logging.getLogger("guardhub.ingest")
 
@@ -235,11 +236,23 @@ async def _apply_completed(
         await repository.add_finding_with_evidence(session, finding, evidence)
     scan.failed_checks = failed_check_ids(event.get("check_results"), scan.checks)
     scan.check_errors = failed_check_reasons(event.get("check_results"), scan.failed_checks)
+    scan.active_coverage = active_coverage(event.get("coverage"))
     scan.score = compute_score(f.severity for f in findings)
     scan.status = "done"
     scan.started_at = scan.started_at or at
     scan.finished_at = at
     return sorted(cves)
+
+
+def active_coverage(raw: object) -> dict[str, object] | None:
+    """The scanner's coverage payload, kept only in the ActiveCoverage shape (counts + id list);
+    anything malformed, or absent (every passive and repository scan), is stored as null."""
+    if not isinstance(raw, dict):
+        return None
+    try:
+        return ActiveCoverage.model_validate(raw).model_dump()
+    except ValidationError:
+        return None
 
 
 def failed_check_ids(check_results: object, requested: list[str]) -> list[str]:

@@ -101,7 +101,7 @@ func runActiveLab(cfg config.Config, logger *slog.Logger, args []string) int {
 			}
 			start = append(start, s)
 		}
-		findings, outs := activescan.Run(ctx, client, scope, m.Checks, sessA, sessB, collab, start)
+		findings, outs, _ := activescan.Run(ctx, client, scope, m.Checks, sessA, sessB, collab, start)
 		cancel()
 		run := accuracy.TargetRun{Target: m.Target, Origin: m.Origin, Findings: findings, Failed: map[string]string{},
 			Requests: map[string]int{}}
