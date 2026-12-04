@@ -97,6 +97,16 @@ var Payloads = []Payload{
 		Value: "null", Control: "",
 		Why: "the null origin (sandboxed frames); headers only",
 	},
+	{
+		ID: "traversal.rel", Module: "active_path_traversal", In: InQuery,
+		Value: `../../../../../../../../etc/passwd`, Control: `etc/passwd`,
+		Why: "parent-directory escapes to a world-readable system file; a read only — no write, no delay, names no host. The control has no escape, so it stays in the intended directory",
+	},
+	{
+		ID: "traversal.abs", Module: "active_path_traversal", In: InQuery,
+		Value: `/etc/passwd`, Control: `passwd`,
+		Why: "an absolute path to the same world-readable file, for a parameter used as a whole path; read only. The control is a bare name that stays in the intended directory",
+	},
 }
 
 // PayloadByID returns the catalogue entry with id.

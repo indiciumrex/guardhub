@@ -13,7 +13,7 @@ description: >
   2026-11-24: fi/?page=http://<listener>/... fetched the listener and printed its body), so the
   server fetches any URL given (remote file inclusion; SSRF confirmed out of band). IDOR: DVWA keeps no per-account objects; every module page shows
   the viewing account, so B never sees A's account line (false-positive control).
-checks: [active_xss, active_sqli, active_redirect, active_cors, active_ssrf, active_idor]
+checks: [active_xss, active_sqli, active_path_traversal, active_redirect, active_cors, active_ssrf, active_idor]
 expect:
   - check: active_xss
     key: reflected_xss
@@ -27,6 +27,10 @@ expect:
     key: sql_injection
     location: http://dvwa.lab.test/vulnerabilities/sqli_blind/?id
     why: "sqli_blind low.php puts $_GET['id'] into a quoted SQL string; the page says whether a row exists (boolean-based)."
+  - check: active_path_traversal
+    key: path_traversal
+    location: http://dvwa.lab.test/vulnerabilities/fi/?page
+    why: "fi low.php includes $_GET['page']; ../../../../etc/passwd (or /etc/passwd) discloses the file (local file inclusion / path traversal)."
   - check: active_redirect
     key: open_redirect
     location: http://dvwa.lab.test/vulnerabilities/open_redirect/source/low.php?redirect

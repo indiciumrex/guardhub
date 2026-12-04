@@ -9,7 +9,7 @@ description: >
   crawler that follows <a href> and GET forms alone never reaches them. No `start` route list
   is given, so the endpoint is found only by harvesting. The safe /api/item endpoint is the
   false-positive control for JS-discovered surface: no check may fire on it.
-checks: [active_xss, active_sqli, active_redirect, active_cors, active_ssrf, active_idor]
+checks: [active_xss, active_sqli, active_path_traversal, active_redirect, active_cors, active_ssrf, active_idor]
 expect:
   - check: active_xss
     key: reflected_xss

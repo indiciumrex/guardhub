@@ -8,7 +8,7 @@ description: >
   post, a team shared by both accounts and a settings page that ignores its id. Ground truth:
   the VULN lines of avlab.py. OWASP ZAP has no IDOR rule: the manifest is the only truth for
   active_idor (noted in the oracle output); ZAP still confirms no other check fires here.
-checks: [active_xss, active_sqli, active_redirect, active_cors, active_ssrf, active_idor]
+checks: [active_xss, active_sqli, active_path_traversal, active_redirect, active_cors, active_ssrf, active_idor]
 expect:
   - check: active_idor
     key: idor_cross_account_read

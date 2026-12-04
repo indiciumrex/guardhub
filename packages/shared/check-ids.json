@@ -228,6 +228,14 @@
       ]
     },
     {
+      "id": "active_path_traversal",
+      "category": "active",
+      "target": "active",
+      "finding_keys": [
+        { "key": "path_traversal", "severity": "high", "params": ["path", "param"] }
+      ]
+    },
+    {
       "id": "active_redirect",
       "category": "active",
       "target": "active",

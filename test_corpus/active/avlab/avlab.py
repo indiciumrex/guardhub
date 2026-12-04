@@ -39,6 +39,7 @@ import hashlib
 import hmac
 import html
 import json
+import posixpath
 import re
 import secrets
 import sqlite3
@@ -1112,6 +1113,41 @@ def site_idor2(path: str, a: dict, h: "Handler") -> Resp:
     return Resp(404, page("Not found", "", nav))
 
 
+# A tiny read-only "file system" for the path-traversal site: the intended
+# document folder plus the system files a traversal would reach. Deliberately
+# vulnerable, lab only.
+LFI_FS = {
+    "/var/www/files/report.txt": "Quarterly report: all systems nominal.\n",
+    "/var/www/files/notes.txt": "Reminder: rotate the API keys.\n",
+    "/etc/passwd": ("root:x:0:0:root:/root:/bin/bash\n"
+                    "daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\n"
+                    "www-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\n"),
+    "/etc/hostname": "av-lfi\n",
+}  # fmt: skip
+
+
+def site_lfi(path: str, a: dict, h: "Handler") -> Resp:
+    v = lambda k, d="": a.get(k, d)  # noqa: E731
+    txt = lambda b: Resp(body=b, ctype="text/plain; charset=utf-8")  # noqa: E731
+    if path == "/":
+        return Resp(body=page("av-lfi", links("/download?file=report.txt", "/view?doc=notes.txt",
+                                              "/safe-download?file=report.txt", "/preview?name=report.txt")))  # fmt: skip
+    if path == "/download":  # VULN: file is joined to the base folder and read without sanitising
+        body = LFI_FS.get(posixpath.normpath("/var/www/files/" + v("file")))
+        return txt(body) if body is not None else Resp(404, page("Download", "<p>file not found</p>"))
+    if path == "/view":  # VULN: the same flaw on a differently named parameter
+        body = LFI_FS.get(posixpath.normpath("/var/www/files/" + v("doc")))
+        return txt(body) if body is not None else Resp(404, page("View", "<p>not found</p>"))
+    if path == "/safe-download":  # SAFE: basename() drops any directory, so ../ cannot escape
+        body = LFI_FS.get("/var/www/files/" + posixpath.basename(v("file")))
+        return txt(body) if body is not None else Resp(404, page("Download", "<p>not found</p>"))
+    if path == "/preview":  # SAFE: an allow-list of known document names
+        if v("name") in {"report.txt", "notes.txt"}:
+            return txt(LFI_FS["/var/www/files/" + v("name")])
+        return Resp(404, page("Preview", "<p>unknown document</p>"))
+    return Resp(404, page("Not found", ""))
+
+
 def site_spa(path: str, a: dict, h: "Handler") -> Resp:
     v = lambda k, d="": a.get(k, d)  # noqa: E731
     if path == "/":
@@ -1146,7 +1182,8 @@ SITES = {"av-xss": site_xss, "av-sqli": site_sqli, "av-redirect": site_redirect,
          "av-cors-safe": site_cors_safe, "av-ssrf": site_ssrf, "av-idor": site_idor, "av-clean": site_clean,
          "av-xss2": site_xss2, "av-sqli2": site_sqli2, "av-redirect2": site_redirect2, "av-cors2": site_cors2,
          "av-cors3": site_cors3, "av-cors-safe2": site_cors_safe2, "av-ssrf2": site_ssrf2, "av-idor2": site_idor2,
-         "av-redirect3": site_redirect2, "av-redirect-safe2": site_redirect2, "av-spa": site_spa}  # fmt: skip
+         "av-redirect3": site_redirect2, "av-redirect-safe2": site_redirect2, "av-spa": site_spa,
+         "av-lfi": site_lfi}  # fmt: skip
 
 
 class Handler(BaseHTTPRequestHandler):

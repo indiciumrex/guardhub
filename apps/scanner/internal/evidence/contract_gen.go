@@ -44,32 +44,33 @@ type Finding struct {
 
 // Check ids from check-ids.json.
 const (
-	CheckExposedEnv        = "exposed_env"
-	CheckSecurityHeaders   = "security_headers"
-	CheckTlsCert           = "tls_cert"
-	CheckOpenAdmin         = "open_admin"
-	CheckDefaultCreds      = "default_creds"
-	CheckInfoLeak          = "info_leak"
-	CheckTlsConfig         = "tls_config"
-	CheckHttpHardening     = "http_hardening"
-	CheckDnsEmail          = "dns_email"
-	CheckSubdomainTakeover = "subdomain_takeover"
-	CheckTlsDepth          = "tls_depth"
-	CheckHeaderQuality     = "header_quality"
-	CheckDnsDepth          = "dns_depth"
-	CheckCookieDepth       = "cookie_depth"
-	CheckExposedFiles      = "exposed_files"
-	CheckJsLibraries       = "js_libraries"
-	CheckContentSignals    = "content_signals"
-	CheckJsSecrets         = "js_secrets"
-	CheckActiveXss         = "active_xss"
-	CheckActiveSqli        = "active_sqli"
-	CheckActiveRedirect    = "active_redirect"
-	CheckActiveCors        = "active_cors"
-	CheckActiveSsrf        = "active_ssrf"
-	CheckActiveIdor        = "active_idor"
-	CheckDependencyVulns   = "dependency_vulns"
-	CheckRepoSecrets       = "repo_secrets"
+	CheckExposedEnv          = "exposed_env"
+	CheckSecurityHeaders     = "security_headers"
+	CheckTlsCert             = "tls_cert"
+	CheckOpenAdmin           = "open_admin"
+	CheckDefaultCreds        = "default_creds"
+	CheckInfoLeak            = "info_leak"
+	CheckTlsConfig           = "tls_config"
+	CheckHttpHardening       = "http_hardening"
+	CheckDnsEmail            = "dns_email"
+	CheckSubdomainTakeover   = "subdomain_takeover"
+	CheckTlsDepth            = "tls_depth"
+	CheckHeaderQuality       = "header_quality"
+	CheckDnsDepth            = "dns_depth"
+	CheckCookieDepth         = "cookie_depth"
+	CheckExposedFiles        = "exposed_files"
+	CheckJsLibraries         = "js_libraries"
+	CheckContentSignals      = "content_signals"
+	CheckJsSecrets           = "js_secrets"
+	CheckActiveXss           = "active_xss"
+	CheckActiveSqli          = "active_sqli"
+	CheckActivePathTraversal = "active_path_traversal"
+	CheckActiveRedirect      = "active_redirect"
+	CheckActiveCors          = "active_cors"
+	CheckActiveSsrf          = "active_ssrf"
+	CheckActiveIdor          = "active_idor"
+	CheckDependencyVulns     = "dependency_vulns"
+	CheckRepoSecrets         = "repo_secrets"
 )
 
 // FindingKeys maps check id -> finding key -> default severity (check-ids.json).
@@ -207,6 +208,9 @@ var FindingKeys = map[string]map[string]Severity{
 	"active_sqli": {
 		"sql_injection": SeverityHigh,
 	},
+	"active_path_traversal": {
+		"path_traversal": SeverityHigh,
+	},
 	"active_redirect": {
 		"open_redirect": SeverityMedium,
 	},
@@ -241,12 +245,13 @@ var RepoChecks = map[string]bool{
 
 // ActiveChecks holds the ids of active checks (check-ids.json "target": "active", ADR-0008).
 var ActiveChecks = map[string]bool{
-	"active_xss":      true,
-	"active_sqli":     true,
-	"active_redirect": true,
-	"active_cors":     true,
-	"active_ssrf":     true,
-	"active_idor":     true,
+	"active_xss":            true,
+	"active_sqli":           true,
+	"active_path_traversal": true,
+	"active_redirect":       true,
+	"active_cors":           true,
+	"active_ssrf":           true,
+	"active_idor":           true,
 }
 
 // ObserveChecks holds the observe-only site checks (check-ids.json "observe": true).

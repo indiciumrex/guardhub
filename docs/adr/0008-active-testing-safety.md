@@ -220,6 +220,11 @@ Each active module follows ADR-0007's method:
   so JS harvesting (§4) is what reaches it — the recall proof for that reach. Its vulnerable
   endpoint is listed `outside` (reachable only from JavaScript), and `/api/item` is the false-
   positive control for JS-discovered surface.
+- **Path traversal (`active_path_traversal`):** the `av-lfi` site has two unsanitised file
+  parameters that read `/etc/passwd` through `../` escapes, next to a `basename()` and an
+  allow-list look-alike; DVWA's `fi` endpoint is the real-app case. The check reports only the
+  strict Unix passwd signature (`root:…:0:0:`), absent from the page and from a no-escape
+  control. ZAP's Path Traversal rule (6, in zap-stable) is the independent oracle.
 - **Truth:** each app's own documented vulnerability list (DVWA modules, Juice Shop challenges,
   WebGoat lessons; for av-* sites the lines marked VULN in their source), confirmed by an
   independent tool run unmodified in the lab (OWASP ZAP's active scan, pinned, with the pinned

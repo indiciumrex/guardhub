@@ -737,6 +737,18 @@
       }
     }
   },
+  "active_path_traversal": {
+    "name": "Dizin aşımı / yerel dosya dahil etme (aktif test)",
+    "description": "İzninizle, sayfalarınızdaki URL parametrelerine üst dizin dizileri (örn. ../../etc/passwd) ekler ve sunucunun amaçlanan klasörün dışından bir dosya döndürüp döndürmediğini kontrol eder. Yalnızca herkese açık, bilinen bir dosyayı okur; hiçbir şey yazılmaz veya değiştirilmez.",
+    "findings": {
+      "path_traversal": {
+        "title": "{param} parametresi üzerinden web klasörü dışındaki bir dosya okunabiliyor: {path}",
+        "summary": "{path} adresinde, {param} parametresi kısıtlama olmadan dosya yolu olarak kullanılıyor; ../ dizileri amaçlanan klasörün dışındaki bir sistem dosyasına (/etc/passwd) ulaştı. Doğrulamak için yalnızca bu herkese açık dosyayı okuduk.",
+        "why": "Ziyaretçiler sunucunun hangi dosyayı okuyacağını seçebiliyorsa, saldırgan kaynak kodunu, yapılandırma dosyalarını, kimlik bilgilerini ve anahtarları okuyabilir; bazı kurulumlarda dosya okumayı kod çalıştırmaya çevirebilir. Tam ele geçirmeye giden en doğrudan yollardan biridir.",
+        "fix": "1. {param} için dosya yolunu ziyaretçi girdisinden oluşturmayın; girdiyi bilinen dosyalardan oluşan sabit bir izin listesine eşleyin.\n2. Yol kaçınılmazsa, mutlak yola çözün ve (../, sembolik bağlantılar ve kodlamalar çözüldükten sonra) amaçlanan temel klasörün dışına çıkan her şeyi reddedin.\n3. Hizmeti en az yetkiyle çalıştırın ki hassas dosyaları okuyamasın.\n4. Aktif testi tekrar çalıştırıp doğrulayın."
+      }
+    }
+  },
   "active_redirect": {
     "name": "Açık yönlendirme (aktif test)",
     "description": "İzninizle sayfalarınızın yönlendirme parametrelerine GuardHub'ın test adresini koyar ve sitenizin ziyaretçileri oraya gönderip göndermediğini kontrol eder.",
