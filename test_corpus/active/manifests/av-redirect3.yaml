@@ -20,3 +20,14 @@ expect:
     key: open_redirect
     location: http://av-redirect3.lab.test/to?url
     why: "url goes into the Refresh header (0;URL='...') unchecked."
+oracle_disputed: # ZAP verdicts judged wrong, with the evidence (test_corpus/oracles/zap/compare.py)
+  - check: active_path_traversal
+    location: http://av-redirect3.lab.test/r?next
+    why: &zap_traversal_fp >-
+      ZAP's Path Traversal rule (6) reports risk High at confidence Low with EMPTY evidence: no file
+      was disclosed. These are open-redirect parameters (covered by active_redirect), not file paths;
+      no /etc/passwd line or any filesystem content is returned. GuardHub's active_path_traversal
+      requires the actual Unix passwd signature (root:...:0:0:) and correctly does not fire here.
+  - check: active_path_traversal
+    location: http://av-redirect3.lab.test/bye?returnTo
+    why: *zap_traversal_fp

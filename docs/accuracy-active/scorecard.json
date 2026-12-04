@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "5fe6d83fdd5b",
+  "source": "125f9fb01b3b",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -21,6 +21,7 @@
     "av-cors3",
     "av-idor",
     "av-idor2",
+    "av-lfi",
     "av-redirect",
     "av-redirect-safe2",
     "av-redirect2",
@@ -39,8 +40,8 @@
   "checks": [
     {
       "check_id": "active_cors",
-      "targets": 27,
-      "clean_runs": 24,
+      "targets": 28,
+      "clean_runs": 25,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -120,8 +121,8 @@
     },
     {
       "check_id": "active_idor",
-      "targets": 27,
-      "clean_runs": 25,
+      "targets": 28,
+      "clean_runs": 26,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -194,9 +195,54 @@
       "false_negatives": null
     },
     {
+      "check_id": "active_path_traversal",
+      "targets": 28,
+      "clean_runs": 26,
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "fn_outside": 0,
+      "tolerated": 0,
+      "errors": 0,
+      "max_requests": 39,
+      "precision": 1,
+      "recall": 1,
+      "recall_all": 1,
+      "meets_gate": true,
+      "by_key": {
+        "path_traversal": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "true_positives": [
+        {
+          "target": "av-lfi",
+          "key": "path_traversal",
+          "location": "http://av-lfi.lab.test/download?file",
+          "why": "file is joined to /var/www/files and read; ../../../../etc/passwd escapes to the system file."
+        },
+        {
+          "target": "av-lfi",
+          "key": "path_traversal",
+          "location": "http://av-lfi.lab.test/view?doc",
+          "why": "the same unsanitised join on the doc parameter."
+        },
+        {
+          "target": "dvwa",
+          "key": "path_traversal",
+          "location": "http://dvwa.lab.test/vulnerabilities/fi/?page",
+          "why": "fi low.php includes $_GET['page']; ../../../../etc/passwd (or /etc/passwd) discloses the file (local file inclusion / path traversal)."
+        }
+      ],
+      "false_positives": null,
+      "false_negatives": null
+    },
+    {
       "check_id": "active_redirect",
-      "targets": 27,
-      "clean_runs": 22,
+      "targets": 28,
+      "clean_runs": 23,
       "tp": 11,
       "fp": 0,
       "fn": 0,
@@ -303,8 +349,8 @@
     },
     {
       "check_id": "active_sqli",
-      "targets": 27,
-      "clean_runs": 22,
+      "targets": 28,
+      "clean_runs": 23,
       "tp": 14,
       "fp": 0,
       "fn": 0,
@@ -422,8 +468,8 @@
     },
     {
       "check_id": "active_ssrf",
-      "targets": 27,
-      "clean_runs": 24,
+      "targets": 28,
+      "clean_runs": 25,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -509,8 +555,8 @@
     },
     {
       "check_id": "active_xss",
-      "targets": 27,
-      "clean_runs": 22,
+      "targets": 28,
+      "clean_runs": 23,
       "tp": 12,
       "fp": 0,
       "fn": 0,
