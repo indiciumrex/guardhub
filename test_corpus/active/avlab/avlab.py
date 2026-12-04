@@ -1112,11 +1112,41 @@ def site_idor2(path: str, a: dict, h: "Handler") -> Resp:
     return Resp(404, page("Not found", "", nav))
 
 
+def site_spa(path: str, a: dict, h: "Handler") -> Resp:
+    v = lambda k, d="": a.get(k, d)  # noqa: E731
+    if path == "/":
+        # A single-page app: the home page links to nothing useful. Its API is named only in
+        # JavaScript -- one endpoint in an inline script, one in a same-origin script file --
+        # so a crawler that follows <a href> and GET forms alone never reaches it. Discovery
+        # must read the endpoints out of the JavaScript (ADR-0008; no script is executed).
+        body = (
+            '<div id="app">Loading&hellip;</div>'
+            '<script src="/static/spa.js"></script>'
+            "<script>"
+            'const routes = {search: "/api/search?q=shoes", help: "/help"};'
+            "fetch(routes.search);"
+            "</script>"
+        )
+        return Resp(body=page("av-spa", body))
+    if path == "/static/spa.js":  # served as JavaScript; names a second endpoint the inline script does not
+        return Resp(
+            body='export const load = () => fetch("/api/item?name=apple");',
+            ctype="application/javascript",
+        )
+    if path == "/api/search":  # VULN: q reflected into the page text unencoded (reachable only via JS)
+        return Resp(body=page("Search", f"<p>Results for <b>{v('q')}</b></p>"))
+    if path == "/api/item":  # safe look-alike: a JS-discovered endpoint that encodes its input
+        return Resp(body=page("Item", f"<p>Item {E(v('name'))}</p>"))
+    if path == "/help":
+        return Resp(body=page("Help", "<p>Static help page.</p>"))
+    return Resp(404, page("Not found", ""))
+
+
 SITES = {"av-xss": site_xss, "av-sqli": site_sqli, "av-redirect": site_redirect, "av-cors": site_cors,
          "av-cors-safe": site_cors_safe, "av-ssrf": site_ssrf, "av-idor": site_idor, "av-clean": site_clean,
          "av-xss2": site_xss2, "av-sqli2": site_sqli2, "av-redirect2": site_redirect2, "av-cors2": site_cors2,
          "av-cors3": site_cors3, "av-cors-safe2": site_cors_safe2, "av-ssrf2": site_ssrf2, "av-idor2": site_idor2,
-         "av-redirect3": site_redirect2, "av-redirect-safe2": site_redirect2}  # fmt: skip
+         "av-redirect3": site_redirect2, "av-redirect-safe2": site_redirect2, "av-spa": site_spa}  # fmt: skip
 
 
 class Handler(BaseHTTPRequestHandler):

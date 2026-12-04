@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"net/url"
+	"regexp"
 	"sort"
 	"strings"
 
@@ -34,9 +35,10 @@ type Page struct {
 
 // DiscoveryLimits bound the crawl.
 type DiscoveryLimits struct {
-	MaxPages  int // pages fetched (default 25)
-	MaxDepth  int // link depth from the start URLs (default 2)
-	MaxPoints int // injection points kept (default 30)
+	MaxPages   int // pages fetched (default 25)
+	MaxDepth   int // link depth from the start URLs (default 2)
+	MaxPoints  int // injection points kept (default 30)
+	MaxJSFiles int // same-origin <script src> files fetched for endpoint harvesting (default 6)
 }
 
 func (l DiscoveryLimits) withDefaults() DiscoveryLimits {
@@ -48,6 +50,9 @@ func (l DiscoveryLimits) withDefaults() DiscoveryLimits {
 	}
 	if l.MaxPoints <= 0 {
 		l.MaxPoints = 30
+	}
+	if l.MaxJSFiles <= 0 {
+		l.MaxJSFiles = 6
 	}
 	return l
 }
@@ -74,6 +79,8 @@ func DiscoverAs(ctx context.Context, c *active.Client, origin *url.URL, start []
 	}
 	queue := make([]item, 0, len(start))
 	seenPage := map[string]bool{}
+	seenJS := map[string]bool{} // same-origin script files already fetched for harvesting
+	jsFetched := 0
 	for _, u := range start {
 		queue = append(queue, item{u, 0})
 	}
@@ -86,6 +93,21 @@ func DiscoverAs(ctx context.Context, c *active.Client, origin *url.URL, start []
 		if _, ok := points[p.Key()]; !ok {
 			points[p.Key()] = p
 		}
+	}
+	// enqueueLink records a same-origin candidate the way a crawled page's links are:
+	// its own query parameters become injection points (unless it looks state-changing),
+	// and it is queued for a GET. Cross-origin links and static assets are dropped. Every
+	// URL that reaches here still passes every active.Client fence when it is sent.
+	enqueueLink := func(l *url.URL, depth int) {
+		if !sameOrigin(origin, l) || staticAsset(l.Path) {
+			return
+		}
+		if !unsafeLink(l) {
+			for k := range l.Query() {
+				addPoint(l, k)
+			}
+		}
+		queue = append(queue, item{l, depth})
 	}
 	var pages []Page
 	for len(queue) > 0 && len(pages) < lim.MaxPages {
@@ -126,7 +148,7 @@ func DiscoverAs(ctx context.Context, c *active.Client, origin *url.URL, start []
 		if !isHTML(resp) {
 			continue
 		}
-		links, forms := parseLinks(resp.URL, resp.Body)
+		links, forms, inlineJS, scriptSrcs := parseLinks(resp.URL, resp.Body)
 		forms = safeForms(forms) // state-changing forms are neither requested nor probed
 		for _, f := range forms {
 			for _, in := range f.inputs {
@@ -137,16 +159,39 @@ func DiscoverAs(ctx context.Context, c *active.Client, origin *url.URL, start []
 			continue
 		}
 		for _, l := range links {
-			if sameOrigin(origin, l) && !staticAsset(l.Path) {
-				// A link's own parameters are injection points as soon as it is seen: they need
-				// no request to be known, and the page cap must not hide them (DVWA's open
-				// redirect links sit one level below 25 other pages). Unsafe links never count.
-				if !unsafeLink(l) {
-					for k := range l.Query() {
-						addPoint(l, k)
-					}
+			// A link's own parameters are injection points as soon as it is seen: they need
+			// no request to be known, and the page cap must not hide them (DVWA's open
+			// redirect links sit one level below 25 other pages). Unsafe links never count.
+			enqueueLink(l, it.depth+1)
+		}
+		// JS/SPA reach: endpoints named in this page's inline scripts, and in a bounded number
+		// of its same-origin script files, are candidates too — a single-page app often names
+		// its API only in JavaScript. Nothing is executed: path-like string literals are read.
+		// Harvested URLs are enqueued exactly like links, so each still passes sameOrigin,
+		// staticAsset, unsafeLink and, when sent, every active.Client fence.
+		for _, src := range scriptSrcs {
+			if jsFetched >= lim.MaxJSFiles {
+				break
+			}
+			if !sameOrigin(origin, src) || seenJS[src.Path] {
+				continue
+			}
+			seenJS[src.Path] = true
+			jsFetched++
+			jr, err := c.Send(ctx, active.AsSession(active.Baseline("discovery", src), sess))
+			if err != nil {
+				if fatal(err) || errors.Is(err, active.ErrModuleBudget) {
+					return sortedPoints(points), pages, err // module budget: what was found so far
 				}
-				queue = append(queue, item{l, it.depth + 1})
+				continue
+			}
+			if jr != nil && jr.Status == 200 {
+				inlineJS = append(inlineJS, string(jr.Body))
+			}
+		}
+		for _, body := range inlineJS {
+			for _, l := range harvestJS(origin, resp.URL, body) {
+				enqueueLink(l, it.depth+1)
 			}
 		}
 		for _, f := range forms {
@@ -188,11 +233,12 @@ func mutatingSubmit(nameOrValue string) bool {
 }
 
 // parseLinks returns same-document links and GET forms (action with the
-// inputs' names; their default values become the query of the action URL).
-func parseLinks(base *url.URL, body []byte) ([]*url.URL, []form) {
-	var links []*url.URL
-	var forms []form
+// inputs' names; their default values become the query of the action URL), the
+// bodies of inline <script> elements, and the sources of <script src> elements
+// (for same-origin endpoint harvesting). It executes nothing.
+func parseLinks(base *url.URL, body []byte) (links []*url.URL, forms []form, inlineJS []string, scriptSrcs []*url.URL) {
 	var cur *form
+	var inScript bool // the last start tag was an inline <script>: its text is next
 	z := htmlx.NewTokenizer(bytes.NewReader(body))
 	for {
 		tt := z.Next()
@@ -201,11 +247,18 @@ func parseLinks(base *url.URL, body []byte) ([]*url.URL, []form) {
 		}
 		tok := z.Token()
 		switch {
+		case tt == htmlx.TextToken:
+			if inScript {
+				inlineJS = append(inlineJS, tok.Data)
+				inScript = false
+			}
 		case tt == htmlx.EndTagToken && tok.Data == "form":
 			if cur != nil {
 				forms = append(forms, *cur)
 				cur = nil
 			}
+		case tt == htmlx.EndTagToken && tok.Data == "script":
+			inScript = false
 		case tt == htmlx.StartTagToken || tt == htmlx.SelfClosingTagToken:
 			attr := func(k string) string {
 				for _, a := range tok.Attr {
@@ -220,6 +273,15 @@ func parseLinks(base *url.URL, body []byte) ([]*url.URL, []form) {
 				if u, err := base.Parse(attr("href")); err == nil && attr("href") != "" {
 					u.Fragment = ""
 					links = append(links, u)
+				}
+			case "script":
+				if src := attr("src"); src != "" {
+					if u, err := base.Parse(src); err == nil {
+						u.Fragment = ""
+						scriptSrcs = append(scriptSrcs, u)
+					}
+				} else if tt == htmlx.StartTagToken {
+					inScript = true // its text comes as the next token
 				}
 			case "form":
 				if m := strings.ToLower(attr("method")); m != "" && m != "get" {
@@ -268,7 +330,41 @@ func parseLinks(base *url.URL, body []byte) ([]*url.URL, []form) {
 	if cur != nil {
 		forms = append(forms, *cur)
 	}
-	return links, forms
+	return links, forms, inlineJS, scriptSrcs
+}
+
+// jsURLRe finds path-like URL string literals in JavaScript: a double- or
+// single-quoted absolute http(s) URL, or a root-relative path (optionally with
+// a query). Template literals are deliberately not matched: their ${...} parts
+// are dynamic, so the string is not a usable endpoint. It errs toward missing a
+// URL rather than inventing one.
+var jsURLRe = regexp.MustCompile(`["'](https?://[^"'\s\\]{1,1000}|/[A-Za-z0-9_./~\-]{1,512}(?:\?[A-Za-z0-9_./~\-=&%+]{0,512})?)["']`)
+
+// harvestJS extracts same-origin endpoint URLs named as string literals in a
+// piece of JavaScript. It resolves each against base, keeps only same-origin
+// URLs, and leaves every safety decision (static asset, unsafe verb) to the
+// caller's enqueue path — it opens no connection and runs no script.
+func harvestJS(origin, base *url.URL, js string) []*url.URL {
+	var out []*url.URL
+	seen := map[string]bool{}
+	for _, m := range jsURLRe.FindAllStringSubmatch(js, 256) {
+		raw := m[1]
+		u, err := base.Parse(raw)
+		if err != nil {
+			continue
+		}
+		u.Fragment = ""
+		if !sameOrigin(origin, u) || u.Path == "" {
+			continue
+		}
+		key := u.Path + "?" + sortedKeys(u.Query())
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
+		out = append(out, u)
+	}
+	return out
 }
 
 // safeForms drops forms that look state-changing (form.unsafe) or whose
