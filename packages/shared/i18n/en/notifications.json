@@ -136,6 +136,25 @@
       "ignored": "Ignored"
     },
     "generated": "Generated {date}",
-    "page": "Page {page} of {total}"
+    "page": "Page {page} of {total}",
+    "fixFirstHeading": "Fix these first",
+    "findingsWord": "findings",
+    "colArea": "Area",
+    "colChecks": "Checks",
+    "coverageAll": "All completed",
+    "coveragePartial": "{done} of {total} completed",
+    "notCoveredHeading": "Not fully covered:",
+    "activeRan": "Active tests run in this scan: {names}.",
+    "activeClean": "None of them found an issue.",
+    "groups": {
+      "transport": "TLS & certificate",
+      "headers": "Headers & cookies",
+      "dns": "E-mail & DNS",
+      "exposure": "Exposed files & panels",
+      "webcontent": "JavaScript & content",
+      "active": "Active tests",
+      "repo": "Code & dependencies",
+      "other": "Other checks"
+    }
   }
 }

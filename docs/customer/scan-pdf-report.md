@@ -8,10 +8,18 @@ A finished scan's report as a PDF the customer can send to their own client. One
 
 - **Cover.** The GuardHub logo with "Powered by HKSolutions", the scanned site (origin), the scan
   date and time (UTC), the scan type, the scan id, and three figures: security score (with its
-  rating), total findings, critical + high.
-- **Executive summary.** One overall risk sentence, the findings by severity (critical, high,
-  medium, low, info) as a table with a bar per severity, and the scope: every check in the scan
-  with its result (completed, did not finish, or stopped early to protect the site).
+  rating), total findings, critical + high. The rating reflects the worst severity present, not
+  the number alone: a comfortable score never reads "Looking good" while a real Medium (e.g.
+  broken SPF, no HTTPS redirect) is open — Medium → "Needs attention", any High/Critical → "At
+  risk". The numeric score itself stays the deterministic catalog score.
+- **Executive summary.** One overall risk sentence; a **Fix these first** box listing the
+  Critical, High and Medium findings (worst first) so they stay in view under a comfortable score;
+  the findings by severity (critical, high, medium, low, info) as a doughnut chart with the same
+  figures as a table (a bar per severity); and the **scope** grouped into customer-friendly areas
+  (TLS & certificate, Headers & cookies, E-mail & DNS, Exposed files & panels, JavaScript &
+  content, Active tests, Code & dependencies) rather than one row per internal check — each area
+  marked all completed or partly covered, with any check that did not finish named below, and a
+  line naming which active tests ran (and that none found an issue, when that is so).
 - **Finding details.** For each finding: severity, title, what's exposed, why it matters, the
   fix steps, references (CWE from the taxonomy; CVE/GHSA ids the scanner reported; CISA KEV and
   EPSS from the threat-intel cache when present) and the evidence.
