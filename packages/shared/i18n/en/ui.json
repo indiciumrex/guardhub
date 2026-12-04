@@ -412,7 +412,15 @@
     "cleanBody": "None of our checks found an exposed secret, open admin page or weak HTTPS setting. Rescan after big changes to stay on top of it.",
     "partialSafeStop": "Some checks stopped early on purpose to protect the site (safe stop: request budget or signs of strain): {names}. Their part of this report is incomplete; it is not an error.",
     "downloadPdf": "Download PDF report",
-    "downloadPdfHint": "A presentation-ready report of this scan, to send to your client."
+    "downloadPdfHint": "A presentation-ready report of this scan, to send to your client.",
+    "coverage": {
+      "heading": "Scan coverage",
+      "intro": "How much of the site this active scan reached.",
+      "pages": "Pages crawled",
+      "points": "Parameters tested",
+      "requests": "Requests sent",
+      "tests": "Active tests run"
+    }
   },
   "finding": {
     "whatsExposed": "What's exposed",

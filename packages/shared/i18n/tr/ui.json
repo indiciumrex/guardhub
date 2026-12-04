@@ -412,7 +412,15 @@
     "cleanBody": "Kontrollerimizin hiçbiri açıkta kalmış bir gizli bilgi, erişime açık bir yönetim sayfası ya da zayıf bir HTTPS ayarı bulmadı. Büyük değişikliklerden sonra yeniden tarayarak durumu takip edin.",
     "partialSafeStop": "Bazı kontroller siteyi korumak için bilerek erken durdu (güvenli durma: istek bütçesi veya sitede zorlanma belirtileri): {names}. Bu raporun onlara ait kısmı eksiktir; bu bir hata değildir.",
     "downloadPdf": "PDF raporunu indir",
-    "downloadPdfHint": "Bu taramanın, müşterinize gönderebileceğiniz sunuma hazır raporu."
+    "downloadPdfHint": "Bu taramanın, müşterinize gönderebileceğiniz sunuma hazır raporu.",
+    "coverage": {
+      "heading": "Tarama kapsamı",
+      "intro": "Bu aktif taramanın siteye ne kadar ulaştığı.",
+      "pages": "Gezilen sayfa",
+      "points": "Test edilen parametre",
+      "requests": "Gönderilen istek",
+      "tests": "Çalışan aktif testler"
+    }
   },
   "finding": {
     "whatsExposed": "Ne açıkta?",

@@ -155,6 +155,7 @@
       "active": "Aktif testler",
       "repo": "Kod & bağımlılıklar",
       "other": "Diğer kontroller"
-    }
+    },
+    "coverageMetrics": "Tarama kapsamı: {pages} sayfa gezildi, {points} parametre test edildi, {requests} istek gönderildi."
   }
 }

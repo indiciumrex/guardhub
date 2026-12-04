@@ -155,6 +155,7 @@
       "active": "Active tests",
       "repo": "Code & dependencies",
       "other": "Other checks"
-    }
+    },
+    "coverageMetrics": "Crawl reach: {pages} pages crawled, {points} parameters tested, {requests} requests sent."
   }
 }

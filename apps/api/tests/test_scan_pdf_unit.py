@@ -306,3 +306,15 @@ def test_active_coverage_line_lists_what_ran() -> None:
     assert "Active tests run in this scan:" in text
     assert "SQL injection" in text and "Reflected XSS" in text
     assert "None of them found an issue." in text  # no active finding → the reassurance is honest
+
+
+def test_coverage_metrics_render_only_when_present() -> None:
+    from guardhub_api.scans.schemas import ActiveCoverage
+
+    cov = ActiveCoverage(pages_crawled=12, points_tested=8, requests=40, active_checks=["active_xss"])
+    prog = [ProgressItem(check_id="active_xss", name="Reflected XSS", status="done")]
+    view = _view(findings=[]).model_copy(update={"progress": prog, "coverage": cov})
+    text = _story_text(build_story(_data(view)))
+    assert "12 pages crawled" in text and "8 parameters tested" in text and "40 requests sent" in text
+    # a scan with no coverage (passive) shows no crawl-reach line
+    assert "pages crawled" not in _story_text(build_story(_data(_view())))

@@ -264,7 +264,7 @@ func TestModuleBudgetEndsOnlyThatCheck(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, outs := Run(context.Background(), cl, scope, []string{evidence.CheckActiveXss, evidence.CheckActiveSqli}, nil, nil, nil, nil)
+	_, outs, _ := Run(context.Background(), cl, scope, []string{evidence.CheckActiveXss, evidence.CheckActiveSqli}, nil, nil, nil, nil)
 	if len(outs) != 2 || !errors.Is(outs[0].Err, active.ErrModuleBudget) {
 		t.Fatalf("xss must end on its module budget: %+v", outs)
 	}

@@ -19,7 +19,9 @@ A finished scan's report as a PDF the customer can send to their own client. One
   (TLS & certificate, Headers & cookies, E-mail & DNS, Exposed files & panels, JavaScript &
   content, Active tests, Code & dependencies) rather than one row per internal check — each area
   marked all completed or partly covered, with any check that did not finish named below, and a
-  line naming which active tests ran (and that none found an issue, when that is so).
+  line naming which active tests ran (and that none found an issue, when that is so). For an active
+  scan, a **scan-coverage** line reports how thorough the crawl was — pages crawled, parameters
+  tested and requests sent; passive scans (which do not crawl) omit it.
 - **Finding details.** For each finding: severity, title, what's exposed, why it matters, the
   fix steps, references (CWE from the taxonomy; CVE/GHSA ids the scanner reported; CISA KEV and
   EPSS from the threat-intel cache when present) and the evidence.

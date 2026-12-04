@@ -72,11 +72,15 @@ hash for the visible-scan UI (§8.2).
 {"v":1,"type":"scan.started","scan_id":"<uuid>","at":"<RFC3339>"}
 {"v":1,"type":"scan.completed","scan_id":"<uuid>","at":"<RFC3339>",
  "findings":[<RawFinding per packages/shared/finding.schema.json>],
- "check_results":[{"check_id":"tls_cert","status":"done","error":null}]}
+ "check_results":[{"check_id":"tls_cert","status":"done","error":null}],
+ "coverage":{"pages_crawled":12,"points_tested":8,"requests":40,"active_checks":["active_xss"]}}
 {"v":1,"type":"scan.failed","scan_id":"<uuid>","at":"<RFC3339>",
  "error":"target_unreachable|target_blocked|timeout|internal"}
 ```
-A scan with some failed checks still `completed`; the failure shows in `check_results`.
+`coverage` is present only on active scans (passive and repository scans omit it): how much of
+the site the crawl reached — pages crawled, injection points tested, requests sent, and the active
+checks that ran — for the report's "scan coverage", never a security signal. `api-worker` stores it
+in `scans.active_coverage` (null otherwise). A scan with some failed checks still `completed`; the failure shows in `check_results`.
 `check_results[].error` is one of `target_unreachable | target_blocked | timeout | internal |
 unknown_check | budget_exceeded`. A malformed job that still carries a usable `scan_id` gets
 `scan.failed`/`internal`, and one with a usable `reply_key` gets `verified:false`/`target_unreachable`.

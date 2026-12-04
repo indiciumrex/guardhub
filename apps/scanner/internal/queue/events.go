@@ -62,6 +62,16 @@ type ScanCompleted struct {
 	At           string             `json:"at"`
 	Findings     []evidence.Finding `json:"findings"`
 	CheckResults []CheckResult      `json:"check_results"`
+	Coverage     *Coverage          `json:"coverage,omitempty"` // active scans only; passive/repo omit it
+}
+
+// Coverage reports how much of the site an active scan reached, for the
+// report's "scan coverage" section. It is never a security signal.
+type Coverage struct {
+	PagesCrawled int      `json:"pages_crawled"`
+	PointsTested int      `json:"points_tested"`
+	Requests     int      `json:"requests"`
+	ActiveChecks []string `json:"active_checks"` // active checks that actually ran (completed)
 }
 
 // ScanFailed is the scan.failed event.

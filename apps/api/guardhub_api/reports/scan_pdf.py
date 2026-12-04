@@ -747,6 +747,15 @@ def _scope_section(t: _Texts, view: ScanView) -> list[Flowable]:
         if not any(f.check_id in ACTIVE_CHECK_IDS for f in view.findings):
             line = f"{line} {t('activeClean')}"
         out += [Spacer(1, 4), Paragraph(_x(line), st["body"])]
+    if view.coverage is not None:  # how thorough the crawl was (active scans only)
+        c = view.coverage
+        metrics = t(
+            "coverageMetrics",
+            pages=str(c.pages_crawled),
+            points=str(c.points_tested),
+            requests=str(c.requests),
+        )
+        out += [Spacer(1, 4), Paragraph(_x(metrics), st["small"])]
     return out
 
 

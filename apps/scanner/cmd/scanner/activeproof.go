@@ -259,7 +259,7 @@ func activeProof(ctx context.Context, rdb redis.UniversalClient, o proofOptions,
 	}()
 
 	// 3. the check, through the production path
-	findings, outs := activescan.Run(ctx, client, scope, []string{o.Check}, nil, nil, nil, starts)
+	findings, outs, _ := activescan.Run(ctx, client, scope, []string{o.Check}, nil, nil, nil, starts)
 	stopWatch()
 	<-watched
 	for _, oc := range outs {

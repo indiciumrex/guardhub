@@ -142,9 +142,19 @@ export interface FindingView {
   status: FindingStatus;
 }
 
+/** How much of the site an active scan reached (never a security signal). */
+export interface ActiveCoverage {
+  pages_crawled: number;
+  points_tested: number;
+  requests: number;
+  active_checks: string[];
+}
+
 export interface ScanView extends ScanSummary {
   progress: ProgressItem[];
   findings: FindingView[];
+  /** Active scans only; null for passive and repository scans. */
+  coverage?: ActiveCoverage | null;
 }
 
 export interface ProjectVerification extends OwnershipInstructions {
