@@ -136,6 +136,25 @@
       "ignored": "Yok sayıldı"
     },
     "generated": "Oluşturulma: {date}",
-    "page": "Sayfa {page} / {total}"
+    "page": "Sayfa {page} / {total}",
+    "fixFirstHeading": "Önce bunları düzeltin",
+    "findingsWord": "bulgu",
+    "colArea": "Alan",
+    "colChecks": "Kontrol",
+    "coverageAll": "Tümü tamamlandı",
+    "coveragePartial": "{total} kontrolün {done} tanesi tamamlandı",
+    "notCoveredHeading": "Tam kapsanmadı:",
+    "activeRan": "Bu taramada çalışan aktif testler: {names}.",
+    "activeClean": "Hiçbiri bir sorun bulmadı.",
+    "groups": {
+      "transport": "TLS & sertifika",
+      "headers": "Başlıklar & çerezler",
+      "dns": "E-posta & DNS",
+      "exposure": "Açıkta dosyalar & paneller",
+      "webcontent": "JavaScript & içerik",
+      "active": "Aktif testler",
+      "repo": "Kod & bağımlılıklar",
+      "other": "Diğer kontroller"
+    }
   }
 }

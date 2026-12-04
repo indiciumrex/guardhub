@@ -90,6 +90,40 @@ SEVERITY_COLOURS = {
     "info": colors.HexColor("#475569"),
 }
 
+# Customer-friendly scope groups: the ~18 internal checks collapse to a handful of plain-language
+# areas in the report, instead of one repetitive row per check. Every known check_id maps to
+# exactly one group; a unit test (test_scan_pdf_unit) fails if a new check_id is left unmapped.
+REPORT_GROUPS: tuple[str, ...] = ("transport", "headers", "dns", "exposure", "webcontent", "active", "repo")
+CHECK_GROUP: dict[str, str] = {
+    "tls_cert": "transport",
+    "tls_config": "transport",
+    "tls_depth": "transport",
+    "security_headers": "headers",
+    "http_hardening": "headers",
+    "header_quality": "headers",
+    "cookie_depth": "headers",
+    "dns_email": "dns",
+    "subdomain_takeover": "dns",
+    "dns_depth": "dns",
+    "exposed_env": "exposure",
+    "open_admin": "exposure",
+    "default_creds": "exposure",
+    "info_leak": "exposure",
+    "exposed_files": "exposure",
+    "js_libraries": "webcontent",
+    "content_signals": "webcontent",
+    "js_secrets": "webcontent",
+    "active_xss": "active",
+    "active_sqli": "active",
+    "active_redirect": "active",
+    "active_cors": "active",
+    "active_ssrf": "active",
+    "active_idor": "active",
+    "dependency_vulns": "repo",
+    "repo_secrets": "repo",
+}
+ACTIVE_CHECK_IDS: frozenset[str] = frozenset(cid for cid, group in CHECK_GROUP.items() if group == "active")
+
 PAGE_W, PAGE_H = A4
 MARGIN_X = 20 * mm
 MARGIN_TOP = 26 * mm
@@ -160,12 +194,17 @@ def _x(value: str) -> str:
     return escape(_clean(value))
 
 
-def _rating(score: int) -> str:
+def _rating(score: int, counts: dict[str, int]) -> str:
+    """Rating label from the worst severity present, not the number alone: a comfortable score
+    never reads "Looking good" while real Medium issues (e.g. broken SPF + no HTTPS redirect) are
+    open. Presentation only — the numeric score stays the deterministic catalog score."""
+    if counts["critical"] + counts["high"] > 0:
+        return "poor"
+    if counts["medium"] > 0:
+        return "fair"
     if score >= 80:
         return "good"
-    if score >= 50:
-        return "fair"
-    return "poor"
+    return "fair"
 
 
 def split_fix_steps(fix: str) -> list[str]:
@@ -393,6 +432,51 @@ class SeverityBar(Flowable):
         canv.restoreState()
 
 
+class SeverityDonut(Flowable):
+    """A doughnut of the findings by severity, one wedge per level, on the executive summary. It is
+    a visual summary only: the "findings by severity" table beside it carries every name, count and
+    share as text, so severity is never conveyed by the chart's colour alone (WCAG 1.4.1)."""
+
+    def __init__(self, counts: dict[str, int], label: str, size: float = 40 * mm) -> None:
+        super().__init__()
+        self.counts, self.label, self.size = counts, label, size
+
+    def wrap(self, availWidth: float, availHeight: float) -> tuple[float, float]:  # noqa: N803
+        return self.size, self.size
+
+    def draw(self) -> None:
+        canv = self.canv
+        cx = cy = self.size / 2
+        r = self.size / 2
+        total = sum(self.counts.values())
+        canv.saveState()
+        if total == 0:
+            canv.setFillColor(SLATE_100)
+            canv.circle(cx, cy, r, stroke=0, fill=1)
+        else:
+            canv.setLineWidth(1.6)
+            canv.setLineJoin(1)
+            start = 90.0  # 12 o'clock, clockwise
+            for sev in SEVERITY_ORDER:
+                n = self.counts.get(sev, 0)
+                if n <= 0:
+                    continue
+                extent = -360.0 * n / total
+                canv.setFillColor(SEVERITY_COLOURS[sev])
+                canv.setStrokeColor(colors.white)
+                canv.wedge(cx - r, cy - r, cx + r, cy + r, start, extent, stroke=1, fill=1)
+                start += extent
+        canv.setFillColor(colors.white)  # punch the hole
+        canv.circle(cx, cy, r * 0.56, stroke=0, fill=1)
+        canv.setFillColor(NAVY_900)
+        canv.setFont(SANS_BOLD, 15)
+        canv.drawCentredString(cx, cy + 1.5, str(total))
+        canv.setFont(SANS, 6.5)
+        canv.setFillColor(SLATE_600)
+        canv.drawCentredString(cx, cy - 7, self.label)
+        canv.restoreState()
+
+
 class _Texts:
     def __init__(self, locale: str) -> None:
         self.locale = locale
@@ -491,7 +575,7 @@ def _tiles(t: _Texts, view: ScanView) -> Table:
         score_cell = [
             Paragraph(_x(t("score")), st["tileLabel"]),
             Paragraph(f'{view.score}<font size="10" color="#475569"> / 100</font>', st["tileValue"]),
-            Paragraph(_x(t(f"rating.{_rating(view.score)}")), st["tileNote"]),
+            Paragraph(_x(t(f"rating.{_rating(view.score, counts)}")), st["tileNote"]),
         ]
     total_cell = [
         Paragraph(_x(t("totalFindings")), st["tileLabel"]),
@@ -567,20 +651,73 @@ def _distribution(t: _Texts, view: ScanView) -> Table:
     return table
 
 
-def _scope(t: _Texts, view: ScanView) -> Table:
+def _fix_first(t: _Texts, view: ScanView) -> list[Flowable]:
+    """A "fix these first" box at the top of the executive summary: the Critical, High and Medium
+    findings, worst first, so the real issues stay in view even when the score looks comfortable.
+    Nothing to show (only Low/Info, or a clean scan) → no box."""
     st = _styles()
-    rows: list[list[Any]] = [
-        [Paragraph(_x(t("colCheck")), st["cellBold"]), Paragraph(_x(t("colResult")), st["cellBold"])]
-    ]
+    rank = {"critical": 0, "high": 1, "medium": 2}
+    priority = sorted((f for f in view.findings if f.severity in rank), key=lambda f: rank[f.severity])
+    if not priority:
+        return []
+    rows: list[list[Any]] = [[Paragraph(f"<b>{_x(t('fixFirstHeading'))}</b>", st["label"]), ""]]
+    for f in priority[:6]:
+        rows.append([_pill(t, f.severity, 24 * mm), Paragraph(_x(f.title), st["cell"])])
+    table = Table(rows, colWidths=[24 * mm + 6, CONTENT_W - 24 * mm - 6])
+    table.setStyle(
+        _table_style(
+            [
+                ("SPAN", (0, 0), (1, 0)),
+                ("BACKGROUND", (0, 0), (-1, -1), SLATE_50),
+                ("BOX", (0, 0), (-1, -1), 0.6, SLATE_200),
+                ("LINEBEFORE", (0, 0), (0, -1), 4, TEAL_700),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("LEFTPADDING", (0, 0), (-1, -1), 10),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+                ("TOPPADDING", (0, 0), (-1, 0), 8),
+                ("TOPPADDING", (0, 1), (-1, -1), 4),
+                ("BOTTOMPADDING", (0, 0), (-1, -2), 4),
+                ("BOTTOMPADDING", (0, -1), (-1, -1), 8),
+            ]
+        )
+    )
+    return [Spacer(1, 8), table, Spacer(1, 2)]
+
+
+def _scope_section(t: _Texts, view: ScanView) -> list[Flowable]:
+    """Coverage grouped into customer-friendly areas (one row per area, not per internal check),
+    then a note for any check that did not finish, then which active tests ran. Honest: an area is
+    "all completed" only when every one of its checks finished."""
+    st = _styles()
+    grouped: dict[str, list[Any]] = {}
     for item in view.progress:
-        if item.status == "done":
-            result = f"✓ {_x(t('checkDone'))}"
-        elif item.reason in SAFE_STOP_REASONS:
-            result = f"■ {_x(t('checkSafeStop'))}"
+        grouped.setdefault(CHECK_GROUP.get(item.check_id, "other"), []).append(item)
+    rows: list[list[Any]] = [
+        [
+            Paragraph(_x(t("colArea")), st["cellBold"]),
+            Paragraph(_x(t("colChecks")), st["cellBold"]),
+            Paragraph(_x(t("colResult")), st["cellBold"]),
+        ]
+    ]
+    incomplete: list[Any] = []
+    for group in (*REPORT_GROUPS, "other"):
+        items = grouped.get(group)
+        if not items:
+            continue
+        done = sum(1 for i in items if i.status == "done")
+        incomplete += [i for i in items if i.status != "done"]
+        if done == len(items):
+            result = f"✓ {_x(t('coverageAll'))}"
         else:
-            result = f"✕ {_x(t('checkFailed'))}"
-        rows.append([Paragraph(_x(item.name), st["cell"]), Paragraph(result, st["cell"])])
-    table = Table(rows, colWidths=[CONTENT_W * 0.55, CONTENT_W * 0.45], repeatRows=1)
+            result = f"▲ {_x(t('coveragePartial', done=str(done), total=str(len(items))))}"
+        rows.append(
+            [
+                Paragraph(_x(t(f"groups.{group}")), st["cell"]),
+                Paragraph(str(len(items)), st["cell"]),
+                Paragraph(result, st["cell"]),
+            ]
+        )
+    table = Table(rows, colWidths=[CONTENT_W * 0.50, CONTENT_W * 0.17, CONTENT_W * 0.33], repeatRows=1)
     table.setStyle(
         _table_style(
             [
@@ -593,7 +730,24 @@ def _scope(t: _Texts, view: ScanView) -> Table:
             ]
         )
     )
-    return table
+    out: list[Flowable] = [table]
+    if incomplete:
+        parts = [
+            f"{_x(i.name)} — {_x(t('checkSafeStop') if i.reason in SAFE_STOP_REASONS else t('checkFailed'))}"
+            for i in incomplete
+        ]
+        out += [
+            Spacer(1, 4),
+            Paragraph(f"<b>{_x(t('notCoveredHeading'))}</b> " + "; ".join(parts), st["small"]),
+        ]
+    active_ran = [i for i in view.progress if i.check_id in ACTIVE_CHECK_IDS and i.status == "done"]
+    if active_ran:
+        names = ", ".join(i.name for i in active_ran)
+        line = t("activeRan", names=names)
+        if not any(f.check_id in ACTIVE_CHECK_IDS for f in view.findings):
+            line = f"{line} {t('activeClean')}"
+        out += [Spacer(1, 4), Paragraph(_x(line), st["body"])]
+    return out
 
 
 def _references(t: _Texts, cls: Classification | None, threat: ThreatView | None) -> str:
@@ -746,14 +900,20 @@ def build_story(data: ScanReportData) -> list[Flowable]:
         Paragraph(_x(t("overview", host=host_of(view.target_url), date=_when(scanned))), st["body"]),
         Spacer(1, 6),
         Paragraph(f"<b>{_x(risk)}</b>", st["body"]),
-        Spacer(1, 4),
-        Paragraph(_x(t("distributionHeading")), st["h2"]),
+    ]
+    story += _fix_first(t, view)
+    story += [Spacer(1, 4), Paragraph(_x(t("distributionHeading")), st["h2"])]
+    if total:
+        donut = SeverityDonut(counts, t("findingsWord"))
+        donut.hAlign = "CENTER"
+        story += [Spacer(1, 2), donut, Spacer(1, 6)]
+    story += [
         _distribution(t, view),
         Paragraph(_x(t("scopeHeading")), st["h2"]),
         Paragraph(_x(t("scopeIntro", count=str(len(view.progress)))), st["body"]),
         Spacer(1, 6),
-        _scope(t, view),
     ]
+    story += _scope_section(t, view)
 
     # finding details
     story += [CondPageBreak(90 * mm), Paragraph(_x(t("findingsHeading")), st["h1"])]

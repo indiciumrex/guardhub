@@ -224,3 +224,85 @@ async def test_endpoint_needs_a_session() -> None:
         r = await c.get(f"/api/v1/scans/{uuid.uuid4()}/report.pdf")
     assert r.status_code == 401
     assert "application/pdf" not in r.headers.get("content-type", "")
+
+
+def _progress(*checks: tuple[str, str]) -> list[ProgressItem]:
+    """(check_id, status) builder; status "safe" means a safe-stop (failed + budget_exceeded)."""
+    out: list[ProgressItem] = []
+    for cid, status in checks:
+        if status == "safe":
+            out.append(ProgressItem(check_id=cid, name=cid, status="failed", reason="budget_exceeded"))
+        else:
+            out.append(ProgressItem(check_id=cid, name=cid, status=status))  # type: ignore[arg-type]
+    return out
+
+
+def test_scope_groups_checks_into_customer_areas() -> None:
+    view = _view().model_copy(
+        update={
+            "progress": _progress(
+                ("tls_cert", "done"),
+                ("tls_config", "done"),
+                ("tls_depth", "safe"),
+                ("security_headers", "done"),
+                ("dns_email", "done"),
+            )
+        }
+    )
+    text = _story_text(build_story(_data(view)))
+    assert "TLS & certificate" in text and "Headers & cookies" in text and "E-mail & DNS" in text
+    assert text.count("TLS & certificate") == 1  # three TLS checks collapse into one area row
+    assert "2 of 3 completed" in text  # tls_depth safe-stopped, so the area is only partly covered
+    assert "Stopped early to protect the site (safe stop)" in text
+
+
+def test_every_check_id_maps_to_exactly_one_report_group() -> None:
+    from guardhub_api.findings.contract_gen import CHECK_IDS
+    from guardhub_api.reports.scan_pdf import CHECK_GROUP, REPORT_GROUPS
+
+    assert set(CHECK_IDS) == set(CHECK_GROUP), set(CHECK_IDS) ^ set(CHECK_GROUP)
+    assert set(CHECK_GROUP.values()) <= set(REPORT_GROUPS)
+
+
+def test_rating_reflects_worst_severity_not_the_number() -> None:
+    from guardhub_api.reports.scan_pdf import _rating
+
+    zero = {"critical": 0, "high": 0, "medium": 0, "low": 0, "info": 0}
+    assert _rating(86, {**zero, "medium": 2}) == "fair"  # broken SPF + no HTTPS redirect, score 86
+    assert _rating(86, {**zero, "low": 1}) == "good"
+    assert _rating(40, {**zero, "high": 1}) == "poor"
+    assert _rating(100, zero) == "good"
+    # and the rendered tile label follows: two Mediums never read "Looking good"
+    mediums = [_finding("medium", "Broken SPF record"), _finding("medium", "No HTTPS redirect")]
+    text = _story_text(build_story(_data(_view(findings=mediums).model_copy(update={"score": 86}))))
+    assert "Needs attention" in text and "Looking good" not in text
+
+
+def test_fix_first_box_surfaces_mediums_and_hides_lows() -> None:
+    from guardhub_api.reports.scan_pdf import _fix_first, _Texts
+
+    findings = [_finding("medium", "Broken SPF record"), _finding("low", "Minor header")]
+    view = _view(findings=findings).model_copy(update={"score": 86})
+    box = _story_text(_fix_first(_Texts("en"), view))
+    assert "Fix these first" in box
+    assert "Broken SPF record" in box  # the Medium is lifted to the top
+    assert "Minor header" not in box  # the Low is not in the fix-first box
+    assert "Fix these first" in _story_text(build_story(_data(view)))  # and it is placed in the report
+
+
+def test_fix_first_box_absent_when_only_low_or_clean() -> None:
+    low_only = _story_text(build_story(_data(_view(findings=[_finding("low", "Minor")]))))
+    assert "Fix these first" not in low_only
+    clean = _story_text(build_story(_data(_view(findings=[]))))
+    assert "Fix these first" not in clean
+
+
+def test_active_coverage_line_lists_what_ran() -> None:
+    prog = [
+        ProgressItem(check_id="active_sqli", name="SQL injection", status="done"),
+        ProgressItem(check_id="active_xss", name="Reflected XSS", status="done"),
+    ]
+    text = _story_text(build_story(_data(_view(findings=[]).model_copy(update={"progress": prog}))))
+    assert "Active tests run in this scan:" in text
+    assert "SQL injection" in text and "Reflected XSS" in text
+    assert "None of them found an issue." in text  # no active finding → the reassurance is honest
