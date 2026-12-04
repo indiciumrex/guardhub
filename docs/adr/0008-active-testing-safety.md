@@ -94,6 +94,15 @@ reach a target that has not been fenced in.
 - **Methods: GET only, for now.** Query-string parameters are the only injection point. POST and
   other state-changing requests are out until a separate decision: a POST can store a payload or
   change data even when the test looks harmless.
+- **Discovery reach (same-origin, breadth-first).** Injection points come from the query
+  parameters of links, the inputs of GET forms, and — so single-page apps and REST/GraphQL
+  endpoints named only in JavaScript are reached — the path-like string literals in a page's
+  inline `<script>` elements and in a bounded number (default 6) of its same-origin script
+  files. No script is executed: the bytes are read, not run. Every harvested URL passes exactly
+  the same fences as a link — same origin, not a static asset, not a state-changing verb
+  (`unsafeLink`) — and, when requested, every §4 rate/scope/kill fence. Harvesting changes only
+  how much of a site discovery sees; it adds no method, no payload, and no way to bypass do-no-
+  harm. The page/depth/point budgets still bound the whole crawl.
 
 ### 5. Payload catalogue and the do-no-harm review
 
@@ -207,7 +216,10 @@ Each active module follows ADR-0007's method:
 - **Route lists (lab only):** a manifest may list start paths (`start:`) for pages no link
   reaches (Juice Shop's API, WebGoat's lesson endpoints). The oracle gets the same list.
   Production discovery still starts from "/" only; a customer route list would be a later,
-  separate decision.
+  separate decision. The `av-spa` site needs no `start`: its API is named only in JavaScript,
+  so JS harvesting (§4) is what reaches it — the recall proof for that reach. Its vulnerable
+  endpoint is listed `outside` (reachable only from JavaScript), and `/api/item` is the false-
+  positive control for JS-discovered surface.
 - **Truth:** each app's own documented vulnerability list (DVWA modules, Juice Shop challenges,
   WebGoat lessons; for av-* sites the lines marked VULN in their source), confirmed by an
   independent tool run unmodified in the lab (OWASP ZAP's active scan, pinned, with the pinned

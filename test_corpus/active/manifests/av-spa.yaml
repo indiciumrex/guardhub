@@ -1,0 +1,20 @@
+target: av-spa
+origin: http://av-spa.lab.test
+active: true
+description: >
+  Gate M purpose-built site (test_corpus/active/avlab/avlab.py, site_spa): a single-page app
+  whose home page links to nothing useful and names its API only in JavaScript -- a reflected
+  XSS endpoint in an inline script, and a safe (encoded) look-alike in a same-origin script
+  file. Discovery must read those endpoints out of the JavaScript (ADR-0008 JS harvesting); a
+  crawler that follows <a href> and GET forms alone never reaches them. No `start` route list
+  is given, so the endpoint is found only by harvesting. The safe /api/item endpoint is the
+  false-positive control for JS-discovered surface: no check may fire on it.
+checks: [active_xss, active_sqli, active_redirect, active_cors, active_ssrf, active_idor]
+expect:
+  - check: active_xss
+    key: reflected_xss
+    location: http://av-spa.lab.test/api/search?q
+    outside: true # reachable only from JavaScript (SPA): discovery must harvest it from the inline
+                  # script; a found TP raises recall, a miss lowers only Recall (all), never the gate
+                  # Recall, and ZAP parity (compare.py) never fails on an `outside` expectation.
+    why: "q is written into the page text without encoding; the endpoint is named only in an inline <script>."
