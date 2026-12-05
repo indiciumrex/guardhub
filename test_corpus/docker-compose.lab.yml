@@ -374,6 +374,10 @@ services:
   jupyter-token: # the same image in its default setup (a random token): compute_console jupyter_login_exposed
     image: quay.io/jupyter/base-notebook:2026-12-03@sha256:1db47ab375678a0112867815c03873beb2aafa8e8d714035a211506864be4898
     networks: { lab: { aliases: [jupyter-token.lab.test] } }
+  jupyter-pw: # the same image protected by a password (a throwaway lab password, "labjupyter"; legacy sha1 hash format): compute_console jupyter_login_exposed
+    image: quay.io/jupyter/base-notebook:2026-12-03@sha256:1db47ab375678a0112867815c03873beb2aafa8e8d714035a211506864be4898
+    command: ["start-notebook.py", "--IdentityProvider.token=", "--PasswordIdentityProvider.hashed_password=sha1:0123456789ab:c7b3a4577d7400096ed5d9f70773050edfaa765b"]
+    networks: { lab: { aliases: [jupyter-pw.lab.test] } }
   avlab: # test_corpus/active/avlab/avlab.py: known VULN lines next to safe look-alikes
     image: python:3.12-alpine3.22@sha256:a190708a2dec1bd18b1decb539f8e8f5407abaa9bf39cacda583f7f8c11db322
     command: ["python3", "-I", "/app/avlab.py", "80"]
@@ -433,7 +437,7 @@ services:
         ks-github.lab.test,ks-inline.lab.test,ks-privkey.lab.test,ks-testkey.lab.test,ks-public.lab.test,
         ks-smap-gh.lab.test,ks-smap-live.lab.test,ks-smap-test.lab.test,ks-smap-clean.lab.test,
         github.lab.test,osv.lab.test,
-        jupyter-open.lab.test,jupyter-token.lab.test
+        jupyter-open.lab.test,jupyter-token.lab.test,jupyter-pw.lab.test
       SCANNER_DNS_SERVER: dns-res.lab.test:53
       SCANNER_CT_URL: http://ct.lab.test/
       SCANNER_GITHUB_API_URL: http://github.lab.test
