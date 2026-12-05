@@ -1,28 +1,32 @@
 # `js_libraries` accuracy
 
-Lab source revision `79bd862675df`. Verdict: **meets the gate**.
+Lab source revision `d446d40dbd8f`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 71.4% | 5 | 0 | 0 | 2 | 0 | 137 | 131 | 0 |
+| 100.0% | 100.0% | 54.5% | 6 | 0 | 0 | 5 | 0 | 142 | 133 | 0 |
 
 ## By finding
 
 | Finding key | TP | FP | FN |
 |---|---|---|---|
-| `vulnerable_js_library` | 5 | 0 | 2 |
+| `vulnerable_js_library` | 6 | 0 | 5 |
 
 ## False positives (0)
 
 None.
 
-## False negatives (2)
+## False negatives (5)
 
+- `airflow` / `vulnerable_js_library` at `http://airflow.lab.test:8080/static/dist/moment.fc306188ce639c2310c3.js` (outside the declared scope): JS oracle (retire.js, CI header-truth, 2026-12): moment.js 2.30.1 by file content, CVE-2026-17495. OSV (recorded 2026-11-23, test_corpus/osv): npm moment@2.30.1 has 1 advisory.
 - `grafana` / `vulnerable_js_library` at `http://grafana.lab.test:3000/public/build/4315.04038860e30ccfb6f1fb.js` (outside the declared scope): JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local lab run 2026-11-23): the bundle (909850 bytes) contains DOMPurify 3.2.4 (22 vulnerabilities) and lodash 4.17.21 (2 vulnerabilities: CVE-2025-13465, CVE-2026-4800). OSV (recorded 2026-11-23, test_corpus/osv): npm dompurify@3.2.4 has 22 advisories.
 - `grafana` / `vulnerable_js_library` at `http://grafana.lab.test:3000/public/build/6029.0549a3fcb50e73c4b256.js` (outside the declared scope): JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local lab run 2026-11-23): the bundle (409895 bytes) contains moment.js 2.30.1, 1 vulnerability (CVE-2026-17495). OSV (recorded 2026-11-23, test_corpus/osv): npm moment@2.30.1 has 1 advisory.
+- `mongo-express` / `vulnerable_js_library` at `http://mongo-express.lab.test:8081/public/vendor-93f5fc3ae20e0dfd68cb.min.js` (outside the declared scope): JS oracle (retire.js, CI header-truth, 2026-12): the bundle (131153 bytes, read from the pinned image's /app/build) contains bootstrap 3.4.1 (CVE-2024-6485, CVE-2025-1647) and jquery 3.6.3 (none), by file content. OSV (recorded, test_corpus/osv): npm bootstrap@3.4.1 has 2 advisories.
+- `portainer` / `vulnerable_js_library` at `http://portainer.lab.test:9000/vendor.21cefab7228e04e3f0a8.js` (outside the declared scope): JS oracle (retire.js, CI header-truth, 2026-12): the bundle contains moment.js 2.30.1 (CVE-2026-17495) and bootstrap 3.4.1 (CVE-2024-6485, CVE-2025-1647), by file content. OSV (recorded, test_corpus/osv): npm moment@2.30.1 and bootstrap@3.4.1 have advisories.
 
-## True positives (5)
+## True positives (6)
 
+- `airflow` / `vulnerable_js_library` at `http://airflow.lab.test:8080/static/appbuilder/js/bootstrap.min.js`: JS oracle (retire.js, CI header-truth, 2026-12): bootstrap 3.4.1 by file content, CVE-2024-6485 and CVE-2025-1647. It is the 4th script of /login/ (Flask-AppBuilder 4.5.4 init.html), 39680 bytes, banner "Bootstrap v3.4.1 (https://getbootstrap.com/)" at byte 0. OSV (recorded 2026-12-05, test_corpus/osv): npm bootstrap@3.4.1 has 2 advisories (GHSA-vxmc-5x29-h64v, GHSA-q58r-hwc8-rm9j).
 - `js-bootstrap` / `vulnerable_js_library` at `https://js-bootstrap.lab.test/static/bootstrap.min.js`: JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local lab run 2026-11-23): /static/bootstrap.min.js is bootstrap 3.3.7 by its content, 8 vulnerabilities incl. CVE-2018-14040, CVE-2018-14042, CVE-2019-8331. OSV (recorded 2026-11-23, test_corpus/osv): npm bootstrap@3.3.7 has 7 advisories.
 - `js-cdn` / `vulnerable_js_library` at `https://code.jquery.com/ui/1.12.1/jquery-ui.min.js`: JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local lab run 2026-11-23): the script URL is jquery-ui 1.12.1 (uri), 4 vulnerabilities: CVE-2021-41182, CVE-2021-41183, CVE-2021-41184, CVE-2022-31160. OSV (recorded 2026-11-23, test_corpus/osv): npm jquery-ui@1.12.1 has 4 advisories.
 - `js-jquery` / `vulnerable_js_library` at `https://js-jquery.lab.test/static/jquery.min.js`: JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local lab run 2026-11-23): /static/jquery.min.js is jquery 1.12.4 by its content (filecontent), 6 vulnerabilities incl. CVE-2015-9251, CVE-2019-11358, CVE-2020-11022, CVE-2020-11023. OSV (recorded 2026-11-23, test_corpus/osv): npm jquery@1.12.4 has 4 advisories.

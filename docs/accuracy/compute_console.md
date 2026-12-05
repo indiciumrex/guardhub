@@ -1,10 +1,10 @@
 # `compute_console` accuracy
 
-Lab source revision `79bd862675df`. Verdict: **meets the gate**.
+Lab source revision `d446d40dbd8f`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 3 | 0 | 0 | 0 | 0 | 137 | 134 | 0 |
+| 100.0% | 100.0% | 100.0% | 3 | 0 | 0 | 0 | 0 | 142 | 139 | 0 |
 
 ## By finding
 

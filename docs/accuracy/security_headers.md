@@ -1,19 +1,19 @@
 # `security_headers` accuracy
 
-Lab source revision `79bd862675df`. Verdict: **meets the gate**.
+Lab source revision `d446d40dbd8f`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 22 | 0 | 0 | 0 | 0 | 137 | 125 | 0 |
+| 100.0% | 100.0% | 100.0% | 31 | 0 | 0 | 0 | 0 | 142 | 127 | 0 |
 
 ## By finding
 
 | Finding key | TP | FP | FN |
 |---|---|---|---|
-| `clickjacking_unprotected` | 4 | 0 | 0 |
-| `cookie_flags_missing` | 8 | 0 | 0 |
-| `csp_missing` | 6 | 0 | 0 |
-| `nosniff_missing` | 4 | 0 | 0 |
+| `clickjacking_unprotected` | 7 | 0 | 0 |
+| `cookie_flags_missing` | 9 | 0 | 0 |
+| `csp_missing` | 8 | 0 | 0 |
+| `nosniff_missing` | 7 | 0 | 0 |
 
 ## False positives (0)
 
@@ -23,8 +23,11 @@ None.
 
 None.
 
-## True positives (22)
+## True positives (31)
 
+- `airflow` / `clickjacking_unprotected` at `http://airflow.lab.test:8080/login/?next=http://airflow.lab.test:8080/home`: No X-Frame-Options and no CSP: Airflow adds 'X-Frame-Options: DENY' only when [webserver] x_frame_enabled is False, and its default is True (airflow/www/extensions/init_security.py, config.yml, 2.11.2).
+- `airflow` / `csp_missing` at `http://airflow.lab.test:8080/login/?next=http://airflow.lab.test:8080/home`: Header oracle (CI header-truth, 2026-12): /login/ is an HTML 200 with no Content-Security-Policy header and no meta CSP (Observatory not invoked); Airflow 2.11.2 and Flask-AppBuilder 4.5.4 set none.
+- `airflow` / `nosniff_missing` at `http://airflow.lab.test:8080/login/?next=http://airflow.lab.test:8080/home`: No X-Content-Type-Options: neither Airflow 2.11.2 (airflow/www) nor Flask-AppBuilder 4.5.4 sets it.
 - `ck-samesite-bad` / `cookie_flags_missing` at `https://ck-samesite-bad.lab.test/#set-cookie=sid`: Go's net/http parses the unrecognised SameSite value as the default mode, so security_headers reports SameSite missing for this cookie (nginx/ck.conf). cookie_depth reports the distinct fact that the value present is invalid.
 - `ck-samesite-none` / `cookie_flags_missing` at `https://ck-samesite-none.lab.test/#set-cookie=sessionid`: The Set-Cookie header (nginx/ck.conf) has no Secure attribute on an https response (SameSite=None is a valid value, so only Secure is reported missing here).
 - `ck-secure` / `cookie_flags_missing` at `https://ck-secure.lab.test/#set-cookie=__Secure-sid`: The Set-Cookie header (nginx/ck.conf) has no Secure attribute on an https response.
@@ -44,6 +47,12 @@ None.
 - `leaky` / `clickjacking_unprotected` at `http://leaky.lab.test/`: Neither X-Frame-Options nor frame-ancestors.
 - `leaky` / `csp_missing` at `http://leaky.lab.test/`: No Content-Security-Policy.
 - `leaky` / `nosniff_missing` at `http://leaky.lab.test/`: No X-Content-Type-Options.
+- `mongo-express` / `clickjacking_unprotected` at `http://mongo-express.lab.test:8081/`: No X-Frame-Options and no CSP frame-ancestors: mongo-express 1.0.2 sets no security headers (lib/router.js: body-parser, cookie-parser, express-session, method-override only).
+- `mongo-express` / `cookie_flags_missing` at `http://mongo-express.lab.test:8081/#set-cookie=mongo-express`: The express-session cookie 'mongo-express' (config.default.js cookieKeyName) uses express-session's default cookie options: HttpOnly, no SameSite. Header oracle (CI header-truth, 2026-12) stored it from the / response.
+- `mongo-express` / `csp_missing` at `http://mongo-express.lab.test:8081/`: Header oracle (CI header-truth, 2026-12): / is an HTML 200 with no Content-Security-Policy header and no meta CSP (Observatory not invoked). mongo-express 1.0.2 uses no helmet or header middleware (lib/router.js).
+- `mongo-express` / `nosniff_missing` at `http://mongo-express.lab.test:8081/`: No X-Content-Type-Options: mongo-express 1.0.2 sets no security headers (lib/router.js).
+- `rabbitmq` / `clickjacking_unprotected` at `http://rabbitmq.lab.test:15672/`: No X-Frame-Options and no frame-ancestors: RabbitMQ 4.3.8's default management CSP is "script-src 'self'; object-src 'self'; base-uri 'none'" (deps/rabbitmq_management/Makefile), and X-Frame-Options is sent only when management.headers.frame_options is configured (rabbit_mgmt_headers.erl); 10-defaults.conf sets none. Header oracle (CI header-truth, 2026-12): the page carries a CSP (Observatory was invoked) and no other script host.
+- `rabbitmq` / `nosniff_missing` at `http://rabbitmq.lab.test:15672/`: No X-Content-Type-Options: RabbitMQ 4.3.8 sends it only when management.headers.content_type_options is configured (rabbit_mgmt_headers.erl); the image's 10-defaults.conf sets none.
 - `wordpress` / `clickjacking_unprotected` at `http://wordpress.lab.test/wp-admin/install.php`: The installer page sends neither X-Frame-Options nor frame-ancestors.
 - `wordpress` / `csp_missing` at `http://wordpress.lab.test/wp-admin/install.php`: The installer page sends no Content-Security-Policy.
 - `wordpress` / `nosniff_missing` at `http://wordpress.lab.test/wp-admin/install.php`: The installer page sends no X-Content-Type-Options.
