@@ -100,6 +100,10 @@ _BY_CHECK: dict[str, _Entry] = {
     ),
     "content_signals": _Entry((319, 829), "CVSS:3.1/AV:A/AC:H/PR:N/UI:R/S:U/C:L/I:L/A:N", 3.7),
     "content_signals/sri_missing": _Entry((353, 829), "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:C/C:L/I:L/A:N", 4.7),
+    "compute_console": _Entry((306, 284), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", 9.8),
+    "compute_console/jupyter_login_exposed": _Entry(
+        (1188,), "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:N", 4.8
+    ),
     "active_xss": _Entry((79,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N", 6.1),
     "active_sqli": _Entry((89,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", 9.8),
     "active_path_traversal": _Entry((22,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N", 7.5),

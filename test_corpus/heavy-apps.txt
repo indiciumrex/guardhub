@@ -9,3 +9,5 @@ wordpress wordpress-db wordpress
 drupal drupal
 phpmyadmin dvwa-db phpmyadmin
 grafana grafana
+jupyter-open jupyter-open
+jupyter-token jupyter-token

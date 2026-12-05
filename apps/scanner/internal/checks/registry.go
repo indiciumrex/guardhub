@@ -87,6 +87,7 @@ func DefaultWith(o Options) *Registry {
 		JSLibraries{OSV: deps.NewOSV(o.OSVURL, transport, 20*time.Second, siteMaxVulns)},
 		ContentSignals{},
 		JSSecrets{},
+		ComputeConsole{},
 	)
 }
 

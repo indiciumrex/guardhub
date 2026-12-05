@@ -713,6 +713,24 @@
       }
     }
   },
+  "compute_console": {
+    "name": "Compute consoles reachable from the internet",
+    "description": "Looks for compute consoles — tools whose job is to run code, such as Jupyter — that answer from the internet, and whether they let anyone in without a token or password. Only reads public pages; no code is run and no kernel is started.",
+    "findings": {
+      "jupyter_open": {
+        "title": "Jupyter is open to anyone: code can be run on your server ({path})",
+        "summary": "Your {product} server answers its kernel API at {path} without a token or password. Anyone who finds it can start a kernel and run any code on the machine, with the server's permissions. We only read the list of kernel types; we started nothing.",
+        "why": "An open Jupyter server is a remote shell on your machine: attackers use exposed notebooks to steal data, credentials and cloud keys from the environment, and to install crypto-miners. Search engines for internet-connected devices index them within hours.",
+        "fix": "1. Turn authentication back on: never start Jupyter with an empty token (remove --IdentityProvider.token='' / --ServerApp.token='' or NotebookApp.token=''), and set a password with `jupyter server password`.\n2. Do not expose it publicly: bind it to localhost (--ServerApp.ip=127.0.0.1) and reach it through an SSH tunnel, a VPN, or JupyterHub behind your single sign-on.\n3. Since anyone could run code, treat the machine as compromised: rotate secrets and keys it could read and check it for unknown processes.\n4. Run the scan again to confirm."
+      },
+      "jupyter_login_exposed": {
+        "title": "Jupyter's login page is reachable from the internet ({path})",
+        "summary": "Your {product} server is protected by a token or password, but its login page answers from the internet at {path}. Whoever obtains the token — it often appears in logs, shell history and shared links — can run code on the server.",
+        "why": "Jupyter is a tool for running code, so its login guards a shell on your machine. Keeping it on the public internet leaves only that single secret between an attacker and your server.",
+        "fix": "1. Prefer not to expose Jupyter publicly: bind it to localhost (--ServerApp.ip=127.0.0.1) and use an SSH tunnel, a VPN, or JupyterHub behind single sign-on.\n2. If it must stay reachable, use a strong password (`jupyter server password`) instead of a token in URLs, serve it only over HTTPS, and keep it up to date.\n3. Run the scan again to confirm."
+      }
+    }
+  },
   "active_xss": {
     "name": "Reflected cross-site scripting (active test)",
     "description": "With your consent, sends harmless marker text in your pages' URL parameters and checks whether your site puts it back into the page as HTML instead of plain text.",

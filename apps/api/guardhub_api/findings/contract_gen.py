@@ -163,6 +163,10 @@ CHECK_FINDING_KEYS: dict[str, dict[str, Severity]] = {
         'secret_in_javascript': 'high',
         'test_secret_in_javascript': 'low',
     },
+    'compute_console': {
+        'jupyter_open': 'critical',
+        'jupyter_login_exposed': 'medium',
+    },
     'active_xss': {
         'reflected_xss': 'medium',
     },
