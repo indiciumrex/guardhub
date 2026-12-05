@@ -5,7 +5,7 @@
 # only (blob), private allows nothing (off); "missing" is never created.
 set -eu
 CS="DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://azurite.lab.test:10000/devstoreaccount1;"
-i=0; until az storage container list --connection-string "$CS" -o none 2>/dev/null; do i=$((i+1)); [ $i -lt 90 ] || exit 1; sleep 2; done
+i=0; until az storage container list --connection-string "$CS" -o none 2>/tmp/az.err; do i=$((i+1)); [ $i -lt 90 ] || { tail -5 /tmp/az.err; exit 1; }; sleep 2; done
 echo "lab object" > /tmp/readme.txt
 for pair in public-list:container objects-only:blob private:off; do
   c=${pair%%:*}; level=${pair#*:}
