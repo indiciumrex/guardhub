@@ -15,3 +15,9 @@ npm|jquery-ui|1.13.3
 npm|bootstrap|5.3.3
 npm|moment|2.30.1
 npm|dompurify|3.2.4
+# infrastructure consoles (airflow, mongo-express, portainer, rabbitmq, spark; versions as the JS oracle read them, CI header-truth 2026-12)
+npm|jquery|3.6.0
+npm|jquery|3.6.3
+npm|jquery|3.5.1
+npm|bootstrap|3.4.1
+npm|bootstrap|5.3.8
