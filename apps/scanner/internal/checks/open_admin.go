@@ -7,6 +7,7 @@ package checks
 
 import (
 	"context"
+	"encoding/json"
 	"regexp"
 	"strings"
 
@@ -62,6 +63,27 @@ var openAdminProbes = []pathProbe{
 		match: status200Where(`Kibana shell ("kbn-injected-metadata")`, bodyAll("kbn-injected-metadata")), spaShell: true},
 	{path: "/app/kibana", key: "db_admin_exposed", product: "Kibana", group: "kibana",
 		match: status200Where(`Kibana shell ("kbn-injected-metadata")`, bodyAll("kbn-injected-metadata")), spaShell: true},
+	// Infrastructure control planes (message broker, container manager, cluster
+	// scheduler, workflow orchestrator) and one more data-store admin tool. Each
+	// has a product-specific marker read from the pinned product's own source; a
+	// structured JSON endpoint is parsed, not substring-matched. A reachable login
+	// page counts, as for phpMyAdmin: the console itself is reachable.
+	{path: "/api/system/status", key: "infra_console_exposed", product: "Portainer", group: "portainer", match: portainerStatusMatch},
+	{path: "/api/status", key: "infra_console_exposed", product: "Portainer", group: "portainer", match: portainerStatusMatch},
+	{path: "/", key: "infra_console_exposed", product: "Portainer", group: "portainer",
+		match: status200Where(`Portainer shell (ng-app="portainer" + "Loading Portainer")`, bodyAll(`ng-app="portainer"`, "loading portainer"))},
+	{path: "/", key: "infra_console_exposed", product: "RabbitMQ management", group: "rabbitmq",
+		match: status200Where(`"RabbitMQ Management" title + management UI scripts`,
+			bodyAll("<title>rabbitmq management</title>"), bodyAny("js/oidc-oauth/bootstrap.js", "js/management-ejs.js"))},
+	{path: "/json/", key: "infra_console_exposed", product: "Apache Spark master", group: "spark", match: sparkMasterJSONMatch},
+	{path: "/", key: "infra_console_exposed", product: "Apache Spark master", group: "spark",
+		match: status200Where(`"Spark Master at spark://" title`, bodyAll("<title>spark master at spark://"))},
+	{path: "/health", key: "infra_console_exposed", product: "Apache Airflow", group: "airflow", match: airflowHealthMatch},
+	{path: "/login/", key: "infra_console_exposed", product: "Apache Airflow", group: "airflow",
+		match: status200Where(`Airflow sign-in page ("Sign In - Airflow" + Airflow theme)`,
+			bodyAll("sign in - airflow"), bodyAny("airflowdefaulttheme.css", "pin_32.png"))},
+	{path: "/", key: "db_admin_exposed", product: "mongo-express", group: "mongo-express",
+		match: status200Where(`"Mongo Express" page + window.ME_SETTINGS`, bodyAll("- mongo express</title>", "window.me_settings"))},
 	{path: "/server-status", key: "server_status_exposed", group: "server-status",
 		match: status200All("Apache Server Status for")},
 	{path: "/server-info", key: "server_status_exposed", group: "server-status",
@@ -152,3 +174,73 @@ func prometheusMatch(r *probe.Response) (string, bool) {
 	}
 	return "", false
 }
+
+// portainerStatusMatch: Portainer's public status document, {"Version": ...,
+// "InstanceID": <uuid>} (api/portainer.go Status; served even after the
+// 5-minute admin-initialisation lock).
+func portainerStatusMatch(r *probe.Response) (string, bool) {
+	if r.StatusCode != 200 || !isJSON(r) {
+		return "", false
+	}
+	var doc map[string]json.RawMessage
+	if json.Unmarshal(r.Body, &doc) != nil || len(doc) > 4 {
+		return "", false
+	}
+	var version, instance string
+	if json.Unmarshal(doc["Version"], &version) != nil || json.Unmarshal(doc["InstanceID"], &instance) != nil {
+		return "", false
+	}
+	if !semverRe.MatchString(version) || !uuidRe.MatchString(instance) {
+		return "", false
+	}
+	return `Portainer status ("Version" + "InstanceID" UUID)`, true
+}
+
+// sparkMasterJSONMatch: the standalone master's state document (JsonProtocol.
+// writeMasterState): a spark:// URL, worker and application counts, a status.
+func sparkMasterJSONMatch(r *probe.Response) (string, bool) {
+	if r.StatusCode != 200 || !isJSON(r) {
+		return "", false
+	}
+	var doc struct {
+		URL          string           `json:"url"`
+		Workers      *json.RawMessage `json:"workers"`
+		AliveWorkers *int             `json:"aliveworkers"`
+		Cores        *int             `json:"cores"`
+		ActiveApps   *json.RawMessage `json:"activeapps"`
+		Status       string           `json:"status"`
+	}
+	if json.Unmarshal(r.Body, &doc) != nil || !strings.HasPrefix(doc.URL, "spark://") ||
+		doc.Workers == nil || doc.AliveWorkers == nil || doc.Cores == nil || doc.ActiveApps == nil || doc.Status == "" {
+		return "", false
+	}
+	return `Spark master state ("url": spark://... + workers, cores, activeapps, status)`, true
+}
+
+// airflowHealthMatch: Airflow 2's /health document (api/common/airflow_health.py):
+// "metadatabase" and "scheduler" objects with a "status", the scheduler with its
+// heartbeat field.
+func airflowHealthMatch(r *probe.Response) (string, bool) {
+	if r.StatusCode != 200 || !isJSON(r) {
+		return "", false
+	}
+	var doc struct {
+		Metadatabase *struct {
+			Status *string `json:"status"`
+		} `json:"metadatabase"`
+		Scheduler *struct {
+			Status    *string          `json:"status"`
+			Heartbeat *json.RawMessage `json:"latest_scheduler_heartbeat"`
+		} `json:"scheduler"`
+	}
+	if json.Unmarshal(r.Body, &doc) != nil || doc.Metadatabase == nil || doc.Metadatabase.Status == nil ||
+		doc.Scheduler == nil || doc.Scheduler.Status == nil || doc.Scheduler.Heartbeat == nil {
+		return "", false
+	}
+	return `Airflow health ("metadatabase" + "scheduler" with "latest_scheduler_heartbeat")`, true
+}
+
+var (
+	semverRe = regexp.MustCompile(`^\d+\.\d+\.\d+`)
+	uuidRe   = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
+)

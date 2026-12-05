@@ -378,6 +378,28 @@ services:
     image: quay.io/jupyter/base-notebook:2026-12-03@sha256:1db47ab375678a0112867815c03873beb2aafa8e8d714035a211506864be4898
     command: ["start-notebook.py", "--IdentityProvider.token=", "--PasswordIdentityProvider.hashed_password=sha1:0123456789ab:c7b3a4577d7400096ed5d9f70773050edfaa765b"]
     networks: { lab: { aliases: [jupyter-pw.lab.test] } }
+  rabbitmq: # RabbitMQ 4.3.8 with the management plugin (official image): open_admin infra_console_exposed
+    image: rabbitmq:4.3.8-management@sha256:188a8aa3939d71770319697fc2cdd47f1e5e8f1ad450c7cab802c498ccd01afc
+    networks: { lab: { aliases: [rabbitmq.lab.test] } }
+  portainer: # Portainer CE 2.45.4, no Docker socket mounted (the lab never hands a container the host): infra_console_exposed
+    image: portainer/portainer-ce:2.45.4@sha256:18616fff2998f8ca0e8ebe7f028658ae1682859cf43f212f81a849c1093ad639
+    networks: { lab: { aliases: [portainer.lab.test] } }
+  mongo-db: # the database behind mongo-express (lab data only)
+    image: mongo:8.0@sha256:9441accde1ef1963cd2c03f8b375d0e68fd0eec1ee087fb5735a4a688023e4f4
+    networks: { lab: { aliases: [mongo-db.lab.test] } }
+  mongo-express: # mongo-express 1.0.2 with basic auth switched off (a common misconfiguration): open_admin db_admin_exposed
+    image: mongo-express:1.0.2-20-alpine3.19@sha256:1aae0077525133249133d42980ba23998712a1077e02ac0ac295b50a7a79d550
+    environment: { ME_CONFIG_MONGODB_URL: "mongodb://mongo-db.lab.test:27017", ME_CONFIG_BASICAUTH: "false" }
+    depends_on: [mongo-db]
+    networks: { lab: { aliases: [mongo-express.lab.test] } }
+  spark: # Apache Spark 4.3.0 standalone master (UI without authentication, its default): infra_console_exposed
+    image: apache/spark:4.3.0-scala2.13-java17-ubuntu@sha256:567a3440f060026fe22e9f893e698470d4453efb58224b372c87dc64c9a80eba
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.master.Master", "--host", "spark.lab.test"]
+    networks: { lab: { aliases: [spark.lab.test] } }
+  airflow: # Apache Airflow 2.11.2 (slim) in standalone mode (login required, the default): infra_console_exposed
+    image: apache/airflow:slim-2.11.2@sha256:292babb7834078795e9f08ce97368eda4f4d924748ac983b74079cd24975d8b5
+    command: ["standalone"]
+    networks: { lab: { aliases: [airflow.lab.test] } }
   avlab: # test_corpus/active/avlab/avlab.py: known VULN lines next to safe look-alikes
     image: python:3.12-alpine3.22@sha256:a190708a2dec1bd18b1decb539f8e8f5407abaa9bf39cacda583f7f8c11db322
     command: ["python3", "-I", "/app/avlab.py", "80"]
