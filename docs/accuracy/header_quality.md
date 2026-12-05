@@ -1,22 +1,22 @@
 # `header_quality` accuracy
 
-Lab source revision `15f62cf90683`. Verdict: **meets the gate**.
+Lab source revision `79bd862675df`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 26 | 0 | 0 | 0 | 0 | 134 | 118 | 0 |
+| 100.0% | 100.0% | 100.0% | 35 | 0 | 0 | 0 | 0 | 137 | 118 | 0 |
 
 ## By finding
 
 | Finding key | TP | FP | FN |
 |---|---|---|---|
 | `cookie_response_cacheable` | 1 | 0 | 0 |
-| `coop_missing` | 8 | 0 | 0 |
+| `coop_missing` | 11 | 0 | 0 |
 | `csp_base_uri_missing` | 1 | 0 | 0 |
-| `csp_object_src_unrestricted` | 1 | 0 | 0 |
+| `csp_object_src_unrestricted` | 4 | 0 | 0 |
 | `csp_trusted_types_missing` | 5 | 0 | 0 |
 | `csp_unsafe_eval` | 2 | 0 | 0 |
-| `permissions_policy_missing` | 8 | 0 | 0 |
+| `permissions_policy_missing` | 11 | 0 | 0 |
 
 ## False positives (0)
 
@@ -26,7 +26,7 @@ None.
 
 None.
 
-## True positives (26)
+## True positives (35)
 
 - `drupal` / `coop_missing` at `http://drupal.lab.test/core/install.php`: Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://drupal.lab.test/core/install.php without a Cross-Origin-Opener-Policy header, as the app ships.
 - `drupal` / `permissions_policy_missing` at `http://drupal.lab.test/core/install.php`: Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://drupal.lab.test/core/install.php without a Permissions-Policy header, as the app ships.
@@ -45,6 +45,15 @@ None.
 - `hq-ttmiss` / `csp_trusted_types_missing` at `https://hq-ttmiss.lab.test/`: The headers oracle (independent raw CSP3 parse) confirms a strict nonce policy with base-uri set but no `require-trusted-types-for 'script'`: the lone finding here isolates Trusted Types from base-uri (clean.lab.test: none).
 - `juice-shop` / `coop_missing` at `http://juice-shop.lab.test:3000/`: Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://juice-shop.lab.test:3000/ without a Cross-Origin-Opener-Policy header, as the app ships.
 - `juice-shop` / `permissions_policy_missing` at `http://juice-shop.lab.test:3000/`: Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://juice-shop.lab.test:3000/ without a Permissions-Policy header, as the app ships.
+- `jupyter-open` / `coop_missing` at `http://jupyter-open.lab.test:8888/lab?`: Header oracle (CI header-truth, 2026-12): HTML 200 at http://jupyter-open.lab.test:8888/lab? without a Cross-Origin-Opener-Policy header, as Jupyter ships.
+- `jupyter-open` / `csp_object_src_unrestricted` at `http://jupyter-open.lab.test:8888/lab?`: Mozilla HTTP Observatory 1.4.8 (the header oracle with its port fix, local run against the image's exact jupyter_server 2.21.1 / jupyterlab 4.6.6, 2026-12-05): policy.unsafeObjects=true for "frame-ancestors 'self'; report-uri /api/security/csp-report" (no object-src, no default-src). CI's header-truth run could not say: Observatory's scan() dropped the port and read :80 ("The site seems to be down").
+- `jupyter-open` / `permissions_policy_missing` at `http://jupyter-open.lab.test:8888/lab?`: Header oracle (CI header-truth, 2026-12): HTML 200 at http://jupyter-open.lab.test:8888/lab? without a Permissions-Policy header, as Jupyter ships.
+- `jupyter-pw` / `coop_missing` at `http://jupyter-pw.lab.test:8888/login?next=%2Flab%3F`: Same image, version and login page as jupyter-token, whose header oracle run (CI header-truth, 2026-12) observed this; header-truth checks this target itself in CI: HTML 200 at http://jupyter-pw.lab.test:8888/login?next=%2Flab without a Cross-Origin-Opener-Policy header, as Jupyter ships.
+- `jupyter-pw` / `csp_object_src_unrestricted` at `http://jupyter-pw.lab.test:8888/login?next=%2Flab%3F`: Mozilla HTTP Observatory 1.4.8 (the header oracle with its port fix, local run against the image's exact jupyter_server 2.21.1 / jupyterlab 4.6.6, 2026-12-05): policy.unsafeObjects=true for "frame-ancestors 'self'; report-uri /api/security/csp-report" on the login page. CI's header-truth run could not say: Observatory's scan() dropped the port and read :80 ("The site seems to be down").
+- `jupyter-pw` / `permissions_policy_missing` at `http://jupyter-pw.lab.test:8888/login?next=%2Flab%3F`: Same image, version and login page as jupyter-token, whose header oracle run (CI header-truth, 2026-12) observed this; header-truth checks this target itself in CI: HTML 200 at http://jupyter-pw.lab.test:8888/login?next=%2Flab without a Permissions-Policy header, as Jupyter ships.
+- `jupyter-token` / `coop_missing` at `http://jupyter-token.lab.test:8888/login?next=%2Flab%3F`: Header oracle (CI header-truth, 2026-12): HTML 200 at http://jupyter-token.lab.test:8888/login?next=%2Flab without a Cross-Origin-Opener-Policy header, as Jupyter ships.
+- `jupyter-token` / `csp_object_src_unrestricted` at `http://jupyter-token.lab.test:8888/login?next=%2Flab%3F`: Mozilla HTTP Observatory 1.4.8 (the header oracle with its port fix, local run against the image's exact jupyter_server 2.21.1 / jupyterlab 4.6.6, 2026-12-05): policy.unsafeObjects=true for "frame-ancestors 'self'; report-uri /api/security/csp-report" on the login page. CI's header-truth run could not say: Observatory's scan() dropped the port and read :80 ("The site seems to be down").
+- `jupyter-token` / `permissions_policy_missing` at `http://jupyter-token.lab.test:8888/login?next=%2Flab%3F`: Header oracle (CI header-truth, 2026-12): HTML 200 at http://jupyter-token.lab.test:8888/login?next=%2Flab without a Permissions-Policy header, as Jupyter ships.
 - `ks-inline` / `csp_trusted_types_missing` at `https://ks-inline.lab.test/`: The headers oracle (independent raw CSP3 parse) confirms this nonce-based strict policy has no `require-trusted-types-for 'script'`; scanner and oracle agree (clean.lab.test, hq-tt: negative).
 - `ks-public` / `csp_trusted_types_missing` at `https://ks-public.lab.test/`: The headers oracle (independent raw CSP3 parse) confirms this nonce-based strict policy has no `require-trusted-types-for 'script'`; scanner and oracle agree (clean.lab.test, hq-tt: negative).
 - `leaky` / `coop_missing` at `http://leaky.lab.test/`: Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://leaky.lab.test/ without a Cross-Origin-Opener-Policy header, as the app ships.

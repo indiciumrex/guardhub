@@ -1,10 +1,10 @@
 # `dns_email` accuracy
 
-Lab source revision `15f62cf90683`. Verdict: **meets the gate**.
+Lab source revision `79bd862675df`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 9 | 0 | 0 | 0 | 0 | 134 | 125 | 0 |
+| 100.0% | 100.0% | 100.0% | 9 | 0 | 0 | 0 | 0 | 137 | 128 | 0 |
 
 ## By finding
 
