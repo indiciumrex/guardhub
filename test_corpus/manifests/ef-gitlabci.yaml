@@ -2,6 +2,6 @@ target: ef-gitlabci
 origin: https://ef-gitlabci.lab.test
 description: >
   clean.lab.test's headers and TLS; GitLab CI configuration at /.gitlab-ci.yml (positive: ci_config_exposed) (test_corpus/ef-init.sh).
-checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets]
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console]
 expect:
   - {check: exposed_files, key: ci_config_exposed, location: "https://ef-gitlabci.lab.test/.gitlab-ci.yml", params: {path: "/.gitlab-ci.yml"}, why: "Files oracle (curl): /.gitlab-ci.yml: GitLab CI keywords (top-level stages: and job script:)."}

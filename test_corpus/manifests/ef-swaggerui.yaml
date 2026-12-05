@@ -2,6 +2,6 @@ target: ef-swaggerui
 origin: https://ef-swaggerui.lab.test
 description: >
   clean.lab.test's headers and TLS; Swagger UI page at /swagger-ui.html (positive: api_docs_exposed) (test_corpus/ef-init.sh).
-checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets]
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console]
 expect:
   - {check: exposed_files, key: api_docs_exposed, location: "https://ef-swaggerui.lab.test/swagger-ui.html", params: {path: "/swagger-ui.html"}, why: "Files oracle (curl): /swagger-ui.html: a Swagger UI HTML page (SwaggerUIBundle bundle marker)."}

@@ -367,6 +367,13 @@ services:
     networks: { lab: { aliases: [webgoat.lab.test] } }
 
   # ---- Gate M (ADR-0008 §9): purpose-built active-test sites + the lab's OOB collaborator ----
+  jupyter-open: # Jupyter (JupyterLab 4.6.6) with ALL authentication disabled (lab only): compute_console jupyter_open
+    image: quay.io/jupyter/base-notebook:2026-12-03@sha256:1db47ab375678a0112867815c03873beb2aafa8e8d714035a211506864be4898
+    command: ["start-notebook.py", "--IdentityProvider.token=", "--ServerApp.password="]
+    networks: { lab: { aliases: [jupyter-open.lab.test] } }
+  jupyter-token: # the same image in its default setup (a random token): compute_console jupyter_login_exposed
+    image: quay.io/jupyter/base-notebook:2026-12-03@sha256:1db47ab375678a0112867815c03873beb2aafa8e8d714035a211506864be4898
+    networks: { lab: { aliases: [jupyter-token.lab.test] } }
   avlab: # test_corpus/active/avlab/avlab.py: known VULN lines next to safe look-alikes
     image: python:3.12-alpine3.22@sha256:a190708a2dec1bd18b1decb539f8e8f5407abaa9bf39cacda583f7f8c11db322
     command: ["python3", "-I", "/app/avlab.py", "80"]
