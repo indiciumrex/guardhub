@@ -73,3 +73,27 @@ func TestCmdICleanNoFinding(t *testing.T) {
 		t.Fatalf("false positive on a clean target: %+v", f)
 	}
 }
+
+// A shell's own syntax error is not a database error: busybox/ash answer a lone
+// quote with "unterminated quoted string" (Gate M, av-cmdi /lookup?host was
+// reported as SQL injection). PostgreSQL's wording keeps matching.
+func TestSQLErrorReIgnoresShellErrors(t *testing.T) {
+	for _, s := range []string{
+		"sh: syntax error: unterminated quoted string",
+		"/bin/sh: 1: Syntax error: Unterminated quoted string",
+		"bash: -c: line 1: unexpected EOF while looking for matching `''",
+	} {
+		if sqlErrorRe.MatchString(s) {
+			t.Errorf("shell error read as a SQL error: %q", s)
+		}
+	}
+	for _, s := range []string{
+		`ERROR:  unterminated quoted string at or near "'"`,
+		"You have an error in your SQL syntax; check the manual",
+		`near "'": syntax error`,
+	} {
+		if !sqlErrorRe.MatchString(s) {
+			t.Errorf("database error not recognised: %q", s)
+		}
+	}
+}

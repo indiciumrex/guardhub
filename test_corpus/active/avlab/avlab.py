@@ -1164,10 +1164,12 @@ def site_cmdi(path: str, a: dict, h: "Handler") -> Resp:
     v = lambda k, d="": a.get(k, d)  # noqa: E731
     out = lambda title, text: Resp(body=page(title, f"<pre>{E(text)}</pre>"))  # noqa: E731
     if path == "/":
-        return Resp(body=page("av-cmdi", links("/lookup?host=example", "/report?name=q3", "/lookup-safe?host=example",
+        return Resp(body=page("av-cmdi", links("/lookup?host=example", "/report?name=q3", "/trace?target=example", "/lookup-safe?host=example",
                                                "/ping-safe?host=example", "/echo?text=hello")))  # fmt: skip
     if path == "/lookup":  # VULN: host is appended to a shell command line unquoted
         return out("Lookup", sh("echo Looking up " + v("host")))
+    if path == "/trace":  # VULN: target sits in the middle of a shell command line, unquoted
+        return out("Trace", sh("echo Tracing " + v("target") + " complete"))
     if path == "/report":  # VULN: name sits inside double quotes, where $(...) still expands
         return out("Report", sh('echo "Report: ' + v("name") + '"'))
     if path == "/lookup-safe":  # SAFE: an argument list, no shell
