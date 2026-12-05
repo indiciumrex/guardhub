@@ -41,3 +41,7 @@ breaker, GET only, append-only request log; payloads only from the reviewed cata
 Jinja-style and Freemarker-style, next to a fixed-template and an encoded-echo look-alike) and
 every other lab target as a false-positive control; confirmed by OWASP ZAP 2.17.0's Server Side
 Template Injection rule (90035). Scorecards: `docs/accuracy-active/`.
+
+## Which points are probed
+
+Only points whose current value already appears in the baseline page (the computed marker has to reach the page) and whose baseline does not redirect. The check runs after the proven active checks, so it never spends their share of the scan's request budget.

@@ -1229,12 +1229,14 @@ def render(template: str, open_: str, close: str) -> str:
 def site_ssti(path: str, a: dict, h: "Handler") -> Resp:
     v = lambda k, d="": a.get(k, d)  # noqa: E731
     if path == "/":
-        return Resp(body=page("av-ssti", links("/greet?name=guest", "/invoice?note=thanks", "/greet-safe?name=guest",
-                                               "/preview?text=hello")))  # fmt: skip
+        return Resp(body=page("av-ssti", links("/greet?name=guest", "/invoice?note=thanks", "/subject?title=draft",
+                                               "/greet-safe?name=guest", "/preview?text=hello")))  # fmt: skip
     if path == "/greet":  # VULN: name is concatenated into a Jinja-style template, then rendered
         return Resp(body=page("Greeting", "<p>" + render("Hello " + E(v("name")), "{{", "}}") + "</p>"))
     if path == "/invoice":  # VULN: note is concatenated into a Freemarker-style template, then rendered
         return Resp(body=page("Invoice", "<p>" + render("Note: " + E(v("note")), "${", "}") + "</p>"))
+    if path == "/subject":  # VULN: title sits in the middle of a Jinja-style template, then rendered
+        return Resp(body=page("Subject", "<h2>" + render("Subject: " + E(v("title")) + " (draft)", "{{", "}}") + "</h2>"))
     if path == "/greet-safe":  # SAFE: the template is fixed; name is passed in only as data
         return Resp(body=page("Greeting", "<p>" + render("Hello {{ 'guest' }}", "{{", "}}").replace("guest", E(v("name"))) + "</p>"))
     if path == "/preview":  # SAFE: the input is only reflected, encoded (never rendered)

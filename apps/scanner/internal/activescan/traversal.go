@@ -31,6 +31,9 @@ var passwdRe = regexp.MustCompile(`(?m)^root:[^:\r\n]{0,64}:0:0:`)
 func (c Traversal) Run(ctx context.Context, env Env) ([]evidence.Finding, error) {
 	var out []evidence.Finding
 	for _, pt := range env.Points {
+		if !pathShaped(pt) {
+			continue // only a value that already names a file or path is read from disk
+		}
 		base, err := env.send(ctx, active.Baseline(c.ID(), pt.URL))
 		if err != nil {
 			return out, err

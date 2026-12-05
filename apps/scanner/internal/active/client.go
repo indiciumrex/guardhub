@@ -170,7 +170,7 @@ func NewClient(o Options) (*Client, error) {
 		kill:   o.Kill,
 		limits: o.Limits,
 		log:    o.Log,
-		http: &http.Client{Transport: tr, Timeout: o.Timeout,
+		http: &http.Client{Transport: keepBadLocation{tr}, Timeout: o.Timeout,
 			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }},
 		limiter:  rate.NewLimiter(rate.Limit(o.Limits.RPS), 1),
 		brk:      &breaker{lim: o.Limits},
@@ -265,6 +265,10 @@ func (c *Client) one(ctx context.Context, r Request, u *url.URL) (*Response, err
 	entry.Status, entry.Length, entry.Outcome = hr.StatusCode, len(body), OutcomeSent
 	c.log.add(entry)
 	resp := &Response{Status: hr.StatusCode, Header: hr.Header, Body: body, URL: u, Latency: lat}
+	if raw := hr.Header.Get(rawLocationHeader); raw != "" { // see keepBadLocation
+		hr.Header.Del(rawLocationHeader)
+		hr.Header.Set("Location", raw)
+	}
 	if hr.StatusCode >= 300 && hr.StatusCode < 400 {
 		resp.Location = hr.Header.Get("Location")
 	}
@@ -306,3 +310,33 @@ func (c *Client) reserve(module string) error {
 
 // Sent returns the number of requests that passed every fence.
 func (c *Client) Sent() int { c.mu.Lock(); defer c.mu.Unlock(); return c.sent }
+
+// rawLocationHeader carries a redirect's Location that is not a valid URL past
+// net/http's client, which would otherwise fail the request locally.
+const rawLocationHeader = "X-Guardhub-Raw-Location"
+
+// keepBadLocation: when a redirect's Location cannot be parsed (a payload
+// reflected into it, e.g. "<%=7*191%>" -- "%>" is not a valid escape), net/http's
+// client turns the target's real answer into a local error, which the breaker
+// would read as "the target stopped answering". The answer is kept instead:
+// the Location moves aside so the client returns the response unchanged, and
+// Client.one restores it. The breaker then judges the real status and latency.
+type keepBadLocation struct{ next http.RoundTripper }
+
+func (k keepBadLocation) RoundTrip(req *http.Request) (*http.Response, error) {
+	resp, err := k.next.RoundTrip(req)
+	if err != nil {
+		return resp, err
+	}
+	resp.Header.Del(rawLocationHeader) // only this wrapper may set it
+	if resp.StatusCode < 300 || resp.StatusCode >= 400 {
+		return resp, nil
+	}
+	if loc := resp.Header.Get("Location"); loc != "" {
+		if _, perr := req.URL.Parse(loc); perr != nil {
+			resp.Header.Del("Location")
+			resp.Header.Set(rawLocationHeader, loc)
+		}
+	}
+	return resp, nil
+}

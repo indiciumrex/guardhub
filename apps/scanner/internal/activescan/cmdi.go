@@ -45,6 +45,9 @@ func (c CmdI) Run(ctx context.Context, env Env) ([]evidence.Finding, error) {
 		if base == nil || bytes.Contains(base.Body, cmdiMark) || bytes.Contains(base.Body, cmdiControl) {
 			continue
 		}
+		if !reflectsValue(pt, base) || redirected(pt, base) {
+			continue // the command's output has to reach the page; a redirecting point cannot show it
+		}
 		for _, pid := range cmdiPayloads {
 			p := payload(pid)
 			r, err := env.send(ctx, active.Probe(c.ID(), pt.URL, pt.Param, p))

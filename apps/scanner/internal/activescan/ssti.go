@@ -44,6 +44,9 @@ func (c SSTI) Run(ctx context.Context, env Env) ([]evidence.Finding, error) {
 		if base == nil || bytes.Contains(base.Body, sstiMark) || bytes.Contains(base.Body, sstiControl) {
 			continue
 		}
+		if !reflectsValue(pt, base) || redirected(pt, base) {
+			continue // the rendered value has to reach the page; a redirecting point cannot show it
+		}
 		for _, pid := range sstiPayloads {
 			p := payload(pid)
 			r, err := env.send(ctx, active.Probe(c.ID(), pt.URL, pt.Param, p))
