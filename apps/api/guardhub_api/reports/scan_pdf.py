@@ -115,6 +115,7 @@ CHECK_GROUP: dict[str, str] = {
     "js_secrets": "webcontent",
     "active_xss": "active",
     "active_sqli": "active",
+    "active_path_traversal": "active",
     "active_redirect": "active",
     "active_cors": "active",
     "active_ssrf": "active",

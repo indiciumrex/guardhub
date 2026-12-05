@@ -1,0 +1,21 @@
+target: av-lfi
+origin: http://av-lfi.lab.test
+active: true
+description: >
+  Gate M purpose-built site (test_corpus/active/avlab/avlab.py, site_lfi): a document viewer
+  whose file parameter is joined to the base folder and read without sanitising, so parent-
+  directory escapes read a system file (/etc/passwd) outside the intended folder -- on two
+  differently named parameters (/download?file, /view?doc). Next to them two safe look-alikes:
+  /safe-download applies basename() first (../ cannot escape) and /preview uses an allow-list.
+  Ground truth: the VULN lines of avlab.py, confirmed by the pinned OWASP ZAP oracle (Path
+  Traversal scan rule 6, ascanrules).
+checks: [active_xss, active_sqli, active_path_traversal, active_redirect, active_cors, active_ssrf, active_idor]
+expect:
+  - check: active_path_traversal
+    key: path_traversal
+    location: http://av-lfi.lab.test/download?file
+    why: "file is joined to /var/www/files and read; ../../../../etc/passwd escapes to the system file."
+  - check: active_path_traversal
+    key: path_traversal
+    location: http://av-lfi.lab.test/view?doc
+    why: "the same unsanitised join on the doc parameter."

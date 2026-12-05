@@ -737,6 +737,18 @@
       }
     }
   },
+  "active_path_traversal": {
+    "name": "Path traversal / local file inclusion (active test)",
+    "description": "With your consent, adds parent-directory sequences (like ../../etc/passwd) to your pages' URL parameters and checks whether the server returns a file from outside the intended folder. It only reads a well-known, world-readable file; nothing is written or changed.",
+    "findings": {
+      "path_traversal": {
+        "title": "A file outside the web folder can be read through the {param} parameter: {path}",
+        "summary": "On {path}, the {param} parameter is used as a file path without restriction, so ../ sequences reached a system file (/etc/passwd) outside the intended folder. We only read that one world-readable file to confirm it.",
+        "why": "If visitors can choose which file the server reads, an attacker can read source code, configuration files, credentials and keys — and on some setups turn file reading into running code. It is one of the most direct routes to a full compromise.",
+        "fix": "1. Do not build file paths from visitor input for {param}; map the input to a fixed allow-list of known files instead.\n2. If a path is unavoidable, resolve it to an absolute path and reject anything that leaves the intended base folder (after resolving ../, symlinks and encodings).\n3. Run the service with least privilege so it cannot read sensitive files.\n4. Run the active test again to confirm."
+      }
+    }
+  },
   "active_redirect": {
     "name": "Open redirect (active test)",
     "description": "With your consent, puts GuardHub's test address into your pages' redirect parameters and checks whether your site sends visitors there.",

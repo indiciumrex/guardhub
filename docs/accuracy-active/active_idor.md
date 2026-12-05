@@ -1,10 +1,10 @@
 # `active_idor` accuracy
 
-Lab source revision `5fe6d83fdd5b`. Verdict: **meets the gate**.
+Lab source revision `125f9fb01b3b`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 8 | 0 | 0 | 0 | 0 | 27 | 25 | 0 |
+| 100.0% | 100.0% | 100.0% | 8 | 0 | 0 | 0 | 0 | 28 | 26 | 0 |
 
 ## By finding
 

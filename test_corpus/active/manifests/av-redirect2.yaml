@@ -6,7 +6,7 @@ description: >
   301, 307 and 303 and a redirect_uri that refuses only javascript:. Its look-alikes are on
   av-redirect-safe2 (one scan's budget per host). Ground truth: the VULN lines of avlab.py,
   confirmed by ZAP.
-checks: [active_xss, active_sqli, active_redirect, active_cors, active_ssrf, active_idor]
+checks: [active_xss, active_sqli, active_path_traversal, active_redirect, active_cors, active_ssrf, active_idor]
 expect:
   - check: active_redirect
     key: open_redirect
@@ -24,3 +24,20 @@ expect:
     key: open_redirect
     location: http://av-redirect2.lab.test/auth/callback?redirect_uri
     why: "redirect_uri goes into Location; only javascript: is refused."
+oracle_disputed: # ZAP verdicts judged wrong, with the evidence (test_corpus/oracles/zap/compare.py)
+  - check: active_path_traversal
+    location: http://av-redirect2.lab.test/r301?u
+    why: &zap_traversal_fp >-
+      ZAP's Path Traversal rule (6) reports risk High at confidence Low with EMPTY evidence: no file
+      was disclosed. These are open-redirect parameters (covered by active_redirect), not file paths;
+      no /etc/passwd line or any filesystem content is returned. GuardHub's active_path_traversal
+      requires the actual Unix passwd signature (root:...:0:0:) and correctly does not fire here.
+  - check: active_path_traversal
+    location: http://av-redirect2.lab.test/r303?continue
+    why: *zap_traversal_fp
+  - check: active_path_traversal
+    location: http://av-redirect2.lab.test/r307?return
+    why: *zap_traversal_fp
+  - check: active_path_traversal
+    location: http://av-redirect2.lab.test/auth/callback?redirect_uri
+    why: *zap_traversal_fp

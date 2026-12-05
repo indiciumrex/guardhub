@@ -7,7 +7,7 @@ description: >
   in the body (outside: no redirect header); next to look-alikes that allow only same-site
   paths, ignore the parameter, show it as data, or redirect within the site. Ground truth: the
   VULN lines of avlab.py, confirmed by ZAP.
-checks: [active_xss, active_sqli, active_redirect, active_cors, active_ssrf, active_idor]
+checks: [active_xss, active_sqli, active_path_traversal, active_redirect, active_cors, active_ssrf, active_idor]
 expect:
   - check: active_redirect
     key: open_redirect
@@ -34,3 +34,10 @@ oracle_disputed: # ZAP verdicts judged wrong, with the evidence (test_corpus/ora
       rule has a "//host" payload. The source accepts any next starting with "/", and
       GET /login?next=//gh-canary.invalid/ answers 302 Location: //gh-canary.invalid/, which every
       browser follows to that other host (a protocol-relative URL).
+  - check: active_path_traversal
+    location: http://av-redirect.lab.test/go?url
+    why: >-
+      ZAP's Path Traversal rule (6) reports risk High at confidence Low with EMPTY evidence: no file
+      was disclosed. /go?url is an open-redirect parameter (covered by active_redirect), not a file
+      path; no /etc/passwd line or any filesystem content is returned. GuardHub's active_path_traversal
+      requires the actual Unix passwd signature (root:...:0:0:) and correctly does not fire here.

@@ -34,6 +34,7 @@ RISK_OK_BY_CHECK = {"active_cors": {"High"}}
 ORACLE_CHECKS = {
     "active_xss",
     "active_sqli",
+    "active_path_traversal",
     "active_redirect",
     "active_cors",
     "active_ssrf",
