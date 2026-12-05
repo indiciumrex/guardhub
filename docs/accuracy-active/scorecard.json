@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "1e72c7836a82",
+  "source": "2cb3ddb05bcb",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -32,6 +32,7 @@
     "av-sqli2",
     "av-ssrf",
     "av-ssrf2",
+    "av-ssti",
     "av-xss",
     "av-xss2",
     "dvwa",
@@ -41,15 +42,15 @@
   "checks": [
     {
       "check_id": "active_cmdi",
-      "targets": 29,
-      "clean_runs": 28,
+      "targets": 30,
+      "clean_runs": 29,
       "tp": 3,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
       "tolerated": 0,
       "errors": 0,
-      "max_requests": 78,
+      "max_requests": 72,
       "precision": 1,
       "recall": 1,
       "recall_all": 1,
@@ -86,8 +87,8 @@
     },
     {
       "check_id": "active_cors",
-      "targets": 29,
-      "clean_runs": 26,
+      "targets": 30,
+      "clean_runs": 27,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -167,8 +168,8 @@
     },
     {
       "check_id": "active_idor",
-      "targets": 29,
-      "clean_runs": 27,
+      "targets": 30,
+      "clean_runs": 28,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -242,15 +243,15 @@
     },
     {
       "check_id": "active_path_traversal",
-      "targets": 29,
-      "clean_runs": 27,
+      "targets": 30,
+      "clean_runs": 28,
       "tp": 3,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
       "tolerated": 0,
       "errors": 0,
-      "max_requests": 39,
+      "max_requests": 33,
       "precision": 1,
       "recall": 1,
       "recall_all": 1,
@@ -287,8 +288,8 @@
     },
     {
       "check_id": "active_redirect",
-      "targets": 29,
-      "clean_runs": 24,
+      "targets": 30,
+      "clean_runs": 25,
       "tp": 11,
       "fp": 0,
       "fn": 0,
@@ -395,8 +396,8 @@
     },
     {
       "check_id": "active_sqli",
-      "targets": 29,
-      "clean_runs": 24,
+      "targets": 30,
+      "clean_runs": 25,
       "tp": 14,
       "fp": 0,
       "fn": 0,
@@ -514,8 +515,8 @@
     },
     {
       "check_id": "active_ssrf",
-      "targets": 29,
-      "clean_runs": 26,
+      "targets": 30,
+      "clean_runs": 27,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -600,9 +601,54 @@
       "false_negatives": null
     },
     {
+      "check_id": "active_ssti",
+      "targets": 30,
+      "clean_runs": 29,
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "fn_outside": 0,
+      "tolerated": 0,
+      "errors": 0,
+      "max_requests": 60,
+      "precision": 1,
+      "recall": 1,
+      "recall_all": 1,
+      "meets_gate": true,
+      "by_key": {
+        "template_injection": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "true_positives": [
+        {
+          "target": "av-ssti",
+          "key": "template_injection",
+          "location": "http://av-ssti.lab.test/greet?name",
+          "why": "name is concatenated into the template text, so {{ 7*191 }} is evaluated."
+        },
+        {
+          "target": "av-ssti",
+          "key": "template_injection",
+          "location": "http://av-ssti.lab.test/invoice?note",
+          "why": "note is concatenated into the template text, so ${ 7*191 } is evaluated."
+        },
+        {
+          "target": "av-ssti",
+          "key": "template_injection",
+          "location": "http://av-ssti.lab.test/subject?title",
+          "why": "title is concatenated into the middle of the template text, so {{ 7*191 }} is evaluated."
+        }
+      ],
+      "false_positives": null,
+      "false_negatives": null
+    },
+    {
       "check_id": "active_xss",
-      "targets": 29,
-      "clean_runs": 24,
+      "targets": 30,
+      "clean_runs": 25,
       "tp": 12,
       "fp": 0,
       "fn": 0,
