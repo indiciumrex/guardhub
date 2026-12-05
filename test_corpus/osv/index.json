@@ -1,5 +1,5 @@
 {
-  "source": "https://api.osv.dev recorded 2026-11-21; new queries https://api.osv.dev recorded 2026-11-23",
+  "source": "https://api.osv.dev recorded 2026-11-21; new queries https://api.osv.dev recorded 2026-11-23; new queries https://api.osv.dev recorded 2026-12-05",
   "queries": {
     "PyPI|anyio|4.4.0": [
       "GHSA-5p39-cfhj-2xmp",
@@ -218,7 +218,12 @@
       "GHSA-ph58-4vrj-w6hr",
       "GHSA-vxmc-5x29-h64v"
     ],
+    "npm|bootstrap|3.4.1": [
+      "GHSA-q58r-hwc8-rm9j",
+      "GHSA-vxmc-5x29-h64v"
+    ],
     "npm|bootstrap|5.3.3": [],
+    "npm|bootstrap|5.3.8": [],
     "npm|cookie|0.6.0": [
       "GHSA-pxg6-pf52-xh8x"
     ],
@@ -297,6 +302,9 @@
       "GHSA-gxr4-xjj5-5px2",
       "GHSA-jpcq-cgw6-v4j6"
     ],
+    "npm|jquery|3.5.1": [],
+    "npm|jquery|3.6.0": [],
+    "npm|jquery|3.6.3": [],
     "npm|jquery|3.7.1": [],
     "npm|jquery|4.0.0-rc.1": [],
     "npm|lodash|4.17.15": [
