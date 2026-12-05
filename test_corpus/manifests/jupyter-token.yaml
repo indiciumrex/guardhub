@@ -1,0 +1,34 @@
+target: jupyter-token
+origin: http://jupyter-token.lab.test:8888
+description: >
+  JupyterLab 4.6.6 (quay.io/jupyter/base-notebook, pinned) in its default setup: a random token protects the API; the login page is reachable.
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console]
+expect:
+  - {check: compute_console, key: jupyter_login_exposed, why: "The default setup (a random token): /api/kernelspecs answers 403, and the Jupyter login page answers at /login."}
+  - {check: tls_cert, key: https_unavailable, why: "Nothing listens on 443: the container serves plain HTTP on :8888 only (docker-compose.lab.yml)."}
+  - check: info_leak
+    key: server_version_disclosed
+    why: "'Server: TornadoServer/6.6.2' on every response, the login page included (curl, local run of the image's exact jupyter_server 2.21.1 / tornado 6.6.2, docker-stacks build manifest base-notebook e5bcd4a39625, 2026-12-05)."
+  - check: http_hardening
+    key: csp_ineffective
+    why: >-
+      Jupyter Server's only CSP is "frame-ancestors 'self'; report-uri /api/security/csp-report": no script-src or
+      default-src, so injected inline scripts would run. Mozilla HTTP Observatory 1.4.8 on the same response
+      (local run, 2026-12-05): csp-implemented-with-unsafe-inline.
+  - check: security_headers
+    key: cookie_flags_missing
+    location: "http://jupyter-token.lab.test:8888/login?next=%2Flab%3F#set-cookie=_xsrf"
+    why: "Set-Cookie: _xsrf=...; Path=/ on the login page (no SameSite; HttpOnly is exempt for a CSRF double-submit cookie). Header oracle (CI header-truth, 2026-12) stored _xsrf; curl, local run of the same versions, 2026-12-05."
+  - check: header_quality
+    key: permissions_policy_missing
+    why: "Header oracle (CI header-truth, 2026-12): HTML 200 at http://jupyter-token.lab.test:8888/login?next=%2Flab without a Permissions-Policy header, as Jupyter ships."
+  - check: header_quality
+    key: coop_missing
+    why: "Header oracle (CI header-truth, 2026-12): HTML 200 at http://jupyter-token.lab.test:8888/login?next=%2Flab without a Cross-Origin-Opener-Policy header, as Jupyter ships."
+  - check: header_quality
+    key: csp_object_src_unrestricted
+    why: >-
+      Mozilla HTTP Observatory 1.4.8 (the header oracle with its port fix, local run against the image's exact
+      jupyter_server 2.21.1 / jupyterlab 4.6.6, 2026-12-05): policy.unsafeObjects=true for "frame-ancestors 'self';
+      report-uri /api/security/csp-report" on the login page. CI's header-truth run could not say: Observatory's
+      scan() dropped the port and read :80 ("The site seems to be down").

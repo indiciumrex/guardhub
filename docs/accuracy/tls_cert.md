@@ -1,10 +1,10 @@
 # `tls_cert` accuracy
 
-Lab source revision `15f62cf90683`. Verdict: **meets the gate**.
+Lab source revision `79bd862675df`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 62 | 0 | 0 | 0 | 0 | 134 | 72 | 0 |
+| 100.0% | 100.0% | 100.0% | 65 | 0 | 0 | 0 | 0 | 137 | 72 | 0 |
 
 ## By finding
 
@@ -14,7 +14,7 @@ Lab source revision `15f62cf90683`. Verdict: **meets the gate**.
 | `cert_hostname_mismatch` | 1 | 0 | 0 |
 | `cert_untrusted` | 3 | 0 | 0 |
 | `http_not_redirected` | 1 | 0 | 0 |
-| `https_unavailable` | 55 | 0 | 0 |
+| `https_unavailable` | 58 | 0 | 0 |
 | `legacy_tls_supported` | 1 | 0 | 0 |
 
 ## False positives (0)
@@ -25,7 +25,7 @@ None.
 
 None.
 
-## True positives (62)
+## True positives (65)
 
 - `dd-broken` / `https_unavailable` at `broken.dd.lab.test:443`: Plain HTTP only (dns-web): nothing listens on 443.
 - `dd-dkim1024` / `https_unavailable` at `dkim1024.dd.lab.test:443`: Plain HTTP only (dns-web): nothing listens on 443.
@@ -67,6 +67,9 @@ None.
 - `hh-referrer` / `https_unavailable` at `hh-referrer.lab.test:443`: Plain HTTP only: nothing listens on 443.
 - `hh-xfo-allowfrom` / `https_unavailable` at `hh-xfo-allowfrom.lab.test:443`: Plain HTTP only: nothing listens on 443.
 - `juice-shop` / `https_unavailable` at `juice-shop.lab.test:443`: Nothing listens on 443: the app is served over plain HTTP only.
+- `jupyter-open` / `https_unavailable` at `jupyter-open.lab.test:443`: Nothing listens on 443: the container serves plain HTTP on :8888 only (docker-compose.lab.yml).
+- `jupyter-pw` / `https_unavailable` at `jupyter-pw.lab.test:443`: Nothing listens on 443: the container serves plain HTTP on :8888 only (docker-compose.lab.yml).
+- `jupyter-token` / `https_unavailable` at `jupyter-token.lab.test:443`: Nothing listens on 443: the container serves plain HTTP on :8888 only (docker-compose.lab.yml).
 - `leaky` / `https_unavailable` at `leaky.lab.test:443`: Nothing listens on 443.
 - `phpmyadmin` / `https_unavailable` at `phpmyadmin.lab.test:443`: Nothing listens on 443.
 - `st-azure` / `https_unavailable` at `azpos.st.lab.test:443`: Plain HTTP only (dns-web): nothing listens on 443.

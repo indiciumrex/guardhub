@@ -113,6 +113,7 @@ CHECK_GROUP: dict[str, str] = {
     "js_libraries": "webcontent",
     "content_signals": "webcontent",
     "js_secrets": "webcontent",
+    "compute_console": "exposure",
     "active_xss": "active",
     "active_sqli": "active",
     "active_path_traversal": "active",

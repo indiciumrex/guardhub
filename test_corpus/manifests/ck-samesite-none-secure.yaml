@@ -2,5 +2,5 @@ target: ck-samesite-none-secure
 origin: https://ck-samesite-none-secure.lab.test
 description: >
   clean.lab.test with Set-Cookie: sessionid=lab; Path=/; Secure; HttpOnly; SameSite=None (SameSite=None WITH Secure: a valid cross-site cookie (clean lookalike: nothing)). Must NOT be flagged by cookie_depth or security_headers.
-checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets]
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console]
 expect: []

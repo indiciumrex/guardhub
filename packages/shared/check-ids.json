@@ -212,6 +212,14 @@
       ]
     },
     {
+      "id": "compute_console",
+      "category": "exposure",
+      "finding_keys": [
+        { "key": "jupyter_open", "severity": "critical", "params": ["product", "path"] },
+        { "key": "jupyter_login_exposed", "severity": "medium", "params": ["product", "path"] }
+      ]
+    },
+    {
       "id": "active_xss",
       "category": "active",
       "target": "active",
