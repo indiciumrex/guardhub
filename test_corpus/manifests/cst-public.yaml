@@ -1,0 +1,9 @@
+target: cst-public
+origin: https://cst-public.lab.test
+description: >
+  Hardened like clean.lab.test (nginx/cst.conf); its home page references storage buckets: the buckets of this site may be listed by anyone: two S3 buckets (virtual-hosted and path-style URLs) and one Azure container.
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage]
+expect:
+  - {check: cloud_storage, key: bucket_listing_public, params: {provider: s3, bucket: gh-lab-public-list}, why: "storage-truth oracle: an unsigned list request to gh-lab-public-list answers with a listing (test_corpus/cloudstorage)."}
+  - {check: cloud_storage, key: bucket_listing_public, params: {provider: s3, bucket: gh-lab-public-two}, why: "storage-truth oracle: an unsigned list request to gh-lab-public-two answers with a listing (test_corpus/cloudstorage)."}
+  - {check: cloud_storage, key: bucket_listing_public, params: {provider: azure, bucket: ghlabstore/public-list}, why: "storage-truth oracle: an unsigned list request to ghlabstore/public-list answers with a listing (test_corpus/cloudstorage)."}

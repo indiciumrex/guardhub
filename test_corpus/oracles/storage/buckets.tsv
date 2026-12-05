@@ -1,0 +1,10 @@
+# target	provider	label (as the check reports it)	bucket or container on the stand-in
+cst-public	s3	gh-lab-public-list	gh-lab-public-list
+cst-public	s3	gh-lab-public-two	gh-lab-public-two
+cst-public	azure	ghlabstore/public-list	public-list
+cst-objects	s3	gh-lab-objects-only	gh-lab-objects-only
+cst-objects	azure	ghlabstore/objects-only	objects-only
+cst-private	s3	gh-lab-private	gh-lab-private
+cst-private	azure	ghlabstore/private	private
+cst-missing	s3	gh-lab-missing	gh-lab-missing
+cst-missing	azure	ghlabstore/missing	missing
