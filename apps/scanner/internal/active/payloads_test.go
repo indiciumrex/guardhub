@@ -184,3 +184,24 @@ func TestCmdiPayloadsEchoOnly(t *testing.T) {
 		t.Error("no active_cmdi payloads found")
 	}
 }
+
+// TestSstiPayloadsArithmeticOnly: a template-injection payload may evaluate
+// nothing but 7*191 or 7*193 inside one engine family's delimiters.
+func TestSstiPayloadsArithmeticOnly(t *testing.T) {
+	shape := regexp.MustCompile(`^gh7s(\{\{7\*19[13]\}\}|\$\{7\*19[13]\}|<%=7\*19[13]%>|#\{7\*19[13]\})x$`)
+	n := 0
+	for _, p := range Payloads {
+		if p.Module != "active_ssti" {
+			continue
+		}
+		n++
+		for _, v := range []string{p.Value, p.Control} {
+			if !shape.MatchString(v) {
+				t.Errorf("%s: %q is not a reviewed arithmetic-only template probe", p.ID, v)
+			}
+		}
+	}
+	if n == 0 {
+		t.Error("no active_ssti payloads found")
+	}
+}

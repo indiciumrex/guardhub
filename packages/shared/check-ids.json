@@ -244,6 +244,14 @@
       ]
     },
     {
+      "id": "active_ssti",
+      "category": "active",
+      "target": "active",
+      "finding_keys": [
+        { "key": "template_injection", "severity": "critical", "params": ["path", "param"] }
+      ]
+    },
+    {
       "id": "active_redirect",
       "category": "active",
       "target": "active",
