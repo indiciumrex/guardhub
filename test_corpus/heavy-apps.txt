@@ -12,3 +12,8 @@ grafana grafana
 jupyter-open jupyter-open
 jupyter-token jupyter-token
 jupyter-pw jupyter-pw
+rabbitmq rabbitmq
+portainer portainer
+mongo-express mongo-db mongo-express
+spark spark
+airflow airflow

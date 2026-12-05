@@ -135,6 +135,12 @@
         "why": "Database admin tools are a favorite target for automated password-guessing bots. If an attacker gets in, through a weak password or a bug in the tool, they can read, change or delete all of your data. These tools also have a history of security flaws.",
         "fix": "1. Remove {product} from the public server if you do not need it. Connect to your database from your own machine through an SSH tunnel or your cloud provider's console instead.\n2. If you must keep it, restrict access by IP. nginx: in the location for {path}, use `allow <your IP>;` followed by `deny all;`. Apache: `Require ip <your IP>`. Or put it behind a VPN or Cloudflare Access.\n3. Make sure database users have strong, unique passwords and keep the tool up to date.\n4. Run the scan again to confirm {path} is no longer public."
       },
+      "infra_console_exposed": {
+        "title": "{product} console is reachable from the internet ({path})",
+        "summary": "The {product} management console answers from the internet at {path}. Whoever can reach it can try default or leaked credentials — and some of these consoles need none — to control the infrastructure behind it.",
+        "why": "Infrastructure consoles control message queues, containers, data-processing clusters or scheduled jobs. Taking one over usually means reading or changing data, running code on your servers, or shutting services down.",
+        "fix": "1. Do not publish the console: bind it to an internal network, or put it behind a VPN or an authenticating reverse proxy with single sign-on.\n2. Turn on its own authentication and change default credentials (for example, RabbitMQ's guest account; Spark's UI ACLs and filters).\n3. Keep the product up to date.\n4. Run the scan again to confirm."
+      },
       "server_status_exposed": {
         "title": "Server status page is public",
         "summary": "Your web server's status page is reachable at {path}. It shows live information about requests your server is handling.",

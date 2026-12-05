@@ -52,3 +52,22 @@ For example, `debug_console_exposed`: "{product} debug console is publicly reach
 ## Why it is do-no-harm
 
 Read-only GETs of fixed paths, rate-limited. **No form is ever submitted, no login is attempted and no console command is sent.** Debug consoles are identified from their landing page only.
+
+## Infrastructure consoles and more data-store admin tools (2026-12)
+
+New finding key `infra_console_exposed` (high): an infrastructure control plane answers from the
+internet. As for phpMyAdmin, a reachable login page counts — the console itself is reachable.
+Markers come from each pinned product's own source; JSON endpoints are parsed, not substring-matched.
+
+| Product | Probe | Signature |
+|---|---|---|
+| Portainer CE | `/api/system/status`, `/api/status`, `/` | status JSON with exactly `Version` (semver) + `InstanceID` (UUID); or the UI shell `ng-app="portainer"` + "Loading Portainer" |
+| RabbitMQ management | `/` | `<title>RabbitMQ Management</title>` + `js/oidc-oauth/bootstrap.js` or `js/management-ejs.js` |
+| Apache Spark master | `/json/`, `/` | master state JSON (`url` = `spark://…`, `workers`, `aliveworkers`, `cores`, `activeapps`, `status`); or `<title>Spark Master at spark://` |
+| Apache Airflow 2 | `/health`, `/login/` | health JSON (`metadatabase.status`, `scheduler.status`, `scheduler.latest_scheduler_heartbeat`); or "Sign In - Airflow" + Airflow theme asset |
+| mongo-express (`db_admin_exposed`) | `/` | "- Mongo Express" title + `window.ME_SETTINGS` (a 401 from its basic auth never counts) |
+
+Not added: MinIO console — no pullable official image to pin as a lab target (upstream repository
+archived), so no measured signature. Lab targets: `rabbitmq`, `portainer` (no Docker socket mounted),
+`mongo-express` (basic auth off), `spark`, `airflow` (heavy apps).
+

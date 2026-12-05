@@ -1,0 +1,7 @@
+target: airflow
+origin: http://airflow.lab.test:8080
+description: >
+  Apache Airflow 2.11.2 (official slim image, pinned) in standalone mode: the web UI requires a login (the default), and /health is public.
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console]
+expect:
+  - {check: open_admin, key: infra_console_exposed, why: "Airflow's /health document (metadatabase + scheduler with its heartbeat) answers: the Airflow web server is reachable."}

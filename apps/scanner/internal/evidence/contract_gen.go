@@ -104,6 +104,7 @@ var FindingKeys = map[string]map[string]Severity{
 		"debug_console_exposed":  SeverityCritical,
 		"debug_endpoint_exposed": SeverityHigh,
 		"db_admin_exposed":       SeverityHigh,
+		"infra_console_exposed":  SeverityHigh,
 		"server_status_exposed":  SeverityMedium,
 		"admin_login_exposed":    SeverityLow,
 	},
