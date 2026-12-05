@@ -224,7 +224,8 @@
       "id": "cloud_storage",
       "category": "exposure",
       "finding_keys": [
-        { "key": "bucket_listing_public", "severity": "high", "params": ["provider", "bucket"] }
+        { "key": "bucket_listing_public", "severity": "high", "params": ["provider", "bucket"] },
+        { "key": "bucket_listing_public_empty", "severity": "medium", "params": ["provider", "bucket"] }
       ]
     },
     {

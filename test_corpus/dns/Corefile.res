@@ -1,7 +1,7 @@
 # dns-res: the scanner's recursive resolver in the lab (SCANNER_DNS_SERVER). It answers the
 # lab zones itself and passes every other name to Docker's resolver. It is NOT the
 # nameserver of any zone, so it never appears in an open-resolver test.
-# For subdomain_takeover it also serves st.lab.test and stand-ins of provider zones
+# For subdomain_takeover and cloud_storage it also serves st.lab.test and stand-ins of provider zones
 # (provider-live.db: every name exists; provider-gone.db: no name exists). They are visible
 # only on the lab network, which has no internet.
 _dmarc.lab.test:53 {
@@ -19,7 +19,7 @@ openres.dns.lab.test:53 {
 st.lab.test:53 {
     file /zones/st.lab.test.db
 }
-s3.amazonaws.com:53 s3-website-eu-west-1.amazonaws.com:53 bitbucket.io:53 surge.sh:53 github.io:53 elasticbeanstalk.com:53 pages-host.test:53 {
+s3.amazonaws.com:53 s3-website-eu-west-1.amazonaws.com:53 blob.core.windows.net:53 bitbucket.io:53 surge.sh:53 github.io:53 elasticbeanstalk.com:53 pages-host.test:53 {
     file /zones/provider-live.db
 }
 azurewebsites.net:53 gone-cdn.test:53 {
@@ -103,6 +103,43 @@ dkim512.dd.lab.test:53 {
 # every other name still goes to Docker's resolver. Not a "lab.test:53" block: CoreDNS routes a
 # DS query to the HIGHEST enclosing zone it serves, which would then hide dd.lab.test's DS records.
 .:53 {
+    # cloud_storage (cloudstorage/): names under the cst-* sites that CNAME to the storage stand-ins
+    template IN A media.cst-public.lab.test {
+        match "^media[.]cst-public[.]lab[.]test[.]$"
+        answer "{{ .Name }} 60 IN CNAME gh-lab-public-list.s3.amazonaws.com."
+    }
+    template IN A pub.cst-public.lab.test {
+        match "^pub[.]cst-public[.]lab[.]test[.]$"
+        answer "{{ .Name }} 60 IN CNAME gh-lab-public-two.s3.amazonaws.com."
+    }
+    template IN A files.cst-public.lab.test {
+        match "^files[.]cst-public[.]lab[.]test[.]$"
+        answer "{{ .Name }} 60 IN CNAME ghlabstore.blob.core.windows.net."
+    }
+    template IN A media.cst-objects.lab.test {
+        match "^media[.]cst-objects[.]lab[.]test[.]$"
+        answer "{{ .Name }} 60 IN CNAME gh-lab-objects-only.s3.amazonaws.com."
+    }
+    template IN A files.cst-objects.lab.test {
+        match "^files[.]cst-objects[.]lab[.]test[.]$"
+        answer "{{ .Name }} 60 IN CNAME ghlabstore.blob.core.windows.net."
+    }
+    template IN A media.cst-private.lab.test {
+        match "^media[.]cst-private[.]lab[.]test[.]$"
+        answer "{{ .Name }} 60 IN CNAME gh-lab-private.s3.amazonaws.com."
+    }
+    template IN A files.cst-private.lab.test {
+        match "^files[.]cst-private[.]lab[.]test[.]$"
+        answer "{{ .Name }} 60 IN CNAME ghlabstore.blob.core.windows.net."
+    }
+    template IN A media.cst-missing.lab.test {
+        match "^media[.]cst-missing[.]lab[.]test[.]$"
+        answer "{{ .Name }} 60 IN CNAME gh-lab-missing.s3.amazonaws.com."
+    }
+    template IN A files.cst-missing.lab.test {
+        match "^files[.]cst-missing[.]lab[.]test[.]$"
+        answer "{{ .Name }} 60 IN CNAME ghlabstore.blob.core.windows.net."
+    }
     template IN CAA lab.test {
         match "^lab[.]test[.]$"
         rcode NOERROR

@@ -212,7 +212,8 @@ var FindingKeys = map[string]map[string]Severity{
 		"jupyter_login_exposed": SeverityMedium,
 	},
 	"cloud_storage": {
-		"bucket_listing_public": SeverityHigh,
+		"bucket_listing_public":       SeverityHigh,
+		"bucket_listing_public_empty": SeverityMedium,
 	},
 	"active_xss": {
 		"reflected_xss": SeverityMedium,
