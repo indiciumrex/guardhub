@@ -18,10 +18,30 @@
 // attribute; a listed script without integrity that loads over https (resolved against the page)
 // is sri_missing. Observatory runs for it only when the page names a script on another host at all.
 // usage (lab network): node oracle_headers.mjs origin [origin ...]  -> JSON on stdout
-import { scan } from "@mdn/mdn-http-observatory";
+// Observatory's own steps (scanner/index.js scan()), called directly: scan() in 1.4.8 drops its
+// options (it calls retrieve(hostname) without them), so httpPort/httpsPort were ignored and a
+// target on a non-default port (the heavy apps: :3000, :8080, :8888, :9000, :15672) was read at
+// :80/:443 instead, failing with "The site seems to be down." and leaving its CSP verdicts unmeasured.
+import { retrieve } from "@mdn/mdn-http-observatory/src/retriever/retriever.js";
+import { ALL_TESTS } from "@mdn/mdn-http-observatory/src/constants.js";
 import { CspParser } from "csp_evaluator/dist/parser.js";
 import { checkMultipleMissingBaseUriDirective } from "csp_evaluator/dist/checks/security_checks.js";
 import { CookieJar, Cookie } from "tough-cookie";
+
+async function scan(hostname, options) {
+  const r = await retrieve(hostname, options);
+  if (!r.responses.auto) throw new Error("The site seems to be down.");
+  const { status } = r.responses.auto;
+  if (status < 200 || (status >= 400 && ![401, 403].includes(status))) {
+    throw new Error(`Site did respond with an unexpected HTTP status code ${status}.`);
+  }
+  const tests = {};
+  for (const test of ALL_TESTS) {
+    const result = test(r);
+    tests[result.constructor.name] = result;
+  }
+  return { tests };
+}
 
 function sessionName(name) {
   const n = name.toLowerCase();
