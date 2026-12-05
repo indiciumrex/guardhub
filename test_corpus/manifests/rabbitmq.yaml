@@ -5,3 +5,29 @@ description: >
 checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console]
 expect:
   - {check: open_admin, key: infra_console_exposed, why: "The RabbitMQ management UI (title RabbitMQ Management, js/oidc-oauth/bootstrap.js) answers at /."}
+  - {check: tls_cert, key: https_unavailable, why: "Nothing listens on 443: the image's listeners are AMQP :5672 and the management UI on plain HTTP :15672 (no TLS listener configured)."}
+  - check: default_creds
+    key: default_login_product
+    why: >-
+      The management login at / is RabbitMQ's, and this image ships its documented default account: rabbit's app
+      env default_user/default_pass = guest/guest with the administrator tag (deps/rabbit/Makefile, v4.3.8), and the
+      official image's /etc/rabbitmq/conf.d/10-defaults.conf sets loopback_users.guest = false ("allow access to the
+      guest user from anywhere on the network", docker-library/rabbitmq 4.3/ubuntu), so guest/guest works from the
+      network. The lab sets no RABBITMQ_DEFAULT_USER/PASS. Not logged in to check (passive lab); source-level evidence.
+  - check: security_headers
+    key: clickjacking_unprotected
+    why: >-
+      No X-Frame-Options and no frame-ancestors: RabbitMQ 4.3.8's default management CSP is "script-src 'self';
+      object-src 'self'; base-uri 'none'" (deps/rabbitmq_management/Makefile), and X-Frame-Options is sent only
+      when management.headers.frame_options is configured (rabbit_mgmt_headers.erl); 10-defaults.conf sets none.
+      Header oracle (CI header-truth, 2026-12): the page carries a CSP (Observatory was invoked) and no other
+      script host.
+  - check: security_headers
+    key: nosniff_missing
+    why: "No X-Content-Type-Options: RabbitMQ 4.3.8 sends it only when management.headers.content_type_options is configured (rabbit_mgmt_headers.erl); the image's 10-defaults.conf sets none."
+  - check: header_quality
+    key: permissions_policy_missing
+    why: "Header oracle (CI header-truth, 2026-12): HTML 200 at http://rabbitmq.lab.test:15672/ without a Permissions-Policy header, as the image ships."
+  - check: header_quality
+    key: coop_missing
+    why: "Header oracle (CI header-truth, 2026-12): HTML 200 at http://rabbitmq.lab.test:15672/ without a Cross-Origin-Opener-Policy header, as the image ships."

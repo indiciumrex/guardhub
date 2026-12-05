@@ -5,3 +5,34 @@ description: >
 checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console]
 expect:
   - {check: open_admin, key: infra_console_exposed, why: "Airflow's /health document (metadatabase + scheduler with its heartbeat) answers: the Airflow web server is reachable."}
+  - {check: tls_cert, key: https_unavailable, why: "Nothing listens on 443: the standalone web server serves plain HTTP on :8080."}
+  - check: security_headers
+    key: csp_missing
+    why: "Header oracle (CI header-truth, 2026-12): /login/ is an HTML 200 with no Content-Security-Policy header and no meta CSP (Observatory not invoked); Airflow 2.11.2 and Flask-AppBuilder 4.5.4 set none."
+  - check: security_headers
+    key: clickjacking_unprotected
+    why: "No X-Frame-Options and no CSP: Airflow adds 'X-Frame-Options: DENY' only when [webserver] x_frame_enabled is False, and its default is True (airflow/www/extensions/init_security.py, config.yml, 2.11.2)."
+  - check: security_headers
+    key: nosniff_missing
+    why: "No X-Content-Type-Options: neither Airflow 2.11.2 (airflow/www) nor Flask-AppBuilder 4.5.4 sets it."
+  - check: header_quality
+    key: permissions_policy_missing
+    why: "Header oracle (CI header-truth, 2026-12): HTML 200 at http://airflow.lab.test:8080/login/?next=http://airflow.lab.test:8080/home without a Permissions-Policy header, as Airflow ships."
+  - check: header_quality
+    key: coop_missing
+    why: "Header oracle (CI header-truth, 2026-12): HTML 200 at http://airflow.lab.test:8080/login/?next=http://airflow.lab.test:8080/home without a Cross-Origin-Opener-Policy header, as Airflow ships."
+  - check: js_libraries
+    key: vulnerable_js_library
+    location: "http://airflow.lab.test:8080/static/appbuilder/js/bootstrap.min.js"
+    why: >-
+      JS oracle (retire.js, CI header-truth, 2026-12): bootstrap 3.4.1 by file content, CVE-2024-6485 and
+      CVE-2025-1647. It is the 4th script of /login/ (Flask-AppBuilder 4.5.4 init.html), 39680 bytes, banner
+      "Bootstrap v3.4.1 (https://getbootstrap.com/)" at byte 0. OSV (recorded 2026-12-05, test_corpus/osv): npm
+      bootstrap@3.4.1 has 2 advisories (GHSA-vxmc-5x29-h64v, GHSA-q58r-hwc8-rm9j).
+  - check: js_libraries
+    key: vulnerable_js_library
+    location: "http://airflow.lab.test:8080/static/dist/moment.fc306188ce639c2310c3.js"
+    outside: true # 8th script tag (js_libraries fetches the first 6 same-origin scripts); a 793684-byte webpack bundle with no moment banner
+    why: >-
+      JS oracle (retire.js, CI header-truth, 2026-12): moment.js 2.30.1 by file content, CVE-2026-17495. OSV
+      (recorded 2026-11-23, test_corpus/osv): npm moment@2.30.1 has 1 advisory.

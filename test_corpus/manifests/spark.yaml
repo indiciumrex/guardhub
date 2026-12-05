@@ -5,3 +5,16 @@ description: >
 checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console]
 expect:
   - {check: open_admin, key: infra_console_exposed, why: "The Spark master's state document (spark:// URL, workers, cores, apps) answers at /json/."}
+  - {check: tls_cert, key: https_unavailable, why: "Nothing listens on 443: the master serves its UI on plain HTTP :8080 (and RPC on :7077)."}
+  - check: header_quality
+    key: permissions_policy_missing
+    why: "Header oracle (CI header-truth, 2026-12): HTML 200 at http://spark.lab.test:8080/ without a Permissions-Policy header, as Spark ships."
+  - check: header_quality
+    key: coop_missing
+    why: "Header oracle (CI header-truth, 2026-12): HTML 200 at http://spark.lab.test:8080/ without a Cross-Origin-Opener-Policy header, as Spark ships."
+  - check: header_quality
+    key: csp_trusted_types_missing
+    why: >-
+      Header oracle (CI header-truth, 2026-12): the CSP's script policy is nonce-based without require-trusted-types-for
+      'script'. Spark 4.3.0's HttpSecurityFilter sends "default-src 'self'; script-src 'self' 'nonce-...';
+      style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'".
