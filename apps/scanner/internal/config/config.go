@@ -51,6 +51,10 @@ type Config struct {
 	// CTURL is the Certificate Transparency search endpoint of
 	// subdomain_takeover (SCANNER_CT_URL): empty = crt.sh, "off" = none.
 	CTURL string
+	// StorageEndpoints are stand-in endpoints for cloud_storage
+	// (SCANNER_STORAGE_ENDPOINTS="s3=http://...,azure=http://..."), for the
+	// validation lab only. Empty = the providers' own endpoints.
+	StorageEndpoints map[string]string
 	// GitHubAPIURL and OSVURL are the repo-scan endpoints (ADR-0006;
 	// SCANNER_GITHUB_API_URL, SCANNER_OSV_URL). Empty = api.github.com and
 	// api.osv.dev; the validation lab points them at its stand-ins.
@@ -154,6 +158,17 @@ func FromLookup(lookup func(string) (string, bool)) (Config, error) {
 	}
 
 	cfg.DNSServer = get("SCANNER_DNS_SERVER")
+
+	if raw := strings.TrimSpace(get("SCANNER_STORAGE_ENDPOINTS")); raw != "" {
+		cfg.StorageEndpoints = map[string]string{}
+		for _, kv := range strings.Split(raw, ",") {
+			k, v, ok := strings.Cut(strings.TrimSpace(kv), "=")
+			if !ok || (k != "s3" && k != "azure") || (!strings.HasPrefix(v, "http://") && !strings.HasPrefix(v, "https://")) {
+				return Config{}, fmt.Errorf("SCANNER_STORAGE_ENDPOINTS: want s3=<url>,azure=<url>, got %q", kv)
+			}
+			cfg.StorageEndpoints[k] = v
+		}
+	}
 
 	cfg.CTURL = strings.TrimSpace(get("SCANNER_CT_URL"))
 	if cfg.CTURL != "" && cfg.CTURL != "off" &&

@@ -222,6 +222,13 @@
       ]
     },
     {
+      "id": "cloud_storage",
+      "category": "exposure",
+      "finding_keys": [
+        { "key": "bucket_listing_public", "severity": "high", "params": ["provider", "bucket"] }
+      ]
+    },
+    {
       "id": "active_xss",
       "category": "active",
       "target": "active",
