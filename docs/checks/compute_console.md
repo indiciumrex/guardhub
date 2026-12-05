@@ -34,5 +34,5 @@ under a non-root base URL (out of scope: only the origin root is probed).
 ## Validation (Gate L)
 
 Two heavy lab targets from the pinned `quay.io/jupyter/base-notebook` image: `jupyter-open` (all
-authentication disabled) and `jupyter-token` (default random token); every other web lab target is a
+authentication disabled) `jupyter-token` (default random token) and `jupyter-pw` (password set, token off); every other web lab target is a
 false-positive control. The truth is the pinned product's own behaviour, as for `open_admin`.
