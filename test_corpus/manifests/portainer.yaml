@@ -5,3 +5,27 @@ description: >
 checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console]
 expect:
   - {check: open_admin, key: infra_console_exposed, why: "Portainer's public status document (Version + InstanceID) answers at /api/system/status."}
+  - {check: tls_cert, key: https_unavailable, why: "Nothing listens on 443: Portainer serves HTTP :9000 and its own HTTPS on :9443 (and the tunnel on :8000), never 443."}
+  - check: header_quality
+    key: coop_missing
+    why: >-
+      Header oracle (CI header-truth, 2026-12): HTML 200 at http://portainer.lab.test:9000/ without a
+      Cross-Origin-Opener-Policy header (it does send Permissions-Policy). Once the 5-minute admin-initialisation
+      window passes, / redirects to /timeout.html (api/http/handler/file/handler.go), served by the same handler
+      with the same headers; the scanner reads that page.
+  - check: exposed_files
+    key: source_map_exposed
+    location: "http://portainer.lab.test:9000/runtime.50ce8deb4b101ed5ed67.js.map"
+    why: >-
+      Files oracle (CI header-truth, 2026-12): /runtime.50ce8deb4b101ed5ed67.js.map -> HTTP 200, version 3, 18
+      sources, 18 embedded (sourcesContent), served without authentication as Portainer ships it (the 2.45.4
+      release tarball contains public/runtime.50ce8deb4b101ed5ed67.js.map, 20651 bytes). vendor.*.js.map and
+      main.*.js.map are over 256 KiB (not reconstructed, outside the scanner's read cap).
+  - check: js_libraries
+    key: vulnerable_js_library
+    location: "http://portainer.lab.test:9000/vendor.21cefab7228e04e3f0a8.js"
+    outside: true # no library banner anywhere in the bundle (webpack strips them) and it is 5722069 bytes, far past the 256 KiB read cap
+    why: >-
+      JS oracle (retire.js, CI header-truth, 2026-12): the bundle contains moment.js 2.30.1 (CVE-2026-17495) and
+      bootstrap 3.4.1 (CVE-2024-6485, CVE-2025-1647), by file content. OSV (recorded, test_corpus/osv): npm
+      moment@2.30.1 and bootstrap@3.4.1 have advisories.
