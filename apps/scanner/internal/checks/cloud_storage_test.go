@@ -137,11 +137,13 @@ func TestCloudStorageScan(t *testing.T) {
 		`<script src="https://files.example.test/public/app.js"></script><img src="https://priv.example.test/b.png">` +
 		`<img src="https://gh-raw.s3.amazonaws.com/c.png"><img src="https://media.sibling.test/d.png">`)
 	d := newFakeDNS(t)
-	d.add("media.example.test. 300 IN CNAME gh-pub.s3.amazonaws.com.", "gh-pub.s3.amazonaws.com. 300 IN A 192.0.2.10",
-		"empty.example.test. 300 IN CNAME gh-empty.s3.us-east-2.amazonaws.com.", "gh-empty.s3.us-east-2.amazonaws.com. 300 IN A 192.0.2.10",
-		"files.example.test. 300 IN CNAME shopdata.blob.core.windows.net.", "shopdata.blob.core.windows.net. 300 IN A 192.0.2.11",
-		"priv.example.test. 300 IN CNAME gh-priv.s3.amazonaws.com.", "gh-priv.s3.amazonaws.com. 300 IN A 192.0.2.10",
-		"media.sibling.test. 300 IN CNAME gh-sib.s3.amazonaws.com.", "gh-sib.s3.amazonaws.com. 300 IN A 192.0.2.10")
+	d.configure(func(f *fakeDNS) {
+		f.add("media.example.test. 300 IN CNAME gh-pub.s3.amazonaws.com.", "gh-pub.s3.amazonaws.com. 300 IN A 192.0.2.10",
+			"empty.example.test. 300 IN CNAME gh-empty.s3.us-east-2.amazonaws.com.", "gh-empty.s3.us-east-2.amazonaws.com. 300 IN A 192.0.2.10",
+			"files.example.test. 300 IN CNAME shopdata.blob.core.windows.net.", "shopdata.blob.core.windows.net. 300 IN A 192.0.2.11",
+			"priv.example.test. 300 IN CNAME gh-priv.s3.amazonaws.com.", "gh-priv.s3.amazonaws.com. 300 IN A 192.0.2.10",
+			"media.sibling.test. 300 IN CNAME gh-sib.s3.amazonaws.com.", "gh-sib.s3.amazonaws.com. 300 IN A 192.0.2.10")
+	})
 	su, _ := url.Parse(storage.URL)
 	pc := probe.New(probe.Options{Timeout: 3 * time.Second, AllowPrivateHosts: []string{"127.0.0.1"}, MaxRequests: 50, DNSServer: d.addr})
 	defer pc.Close()
