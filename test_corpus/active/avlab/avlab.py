@@ -35,6 +35,7 @@ Second sample (more variants per class, more look-alikes; each site fits one sca
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import hmac
 import html
@@ -1185,6 +1186,62 @@ def site_cmdi(path: str, a: dict, h: "Handler") -> Resp:
     return Resp(404, page("Not found", ""))
 
 
+_ARITH_OPS = (ast.Add, ast.Sub, ast.Mult, ast.Div, ast.FloorDiv, ast.Mod)
+
+
+def _arith(node: ast.AST):
+    """Evaluate a plain-arithmetic template expression (numbers, strings, + - * / // %), the way
+    Jinja2 or Freemarker would; anything else is not an expression this toy engine knows."""
+    if isinstance(node, ast.Expression):
+        return _arith(node.body)
+    if isinstance(node, ast.Constant) and isinstance(node.value, (int, float, str)):
+        return node.value
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.USub, ast.UAdd)):
+        v = _arith(node.operand)
+        return -v if isinstance(node.op, ast.USub) else +v
+    if isinstance(node, ast.BinOp) and isinstance(node.op, _ARITH_OPS):
+        a, b = _arith(node.left), _arith(node.right)
+        if isinstance(a, str) or isinstance(b, str):
+            if not isinstance(node.op, (ast.Add, ast.Mult)) or (isinstance(node.op, ast.Mult) and max(
+                    len(a) if isinstance(a, str) else a, len(b) if isinstance(b, str) else b) > 100):
+                raise ValueError("unsupported")
+        r = {ast.Add: lambda: a + b, ast.Sub: lambda: a - b, ast.Mult: lambda: a * b, ast.Div: lambda: a / b,
+             ast.FloorDiv: lambda: a // b, ast.Mod: lambda: a % b}[type(node.op)]()  # fmt: skip
+        if isinstance(r, (int, float)) and abs(r) > 10**30:
+            raise ValueError("too large")
+        return r
+    raise ValueError("unsupported")
+
+
+def render(template: str, open_: str, close: str) -> str:
+    """A deliberately vulnerable toy template engine (av-ssti VULN lines): every open_ expr close
+    in the TEMPLATE TEXT is evaluated as arithmetic. Unknown expressions are left as they are."""
+    pat = re.compile(re.escape(open_) + r"(.{1,200}?)" + re.escape(close))
+
+    def one(m: re.Match) -> str:
+        try:
+            return E(str(_arith(ast.parse(m.group(1).strip(), mode="eval"))))
+        except (SyntaxError, ValueError, ZeroDivisionError, TypeError, OverflowError, RecursionError):
+            return m.group(0)
+    return pat.sub(one, template)
+
+
+def site_ssti(path: str, a: dict, h: "Handler") -> Resp:
+    v = lambda k, d="": a.get(k, d)  # noqa: E731
+    if path == "/":
+        return Resp(body=page("av-ssti", links("/greet?name=guest", "/invoice?note=thanks", "/greet-safe?name=guest",
+                                               "/preview?text=hello")))  # fmt: skip
+    if path == "/greet":  # VULN: name is concatenated into a Jinja-style template, then rendered
+        return Resp(body=page("Greeting", "<p>" + render("Hello " + E(v("name")), "{{", "}}") + "</p>"))
+    if path == "/invoice":  # VULN: note is concatenated into a Freemarker-style template, then rendered
+        return Resp(body=page("Invoice", "<p>" + render("Note: " + E(v("note")), "${", "}") + "</p>"))
+    if path == "/greet-safe":  # SAFE: the template is fixed; name is passed in only as data
+        return Resp(body=page("Greeting", "<p>" + render("Hello {{ 'guest' }}", "{{", "}}").replace("guest", E(v("name"))) + "</p>"))
+    if path == "/preview":  # SAFE: the input is only reflected, encoded (never rendered)
+        return Resp(body=page("Preview", "<p>" + E(v("text")) + "</p>"))
+    return Resp(404, page("Not found", ""))
+
+
 def site_spa(path: str, a: dict, h: "Handler") -> Resp:
     v = lambda k, d="": a.get(k, d)  # noqa: E731
     if path == "/":
@@ -1220,7 +1277,7 @@ SITES = {"av-xss": site_xss, "av-sqli": site_sqli, "av-redirect": site_redirect,
          "av-xss2": site_xss2, "av-sqli2": site_sqli2, "av-redirect2": site_redirect2, "av-cors2": site_cors2,
          "av-cors3": site_cors3, "av-cors-safe2": site_cors_safe2, "av-ssrf2": site_ssrf2, "av-idor2": site_idor2,
          "av-redirect3": site_redirect2, "av-redirect-safe2": site_redirect2, "av-spa": site_spa,
-         "av-lfi": site_lfi, "av-cmdi": site_cmdi}  # fmt: skip
+         "av-lfi": site_lfi, "av-cmdi": site_cmdi, "av-ssti": site_ssti}  # fmt: skip
 
 
 class Handler(BaseHTTPRequestHandler):

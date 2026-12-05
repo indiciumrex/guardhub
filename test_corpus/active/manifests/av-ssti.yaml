@@ -1,0 +1,21 @@
+target: av-ssti
+origin: http://av-ssti.lab.test
+active: true
+description: >
+  Gate M purpose-built site (test_corpus/active/avlab/avlab.py, site_ssti): two parameters that
+  are concatenated into a server-side template and then rendered by a toy engine whose expressions
+  are plain arithmetic -- /greet?name (Jinja-style {{ }}) and /invoice?note (Freemarker-style
+  ${ }). Next to them two safe look-alikes: /greet-safe keeps the template fixed and passes the
+  name in as data, and /preview only reflects the input encoded. Ground truth: the VULN lines of
+  avlab.py, confirmed by the pinned OWASP ZAP oracle (Server Side Template Injection scan rule
+  90035, ascanrules).
+checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor]
+expect:
+  - check: active_ssti
+    key: template_injection
+    location: http://av-ssti.lab.test/greet?name
+    why: "name is concatenated into the template text, so {{ 7*191 }} is evaluated."
+  - check: active_ssti
+    key: template_injection
+    location: http://av-ssti.lab.test/invoice?note
+    why: "note is concatenated into the template text, so ${ 7*191 } is evaluated."

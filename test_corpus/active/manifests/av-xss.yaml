@@ -6,7 +6,7 @@ description: >
   text, a double-quoted and a single-quoted attribute, next to look-alikes that encode their
   input, answer JSON (nosniff), or only count it. Ground truth: the VULN lines of avlab.py,
   confirmed by the pinned OWASP ZAP oracle.
-checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_redirect, active_cors, active_ssrf, active_idor]
+checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor]
 expect:
   - check: active_xss
     key: reflected_xss

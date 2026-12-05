@@ -761,6 +761,18 @@
       }
     }
   },
+  "active_ssti": {
+    "name": "Sunucu tarafı şablon enjeksiyonu (aktif test)",
+    "description": "İzninizle, sayfalarınızdaki URL parametrelerine zararsız bir şablon ifadesi — şablon parantezleri arasında basit bir aritmetik işlem — ekler ve sunucunuzun şablon motorunun bunu hesaplayıp hesaplamadığını kontrol eder. Hiçbir şey okunmaz, yazılmaz, değiştirilmez veya yavaşlatılmaz.",
+    "findings": {
+      "template_injection": {
+        "title": "Şablon motoru {param} parametresiyle gönderilen kodu çalıştırıyor: {path}",
+        "summary": "{path} adresinde, {param} parametresi veri olarak aktarılmak yerine sunucu tarafındaki şablonun içine yerleştiriliyor: sunucu gönderdiğimiz aritmetik işlemi hesaplayıp sonucu döndürdü. Yalnızca basit aritmetik kullandık; başka hiçbir şey değerlendirilmedi.",
+        "why": "Şablon motorları güçlü birer programlama dilidir. Ziyaretçiler şablon kodu yazabiliyorsa, bir saldırgan genellikle dosyaları ve gizli bilgileri okuyabilir; çoğu motorda sunucuda komut da çalıştırabilir — bu tam bir ele geçirme demektir.",
+        "fix": "1. Şablonu asla ziyaretçi girdisinden oluşturmayın. Şablonları sabit tutun ve {param} değerini yalnızca bir değişken olarak aktarın (render(şablon, ad=değer)).\n2. Kullanıcıların şablon özelleştirmesi gerekiyorsa, korumalı (sandbox) ve mantık içermeyen bir motor ile sıkı bir izin listesi kullanın.\n3. Motoru güncel tutun ve hizmeti en az yetkiyle çalıştırın.\n4. Aktif testi tekrar çalıştırıp doğrulayın."
+      }
+    }
+  },
   "active_redirect": {
     "name": "Açık yönlendirme (aktif test)",
     "description": "İzninizle sayfalarınızın yönlendirme parametrelerine GuardHub'ın test adresini koyar ve sitenizin ziyaretçileri oraya gönderip göndermediğini kontrol eder.",
