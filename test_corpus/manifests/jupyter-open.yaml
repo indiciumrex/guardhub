@@ -2,6 +2,6 @@ target: jupyter-open
 origin: http://jupyter-open.lab.test:8888
 description: >
   JupyterLab 4.6.6 (quay.io/jupyter/base-notebook, pinned) started with --IdentityProvider.token= and no password: every API answers without authentication.
-checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console]
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage]
 expect:
   - {check: compute_console, key: jupyter_open, why: "JupyterLab with an empty token and no password: /api/kernelspecs (authenticated by default) answers 200 with the kernelspec document, so anyone can start a kernel."}

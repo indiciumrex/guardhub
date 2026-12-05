@@ -2,6 +2,6 @@ target: ef-serverinfo
 origin: https://ef-serverinfo.lab.test
 description: >
   clean.lab.test's headers and TLS; Apache mod_info page at /server-info (positive: open_admin/server_status_exposed) (test_corpus/ef-init.sh).
-checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console]
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage]
 expect:
   - {check: open_admin, key: server_status_exposed, location: "https://ef-serverinfo.lab.test/server-info", params: {path: "/server-info"}, why: "ef-init.sh serves an Apache mod_info HTML page at /server-info; open_admin confirms the 'Apache Server Information' marker."}

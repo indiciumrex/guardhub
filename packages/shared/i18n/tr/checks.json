@@ -737,6 +737,18 @@
       }
     }
   },
+  "cloud_storage": {
+    "name": "Herkesin listeleyebildiği bulut depolama kovaları",
+    "description": "Sitenizin ana sayfasının atıfta bulunduğu depolama kovalarına (Amazon S3, Azure Blob Storage) bakar ve her birine bir kez, anonim olarak, dosya listesinden tek bir kayıt sorar. Hiçbir şey indirilmez, yazılmaz ya da tahmin edilmez; dosya adları saklanmaz.",
+    "findings": {
+      "bucket_listing_public": {
+        "title": "{provider} kovası {bucket} içindeki dosyaları herkes listeleyebiliyor",
+        "summary": "Siteniz {bucket} kovasına atıfta bulunuyor. Anonim olarak dosya listesinden bir kayıt istendiğinde listeyle yanıt verdi. Hiçbir dosyayı okumadık ve hiçbir dosya adını saklamadık; yalnızca listelemenin açık olup olmadığını kontrol ettik.",
+        "why": "İçeriğini herkesin listeleyebildiği bir kova, içindeki tüm dosya adlarını gösterir ve genellikle herkesin onları indirmesine de izin verir: herkese açık dosyalarınızın yanında tutulan yedekler, dışa aktarımlar, faturalar veya özel yüklemeler böylece açığa çıkar. Otomatik araçlar tam olarak bunu arar.",
+        "fix": "1. Anonim listelemeyi kaldırın: S3 için Block Public Access'i etkinleştirin ve kova politikasından \"*\" için s3:ListBucket iznini çıkarın; Azure için kapsayıcının genel erişim düzeyini Private (ya da adlandırılmış dosyaların okunmasına izin veren ama listelemeye izin vermeyen Blob) olarak ayarlayın.\n2. Yalnızca herkese açık olması gereken dosyaları herkese açık bir kovada tutun ve mümkünse bir CDN üzerinden sunun.\n3. Kovada hiç herkese açık olmaması gereken dosyaları arayın ve bulunan hassas bilgileri yenileyin.\n4. Doğrulamak için taramayı tekrar çalıştırın."
+      }
+    }
+  },
   "active_xss": {
     "name": "Yansıyan siteler arası betik çalıştırma (aktif test)",
     "description": "İzninizle sayfalarınızın URL parametrelerine zararsız bir işaret metni gönderir ve sitenizin bunu düz metin yerine HTML olarak sayfaya geri koyup koymadığını kontrol eder.",
