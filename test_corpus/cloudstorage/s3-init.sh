@@ -8,6 +8,6 @@ S3="aws --endpoint-url http://s3lab.lab.test:8333"
 i=0; until $S3 s3 ls >/dev/null 2>&1; do i=$((i+1)); [ $i -lt 90 ] || exit 1; sleep 2; done
 for b in gh-lab-public-list gh-lab-public-two gh-lab-objects-only gh-lab-private; do
   $S3 s3api create-bucket --bucket "$b" >/dev/null 2>&1 || true
-  echo "lab object" | $S3 s3 cp - "s3://$b/lab/readme.txt" >/dev/null
+  n=0; until echo "lab object" | $S3 s3 cp - "s3://$b/lab/readme.txt" >/dev/null; do n=$((n+1)); [ $n -lt 10 ] || exit 1; sleep 3; done
 done
 echo "s3 lab buckets ready"
