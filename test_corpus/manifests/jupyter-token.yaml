@@ -1,0 +1,7 @@
+target: jupyter-token
+origin: http://jupyter-token.lab.test:8888
+description: >
+  JupyterLab 4.6.6 (quay.io/jupyter/base-notebook, pinned) in its default setup: a random token protects the API; the login page is reachable.
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console]
+expect:
+  - {check: compute_console, key: jupyter_login_exposed, why: "The default setup (a random token): /api/kernelspecs answers 403, and the Jupyter login page answers at /login."}

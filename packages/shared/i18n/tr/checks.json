@@ -713,6 +713,24 @@
       }
     }
   },
+  "compute_console": {
+    "name": "İnternetten erişilebilen hesaplama konsolları",
+    "description": "İnternetten yanıt veren hesaplama konsollarını — Jupyter gibi işi kod çalıştırmak olan araçları — ve bunların token ya da parola olmadan herkesi içeri alıp almadığını arar. Yalnızca herkese açık sayfaları okur; hiçbir kod çalıştırılmaz, hiçbir çekirdek başlatılmaz.",
+    "findings": {
+      "jupyter_open": {
+        "title": "Jupyter herkese açık: sunucunuzda kod çalıştırılabilir ({path})",
+        "summary": "{product} sunucunuz, {path} adresindeki çekirdek (kernel) API'sine token veya parola istemeden yanıt veriyor. Onu bulan herkes bir çekirdek başlatıp makinede sunucunun yetkileriyle istediği kodu çalıştırabilir. Biz yalnızca çekirdek türlerinin listesini okuduk; hiçbir şey başlatmadık.",
+        "why": "Açık bir Jupyter sunucusu, makinenizde uzaktan bir kabuk demektir: saldırganlar açıkta kalan not defterlerini ortamdaki verileri, kimlik bilgilerini ve bulut anahtarlarını çalmak ve kripto madencisi kurmak için kullanır. İnternete bağlı cihazları tarayan arama motorları bunları saatler içinde dizine ekler.",
+        "fix": "1. Kimlik doğrulamayı yeniden açın: Jupyter'i asla boş token ile başlatmayın (--IdentityProvider.token='' / --ServerApp.token='' ya da NotebookApp.token='' seçeneklerini kaldırın) ve `jupyter server password` ile bir parola belirleyin.\n2. Herkese açık bırakmayın: yalnızca localhost'a bağlayın (--ServerApp.ip=127.0.0.1) ve SSH tüneli, VPN ya da tek oturum açma (SSO) arkasındaki JupyterHub üzerinden erişin.\n3. Herkes kod çalıştırabildiği için makineyi ele geçirilmiş sayın: okuyabildiği gizli bilgileri ve anahtarları yenileyin, bilinmeyen süreçleri kontrol edin.\n4. Doğrulamak için taramayı tekrar çalıştırın."
+      },
+      "jupyter_login_exposed": {
+        "title": "Jupyter giriş sayfası internetten erişilebiliyor ({path})",
+        "summary": "{product} sunucunuz bir token veya parolayla korunuyor, ancak giriş sayfası {path} adresinde internetten yanıt veriyor. Token'ı ele geçiren herkes — token sıklıkla günlüklerde, kabuk geçmişinde ve paylaşılan bağlantılarda görünür — sunucuda kod çalıştırabilir.",
+        "why": "Jupyter kod çalıştırmak için bir araçtır; girişi makinenizdeki bir kabuğu korur. Onu herkese açık internette tutmak, saldırganla sunucunuz arasında yalnızca o tek sırrı bırakır.",
+        "fix": "1. Jupyter'i mümkünse herkese açmayın: yalnızca localhost'a bağlayın (--ServerApp.ip=127.0.0.1) ve SSH tüneli, VPN ya da SSO arkasındaki JupyterHub kullanın.\n2. Erişilebilir kalması gerekiyorsa URL'deki token yerine güçlü bir parola kullanın (`jupyter server password`), yalnızca HTTPS üzerinden sunun ve güncel tutun.\n3. Doğrulamak için taramayı tekrar çalıştırın."
+      }
+    }
+  },
   "active_xss": {
     "name": "Yansıyan siteler arası betik çalıştırma (aktif test)",
     "description": "İzninizle sayfalarınızın URL parametrelerine zararsız bir işaret metni gönderir ve sitenizin bunu düz metin yerine HTML olarak sayfaya geri koyup koymadığını kontrol eder.",

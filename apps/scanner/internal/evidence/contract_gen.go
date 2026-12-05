@@ -62,6 +62,7 @@ const (
 	CheckJsLibraries         = "js_libraries"
 	CheckContentSignals      = "content_signals"
 	CheckJsSecrets           = "js_secrets"
+	CheckComputeConsole      = "compute_console"
 	CheckActiveXss           = "active_xss"
 	CheckActiveSqli          = "active_sqli"
 	CheckActivePathTraversal = "active_path_traversal"
@@ -203,6 +204,10 @@ var FindingKeys = map[string]map[string]Severity{
 	"js_secrets": {
 		"secret_in_javascript":      SeverityHigh,
 		"test_secret_in_javascript": SeverityLow,
+	},
+	"compute_console": {
+		"jupyter_open":          SeverityCritical,
+		"jupyter_login_exposed": SeverityMedium,
 	},
 	"active_xss": {
 		"reflected_xss": SeverityMedium,
