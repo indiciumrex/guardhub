@@ -420,9 +420,10 @@ services:
     volumes: [./cloudstorage:/cs:ro]
     depends_on: [s3lab]
     networks: [lab]
-  azurite: # Azure Blob Storage emulator: container public access levels are enforced
+  azurite: # Azure Blob Storage emulator: container public access levels are enforced. --disableProductStyleUrl:
+    # the account is the first PATH segment (devstoreaccount1), not the first label of the host name azurite.lab.test
     image: mcr.microsoft.com/azure-storage/azurite:3.38.0@sha256:c26024d62bf4a5b88a40968afd217234c00e1fc9a4790dc6105d1ca7979f6eec
-    command: ["azurite-blob", "--blobHost", "0.0.0.0", "--loose", "--skipApiVersionCheck"]
+    command: ["azurite-blob", "--blobHost", "0.0.0.0", "--loose", "--skipApiVersionCheck", "--disableProductStyleUrl"]
     networks: { lab: { aliases: [azurite.lab.test] } }
   azurite-init: # creates the lab containers (Azurite's public, documented dev account key)
     image: mcr.microsoft.com/azure-cli:2.94.0@sha256:0bcd21fe0c494530e7fb9fdef3f9f848b1802d7f58b9111345256b2c5f7ff9e0
