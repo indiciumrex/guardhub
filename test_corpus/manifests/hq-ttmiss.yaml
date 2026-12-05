@@ -3,7 +3,7 @@ origin: https://hq-ttmiss.lab.test
 description: >
   Hardened like clean.lab.test (nginx/hq.conf); strict nonce + strict-dynamic policy WITH base-uri
   but WITHOUT require-trusted-types-for 'script' (positive: csp_trusted_types_missing, isolated).
-checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console]
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage]
 expect:
   - check: header_quality
     key: csp_trusted_types_missing
