@@ -24,6 +24,7 @@ Every probe is a `GET` of a fixed path. A hit needs **status 200 (unless stated)
 | `/server-status` | `server_status_exposed` (medium) | – | `Apache Server Status for` |
 | `/server-info` | `server_status_exposed` (medium) | – | `Apache Server Information` (mod_info) |
 | `/nginx_status` | `server_status_exposed` (medium) | – | `Active connections:` + `server accepts handled requests` |
+| `/metrics` | `metrics_exposed` (medium) | – | HTTP 200, `text/plain` or OpenMetrics content type, `# HELP` + `# TYPE` lines (Prometheus exposition format); its own key so the fix text fits a metrics endpoint, not an Apache/nginx status page |
 | `/wp-login.php` | `admin_login_exposed` (low) | – | password `<input>` + (`id="loginform"`, `wp-submit` or `user_login`) |
 | `/admin`, `/admin/login`, `/administrator/` | `admin_login_exposed` (low) | – | password `<input>` and the final URL path or `<title>` mentions "admin" |
 

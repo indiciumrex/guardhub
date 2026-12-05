@@ -147,6 +147,12 @@
         "why": "Apache server-status sayfası ziyaretçilerin IP adreslerini, açtıkları adresleri (bazen bağlantılardaki token'larla birlikte), iç sunucu adlarını ve sunucu yazılımı ayrıntılarını ortaya çıkarabilir. Bu, saldırganın sisteminizin haritasını çıkarmasına yardım eder ve özel verilerin sızmasına yol açabilir.",
         "fix": "1. Sayfayı yalnızca sunucunun kendisine açın. Apache: `<Location \"/server-status\">` bloğunda `Require local` (veya `Require ip <IP adresiniz>`) kullanın.\n2. Kullanmıyorsanız tamamen kapatın: Debian/Ubuntu'da `sudo a2dismod status`, ardından Apache'yi yeniden yükleyin.\n3. nginx `stub_status` için ilgili location içine `allow 127.0.0.1;` ve `deny all;` ekleyin.\n4. {path} adresinin 403 veya 404 döndürdüğünü doğrulamak için taramayı yeniden çalıştırın."
       },
+      "metrics_exposed": {
+        "title": "Prometheus metrik uç noktası herkese açık",
+        "summary": "Uygulamanızın metrik uç noktası {path} adresinde kimlik doğrulaması olmadan yanıt veriyor. Uygulamanın iç sayaçlarını Prometheus biçiminde listeliyor.",
+        "why": "Metrikler sisteminizin nasıl kurulduğunu ve nasıl kullanıldığını gösterir: rota adları, istek ve hata sayıları, çalışma ortamı ve kütüphane sürümleri, iç sunucu adları, kuyruk ve iş adları, bazen etiketlerde kullanıcı veya müşteri kimlikleri. Saldırganlar bunlarla uygulamanın haritasını çıkarır ve zayıf noktaları bulur; ayrıca herkes trafiğinizi anlık olarak izleyebilir.",
+        "fix": "1. {path} adresini herkese açık adreste sunmayın: metrik dinleyicisini localhost'a veya iç bir arayüze bağlayın ya da ters vekil sunucunuzda yolu engelleyin (nginx: `location = {path} { deny all; }`).\n2. Bir Prometheus sunucusunun ağ üzerinden toplaması gerekiyorsa kimlik doğrulaması isteyin (toplama işinde basic auth veya bearer token) ya da yalnızca Prometheus sunucusunun IP adresine izin verin (ağ politikası / güvenlik duvarı).\n3. Çatının kendi ayarını kontrol edin: çoğu, metrikler için kimlik doğrulamasını tek bir seçenekle açar (örneğin Jupyter Server'da `authenticate_prometheus`, Grafana'da `[metrics] basic_auth_username`).\n4. {path} adresinin 401, 403 veya 404 döndürdüğünü doğrulamak için taramayı yeniden çalıştırın."
+      },
       "admin_login_exposed": {
         "title": "Yönetici giriş sayfası herkese açık",
         "summary": "{path} adresinde bir yönetici giriş sayfası bulduk. Bu yaygın bir durumdur ve tek başına sorun değildir, ancak erişimi sınırlamakta fayda var.",

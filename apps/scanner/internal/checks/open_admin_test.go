@@ -158,7 +158,7 @@ func TestOpenAdminPrometheusMetrics(t *testing.T) {
 		w.Header().Set("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
 		_, _ = w.Write([]byte(metrics))
 	}})
-	f := findKey(t, run(t, OpenAdmin{}, srv.URL), "server_status_exposed")
+	f := findKey(t, run(t, OpenAdmin{}, srv.URL), "metrics_exposed")
 	if f.Params["path"] != "/metrics" {
 		t.Fatalf("%+v", f.Params)
 	}
@@ -168,7 +168,7 @@ func TestOpenAdminPrometheusMetrics(t *testing.T) {
 		_, _ = w.Write([]byte("<html><pre>" + metrics + "</pre></html>"))
 	}})
 	for _, f := range run(t, OpenAdmin{}, doc.URL) {
-		if f.FindingKey == "server_status_exposed" {
+		if f.FindingKey == "metrics_exposed" {
 			t.Fatalf("HTML docs page reported as metrics: %+v", f)
 		}
 	}

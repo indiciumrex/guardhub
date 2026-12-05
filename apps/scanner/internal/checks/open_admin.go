@@ -91,7 +91,7 @@ var openAdminProbes = []pathProbe{
 	{path: "/nginx_status", key: "server_status_exposed", group: "server-status",
 		match: status200All("Active connections:", "server accepts handled requests")},
 	// Prometheus metrics (internal counters, routes, versions) open to anyone.
-	{path: "/metrics", key: "server_status_exposed", group: "prometheus-metrics", match: prometheusMatch},
+	{path: "/metrics", key: "metrics_exposed", group: "prometheus-metrics", match: prometheusMatch},
 	{path: "/wp-login.php", key: "admin_login_exposed", group: "admin-login",
 		match: func(r *probe.Response) (string, bool) {
 			// id="loginform" only: the installer page also has user_login + a password

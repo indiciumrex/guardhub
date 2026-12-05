@@ -147,6 +147,12 @@
         "why": "The Apache server-status page can reveal visitor IP addresses, the URLs they are opening (sometimes including tokens in links), internal hostnames and server software details. This helps an attacker map your system and can leak private data.",
         "fix": "1. Restrict the page to localhost. Apache: in the `<Location \"/server-status\">` block, use `Require local` (or `Require ip <your IP>`).\n2. If you do not use it, disable it: `sudo a2dismod status` on Debian/Ubuntu, then reload Apache.\n3. For nginx `stub_status`, add `allow 127.0.0.1;` and `deny all;` in that location.\n4. Run the scan again to confirm {path} returns 403 or 404."
       },
+      "metrics_exposed": {
+        "title": "Prometheus metrics endpoint is public",
+        "summary": "Your application's metrics endpoint answers at {path} without authentication. It lists the application's internal counters in Prometheus format.",
+        "why": "Metrics expose how your system is built and used: route names, request and error counts, versions of the runtime and libraries, internal hostnames, queue and job names, sometimes user or tenant identifiers in labels. Attackers use them to map the application and to find weak spots, and anyone can watch your traffic in real time.",
+        "fix": "1. Do not serve {path} on the public address: bind the metrics listener to localhost or an internal interface, or block the path at your reverse proxy (nginx: `location = {path} { deny all; }`).\n2. If a Prometheus server must scrape it across the network, require authentication (basic auth or a bearer token on the scrape job) or allow only the Prometheus server's IP (network policy / firewall).\n3. Check the framework's own setting: many turn on authentication for metrics with one option (for example Jupyter Server's `authenticate_prometheus`, Grafana's `[metrics] basic_auth_username`).\n4. Run the scan again to confirm {path} returns 401, 403 or 404."
+      },
       "admin_login_exposed": {
         "title": "Admin login page is publicly reachable",
         "summary": "We found an admin login page at {path}. This is common and not a problem on its own, but it is worth limiting.",
