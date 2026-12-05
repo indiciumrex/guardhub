@@ -408,7 +408,7 @@ services:
   s3lab: # SeaweedFS S3 gateway: anonymous grants per bucket in cloudstorage/s3.json
     image: chrislusf/seaweedfs:4.56@sha256:01e431db4f26c46be5c9a038e52931e7a067066b4d1fa3cbf08f720481f8466d
     entrypoint: ["/usr/bin/weed"]
-    command: ["server", "-s3", "-s3.config=/etc/seaweedfs/s3.json", "-dir=/data", "-ip.bind=0.0.0.0"]
+    command: ["server", "-s3", "-s3.config=/etc/seaweedfs/s3.json", "-dir=/data", "-ip.bind=0.0.0.0", "-volume.max=100", "-master.volumeSizeLimitMB=16"]
     volumes: [./cloudstorage/s3.json:/etc/seaweedfs/s3.json:ro]
     tmpfs: [/data]
     networks: { lab: { aliases: [s3lab.lab.test] } }
