@@ -1,0 +1,17 @@
+{
+  "identities": [
+    {
+      "name": "labadmin",
+      "credentials": [{ "accessKey": "labadmin", "secretKey": "labadminlabadmin" }],
+      "actions": ["Admin", "Read", "List", "Tagging", "Write"]
+    },
+    {
+      "name": "anonymous",
+      "actions": [
+        "Read:gh-lab-public-list", "List:gh-lab-public-list",
+        "Read:gh-lab-public-two", "List:gh-lab-public-two",
+        "Read:gh-lab-objects-only"
+      ]
+    }
+  ]
+}
