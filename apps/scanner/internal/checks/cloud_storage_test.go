@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"sort"
 	"strings"
 	"testing"
 	"time"
@@ -12,42 +13,54 @@ import (
 	"github.com/hksolutions/guardhub/apps/scanner/internal/probe"
 )
 
-func TestBucketRefs(t *testing.T) {
-	page := []byte(`<img src="https://shop-assets.s3.amazonaws.com/logo.png">
-<img src="https://cdn-eu.s3.eu-west-1.amazonaws.com/a.jpg">
-<a href="https://s3.us-east-2.amazonaws.com/press-kit/kit.zip">kit</a>
-<script src="https://shopdata.blob.core.windows.net/public/app.js"></script>
-<a href="https://S3-ASSETS.s3-us-west-2.amazonaws.com/x">mixed case</a>`)
-	got := map[string]bool{}
-	for _, b := range bucketRefs(page) {
-		got[b.provider+":"+b.label()] = true
+func TestScopedNames(t *testing.T) {
+	page := []byte(`<img src="https://media.example.test/logo.png">
+<script src="https://FILES.example.test/public/app.js"></script>
+<a href="https://files.example.test/press/kit.zip">kit</a>
+<img src="https://example.test/static/a.png">
+<img src="https://shop-assets.s3.amazonaws.com/logo.png">
+<img src="https://media.example.test.evil.example/x.png">
+<img src="https://example.test.evil.example/x.png">
+<img src="https://sibling.test/x.png">`)
+	names, segs := scopedNames(page, "example.test")
+	if strings.Join(names, ",") != "example.test,files.example.test,media.example.test" {
+		t.Fatalf("names %v", names)
 	}
-	for _, want := range []string{"s3:shop-assets", "s3:cdn-eu", "s3:press-kit", "azure:shopdata/public", "s3:s3-assets"} {
-		if !got[want] {
-			t.Errorf("missed %s (got %v)", want, got)
-		}
+	if strings.Join(segs["files.example.test"], ",") != "press,public" {
+		t.Errorf("segments %v", segs)
 	}
-	// look-alikes: other hosts, too-short names, a name embedded in prose
-	for _, s := range []string{
-		`https://shop.s3.amazonaws.com.evil.example/x`,
-		`https://shop.s3.amazonaws.community/x`,
-		`https://x.s3.amazonaws.com/`,
-		`https://s3.amazonaws.com/ab/`,
-		`https://acct.blob.core.windows.net.evil.example/c/`,
-		`https://acct.blob.core.windows.net/$web/index.html`,
-		`see s3.amazonaws.com docs`,
-	} {
-		if refs := bucketRefs([]byte(s)); len(refs) != 0 {
-			t.Errorf("look-alike %q gave %v", s, refs)
-		}
-	}
-	// at most cloudStorageMaxBuckets
 	var many strings.Builder
-	for _, n := range []string{"aaa1", "aaa2", "aaa3", "aaa4", "aaa5", "aaa6", "aaa7"} {
-		many.WriteString(`https://` + n + `.s3.amazonaws.com/x `)
+	for i := range 12 {
+		many.WriteString("https://n" + string(rune('a'+i)) + ".example.test/ ")
 	}
-	if n := len(bucketRefs([]byte(many.String()))); n != cloudStorageMaxBuckets {
-		t.Errorf("want %d buckets at most, got %d", cloudStorageMaxBuckets, n)
+	if n, _ := scopedNames([]byte(many.String()), "example.test"); len(n) != cloudStorageMaxNames {
+		t.Errorf("want %d names at most, got %d", cloudStorageMaxNames, len(n))
+	}
+}
+
+func TestBucketsBehind(t *testing.T) {
+	for _, c := range []struct {
+		chain []string
+		segs  []string
+		want  string
+	}{
+		{[]string{"shop-assets.s3.amazonaws.com"}, nil, "s3:shop-assets"},
+		{[]string{"media.example.test.s3.eu-west-1.amazonaws.com"}, nil, "s3:media.example.test"},
+		{[]string{"d1.cloudfront.net", "site.s3-website-eu-west-1.amazonaws.com"}, nil, "s3:site"},
+		{[]string{"shopdata.blob.core.windows.net"}, []string{"public", "bad_name"}, "azure:shopdata/public"},
+		{[]string{"shopdata.blob.core.windows.net"}, nil, ""},
+		{[]string{"s3.amazonaws.com"}, nil, ""},
+		{[]string{"shop.s3.amazonaws.com.evil.example"}, nil, ""},
+		{[]string{"acct.web.core.windows.net"}, []string{"public"}, ""},
+		{[]string{"lb.example.net"}, nil, ""},
+	} {
+		var got []string
+		for _, b := range bucketsBehind("x.example.test", c.chain, c.segs) {
+			got = append(got, b.provider+":"+b.label())
+		}
+		if strings.Join(got, ",") != c.want {
+			t.Errorf("%v: got %v want %q", c.chain, got, c.want)
+		}
 	}
 }
 
@@ -70,6 +83,10 @@ func TestListingAllowed(t *testing.T) {
 	if ok, entries := listingAllowed(az, resp(200, "application/xml", azureList)); !ok || !entries {
 		t.Error("Azure public listing not recognised")
 	}
+	empty := `<ListBucketResult><Name>shop-assets</Name><KeyCount>0</KeyCount></ListBucketResult>`
+	if ok, entries := listingAllowed(s3, resp(200, "application/xml", empty)); !ok || entries {
+		t.Error("an empty S3 listing is allowed listing without entries")
+	}
 	for name, c := range map[string]struct {
 		b bucketRef
 		r *probe.Response
@@ -88,19 +105,26 @@ func TestListingAllowed(t *testing.T) {
 	}
 }
 
-// End to end against stand-in endpoints: only the referenced, listable bucket is
-// reported; one request per bucket; no object name reaches the evidence.
-func TestCloudStorageRun(t *testing.T) {
-	var listCalls int
+// End to end below the root fetch: a fake resolver gives the CNAMEs, a
+// stand-in endpoint the storage. Only buckets behind names under the verified
+// host are asked, one request each; a raw bucket URL and a sibling's name are
+// never asked; an empty listing is medium, one with entries high; no object
+// name reaches the evidence.
+func TestCloudStorageScan(t *testing.T) {
+	var asked []string
 	storage := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		listCalls++
-		if r.Method != http.MethodGet || r.URL.Query().Get("max-keys") != "1" {
+		asked = append(asked, r.URL.Path)
+		if r.Method != http.MethodGet || (r.URL.Query().Get("max-keys") != "1" && r.URL.Query().Get("maxresults") != "1") {
 			t.Errorf("unexpected request %s %s", r.Method, r.URL)
 		}
 		switch r.URL.Path {
-		case "/shop-assets":
-			_, _ = w.Write([]byte(s3List))
-		case "/private-bucket":
+		case "/gh-pub", "/gh-raw":
+			_, _ = w.Write([]byte(strings.ReplaceAll(s3List, "shop-assets", strings.TrimPrefix(r.URL.Path, "/"))))
+		case "/gh-empty":
+			_, _ = w.Write([]byte(`<ListBucketResult><Name>gh-empty</Name><KeyCount>0</KeyCount></ListBucketResult>`))
+		case "/public":
+			_, _ = w.Write([]byte(azureList))
+		case "/gh-priv":
 			w.WriteHeader(403)
 			_, _ = w.Write([]byte(s3Denied))
 		default:
@@ -109,28 +133,39 @@ func TestCloudStorageRun(t *testing.T) {
 		}
 	}))
 	defer storage.Close()
-	site := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		w.Header().Set("Content-Type", "text/html")
-		_, _ = w.Write([]byte(`<img src="https://shop-assets.s3.amazonaws.com/logo.png">` +
-			`<img src="https://private-bucket.s3.amazonaws.com/a.png"><img src="https://gone-bucket.s3.amazonaws.com/b.png">`))
-	}))
-	defer site.Close()
-	su, _ := url.Parse(site.URL)
-	pc := probe.New(probe.Options{Timeout: 3 * time.Second, AllowPrivateHosts: []string{"127.0.0.1"}, MaxRequests: 50})
+	page := []byte(`<img src="https://media.example.test/logo.png"><img src="https://empty.example.test/a.png">` +
+		`<script src="https://files.example.test/public/app.js"></script><img src="https://priv.example.test/b.png">` +
+		`<img src="https://gh-raw.s3.amazonaws.com/c.png"><img src="https://media.sibling.test/d.png">`)
+	d := newFakeDNS(t)
+	d.add("media.example.test. 300 IN CNAME gh-pub.s3.amazonaws.com.", "gh-pub.s3.amazonaws.com. 300 IN A 192.0.2.10",
+		"empty.example.test. 300 IN CNAME gh-empty.s3.us-east-2.amazonaws.com.", "gh-empty.s3.us-east-2.amazonaws.com. 300 IN A 192.0.2.10",
+		"files.example.test. 300 IN CNAME shopdata.blob.core.windows.net.", "shopdata.blob.core.windows.net. 300 IN A 192.0.2.11",
+		"priv.example.test. 300 IN CNAME gh-priv.s3.amazonaws.com.", "gh-priv.s3.amazonaws.com. 300 IN A 192.0.2.10",
+		"media.sibling.test. 300 IN CNAME gh-sib.s3.amazonaws.com.", "gh-sib.s3.amazonaws.com. 300 IN A 192.0.2.10")
+	su, _ := url.Parse(storage.URL)
+	pc := probe.New(probe.Options{Timeout: 3 * time.Second, AllowPrivateHosts: []string{"127.0.0.1"}, MaxRequests: 50, DNSServer: d.addr})
 	defer pc.Close()
-	c := CloudStorage{Endpoints: map[string]string{"s3": storage.URL}}
-	fs, err := c.Run(context.Background(), Target{Origin: su, Probe: pc})
+	c := CloudStorage{Endpoints: map[string]string{"s3": storage.URL, "azure": storage.URL}}
+	fs, err := c.scan(context.Background(), Target{Origin: su, Probe: pc}, "example.test", page)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(fs) != 1 || fs[0].Params["bucket"] != "shop-assets" || fs[0].Params["provider"] != "s3" {
-		t.Fatalf("want one finding for shop-assets, got %+v", fs)
+	validateFindings(t, fs)
+	var got []string
+	for _, f := range fs {
+		got = append(got, f.FindingKey+":"+f.Params["provider"]+":"+f.Params["bucket"])
+		all := f.Evidence.RedactedPayload + f.Evidence.Location
+		if strings.Contains(all, "backups") || strings.Contains(all, "customers") {
+			t.Errorf("an object name leaked into the evidence: %q", all)
+		}
 	}
-	if listCalls != 3 {
-		t.Errorf("want one list request per referenced bucket (3), got %d", listCalls)
+	sort.Strings(got)
+	want := "bucket_listing_public:azure:shopdata/public,bucket_listing_public:s3:gh-pub,bucket_listing_public_empty:s3:gh-empty"
+	if strings.Join(got, ",") != want {
+		t.Fatalf("got %v want %s", got, want)
 	}
-	all := fs[0].Evidence.RedactedPayload + fs[0].Evidence.Location
-	if strings.Contains(all, "backups") || strings.Contains(all, "db-2026") {
-		t.Errorf("an object name leaked into the evidence: %q", all)
+	sort.Strings(asked)
+	if strings.Join(asked, ",") != "/gh-empty,/gh-priv,/gh-pub,/public" {
+		t.Errorf("asked %v: one request per in-scope bucket, never the raw URL's or the sibling's", asked)
 	}
 }
