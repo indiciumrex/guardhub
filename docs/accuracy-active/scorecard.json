@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "125f9fb01b3b",
+  "source": "1e72c7836a82",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -14,6 +14,7 @@
     "active-hh-csp-weak",
     "active-hq-eval",
     "av-clean",
+    "av-cmdi",
     "av-cors",
     "av-cors-safe",
     "av-cors-safe2",
@@ -39,9 +40,54 @@
   ],
   "checks": [
     {
+      "check_id": "active_cmdi",
+      "targets": 29,
+      "clean_runs": 28,
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "fn_outside": 0,
+      "tolerated": 0,
+      "errors": 0,
+      "max_requests": 78,
+      "precision": 1,
+      "recall": 1,
+      "recall_all": 1,
+      "meets_gate": true,
+      "by_key": {
+        "command_injection": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "true_positives": [
+        {
+          "target": "av-cmdi",
+          "key": "command_injection",
+          "location": "http://av-cmdi.lab.test/lookup?host",
+          "why": "host is appended to `echo Looking up ...` and run by /bin/sh -c."
+        },
+        {
+          "target": "av-cmdi",
+          "key": "command_injection",
+          "location": "http://av-cmdi.lab.test/report?name",
+          "why": "name is placed inside double quotes in a /bin/sh -c command line; $(...) expands there."
+        },
+        {
+          "target": "av-cmdi",
+          "key": "command_injection",
+          "location": "http://av-cmdi.lab.test/trace?target",
+          "why": "target sits in the middle of `echo Tracing ... complete`, run by /bin/sh -c."
+        }
+      ],
+      "false_positives": null,
+      "false_negatives": null
+    },
+    {
       "check_id": "active_cors",
-      "targets": 28,
-      "clean_runs": 25,
+      "targets": 29,
+      "clean_runs": 26,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -121,8 +167,8 @@
     },
     {
       "check_id": "active_idor",
-      "targets": 28,
-      "clean_runs": 26,
+      "targets": 29,
+      "clean_runs": 27,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -196,8 +242,8 @@
     },
     {
       "check_id": "active_path_traversal",
-      "targets": 28,
-      "clean_runs": 26,
+      "targets": 29,
+      "clean_runs": 27,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -241,8 +287,8 @@
     },
     {
       "check_id": "active_redirect",
-      "targets": 28,
-      "clean_runs": 23,
+      "targets": 29,
+      "clean_runs": 24,
       "tp": 11,
       "fp": 0,
       "fn": 0,
@@ -349,8 +395,8 @@
     },
     {
       "check_id": "active_sqli",
-      "targets": 28,
-      "clean_runs": 23,
+      "targets": 29,
+      "clean_runs": 24,
       "tp": 14,
       "fp": 0,
       "fn": 0,
@@ -468,8 +514,8 @@
     },
     {
       "check_id": "active_ssrf",
-      "targets": 28,
-      "clean_runs": 25,
+      "targets": 29,
+      "clean_runs": 26,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -555,8 +601,8 @@
     },
     {
       "check_id": "active_xss",
-      "targets": 28,
-      "clean_runs": 23,
+      "targets": 29,
+      "clean_runs": 24,
       "tp": 12,
       "fp": 0,
       "fn": 0,

@@ -236,6 +236,14 @@
       ]
     },
     {
+      "id": "active_cmdi",
+      "category": "active",
+      "target": "active",
+      "finding_keys": [
+        { "key": "command_injection", "severity": "critical", "params": ["path", "param"] }
+      ]
+    },
+    {
       "id": "active_redirect",
       "category": "active",
       "target": "active",

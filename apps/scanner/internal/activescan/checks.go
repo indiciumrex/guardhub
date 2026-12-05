@@ -42,7 +42,7 @@ type Check interface {
 
 // All returns the active checks in run order.
 func All() []Check {
-	return []Check{XSS{}, SQLi{}, Traversal{}, Redirect{}, CORS{}, SSRF{}, IDOR{}}
+	return []Check{XSS{}, SQLi{}, Traversal{}, CmdI{}, Redirect{}, CORS{}, SSRF{}, IDOR{}}
 }
 
 // IsFatal reports whether err ends the whole active scan.
@@ -151,7 +151,7 @@ type SQLi struct{}
 // ID implements Check.
 func (SQLi) ID() string { return evidence.CheckActiveSqli }
 
-var sqlErrorRe = regexp.MustCompile(`(?i)(you have an error in your sql syntax|warning: mysqli?_|mysql_fetch|SQLSTATE\[|SQLITE_ERROR|sqlite3?\.OperationalError|unrecognized token:|near "[^"]*": syntax error|unterminated quoted string|pg_query\(\)|syntax error at or near|ORA-0\d{4}|unclosed quotation mark|incorrect syntax near|quoted string not properly terminated|SequelizeDatabaseError)`)
+var sqlErrorRe = regexp.MustCompile(`(?i)(you have an error in your sql syntax|warning: mysqli?_|mysql_fetch|SQLSTATE\[|SQLITE_ERROR|sqlite3?\.OperationalError|unrecognized token:|near "[^"]*": syntax error|unterminated quoted string at or near|pg_query\(\)|syntax error at or near|ORA-0\d{4}|unclosed quotation mark|incorrect syntax near|quoted string not properly terminated|SequelizeDatabaseError)`)
 
 // Run implements Check.
 func (c SQLi) Run(ctx context.Context, env Env) ([]evidence.Finding, error) {

@@ -7,7 +7,7 @@ description: >
   given; next to an own-host allow-list, a feed cache that never fetches and a pattern check.
   Ground truth: the VULN lines of avlab.py, confirmed by ZAP's SSRF rule (40046) through its
   callback listener; GuardHub confirms through the lab collaborator.
-checks: [active_xss, active_sqli, active_path_traversal, active_redirect, active_cors, active_ssrf, active_idor]
+checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_redirect, active_cors, active_ssrf, active_idor]
 expect:
   - check: active_ssrf
     key: ssrf_confirmed

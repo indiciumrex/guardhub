@@ -225,6 +225,12 @@ Each active module follows ADR-0007's method:
   allow-list look-alike; DVWA's `fi` endpoint is the real-app case. The check reports only the
   strict Unix passwd signature (`root:…:0:0:`), absent from the page and from a no-escape
   control. ZAP's Path Traversal rule (6, in zap-stable) is the independent oracle.
+- **OS command injection (`active_cmdi`):** feedback-only (no delays, §5): payloads run only
+  `echo` of a shell-arithmetic marker (`gh7c$((7*191))x` -> `gh7c1337x`; the number is never
+  sent, so a reflection cannot match), and a second multiplier must evaluate too. The `av-cmdi`
+  site runs the lab container's real `/bin/sh` (read-only, isolated, 3 s cap) on two parameters,
+  next to argument-list, allow-list and encoded-echo look-alikes. ZAP's Remote OS Command
+  Injection rule (90020) is the independent oracle.
 - **Truth:** each app's own documented vulnerability list (DVWA modules, Juice Shop challenges,
   WebGoat lessons; for av-* sites the lines marked VULN in their source), confirmed by an
   independent tool run unmodified in the lab (OWASP ZAP's active scan, pinned, with the pinned

@@ -749,6 +749,18 @@
       }
     }
   },
+  "active_cmdi": {
+    "name": "OS command injection (active test)",
+    "description": "With your consent, adds harmless shell syntax to your pages' URL parameters — it only asks the shell to print a short computed marker — and checks whether your server runs it. Nothing is read, written, changed or slowed down.",
+    "findings": {
+      "command_injection": {
+        "title": "Server commands can be run through the {param} parameter: {path}",
+        "summary": "On {path}, the {param} parameter reaches an operating-system shell unprotected: the server computed and printed the marker we sent. We only ran the harmless echo command; nothing else was executed.",
+        "why": "If visitors can run commands on your server, an attacker can take it over completely: read every file and secret, install malware, pivot into your internal network and use the server against others. This is one of the most severe web vulnerabilities.",
+        "fix": "1. Do not pass {param} to a shell. Call the program directly with an argument list (no shell), or use a library function instead of an external command.\n2. If a command is unavoidable, accept only values from a strict allow-list and never build the command line by joining strings.\n3. Run the service with least privilege and isolate it so a compromise stays contained.\n4. Run the active test again to confirm."
+      }
+    }
+  },
   "active_redirect": {
     "name": "Open redirect (active test)",
     "description": "With your consent, puts GuardHub's test address into your pages' redirect parameters and checks whether your site sends visitors there.",

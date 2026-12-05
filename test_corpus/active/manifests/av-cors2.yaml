@@ -6,7 +6,7 @@ description: >
   framework-style Allow-Methods), the same on an endpoint that answers 401 without a session,
   and the null origin trusted with credentials. Ground truth: the VULN lines of avlab.py,
   confirmed by ZAP (risk High).
-checks: [active_xss, active_sqli, active_path_traversal, active_redirect, active_cors, active_ssrf, active_idor]
+checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_redirect, active_cors, active_ssrf, active_idor]
 expect:
   - check: active_cors
     key: cors_origin_reflected

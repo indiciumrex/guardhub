@@ -43,6 +43,7 @@ import posixpath
 import re
 import secrets
 import sqlite3
+import subprocess
 import sys
 import urllib.parse
 import urllib.request
@@ -1148,6 +1149,42 @@ def site_lfi(path: str, a: dict, h: "Handler") -> Resp:
     return Resp(404, page("Not found", ""))
 
 
+def sh(cmd: str) -> str:
+    """Run cmd in the container's /bin/sh (busybox): the av-cmdi VULN lines. Lab only: the
+    container is read-only, on the isolated lab network, and every command is capped at 3 s."""
+    try:
+        r = subprocess.run(["/bin/sh", "-c", cmd], capture_output=True, text=True, timeout=3,  # noqa: S603
+                           env={"PATH": "/bin:/usr/bin"})
+        return r.stdout + r.stderr
+    except subprocess.TimeoutExpired:
+        return "timed out"
+
+
+def site_cmdi(path: str, a: dict, h: "Handler") -> Resp:
+    v = lambda k, d="": a.get(k, d)  # noqa: E731
+    out = lambda title, text: Resp(body=page(title, f"<pre>{E(text)}</pre>"))  # noqa: E731
+    if path == "/":
+        return Resp(body=page("av-cmdi", links("/lookup?host=example", "/report?name=q3", "/trace?target=example", "/lookup-safe?host=example",
+                                               "/ping-safe?host=example", "/echo?text=hello")))  # fmt: skip
+    if path == "/lookup":  # VULN: host is appended to a shell command line unquoted
+        return out("Lookup", sh("echo Looking up " + v("host")))
+    if path == "/trace":  # VULN: target sits in the middle of a shell command line, unquoted
+        return out("Trace", sh("echo Tracing " + v("target") + " complete"))
+    if path == "/report":  # VULN: name sits inside double quotes, where $(...) still expands
+        return out("Report", sh('echo "Report: ' + v("name") + '"'))
+    if path == "/lookup-safe":  # SAFE: an argument list, no shell
+        r = subprocess.run(["echo", "Looking up", v("host")], capture_output=True, text=True, timeout=3)  # noqa: S603,S607
+        return out("Lookup", r.stdout)
+    if path == "/ping-safe":  # SAFE: a strict allow-list before the shell sees anything
+        host = v("host")
+        if not re.fullmatch(r"[A-Za-z0-9.-]{1,64}", host):
+            return Resp(400, page("Ping", "<p>invalid host</p>"))
+        return out("Ping", sh("echo Pinging " + host))
+    if path == "/echo":  # SAFE: the input is only reflected, encoded (never evaluated)
+        return out("Echo", "You said: " + v("text"))
+    return Resp(404, page("Not found", ""))
+
+
 def site_spa(path: str, a: dict, h: "Handler") -> Resp:
     v = lambda k, d="": a.get(k, d)  # noqa: E731
     if path == "/":
@@ -1183,7 +1220,7 @@ SITES = {"av-xss": site_xss, "av-sqli": site_sqli, "av-redirect": site_redirect,
          "av-xss2": site_xss2, "av-sqli2": site_sqli2, "av-redirect2": site_redirect2, "av-cors2": site_cors2,
          "av-cors3": site_cors3, "av-cors-safe2": site_cors_safe2, "av-ssrf2": site_ssrf2, "av-idor2": site_idor2,
          "av-redirect3": site_redirect2, "av-redirect-safe2": site_redirect2, "av-spa": site_spa,
-         "av-lfi": site_lfi}  # fmt: skip
+         "av-lfi": site_lfi, "av-cmdi": site_cmdi}  # fmt: skip
 
 
 class Handler(BaseHTTPRequestHandler):

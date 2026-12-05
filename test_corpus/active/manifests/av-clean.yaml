@@ -6,5 +6,5 @@ description: >
   bound-parameter product page, an allow-listed sort column, an allow-listed download name,
   a search that echoes its input encoded, a same-site-only redirect and a share link shown as
   text. Nothing is vulnerable; confirmed by ZAP.
-checks: [active_xss, active_sqli, active_path_traversal, active_redirect, active_cors, active_ssrf, active_idor]
+checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_redirect, active_cors, active_ssrf, active_idor]
 expect: []
