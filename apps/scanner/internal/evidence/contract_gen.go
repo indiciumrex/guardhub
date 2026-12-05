@@ -65,6 +65,7 @@ const (
 	CheckActiveXss           = "active_xss"
 	CheckActiveSqli          = "active_sqli"
 	CheckActivePathTraversal = "active_path_traversal"
+	CheckActiveCmdi          = "active_cmdi"
 	CheckActiveRedirect      = "active_redirect"
 	CheckActiveCors          = "active_cors"
 	CheckActiveSsrf          = "active_ssrf"
@@ -211,6 +212,9 @@ var FindingKeys = map[string]map[string]Severity{
 	"active_path_traversal": {
 		"path_traversal": SeverityHigh,
 	},
+	"active_cmdi": {
+		"command_injection": SeverityCritical,
+	},
 	"active_redirect": {
 		"open_redirect": SeverityMedium,
 	},
@@ -248,6 +252,7 @@ var ActiveChecks = map[string]bool{
 	"active_xss":            true,
 	"active_sqli":           true,
 	"active_path_traversal": true,
+	"active_cmdi":           true,
 	"active_redirect":       true,
 	"active_cors":           true,
 	"active_ssrf":           true,

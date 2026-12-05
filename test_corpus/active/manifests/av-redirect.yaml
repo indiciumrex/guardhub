@@ -7,7 +7,7 @@ description: >
   in the body (outside: no redirect header); next to look-alikes that allow only same-site
   paths, ignore the parameter, show it as data, or redirect within the site. Ground truth: the
   VULN lines of avlab.py, confirmed by ZAP.
-checks: [active_xss, active_sqli, active_path_traversal, active_redirect, active_cors, active_ssrf, active_idor]
+checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_redirect, active_cors, active_ssrf, active_idor]
 expect:
   - check: active_redirect
     key: open_redirect

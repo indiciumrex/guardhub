@@ -29,6 +29,7 @@ from zapv2 import ZAPv2
 RULES = {
     40012: "active_xss",  # Cross Site Scripting (Reflected)
     6: "active_path_traversal",  # Path Traversal (ascanrules, in zap-stable)
+    90020: "active_cmdi",  # Remote OS Command Injection (ascanrules, in zap-stable)
     40018: "active_sqli",  # SQL Injection
     40019: "active_sqli",  # SQL Injection - MySQL (time based: disabled below, listed for mapping)
     40021: "active_sqli",  # SQL Injection - Oracle
@@ -40,7 +41,7 @@ RULES = {
 }
 # Error/boolean based only, no time-based rules (lab speed; the SQLite rule 40024 is time-based
 # only). ZAP has no IDOR rule: the manifests stay the only truth for active_idor (noted).
-ENABLED = [40012, 40018, 20019, 40040, 40046, 6]
+ENABLED = [40012, 40018, 20019, 40040, 40046, 6, 90020]
 CALLBACK_PORT = 9099
 EXCLUDE = r".*(logout|setup\.php|/csrf/|/brute/|security\.php|login\.php).*"
 

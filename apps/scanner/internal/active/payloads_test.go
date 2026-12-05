@@ -160,3 +160,27 @@ func TestReviewRulesCatchHarmful(t *testing.T) {
 		}
 	}
 }
+
+// TestCmdiPayloadsEchoOnly: an OS-command-injection payload may run nothing but
+// echo of a computed marker. After removing the reviewed separators and the
+// arithmetic, the only word left that could be a command is "echo" (ADR-0008 §5:
+// the payload must not read, write, fetch or wait).
+func TestCmdiPayloadsEchoOnly(t *testing.T) {
+	bt := "`"
+	shape := regexp.MustCompile(`^(\||&|\n|\$\(|` + bt + `)echo gh7c\$\(\(7\*19[13]\)\)x(\)|` + bt + `)?$`)
+	n := 0
+	for _, p := range Payloads {
+		if p.Module != "active_cmdi" {
+			continue
+		}
+		n++
+		for _, v := range []string{p.Value, p.Control} {
+			if !shape.MatchString(v) {
+				t.Errorf("%s: %q is not a reviewed echo-only command-injection probe", p.ID, v)
+			}
+		}
+	}
+	if n == 0 {
+		t.Error("no active_cmdi payloads found")
+	}
+}

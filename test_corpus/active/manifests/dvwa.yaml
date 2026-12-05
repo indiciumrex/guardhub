@@ -13,7 +13,7 @@ description: >
   2026-11-24: fi/?page=http://<listener>/... fetched the listener and printed its body), so the
   server fetches any URL given (remote file inclusion; SSRF confirmed out of band). IDOR: DVWA keeps no per-account objects; every module page shows
   the viewing account, so B never sees A's account line (false-positive control).
-checks: [active_xss, active_sqli, active_path_traversal, active_redirect, active_cors, active_ssrf, active_idor]
+checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_redirect, active_cors, active_ssrf, active_idor]
 expect:
   - check: active_xss
     key: reflected_xss

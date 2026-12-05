@@ -749,6 +749,18 @@
       }
     }
   },
+  "active_cmdi": {
+    "name": "İşletim sistemi komut enjeksiyonu (aktif test)",
+    "description": "İzninizle, sayfalarınızdaki URL parametrelerine zararsız kabuk sözdizimi ekler — kabuğa yalnızca kısa, hesaplanmış bir işaret yazdırmasını söyler — ve sunucunuzun bunu çalıştırıp çalıştırmadığını kontrol eder. Hiçbir şey okunmaz, yazılmaz, değiştirilmez veya yavaşlatılmaz.",
+    "findings": {
+      "command_injection": {
+        "title": "{param} parametresi üzerinden sunucuda komut çalıştırılabiliyor: {path}",
+        "summary": "{path} adresinde, {param} parametresi korumasız biçimde işletim sistemi kabuğuna ulaşıyor: sunucu gönderdiğimiz işareti hesaplayıp yazdırdı. Yalnızca zararsız echo komutunu çalıştırdık; başka hiçbir şey çalıştırılmadı.",
+        "why": "Ziyaretçiler sunucunuzda komut çalıştırabiliyorsa, bir saldırgan sunucuyu tamamen ele geçirebilir: tüm dosyaları ve gizli bilgileri okuyabilir, zararlı yazılım kurabilir, iç ağınıza sıçrayabilir ve sunucuyu başkalarına karşı kullanabilir. En ciddi web açıklarından biridir.",
+        "fix": "1. {param} değerini kabuğa vermeyin. Programı doğrudan bir argüman listesiyle (kabuk olmadan) çağırın ya da harici komut yerine bir kütüphane fonksiyonu kullanın.\n2. Komut kaçınılmazsa yalnızca sıkı bir izin listesindeki değerleri kabul edin ve komut satırını asla metin birleştirerek oluşturmayın.\n3. Hizmeti en az yetkiyle çalıştırın ve yalıtın ki olası bir ele geçirme sınırlı kalsın.\n4. Aktif testi tekrar çalıştırıp doğrulayın."
+      }
+    }
+  },
   "active_redirect": {
     "name": "Açık yönlendirme (aktif test)",
     "description": "İzninizle sayfalarınızın yönlendirme parametrelerine GuardHub'ın test adresini koyar ve sitenizin ziyaretçileri oraya gönderip göndermediğini kontrol eder.",

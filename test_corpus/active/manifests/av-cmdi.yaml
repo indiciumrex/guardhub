@@ -1,0 +1,21 @@
+target: av-cmdi
+origin: http://av-cmdi.lab.test
+active: true
+description: >
+  Gate M purpose-built site (test_corpus/active/avlab/avlab.py, site_cmdi): two parameters that
+  reach the container's real /bin/sh -- /lookup?host appended to a command line unquoted, and
+  /report?name inside double quotes (where $(...) and $((...)) still expand). Next to them three
+  safe look-alikes: /lookup-safe runs the program with an argument list (no shell), /ping-safe
+  allow-lists the value before the shell sees it, and /echo only reflects the input encoded.
+  Ground truth: the VULN lines of avlab.py, confirmed by the pinned OWASP ZAP oracle (Remote OS
+  Command Injection scan rule 90020, ascanrules).
+checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_redirect, active_cors, active_ssrf, active_idor]
+expect:
+  - check: active_cmdi
+    key: command_injection
+    location: http://av-cmdi.lab.test/lookup?host
+    why: "host is appended to `echo Looking up ...` and run by /bin/sh -c."
+  - check: active_cmdi
+    key: command_injection
+    location: http://av-cmdi.lab.test/report?name
+    why: "name is placed inside double quotes in a /bin/sh -c command line; $(...) expands there."

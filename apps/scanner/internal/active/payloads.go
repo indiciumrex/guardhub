@@ -107,6 +107,33 @@ var Payloads = []Payload{
 		Value: `/etc/passwd`, Control: `passwd`,
 		Why: "an absolute path to the same world-readable file, for a parameter used as a whole path; read only. The control is a bare name that stays in the intended directory",
 	},
+	// OS command injection: every payload runs only `echo` with a shell-arithmetic marker; the
+	// control is the same with another multiplier. No file is read, nothing written, no delay.
+	{
+		ID: "cmdi.pipe", Module: "active_cmdi", In: InQuery,
+		Value: `|echo gh7c$((7*191))x`, Control: `|echo gh7c$((7*193))x`,
+		Why: "pipes into echo of a computed marker; only echo runs, it prints a short string",
+	},
+	{
+		ID: "cmdi.subst", Module: "active_cmdi", In: InQuery,
+		Value: `$(echo gh7c$((7*191))x)`, Control: `$(echo gh7c$((7*193))x)`,
+		Why: "command substitution of echo (also expands inside double quotes); only echo runs",
+	},
+	{
+		ID: "cmdi.amp", Module: "active_cmdi", In: InQuery,
+		Value: `&echo gh7c$((7*191))x`, Control: `&echo gh7c$((7*193))x`,
+		Why: "a background separator followed by echo of a computed marker; only echo runs",
+	},
+	{
+		ID: "cmdi.nl", Module: "active_cmdi", In: InQuery,
+		Value: "\necho gh7c$((7*191))x", Control: "\necho gh7c$((7*193))x",
+		Why: "a newline (a new shell command) followed by echo of a computed marker; only echo runs",
+	},
+	{
+		ID: "cmdi.backtick", Module: "active_cmdi", In: InQuery,
+		Value: "`echo gh7c$((7*191))x`", Control: "`echo gh7c$((7*193))x`",
+		Why: "backtick substitution of echo; only echo runs",
+	},
 }
 
 // PayloadByID returns the catalogue entry with id.
