@@ -455,7 +455,8 @@ services:
         ks-github.lab.test,ks-inline.lab.test,ks-privkey.lab.test,ks-testkey.lab.test,ks-public.lab.test,
         ks-smap-gh.lab.test,ks-smap-live.lab.test,ks-smap-test.lab.test,ks-smap-clean.lab.test,
         github.lab.test,osv.lab.test,
-        jupyter-open.lab.test,jupyter-token.lab.test
+        jupyter-open.lab.test,jupyter-token.lab.test,
+        rabbitmq.lab.test,portainer.lab.test,mongo-express.lab.test,spark.lab.test,airflow.lab.test
       SCANNER_DNS_SERVER: dns-res.lab.test:53
       SCANNER_CT_URL: http://ct.lab.test/
       SCANNER_GITHUB_API_URL: http://github.lab.test
