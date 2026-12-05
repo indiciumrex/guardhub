@@ -191,6 +191,22 @@ jobs:
         if: always()
         with: { name: dns-truth, path: dns-oracle-out, retention-days: 30 }
 
+  storage-truth:
+    name: storage-truth (independent oracle vs cloud_storage manifests)
+    runs-on: ubuntu-latest
+    needs: [scanner]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      # An unsigned AWS CLI list call (S3, SeaweedFS stand-in) and an anonymous List Blobs call
+      # (Azurite) per referenced lab bucket (test_corpus/oracles/storage). Fails when a cst-*
+      # manifest's cloud_storage expectations differ from the oracle.
+      - name: oracle on every referenced lab bucket, compared with the manifests
+        run: bash test_corpus/oracles/storage/run.sh storage-oracle-out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: storage-truth, path: storage-oracle-out, retention-days: 30 }
+
   e2e:
     name: e2e (real browser, full stack + demo target)
     runs-on: ubuntu-latest
@@ -286,7 +302,7 @@ jobs:
   release:
     name: release (signed images to GHCR, main only)
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [contracts, secrets, api, scanner, web, images, accuracy, header-truth, dns-truth, e2e, active-lab]
+    needs: [contracts, secrets, api, scanner, web, images, accuracy, header-truth, dns-truth, storage-truth, e2e, active-lab]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
