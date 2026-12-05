@@ -743,6 +743,18 @@
       }
     }
   },
+  "cloud_storage": {
+    "name": "Cloud storage buckets anyone can list",
+    "description": "Looks at the storage buckets your own site's home page refers to (Amazon S3, Azure Blob Storage) and asks each one, once and anonymously, for a single entry of its file list. Nothing is downloaded, written or guessed; file names are not kept.",
+    "findings": {
+      "bucket_listing_public": {
+        "title": "Anyone can list the files in the {provider} bucket {bucket}",
+        "summary": "Your site refers to the bucket {bucket}. Asked anonymously for one entry of its file list, it answered with the list. We read no file and kept no file names; we only checked whether listing is allowed.",
+        "why": "A bucket that lets anyone list its contents shows every file name in it, and usually lets anyone download them: backups, exports, invoices or private uploads stored next to your public assets are then exposed. Automated tools look for exactly this.",
+        "fix": "1. Remove anonymous listing: for S3, enable Block Public Access and drop s3:ListBucket for \"*\" from the bucket policy; for Azure, set the container's public access level to Private (or to Blob, which allows reading named files but not listing).\n2. Keep only the files that must be public in a bucket that is public, and serve them through a CDN where possible.\n3. Check the bucket for files that should never have been public, and rotate anything sensitive found there.\n4. Run the scan again to confirm."
+      }
+    }
+  },
   "active_xss": {
     "name": "Reflected cross-site scripting (active test)",
     "description": "With your consent, sends harmless marker text in your pages' URL parameters and checks whether your site puts it back into the page as HTML instead of plain text.",

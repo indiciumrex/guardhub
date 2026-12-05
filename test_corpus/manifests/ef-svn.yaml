@@ -2,6 +2,6 @@ target: ef-svn
 origin: https://ef-svn.lab.test
 description: >
   clean.lab.test's headers and TLS; Subversion working-copy database at /.svn/wc.db (positive: vcs_metadata_exposed) (test_corpus/ef-init.sh).
-checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console]
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage]
 expect:
   - {check: exposed_files, key: vcs_metadata_exposed, location: "https://ef-svn.lab.test/.svn/wc.db", params: {path: "/.svn/wc.db", system: "Subversion"}, why: "Files oracle (curl + libmagic): /.svn/wc.db: libmagic 'SQLite 3.x database', a Subversion working-copy database."}
