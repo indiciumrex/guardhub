@@ -52,3 +52,7 @@ system file. The probe only reads a world-readable file; nothing is written, cha
 DVWA's `fi` local-file-inclusion endpoint, and every other lab target as a false-positive control;
 ground truth in `test_corpus/active/manifests`, confirmed by OWASP ZAP 2.17.0 (Path Traversal
 scan rule 6, pinned by digest, `test_corpus/oracles/zap`). Scorecards: `docs/accuracy-active/`.
+
+## Which points are probed
+
+Only points whose current value already names a file or path (a `/` or `\` separator, or a file extension). The check runs after the proven active checks, so it never spends their share of the scan's request budget.

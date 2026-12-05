@@ -327,3 +327,47 @@ func TestRateLimit(t *testing.T) {
 		t.Fatalf("6 requests at 5 rps took %v", d)
 	}
 }
+
+// A redirect whose Location is not a valid URL (a payload reflected into it) is
+// the target's answer, not a connection failure: the breaker must not trip,
+// the module sees the Location, and a forged raw-location header is ignored.
+func TestBadLocationIsAnAnswerNotAFailure(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/forged" {
+			w.Header().Set(rawLocationHeader, "https://evil.example/")
+			return
+		}
+		w.Header().Set("Location", "/next?x=gh7s<%=7*191%>x")
+		w.WriteHeader(http.StatusFound)
+	}))
+	defer srv.Close()
+	c, log := newTestClient(t, srv, &StaticKill{}, Limits{})
+	u := mustURL(t, srv.URL+"/")
+	for range 5 {
+		r, err := c.Send(context.Background(), Baseline("m", u))
+		if err != nil || r == nil || r.Status != http.StatusFound || r.Location != "/next?x=gh7s<%=7*191%>x" {
+			t.Fatalf("resp=%+v err=%v", r, err)
+		}
+	}
+	if c.brk.isTripped() || log.Count(OutcomeError) != 0 {
+		t.Fatalf("breaker tripped=%v errors=%d", c.brk.isTripped(), log.Count(OutcomeError))
+	}
+	r, err := c.Send(context.Background(), Baseline("m", mustURL(t, srv.URL+"/forged")))
+	if err != nil || r.Location != "" || r.Header.Get("Location") != "" || r.Header.Get(rawLocationHeader) != "" {
+		t.Fatalf("forged raw-location header used: %+v %v", r, err)
+	}
+}
+
+// A real connection failure after the target answered still trips the breaker.
+func TestBreakerStillTripsOnRealFailure(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {}))
+	c, _ := newTestClient(t, srv, &StaticKill{}, Limits{})
+	u := mustURL(t, srv.URL+"/")
+	if _, err := c.Send(context.Background(), Baseline("m", u)); err != nil {
+		t.Fatal(err)
+	}
+	srv.Close()
+	if _, err := c.Send(context.Background(), Baseline("m", u)); !errors.Is(err, ErrBreaker) {
+		t.Fatalf("a target that stops answering must trip the breaker: %v", err)
+	}
+}

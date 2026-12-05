@@ -47,3 +47,7 @@ container's real `/bin/sh`, unquoted and inside double quotes, next to an argume
 allow-list and an encoded-echo look-alike) and every other lab target as a false-positive control;
 confirmed by OWASP ZAP 2.17.0's Remote OS Command Injection rule (90020). Scorecards:
 `docs/accuracy-active/`.
+
+## Which points are probed
+
+Only points whose current value already appears in the baseline page (the command's output has to reach the page) and whose baseline does not redirect. The check runs after the proven active checks, so it never spends their share of the scan's request budget.

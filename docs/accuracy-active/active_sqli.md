@@ -1,10 +1,10 @@
 # `active_sqli` accuracy
 
-Lab source revision `1e72c7836a82`. Verdict: **meets the gate**.
+Lab source revision `2cb3ddb05bcb`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 93.3% | 14 | 0 | 0 | 1 | 0 | 29 | 24 | 0 |
+| 100.0% | 100.0% | 93.3% | 14 | 0 | 0 | 1 | 0 | 30 | 25 | 0 |
 
 ## By finding
 

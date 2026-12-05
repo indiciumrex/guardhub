@@ -761,6 +761,18 @@
       }
     }
   },
+  "active_ssti": {
+    "name": "Server-side template injection (active test)",
+    "description": "With your consent, adds a harmless template expression — plain arithmetic between template brackets — to your pages' URL parameters and checks whether your server's template engine computes it. Nothing is read, written, changed or slowed down.",
+    "findings": {
+      "template_injection": {
+        "title": "The template engine runs code sent in the {param} parameter: {path}",
+        "summary": "On {path}, the {param} parameter is built into a server-side template instead of being passed in as data: the server computed the arithmetic we sent and returned the result. We only used plain arithmetic; nothing else was evaluated.",
+        "why": "Template engines are powerful languages. If visitors can write template code, an attacker can usually read files and secrets, and in most engines run commands on the server — a full compromise.",
+        "fix": "1. Never build a template from visitor input. Keep templates fixed and pass {param} in only as a variable (render(template, name=value)).\n2. If users must customise templates, use a sandboxed, logic-less engine and a strict allow-list.\n3. Keep the engine up to date and run the service with least privilege.\n4. Run the active test again to confirm."
+      }
+    }
+  },
   "active_redirect": {
     "name": "Open redirect (active test)",
     "description": "With your consent, puts GuardHub's test address into your pages' redirect parameters and checks whether your site sends visitors there.",

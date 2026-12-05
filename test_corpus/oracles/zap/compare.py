@@ -36,6 +36,7 @@ ORACLE_CHECKS = {
     "active_sqli",
     "active_path_traversal",
     "active_cmdi",
+    "active_ssti",
     "active_redirect",
     "active_cors",
     "active_ssrf",

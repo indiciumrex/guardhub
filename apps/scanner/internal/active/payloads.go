@@ -134,6 +134,28 @@ var Payloads = []Payload{
 		Value: "`echo gh7c$((7*191))x`", Control: "`echo gh7c$((7*193))x`",
 		Why: "backtick substitution of echo; only echo runs",
 	},
+	// Server-side template injection: arithmetic inside one engine family's delimiters around a
+	// marker; the control uses another multiplier. Nothing but arithmetic is evaluated.
+	{
+		ID: "ssti.curly", Module: "active_ssti", In: InQuery,
+		Value: `gh7s{{7*191}}x`, Control: `gh7s{{7*193}}x`,
+		Why: "Jinja2/Twig/Nunjucks-style expression of plain arithmetic; nothing else is evaluated",
+	},
+	{
+		ID: "ssti.dollar", Module: "active_ssti", In: InQuery,
+		Value: `gh7s${7*191}x`, Control: `gh7s${7*193}x`,
+		Why: "Freemarker/Mako/EL-style expression of plain arithmetic; nothing else is evaluated",
+	},
+	{
+		ID: "ssti.erb", Module: "active_ssti", In: InQuery,
+		Value: `gh7s<%=7*191%>x`, Control: `gh7s<%=7*193%>x`,
+		Why: "ERB/EJS-style output tag of plain arithmetic; nothing else is evaluated",
+	},
+	{
+		ID: "ssti.hash", Module: "active_ssti", In: InQuery,
+		Value: `gh7s#{7*191}x`, Control: `gh7s#{7*193}x`,
+		Why: "Ruby/Pug-style interpolation of plain arithmetic; nothing else is evaluated",
+	},
 }
 
 // PayloadByID returns the catalogue entry with id.

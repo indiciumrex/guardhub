@@ -231,6 +231,13 @@ Each active module follows ADR-0007's method:
   site runs the lab container's real `/bin/sh` (read-only, isolated, 3 s cap) on two parameters,
   next to argument-list, allow-list and encoded-echo look-alikes. ZAP's Remote OS Command
   Injection rule (90020) is the independent oracle.
+- **Server-side template injection (`active_ssti`):** arithmetic-only expressions in four engine
+  families' delimiters around a marker (`gh7s{{7*191}}x` -> `gh7s1337x`; never sent, so a
+  reflection cannot match, and a browser-side template is never seen), with the 7*193 control.
+  Blind SSTI is outside the declared scope: proving it would need real code execution on the
+  target. The `av-ssti` site renders two concatenated parameters with a toy engine whose
+  expressions are an AST whitelist of plain arithmetic, next to fixed-template and encoded-echo
+  look-alikes. ZAP's Server Side Template Injection rule (90035) is the independent oracle.
 - **Truth:** each app's own documented vulnerability list (DVWA modules, Juice Shop challenges,
   WebGoat lessons; for av-* sites the lines marked VULN in their source), confirmed by an
   independent tool run unmodified in the lab (OWASP ZAP's active scan, pinned, with the pinned
