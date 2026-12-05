@@ -1,0 +1,7 @@
+target: portainer
+origin: http://portainer.lab.test:9000
+description: >
+  Portainer CE 2.45.4 (official image, pinned), freshly started without a Docker socket: the UI shell and its public status document answer.
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console]
+expect:
+  - {check: open_admin, key: infra_console_exposed, why: "Portainer's public status document (Version + InstanceID) answers at /api/system/status."}

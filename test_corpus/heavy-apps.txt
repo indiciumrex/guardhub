@@ -11,3 +11,8 @@ phpmyadmin dvwa-db phpmyadmin
 grafana grafana
 jupyter-open jupyter-open
 jupyter-token jupyter-token
+rabbitmq rabbitmq
+portainer portainer
+mongo-express mongo-db mongo-express
+spark spark
+airflow airflow
