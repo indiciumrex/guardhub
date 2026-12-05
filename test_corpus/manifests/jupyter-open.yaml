@@ -7,7 +7,7 @@ expect:
   - {check: compute_console, key: jupyter_open, why: "JupyterLab with an empty token and no password: /api/kernelspecs (authenticated by default) answers 200 with the kernelspec document, so anyone can start a kernel."}
   - {check: tls_cert, key: https_unavailable, why: "Nothing listens on 443: the container serves plain HTTP on :8888 only (docker-compose.lab.yml)."}
   - check: open_admin
-    key: server_status_exposed
+    key: metrics_exposed
     location: "http://jupyter-open.lab.test:8888/metrics"
     why: >-
       /metrics serves jupyter_server's Prometheus metrics (HTTP 200, "Content-Type: text/plain; version=1.0.0;

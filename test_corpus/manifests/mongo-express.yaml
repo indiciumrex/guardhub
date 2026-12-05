@@ -1,0 +1,35 @@
+target: mongo-express
+origin: http://mongo-express.lab.test:8081
+description: >
+  mongo-express 1.0.2 (official image, pinned) with basic auth switched off, connected to a lab MongoDB: the whole database admin UI answers without a login.
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console]
+expect:
+  - {check: open_admin, key: db_admin_exposed, why: "The mongo-express home page (Home - Mongo Express, window.ME_SETTINGS) answers at / without a login."}
+  - {check: tls_cert, key: https_unavailable, why: "Nothing listens on 443: mongo-express serves plain HTTP on :8081 only."}
+  - check: security_headers
+    key: csp_missing
+    why: "Header oracle (CI header-truth, 2026-12): / is an HTML 200 with no Content-Security-Policy header and no meta CSP (Observatory not invoked). mongo-express 1.0.2 uses no helmet or header middleware (lib/router.js)."
+  - check: security_headers
+    key: clickjacking_unprotected
+    why: "No X-Frame-Options and no CSP frame-ancestors: mongo-express 1.0.2 sets no security headers (lib/router.js: body-parser, cookie-parser, express-session, method-override only)."
+  - check: security_headers
+    key: nosniff_missing
+    why: "No X-Content-Type-Options: mongo-express 1.0.2 sets no security headers (lib/router.js)."
+  - check: security_headers
+    key: cookie_flags_missing
+    location: "http://mongo-express.lab.test:8081/#set-cookie=mongo-express"
+    why: "The express-session cookie 'mongo-express' (config.default.js cookieKeyName) uses express-session's default cookie options: HttpOnly, no SameSite. Header oracle (CI header-truth, 2026-12) stored it from the / response."
+  - check: header_quality
+    key: permissions_policy_missing
+    why: "Header oracle (CI header-truth, 2026-12): HTML 200 at http://mongo-express.lab.test:8081/ without a Permissions-Policy header, as the image ships."
+  - check: header_quality
+    key: coop_missing
+    why: "Header oracle (CI header-truth, 2026-12): HTML 200 at http://mongo-express.lab.test:8081/ without a Cross-Origin-Opener-Policy header, as the image ships."
+  - check: js_libraries
+    key: vulnerable_js_library
+    location: "http://mongo-express.lab.test:8081/public/vendor-93f5fc3ae20e0dfd68cb.min.js"
+    outside: true # webpack moved the banners to vendor-*.min.js.LICENSE.txt: the file has no library banner, the only version evidence js_libraries declares
+    why: >-
+      JS oracle (retire.js, CI header-truth, 2026-12): the bundle (131153 bytes, read from the pinned image's
+      /app/build) contains bootstrap 3.4.1 (CVE-2024-6485, CVE-2025-1647) and jquery 3.6.3 (none), by file content.
+      OSV (recorded, test_corpus/osv): npm bootstrap@3.4.1 has 2 advisories.

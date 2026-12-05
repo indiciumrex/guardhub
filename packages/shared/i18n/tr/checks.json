@@ -135,11 +135,23 @@
         "why": "Veritabanı yönetim araçları, otomatik şifre tahmin eden botların en sevdiği hedeflerdendir. Saldırgan zayıf bir şifre ya da araçtaki bir hata sayesinde içeri girerse tüm verilerinizi okuyabilir, değiştirebilir veya silebilir. Bu araçlarda geçmişte pek çok güvenlik açığı da çıkmıştır.",
         "fix": "1. İhtiyacınız yoksa {product} aracını herkese açık sunucudan kaldırın. Bunun yerine veritabanınıza kendi bilgisayarınızdan bir SSH tüneli veya bulut sağlayıcınızın konsolu üzerinden bağlanın.\n2. Tutmanız gerekiyorsa erişimi IP ile kısıtlayın. nginx: {path} için olan location içinde `allow <IP adresiniz>;` ve ardından `deny all;` kullanın. Apache: `Require ip <IP adresiniz>`. Ya da aracı bir VPN veya Cloudflare Access arkasına alın.\n3. Veritabanı kullanıcılarının güçlü ve benzersiz şifreleri olduğundan emin olun, aracı güncel tutun.\n4. {path} adresinin artık herkese açık olmadığını doğrulamak için taramayı yeniden çalıştırın."
       },
+      "infra_console_exposed": {
+        "title": "{product} konsolu internetten erişilebiliyor ({path})",
+        "summary": "{product} yönetim konsolu {path} adresinde internetten yanıt veriyor. Ona ulaşabilen herkes varsayılan ya da sızmış kimlik bilgilerini deneyebilir — bazı konsollar hiç kimlik bilgisi istemez — ve arkasındaki altyapıyı yönetebilir.",
+        "why": "Altyapı konsolları mesaj kuyruklarını, konteynerleri, veri işleme kümelerini veya zamanlanmış işleri yönetir. Birinin ele geçirilmesi genellikle veri okuma veya değiştirme, sunucularınızda kod çalıştırma ya da hizmetleri durdurma anlamına gelir.",
+        "fix": "1. Konsolu internete açmayın: iç ağa bağlayın ya da VPN veya tek oturum açma (SSO) kullanan kimlik doğrulamalı bir ters vekil sunucunun arkasına alın.\n2. Konsolun kendi kimlik doğrulamasını açın ve varsayılan kimlik bilgilerini değiştirin (örneğin RabbitMQ'nun guest hesabı; Spark arayüzünün ACL ve filtreleri).\n3. Ürünü güncel tutun.\n4. Doğrulamak için taramayı tekrar çalıştırın."
+      },
       "server_status_exposed": {
         "title": "Sunucu durum sayfası herkese açık",
         "summary": "Web sunucunuzun durum sayfasına {path} adresinden erişilebiliyor. Bu sayfa sunucunuzun işlediği istekler hakkında anlık bilgi gösterir.",
         "why": "Apache server-status sayfası ziyaretçilerin IP adreslerini, açtıkları adresleri (bazen bağlantılardaki token'larla birlikte), iç sunucu adlarını ve sunucu yazılımı ayrıntılarını ortaya çıkarabilir. Bu, saldırganın sisteminizin haritasını çıkarmasına yardım eder ve özel verilerin sızmasına yol açabilir.",
         "fix": "1. Sayfayı yalnızca sunucunun kendisine açın. Apache: `<Location \"/server-status\">` bloğunda `Require local` (veya `Require ip <IP adresiniz>`) kullanın.\n2. Kullanmıyorsanız tamamen kapatın: Debian/Ubuntu'da `sudo a2dismod status`, ardından Apache'yi yeniden yükleyin.\n3. nginx `stub_status` için ilgili location içine `allow 127.0.0.1;` ve `deny all;` ekleyin.\n4. {path} adresinin 403 veya 404 döndürdüğünü doğrulamak için taramayı yeniden çalıştırın."
+      },
+      "metrics_exposed": {
+        "title": "Prometheus metrik uç noktası herkese açık",
+        "summary": "Uygulamanızın metrik uç noktası {path} adresinde kimlik doğrulaması olmadan yanıt veriyor. Uygulamanın iç sayaçlarını Prometheus biçiminde listeliyor.",
+        "why": "Metrikler sisteminizin nasıl kurulduğunu ve nasıl kullanıldığını gösterir: rota adları, istek ve hata sayıları, çalışma ortamı ve kütüphane sürümleri, iç sunucu adları, kuyruk ve iş adları, bazen etiketlerde kullanıcı veya müşteri kimlikleri. Saldırganlar bunlarla uygulamanın haritasını çıkarır ve zayıf noktaları bulur; ayrıca herkes trafiğinizi anlık olarak izleyebilir.",
+        "fix": "1. {path} adresini herkese açık adreste sunmayın: metrik dinleyicisini localhost'a veya iç bir arayüze bağlayın ya da ters vekil sunucunuzda yolu engelleyin (nginx: `location = {path} { deny all; }`).\n2. Bir Prometheus sunucusunun ağ üzerinden toplaması gerekiyorsa kimlik doğrulaması isteyin (toplama işinde basic auth veya bearer token) ya da yalnızca Prometheus sunucusunun IP adresine izin verin (ağ politikası / güvenlik duvarı).\n3. Çatının kendi ayarını kontrol edin: çoğu, metrikler için kimlik doğrulamasını tek bir seçenekle açar (örneğin Jupyter Server'da `authenticate_prometheus`, Grafana'da `[metrics] basic_auth_username`).\n4. {path} adresinin 401, 403 veya 404 döndürdüğünü doğrulamak için taramayı yeniden çalıştırın."
       },
       "admin_login_exposed": {
         "title": "Yönetici giriş sayfası herkese açık",

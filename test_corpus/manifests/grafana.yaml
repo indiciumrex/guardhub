@@ -10,7 +10,7 @@ expect:
   - {check: security_headers, key: csp_missing, why: "/login sends no Content-Security-Policy."}
   - {check: tls_cert, key: https_unavailable, why: "Nothing listens on 443."}
   - check: open_admin
-    key: server_status_exposed
+    key: metrics_exposed
     why: >-
       /metrics serves Grafana's Prometheus metrics (text/plain, "# HELP"/"# TYPE") without
       authentication, Grafana's default. Missing from this manifest at first; the lab run

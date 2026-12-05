@@ -135,11 +135,23 @@
         "why": "Database admin tools are a favorite target for automated password-guessing bots. If an attacker gets in, through a weak password or a bug in the tool, they can read, change or delete all of your data. These tools also have a history of security flaws.",
         "fix": "1. Remove {product} from the public server if you do not need it. Connect to your database from your own machine through an SSH tunnel or your cloud provider's console instead.\n2. If you must keep it, restrict access by IP. nginx: in the location for {path}, use `allow <your IP>;` followed by `deny all;`. Apache: `Require ip <your IP>`. Or put it behind a VPN or Cloudflare Access.\n3. Make sure database users have strong, unique passwords and keep the tool up to date.\n4. Run the scan again to confirm {path} is no longer public."
       },
+      "infra_console_exposed": {
+        "title": "{product} console is reachable from the internet ({path})",
+        "summary": "The {product} management console answers from the internet at {path}. Whoever can reach it can try default or leaked credentials — and some of these consoles need none — to control the infrastructure behind it.",
+        "why": "Infrastructure consoles control message queues, containers, data-processing clusters or scheduled jobs. Taking one over usually means reading or changing data, running code on your servers, or shutting services down.",
+        "fix": "1. Do not publish the console: bind it to an internal network, or put it behind a VPN or an authenticating reverse proxy with single sign-on.\n2. Turn on its own authentication and change default credentials (for example, RabbitMQ's guest account; Spark's UI ACLs and filters).\n3. Keep the product up to date.\n4. Run the scan again to confirm."
+      },
       "server_status_exposed": {
         "title": "Server status page is public",
         "summary": "Your web server's status page is reachable at {path}. It shows live information about requests your server is handling.",
         "why": "The Apache server-status page can reveal visitor IP addresses, the URLs they are opening (sometimes including tokens in links), internal hostnames and server software details. This helps an attacker map your system and can leak private data.",
         "fix": "1. Restrict the page to localhost. Apache: in the `<Location \"/server-status\">` block, use `Require local` (or `Require ip <your IP>`).\n2. If you do not use it, disable it: `sudo a2dismod status` on Debian/Ubuntu, then reload Apache.\n3. For nginx `stub_status`, add `allow 127.0.0.1;` and `deny all;` in that location.\n4. Run the scan again to confirm {path} returns 403 or 404."
+      },
+      "metrics_exposed": {
+        "title": "Prometheus metrics endpoint is public",
+        "summary": "Your application's metrics endpoint answers at {path} without authentication. It lists the application's internal counters in Prometheus format.",
+        "why": "Metrics expose how your system is built and used: route names, request and error counts, versions of the runtime and libraries, internal hostnames, queue and job names, sometimes user or tenant identifiers in labels. Attackers use them to map the application and to find weak spots, and anyone can watch your traffic in real time.",
+        "fix": "1. Do not serve {path} on the public address: bind the metrics listener to localhost or an internal interface, or block the path at your reverse proxy (nginx: `location = {path} { deny all; }`).\n2. If a Prometheus server must scrape it across the network, require authentication (basic auth or a bearer token on the scrape job) or allow only the Prometheus server's IP (network policy / firewall).\n3. Check the framework's own setting: many turn on authentication for metrics with one option (for example Jupyter Server's `authenticate_prometheus`, Grafana's `[metrics] basic_auth_username`).\n4. Run the scan again to confirm {path} returns 401, 403 or 404."
       },
       "admin_login_exposed": {
         "title": "Admin login page is publicly reachable",

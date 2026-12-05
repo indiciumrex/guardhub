@@ -1,10 +1,10 @@
 # `tls_cert` accuracy
 
-Lab source revision `79bd862675df`. Verdict: **meets the gate**.
+Lab source revision `d446d40dbd8f`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 65 | 0 | 0 | 0 | 0 | 137 | 72 | 0 |
+| 100.0% | 100.0% | 100.0% | 70 | 0 | 0 | 0 | 0 | 142 | 72 | 0 |
 
 ## By finding
 
@@ -14,7 +14,7 @@ Lab source revision `79bd862675df`. Verdict: **meets the gate**.
 | `cert_hostname_mismatch` | 1 | 0 | 0 |
 | `cert_untrusted` | 3 | 0 | 0 |
 | `http_not_redirected` | 1 | 0 | 0 |
-| `https_unavailable` | 58 | 0 | 0 |
+| `https_unavailable` | 63 | 0 | 0 |
 | `legacy_tls_supported` | 1 | 0 | 0 |
 
 ## False positives (0)
@@ -25,8 +25,9 @@ None.
 
 None.
 
-## True positives (65)
+## True positives (70)
 
+- `airflow` / `https_unavailable` at `airflow.lab.test:443`: Nothing listens on 443: the standalone web server serves plain HTTP on :8080.
 - `dd-broken` / `https_unavailable` at `broken.dd.lab.test:443`: Plain HTTP only (dns-web): nothing listens on 443.
 - `dd-dkim1024` / `https_unavailable` at `dkim1024.dd.lab.test:443`: Plain HTTP only (dns-web): nothing listens on 443.
 - `dd-dkim512` / `https_unavailable` at `dkim512.dd.lab.test:443`: Plain HTTP only (dns-web): nothing listens on 443.
@@ -71,7 +72,11 @@ None.
 - `jupyter-pw` / `https_unavailable` at `jupyter-pw.lab.test:443`: Nothing listens on 443: the container serves plain HTTP on :8888 only (docker-compose.lab.yml).
 - `jupyter-token` / `https_unavailable` at `jupyter-token.lab.test:443`: Nothing listens on 443: the container serves plain HTTP on :8888 only (docker-compose.lab.yml).
 - `leaky` / `https_unavailable` at `leaky.lab.test:443`: Nothing listens on 443.
+- `mongo-express` / `https_unavailable` at `mongo-express.lab.test:443`: Nothing listens on 443: mongo-express serves plain HTTP on :8081 only.
 - `phpmyadmin` / `https_unavailable` at `phpmyadmin.lab.test:443`: Nothing listens on 443.
+- `portainer` / `https_unavailable` at `portainer.lab.test:443`: Nothing listens on 443: Portainer serves HTTP :9000 and its own HTTPS on :9443 (and the tunnel on :8000), never 443.
+- `rabbitmq` / `https_unavailable` at `rabbitmq.lab.test:443`: Nothing listens on 443: the image's listeners are AMQP :5672 and the management UI on plain HTTP :15672 (no TLS listener configured).
+- `spark` / `https_unavailable` at `spark.lab.test:443`: Nothing listens on 443: the master serves its UI on plain HTTP :8080 (and RPC on :7077).
 - `st-azure` / `https_unavailable` at `azpos.st.lab.test:443`: Plain HTTP only (dns-web): nothing listens on 443.
 - `st-bitbucket` / `https_unavailable` at `bbpos.st.lab.test:443`: Plain HTTP only (dns-web): nothing listens on 443.
 - `st-chain` / `https_unavailable` at `chainpos.st.lab.test:443`: Plain HTTP only (dns-web): nothing listens on 443.

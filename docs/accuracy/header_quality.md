@@ -1,22 +1,22 @@
 # `header_quality` accuracy
 
-Lab source revision `79bd862675df`. Verdict: **meets the gate**.
+Lab source revision `d446d40dbd8f`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 35 | 0 | 0 | 0 | 0 | 137 | 118 | 0 |
+| 100.0% | 100.0% | 100.0% | 45 | 0 | 0 | 0 | 0 | 142 | 118 | 0 |
 
 ## By finding
 
 | Finding key | TP | FP | FN |
 |---|---|---|---|
 | `cookie_response_cacheable` | 1 | 0 | 0 |
-| `coop_missing` | 11 | 0 | 0 |
+| `coop_missing` | 16 | 0 | 0 |
 | `csp_base_uri_missing` | 1 | 0 | 0 |
 | `csp_object_src_unrestricted` | 4 | 0 | 0 |
-| `csp_trusted_types_missing` | 5 | 0 | 0 |
+| `csp_trusted_types_missing` | 6 | 0 | 0 |
 | `csp_unsafe_eval` | 2 | 0 | 0 |
-| `permissions_policy_missing` | 11 | 0 | 0 |
+| `permissions_policy_missing` | 15 | 0 | 0 |
 
 ## False positives (0)
 
@@ -26,8 +26,10 @@ None.
 
 None.
 
-## True positives (35)
+## True positives (45)
 
+- `airflow` / `coop_missing` at `http://airflow.lab.test:8080/login/?next=http://airflow.lab.test:8080/home`: Header oracle (CI header-truth, 2026-12): HTML 200 at http://airflow.lab.test:8080/login/?next=http://airflow.lab.test:8080/home without a Cross-Origin-Opener-Policy header, as Airflow ships.
+- `airflow` / `permissions_policy_missing` at `http://airflow.lab.test:8080/login/?next=http://airflow.lab.test:8080/home`: Header oracle (CI header-truth, 2026-12): HTML 200 at http://airflow.lab.test:8080/login/?next=http://airflow.lab.test:8080/home without a Permissions-Policy header, as Airflow ships.
 - `drupal` / `coop_missing` at `http://drupal.lab.test/core/install.php`: Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://drupal.lab.test/core/install.php without a Cross-Origin-Opener-Policy header, as the app ships.
 - `drupal` / `permissions_policy_missing` at `http://drupal.lab.test/core/install.php`: Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://drupal.lab.test/core/install.php without a Permissions-Policy header, as the app ships.
 - `dvwa` / `coop_missing` at `http://dvwa.lab.test/login.php`: Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://dvwa.lab.test/login.php without a Cross-Origin-Opener-Policy header, as the app ships.
@@ -58,9 +60,17 @@ None.
 - `ks-public` / `csp_trusted_types_missing` at `https://ks-public.lab.test/`: The headers oracle (independent raw CSP3 parse) confirms this nonce-based strict policy has no `require-trusted-types-for 'script'`; scanner and oracle agree (clean.lab.test, hq-tt: negative).
 - `leaky` / `coop_missing` at `http://leaky.lab.test/`: Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://leaky.lab.test/ without a Cross-Origin-Opener-Policy header, as the app ships.
 - `leaky` / `permissions_policy_missing` at `http://leaky.lab.test/`: Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://leaky.lab.test/ without a Permissions-Policy header, as the app ships.
+- `mongo-express` / `coop_missing` at `http://mongo-express.lab.test:8081/`: Header oracle (CI header-truth, 2026-12): HTML 200 at http://mongo-express.lab.test:8081/ without a Cross-Origin-Opener-Policy header, as the image ships.
+- `mongo-express` / `permissions_policy_missing` at `http://mongo-express.lab.test:8081/`: Header oracle (CI header-truth, 2026-12): HTML 200 at http://mongo-express.lab.test:8081/ without a Permissions-Policy header, as the image ships.
 - `phpmyadmin` / `coop_missing` at `http://phpmyadmin.lab.test/`: Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://phpmyadmin.lab.test/ without a Cross-Origin-Opener-Policy header, as the app ships.
 - `phpmyadmin` / `csp_unsafe_eval` at `http://phpmyadmin.lab.test/`: Mozilla HTTP Observatory 1.4.8 (CI header-truth run 45052035543, 2026-11-22): policy.unsafeEval=true (script-src 'self' 'unsafe-inline' 'unsafe-eval').
 - `phpmyadmin` / `permissions_policy_missing` at `http://phpmyadmin.lab.test/`: Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://phpmyadmin.lab.test/ without a Permissions-Policy header, as the app ships.
+- `portainer` / `coop_missing` at `http://portainer.lab.test:9000/timeout.html`: Header oracle (CI header-truth, 2026-12): HTML 200 at http://portainer.lab.test:9000/ without a Cross-Origin-Opener-Policy header (it does send Permissions-Policy). Once the 5-minute admin-initialisation window passes, / redirects to /timeout.html (api/http/handler/file/handler.go), served by the same handler with the same headers; the scanner reads that page.
+- `rabbitmq` / `coop_missing` at `http://rabbitmq.lab.test:15672/`: Header oracle (CI header-truth, 2026-12): HTML 200 at http://rabbitmq.lab.test:15672/ without a Cross-Origin-Opener-Policy header, as the image ships.
+- `rabbitmq` / `permissions_policy_missing` at `http://rabbitmq.lab.test:15672/`: Header oracle (CI header-truth, 2026-12): HTML 200 at http://rabbitmq.lab.test:15672/ without a Permissions-Policy header, as the image ships.
+- `spark` / `coop_missing` at `http://spark.lab.test:8080/`: Header oracle (CI header-truth, 2026-12): HTML 200 at http://spark.lab.test:8080/ without a Cross-Origin-Opener-Policy header, as Spark ships.
+- `spark` / `csp_trusted_types_missing` at `http://spark.lab.test:8080/`: Header oracle (CI header-truth, 2026-12): the CSP's script policy is nonce-based without require-trusted-types-for 'script'. Spark 4.3.0's HttpSecurityFilter sends "default-src 'self'; script-src 'self' 'nonce-...'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'".
+- `spark` / `permissions_policy_missing` at `http://spark.lab.test:8080/`: Header oracle (CI header-truth, 2026-12): HTML 200 at http://spark.lab.test:8080/ without a Permissions-Policy header, as Spark ships.
 - `wordpress` / `coop_missing` at `http://wordpress.lab.test/wp-admin/install.php`: Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://wordpress.lab.test/wp-admin/install.php without a Cross-Origin-Opener-Policy header, as the app ships.
 - `wordpress` / `permissions_policy_missing` at `http://wordpress.lab.test/wp-admin/install.php`: Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://wordpress.lab.test/wp-admin/install.php without a Permissions-Policy header, as the app ships.
 

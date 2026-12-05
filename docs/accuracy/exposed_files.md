@@ -1,10 +1,10 @@
 # `exposed_files` accuracy
 
-Lab source revision `79bd862675df`. Verdict: **meets the gate**.
+Lab source revision `d446d40dbd8f`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 20 | 0 | 0 | 0 | 0 | 137 | 117 | 0 |
+| 100.0% | 100.0% | 100.0% | 21 | 0 | 0 | 0 | 0 | 142 | 121 | 0 |
 
 ## By finding
 
@@ -18,7 +18,7 @@ Lab source revision `79bd862675df`. Verdict: **meets the gate**.
 | `ds_store_exposed` | 1 | 0 | 0 |
 | `phpinfo_exposed` | 1 | 0 | 0 |
 | `source_backup_exposed` | 1 | 0 | 0 |
-| `source_map_exposed` | 6 | 0 | 0 |
+| `source_map_exposed` | 7 | 0 | 0 |
 | `vcs_metadata_exposed` | 2 | 0 | 0 |
 
 ## False positives (0)
@@ -29,7 +29,7 @@ None.
 
 None.
 
-## True positives (20)
+## True positives (21)
 
 - `ef-archive` / `archive_backup_exposed` at `https://ef-archive.lab.test/backup.tar.gz`: Files oracle (curl + libmagic, lab run 2026-11-23): /backup.tar.gz: libmagic 'gzip compressed data, from Unix'.
 - `ef-default` / `default_page_exposed` at `https://ef-default.lab.test/`: Files oracle (curl + Python html.parser, lab run 2026-11-23): home page title 'Welcome to nginx!', the nginx image's own stock page (copied by ef-init.sh).
@@ -51,4 +51,5 @@ None.
 - `ks-smap-gh` / `source_map_exposed` at `https://ks-smap-gh.lab.test/static/app.min.js.map`: Files oracle (curl + Python html.parser, lab run 2026-12-03): /static/app.min.js -> /static/app.min.js.map, HTTP 200, version 3, 2 embedded sources (sourcesContent).
 - `ks-smap-live` / `source_map_exposed` at `https://ks-smap-live.lab.test/static/app.min.js.map`: Files oracle (curl + Python html.parser, lab run 2026-12-03): /static/app.min.js -> /static/app.min.js.map, HTTP 200, version 3, 2 embedded sources (sourcesContent).
 - `ks-smap-test` / `source_map_exposed` at `https://ks-smap-test.lab.test/static/app.min.js.map`: Files oracle (curl + Python html.parser, lab run 2026-12-03): /static/app.min.js -> /static/app.min.js.map, HTTP 200, version 3, 1 embedded source (sourcesContent).
+- `portainer` / `source_map_exposed` at `http://portainer.lab.test:9000/runtime.50ce8deb4b101ed5ed67.js.map`: Files oracle (CI header-truth, 2026-12): /runtime.50ce8deb4b101ed5ed67.js.map -> HTTP 200, version 3, 18 sources, 18 embedded (sourcesContent), served without authentication as Portainer ships it (the 2.45.4 release tarball contains public/runtime.50ce8deb4b101ed5ed67.js.map, 20651 bytes). vendor.*.js.map and main.*.js.map are over 256 KiB (not reconstructed, outside the scanner's read cap).
 

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "79bd862675df",
+  "source": "d446d40dbd8f",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -8,6 +8,7 @@
     "min_clean_runs": 1
   },
   "targets": [
+    "airflow",
     "ck-analytics",
     "ck-domain",
     "ck-domainself",
@@ -114,7 +115,10 @@
     "ks-smap-test",
     "ks-testkey",
     "leaky",
+    "mongo-express",
     "phpmyadmin",
+    "portainer",
+    "rabbitmq",
     "rp-clean",
     "rp-deps-traps",
     "rp-npm",
@@ -126,6 +130,7 @@
     "rp-secrets-infra",
     "rp-secrets-traps",
     "rp-uv",
+    "spark",
     "st-azure",
     "st-bitbucket",
     "st-chain",
@@ -160,8 +165,8 @@
   "checks": [
     {
       "check_id": "compute_console",
-      "targets": 137,
-      "clean_runs": 134,
+      "targets": 142,
+      "clean_runs": 139,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -210,8 +215,8 @@
     },
     {
       "check_id": "content_signals",
-      "targets": 137,
-      "clean_runs": 132,
+      "targets": 142,
+      "clean_runs": 137,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -277,8 +282,8 @@
     },
     {
       "check_id": "cookie_depth",
-      "targets": 137,
-      "clean_runs": 130,
+      "targets": 142,
+      "clean_runs": 135,
       "tp": 7,
       "fp": 0,
       "fn": 0,
@@ -361,9 +366,9 @@
     },
     {
       "check_id": "default_creds",
-      "targets": 137,
-      "clean_runs": 133,
-      "tp": 3,
+      "targets": 142,
+      "clean_runs": 137,
+      "tp": 4,
       "fp": 0,
       "fn": 0,
       "fn_outside": 2,
@@ -372,11 +377,11 @@
       "max_requests": 10,
       "precision": 1,
       "recall": 1,
-      "recall_all": 0.6,
+      "recall_all": 0.6666666666666666,
       "meets_gate": true,
       "by_key": {
         "default_login_product": {
-          "tp": 1,
+          "tp": 2,
           "fp": 0,
           "fn": 1
         },
@@ -398,6 +403,12 @@
           "key": "default_login_product",
           "location": "http://grafana.lab.test:3000/login",
           "why": "Grafana login with the documented default admin/admin account, never changed."
+        },
+        {
+          "target": "rabbitmq",
+          "key": "default_login_product",
+          "location": "http://rabbitmq.lab.test:15672/",
+          "why": "The management login at / is RabbitMQ's, and this image ships its documented default account: rabbit's app env default_user/default_pass = guest/guest with the administrator tag (deps/rabbit/Makefile, v4.3.8), and the official image's /etc/rabbitmq/conf.d/10-defaults.conf sets loopback_users.guest = false (\"allow access to the guest user from anywhere on the network\", docker-library/rabbitmq 4.3/ubuntu), so guest/guest works from the network. The lab sets no RABBITMQ_DEFAULT_USER/PASS. Not logged in to check (passive lab); source-level evidence."
         },
         {
           "target": "wordpress",
@@ -636,8 +647,8 @@
     },
     {
       "check_id": "dns_depth",
-      "targets": 137,
-      "clean_runs": 117,
+      "targets": 142,
+      "clean_runs": 122,
       "tp": 20,
       "fp": 0,
       "fn": 0,
@@ -828,8 +839,8 @@
     },
     {
       "check_id": "dns_email",
-      "targets": 137,
-      "clean_runs": 128,
+      "targets": 142,
+      "clean_runs": 133,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -939,8 +950,8 @@
     },
     {
       "check_id": "exposed_env",
-      "targets": 137,
-      "clean_runs": 135,
+      "targets": 142,
+      "clean_runs": 140,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -1000,9 +1011,9 @@
     },
     {
       "check_id": "exposed_files",
-      "targets": 137,
-      "clean_runs": 117,
-      "tp": 20,
+      "targets": 142,
+      "clean_runs": 121,
+      "tp": 21,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
@@ -1055,7 +1066,7 @@
           "fn": 0
         },
         "source_map_exposed": {
-          "tp": 6,
+          "tp": 7,
           "fp": 0,
           "fn": 0
         },
@@ -1185,6 +1196,12 @@
           "key": "source_map_exposed",
           "location": "https://ks-smap-test.lab.test/static/app.min.js.map",
           "why": "Files oracle (curl + Python html.parser, lab run 2026-12-03): /static/app.min.js -\u003e /static/app.min.js.map, HTTP 200, version 3, 1 embedded source (sourcesContent)."
+        },
+        {
+          "target": "portainer",
+          "key": "source_map_exposed",
+          "location": "http://portainer.lab.test:9000/runtime.50ce8deb4b101ed5ed67.js.map",
+          "why": "Files oracle (CI header-truth, 2026-12): /runtime.50ce8deb4b101ed5ed67.js.map -\u003e HTTP 200, version 3, 18 sources, 18 embedded (sourcesContent), served without authentication as Portainer ships it (the 2.45.4 release tarball contains public/runtime.50ce8deb4b101ed5ed67.js.map, 20651 bytes). vendor.*.js.map and main.*.js.map are over 256 KiB (not reconstructed, outside the scanner's read cap)."
         }
       ],
       "false_positives": null,
@@ -1192,9 +1209,9 @@
     },
     {
       "check_id": "header_quality",
-      "targets": 137,
+      "targets": 142,
       "clean_runs": 118,
-      "tp": 35,
+      "tp": 45,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
@@ -1212,7 +1229,7 @@
           "fn": 0
         },
         "coop_missing": {
-          "tp": 11,
+          "tp": 16,
           "fp": 0,
           "fn": 0
         },
@@ -1227,7 +1244,7 @@
           "fn": 0
         },
         "csp_trusted_types_missing": {
-          "tp": 5,
+          "tp": 6,
           "fp": 0,
           "fn": 0
         },
@@ -1237,12 +1254,24 @@
           "fn": 0
         },
         "permissions_policy_missing": {
-          "tp": 11,
+          "tp": 15,
           "fp": 0,
           "fn": 0
         }
       },
       "true_positives": [
+        {
+          "target": "airflow",
+          "key": "coop_missing",
+          "location": "http://airflow.lab.test:8080/login/?next=http://airflow.lab.test:8080/home",
+          "why": "Header oracle (CI header-truth, 2026-12): HTML 200 at http://airflow.lab.test:8080/login/?next=http://airflow.lab.test:8080/home without a Cross-Origin-Opener-Policy header, as Airflow ships."
+        },
+        {
+          "target": "airflow",
+          "key": "permissions_policy_missing",
+          "location": "http://airflow.lab.test:8080/login/?next=http://airflow.lab.test:8080/home",
+          "why": "Header oracle (CI header-truth, 2026-12): HTML 200 at http://airflow.lab.test:8080/login/?next=http://airflow.lab.test:8080/home without a Permissions-Policy header, as Airflow ships."
+        },
         {
           "target": "drupal",
           "key": "coop_missing",
@@ -1424,6 +1453,18 @@
           "why": "Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://leaky.lab.test/ without a Permissions-Policy header, as the app ships."
         },
         {
+          "target": "mongo-express",
+          "key": "coop_missing",
+          "location": "http://mongo-express.lab.test:8081/",
+          "why": "Header oracle (CI header-truth, 2026-12): HTML 200 at http://mongo-express.lab.test:8081/ without a Cross-Origin-Opener-Policy header, as the image ships."
+        },
+        {
+          "target": "mongo-express",
+          "key": "permissions_policy_missing",
+          "location": "http://mongo-express.lab.test:8081/",
+          "why": "Header oracle (CI header-truth, 2026-12): HTML 200 at http://mongo-express.lab.test:8081/ without a Permissions-Policy header, as the image ships."
+        },
+        {
           "target": "phpmyadmin",
           "key": "coop_missing",
           "location": "http://phpmyadmin.lab.test/",
@@ -1440,6 +1481,42 @@
           "key": "permissions_policy_missing",
           "location": "http://phpmyadmin.lab.test/",
           "why": "Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://phpmyadmin.lab.test/ without a Permissions-Policy header, as the app ships."
+        },
+        {
+          "target": "portainer",
+          "key": "coop_missing",
+          "location": "http://portainer.lab.test:9000/timeout.html",
+          "why": "Header oracle (CI header-truth, 2026-12): HTML 200 at http://portainer.lab.test:9000/ without a Cross-Origin-Opener-Policy header (it does send Permissions-Policy). Once the 5-minute admin-initialisation window passes, / redirects to /timeout.html (api/http/handler/file/handler.go), served by the same handler with the same headers; the scanner reads that page."
+        },
+        {
+          "target": "rabbitmq",
+          "key": "coop_missing",
+          "location": "http://rabbitmq.lab.test:15672/",
+          "why": "Header oracle (CI header-truth, 2026-12): HTML 200 at http://rabbitmq.lab.test:15672/ without a Cross-Origin-Opener-Policy header, as the image ships."
+        },
+        {
+          "target": "rabbitmq",
+          "key": "permissions_policy_missing",
+          "location": "http://rabbitmq.lab.test:15672/",
+          "why": "Header oracle (CI header-truth, 2026-12): HTML 200 at http://rabbitmq.lab.test:15672/ without a Permissions-Policy header, as the image ships."
+        },
+        {
+          "target": "spark",
+          "key": "coop_missing",
+          "location": "http://spark.lab.test:8080/",
+          "why": "Header oracle (CI header-truth, 2026-12): HTML 200 at http://spark.lab.test:8080/ without a Cross-Origin-Opener-Policy header, as Spark ships."
+        },
+        {
+          "target": "spark",
+          "key": "csp_trusted_types_missing",
+          "location": "http://spark.lab.test:8080/",
+          "why": "Header oracle (CI header-truth, 2026-12): the CSP's script policy is nonce-based without require-trusted-types-for 'script'. Spark 4.3.0's HttpSecurityFilter sends \"default-src 'self'; script-src 'self' 'nonce-...'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'\"."
+        },
+        {
+          "target": "spark",
+          "key": "permissions_policy_missing",
+          "location": "http://spark.lab.test:8080/",
+          "why": "Header oracle (CI header-truth, 2026-12): HTML 200 at http://spark.lab.test:8080/ without a Permissions-Policy header, as Spark ships."
         },
         {
           "target": "wordpress",
@@ -1459,8 +1536,8 @@
     },
     {
       "check_id": "http_hardening",
-      "targets": 137,
-      "clean_runs": 128,
+      "targets": 142,
+      "clean_runs": 133,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -1560,8 +1637,8 @@
     },
     {
       "check_id": "info_leak",
-      "targets": 137,
-      "clean_runs": 128,
+      "targets": 142,
+      "clean_runs": 133,
       "tp": 13,
       "fp": 0,
       "fn": 0,
@@ -1693,27 +1770,33 @@
     },
     {
       "check_id": "js_libraries",
-      "targets": 137,
-      "clean_runs": 131,
-      "tp": 5,
+      "targets": 142,
+      "clean_runs": 133,
+      "tp": 6,
       "fp": 0,
       "fn": 0,
-      "fn_outside": 2,
+      "fn_outside": 5,
       "tolerated": 0,
       "errors": 0,
       "max_requests": 3,
       "precision": 1,
       "recall": 1,
-      "recall_all": 0.7142857142857143,
+      "recall_all": 0.5454545454545454,
       "meets_gate": true,
       "by_key": {
         "vulnerable_js_library": {
-          "tp": 5,
+          "tp": 6,
           "fp": 0,
-          "fn": 2
+          "fn": 5
         }
       },
       "true_positives": [
+        {
+          "target": "airflow",
+          "key": "vulnerable_js_library",
+          "location": "http://airflow.lab.test:8080/static/appbuilder/js/bootstrap.min.js",
+          "why": "JS oracle (retire.js, CI header-truth, 2026-12): bootstrap 3.4.1 by file content, CVE-2024-6485 and CVE-2025-1647. It is the 4th script of /login/ (Flask-AppBuilder 4.5.4 init.html), 39680 bytes, banner \"Bootstrap v3.4.1 (https://getbootstrap.com/)\" at byte 0. OSV (recorded 2026-12-05, test_corpus/osv): npm bootstrap@3.4.1 has 2 advisories (GHSA-vxmc-5x29-h64v, GHSA-q58r-hwc8-rm9j)."
+        },
         {
           "target": "js-bootstrap",
           "key": "vulnerable_js_library",
@@ -1748,6 +1831,13 @@
       "false_positives": null,
       "false_negatives": [
         {
+          "target": "airflow",
+          "key": "vulnerable_js_library",
+          "location": "http://airflow.lab.test:8080/static/dist/moment.fc306188ce639c2310c3.js",
+          "outside": true,
+          "why": "JS oracle (retire.js, CI header-truth, 2026-12): moment.js 2.30.1 by file content, CVE-2026-17495. OSV (recorded 2026-11-23, test_corpus/osv): npm moment@2.30.1 has 1 advisory."
+        },
+        {
           "target": "grafana",
           "key": "vulnerable_js_library",
           "location": "http://grafana.lab.test:3000/public/build/4315.04038860e30ccfb6f1fb.js",
@@ -1760,13 +1850,27 @@
           "location": "http://grafana.lab.test:3000/public/build/6029.0549a3fcb50e73c4b256.js",
           "outside": true,
           "why": "JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local lab run 2026-11-23): the bundle (409895 bytes) contains moment.js 2.30.1, 1 vulnerability (CVE-2026-17495). OSV (recorded 2026-11-23, test_corpus/osv): npm moment@2.30.1 has 1 advisory."
+        },
+        {
+          "target": "mongo-express",
+          "key": "vulnerable_js_library",
+          "location": "http://mongo-express.lab.test:8081/public/vendor-93f5fc3ae20e0dfd68cb.min.js",
+          "outside": true,
+          "why": "JS oracle (retire.js, CI header-truth, 2026-12): the bundle (131153 bytes, read from the pinned image's /app/build) contains bootstrap 3.4.1 (CVE-2024-6485, CVE-2025-1647) and jquery 3.6.3 (none), by file content. OSV (recorded, test_corpus/osv): npm bootstrap@3.4.1 has 2 advisories."
+        },
+        {
+          "target": "portainer",
+          "key": "vulnerable_js_library",
+          "location": "http://portainer.lab.test:9000/vendor.21cefab7228e04e3f0a8.js",
+          "outside": true,
+          "why": "JS oracle (retire.js, CI header-truth, 2026-12): the bundle contains moment.js 2.30.1 (CVE-2026-17495) and bootstrap 3.4.1 (CVE-2024-6485, CVE-2025-1647), by file content. OSV (recorded, test_corpus/osv): npm moment@2.30.1 and bootstrap@3.4.1 have advisories."
         }
       ]
     },
     {
       "check_id": "js_secrets",
-      "targets": 137,
-      "clean_runs": 130,
+      "targets": 142,
+      "clean_runs": 135,
       "tp": 7,
       "fp": 0,
       "fn": 0,
@@ -1839,32 +1943,48 @@
     },
     {
       "check_id": "open_admin",
-      "targets": 137,
+      "targets": 142,
       "clean_runs": 132,
-      "tp": 5,
+      "tp": 10,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
       "tolerated": 0,
       "errors": 0,
-      "max_requests": 44,
+      "max_requests": 53,
       "precision": 1,
       "recall": 1,
       "recall_all": 1,
       "meets_gate": true,
       "by_key": {
         "db_admin_exposed": {
-          "tp": 1,
+          "tp": 2,
+          "fp": 0,
+          "fn": 0
+        },
+        "infra_console_exposed": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0
+        },
+        "metrics_exposed": {
+          "tp": 3,
           "fp": 0,
           "fn": 0
         },
         "server_status_exposed": {
-          "tp": 4,
+          "tp": 1,
           "fp": 0,
           "fn": 0
         }
       },
       "true_positives": [
+        {
+          "target": "airflow",
+          "key": "infra_console_exposed",
+          "location": "http://airflow.lab.test:8080/health",
+          "why": "Airflow's /health document (metadatabase + scheduler with its heartbeat) answers: the Airflow web server is reachable."
+        },
         {
           "target": "ef-serverinfo",
           "key": "server_status_exposed",
@@ -1873,27 +1993,51 @@
         },
         {
           "target": "grafana",
-          "key": "server_status_exposed",
+          "key": "metrics_exposed",
           "location": "http://grafana.lab.test:3000/metrics",
           "why": "/metrics serves Grafana's Prometheus metrics (text/plain, \"# HELP\"/\"# TYPE\") without authentication, Grafana's default. Missing from this manifest at first; the lab run surfaced it and curl confirmed it (2026-11-21)."
         },
         {
           "target": "juice-shop",
-          "key": "server_status_exposed",
+          "key": "metrics_exposed",
           "location": "http://juice-shop.lab.test:3000/metrics",
           "why": "/metrics serves Prometheus metrics without authentication (documented challenge)."
         },
         {
           "target": "jupyter-open",
-          "key": "server_status_exposed",
+          "key": "metrics_exposed",
           "location": "http://jupyter-open.lab.test:8888/metrics",
           "why": "/metrics serves jupyter_server's Prometheus metrics (HTTP 200, \"Content-Type: text/plain; version=1.0.0; charset=utf-8\", \"# HELP\"/\"# TYPE\" lines) without authentication: the PrometheusMetricsHandler needs a login only while auth is on (ServerApp.authenticate_prometheus), and this target runs with an empty token and no password. curl, local run of the image's exact versions (jupyter_server 2.21.1, jupyterlab 4.6.6, prometheus_client 0.26.0, tornado 6.6.2: docker-stacks build manifest base-notebook e5bcd4a39625, 2026-12-03) with the same flags, 2026-12-05; the default token setup (jupyter-token) answers 403 there."
+        },
+        {
+          "target": "mongo-express",
+          "key": "db_admin_exposed",
+          "location": "http://mongo-express.lab.test:8081/",
+          "why": "The mongo-express home page (Home - Mongo Express, window.ME_SETTINGS) answers at / without a login."
         },
         {
           "target": "phpmyadmin",
           "key": "db_admin_exposed",
           "location": "http://phpmyadmin.lab.test/",
           "why": "phpMyAdmin's login is reachable from the network at /."
+        },
+        {
+          "target": "portainer",
+          "key": "infra_console_exposed",
+          "location": "http://portainer.lab.test:9000/api/status",
+          "why": "Portainer's public status document (Version + InstanceID) answers at /api/system/status."
+        },
+        {
+          "target": "rabbitmq",
+          "key": "infra_console_exposed",
+          "location": "http://rabbitmq.lab.test:15672/",
+          "why": "The RabbitMQ management UI (title RabbitMQ Management, js/oidc-oauth/bootstrap.js) answers at /."
+        },
+        {
+          "target": "spark",
+          "key": "infra_console_exposed",
+          "location": "http://spark.lab.test:8080/json/",
+          "why": "The Spark master's state document (spark:// URL, workers, cores, apps) answers at /json/."
         }
       ],
       "false_positives": null,
@@ -2046,9 +2190,9 @@
     },
     {
       "check_id": "security_headers",
-      "targets": 137,
-      "clean_runs": 125,
-      "tp": 22,
+      "targets": 142,
+      "clean_runs": 127,
+      "tp": 31,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
@@ -2061,27 +2205,45 @@
       "meets_gate": true,
       "by_key": {
         "clickjacking_unprotected": {
-          "tp": 4,
+          "tp": 7,
           "fp": 0,
           "fn": 0
         },
         "cookie_flags_missing": {
-          "tp": 8,
+          "tp": 9,
           "fp": 0,
           "fn": 0
         },
         "csp_missing": {
-          "tp": 6,
+          "tp": 8,
           "fp": 0,
           "fn": 0
         },
         "nosniff_missing": {
-          "tp": 4,
+          "tp": 7,
           "fp": 0,
           "fn": 0
         }
       },
       "true_positives": [
+        {
+          "target": "airflow",
+          "key": "clickjacking_unprotected",
+          "location": "http://airflow.lab.test:8080/login/?next=http://airflow.lab.test:8080/home",
+          "why": "No X-Frame-Options and no CSP: Airflow adds 'X-Frame-Options: DENY' only when [webserver] x_frame_enabled is False, and its default is True (airflow/www/extensions/init_security.py, config.yml, 2.11.2)."
+        },
+        {
+          "target": "airflow",
+          "key": "csp_missing",
+          "location": "http://airflow.lab.test:8080/login/?next=http://airflow.lab.test:8080/home",
+          "why": "Header oracle (CI header-truth, 2026-12): /login/ is an HTML 200 with no Content-Security-Policy header and no meta CSP (Observatory not invoked); Airflow 2.11.2 and Flask-AppBuilder 4.5.4 set none."
+        },
+        {
+          "target": "airflow",
+          "key": "nosniff_missing",
+          "location": "http://airflow.lab.test:8080/login/?next=http://airflow.lab.test:8080/home",
+          "why": "No X-Content-Type-Options: neither Airflow 2.11.2 (airflow/www) nor Flask-AppBuilder 4.5.4 sets it."
+        },
         {
           "target": "ck-samesite-bad",
           "key": "cookie_flags_missing",
@@ -2197,6 +2359,42 @@
           "why": "No X-Content-Type-Options."
         },
         {
+          "target": "mongo-express",
+          "key": "clickjacking_unprotected",
+          "location": "http://mongo-express.lab.test:8081/",
+          "why": "No X-Frame-Options and no CSP frame-ancestors: mongo-express 1.0.2 sets no security headers (lib/router.js: body-parser, cookie-parser, express-session, method-override only)."
+        },
+        {
+          "target": "mongo-express",
+          "key": "cookie_flags_missing",
+          "location": "http://mongo-express.lab.test:8081/#set-cookie=mongo-express",
+          "why": "The express-session cookie 'mongo-express' (config.default.js cookieKeyName) uses express-session's default cookie options: HttpOnly, no SameSite. Header oracle (CI header-truth, 2026-12) stored it from the / response."
+        },
+        {
+          "target": "mongo-express",
+          "key": "csp_missing",
+          "location": "http://mongo-express.lab.test:8081/",
+          "why": "Header oracle (CI header-truth, 2026-12): / is an HTML 200 with no Content-Security-Policy header and no meta CSP (Observatory not invoked). mongo-express 1.0.2 uses no helmet or header middleware (lib/router.js)."
+        },
+        {
+          "target": "mongo-express",
+          "key": "nosniff_missing",
+          "location": "http://mongo-express.lab.test:8081/",
+          "why": "No X-Content-Type-Options: mongo-express 1.0.2 sets no security headers (lib/router.js)."
+        },
+        {
+          "target": "rabbitmq",
+          "key": "clickjacking_unprotected",
+          "location": "http://rabbitmq.lab.test:15672/",
+          "why": "No X-Frame-Options and no frame-ancestors: RabbitMQ 4.3.8's default management CSP is \"script-src 'self'; object-src 'self'; base-uri 'none'\" (deps/rabbitmq_management/Makefile), and X-Frame-Options is sent only when management.headers.frame_options is configured (rabbit_mgmt_headers.erl); 10-defaults.conf sets none. Header oracle (CI header-truth, 2026-12): the page carries a CSP (Observatory was invoked) and no other script host."
+        },
+        {
+          "target": "rabbitmq",
+          "key": "nosniff_missing",
+          "location": "http://rabbitmq.lab.test:15672/",
+          "why": "No X-Content-Type-Options: RabbitMQ 4.3.8 sends it only when management.headers.content_type_options is configured (rabbit_mgmt_headers.erl); the image's 10-defaults.conf sets none."
+        },
+        {
           "target": "wordpress",
           "key": "clickjacking_unprotected",
           "location": "http://wordpress.lab.test/wp-admin/install.php",
@@ -2220,8 +2418,8 @@
     },
     {
       "check_id": "subdomain_takeover",
-      "targets": 137,
-      "clean_runs": 131,
+      "targets": 142,
+      "clean_runs": 136,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -2288,9 +2486,9 @@
     },
     {
       "check_id": "tls_cert",
-      "targets": 137,
+      "targets": 142,
       "clean_runs": 72,
-      "tp": 65,
+      "tp": 70,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
@@ -2323,7 +2521,7 @@
           "fn": 0
         },
         "https_unavailable": {
-          "tp": 58,
+          "tp": 63,
           "fp": 0,
           "fn": 0
         },
@@ -2334,6 +2532,12 @@
         }
       },
       "true_positives": [
+        {
+          "target": "airflow",
+          "key": "https_unavailable",
+          "location": "airflow.lab.test:443",
+          "why": "Nothing listens on 443: the standalone web server serves plain HTTP on :8080."
+        },
         {
           "target": "dd-broken",
           "key": "https_unavailable",
@@ -2599,10 +2803,34 @@
           "why": "Nothing listens on 443."
         },
         {
+          "target": "mongo-express",
+          "key": "https_unavailable",
+          "location": "mongo-express.lab.test:443",
+          "why": "Nothing listens on 443: mongo-express serves plain HTTP on :8081 only."
+        },
+        {
           "target": "phpmyadmin",
           "key": "https_unavailable",
           "location": "phpmyadmin.lab.test:443",
           "why": "Nothing listens on 443."
+        },
+        {
+          "target": "portainer",
+          "key": "https_unavailable",
+          "location": "portainer.lab.test:443",
+          "why": "Nothing listens on 443: Portainer serves HTTP :9000 and its own HTTPS on :9443 (and the tunnel on :8000), never 443."
+        },
+        {
+          "target": "rabbitmq",
+          "key": "https_unavailable",
+          "location": "rabbitmq.lab.test:443",
+          "why": "Nothing listens on 443: the image's listeners are AMQP :5672 and the management UI on plain HTTP :15672 (no TLS listener configured)."
+        },
+        {
+          "target": "spark",
+          "key": "https_unavailable",
+          "location": "spark.lab.test:443",
+          "why": "Nothing listens on 443: the master serves its UI on plain HTTP :8080 (and RPC on :7077)."
         },
         {
           "target": "st-azure",
@@ -2730,8 +2958,8 @@
     },
     {
       "check_id": "tls_config",
-      "targets": 137,
-      "clean_runs": 131,
+      "targets": 142,
+      "clean_runs": 136,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -2836,8 +3064,8 @@
     },
     {
       "check_id": "tls_depth",
-      "targets": 137,
-      "clean_runs": 132,
+      "targets": 142,
+      "clean_runs": 137,
       "tp": 5,
       "fp": 0,
       "fn": 0,

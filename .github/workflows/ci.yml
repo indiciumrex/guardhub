@@ -120,8 +120,9 @@ jobs:
     name: accuracy (validation lab, measured precision/recall)
     runs-on: ubuntu-latest
     needs: [scanner]
-    # ~115 lab targets scanned one after another took ~45 min on the full lab
-    timeout-minutes: 60
+    # the full lab (~145 targets, heavy apps included) took 48 min on main before the seven
+    # compute-console and infrastructure-console targets were added: room for them
+    timeout-minutes: 90
     env:
       # Pull requests measure the light lab (no heavy third-party apps, test_corpus/heavy-apps.txt)
       # and are gated against the committed scorecard; pushes to main (and manual runs) measure
@@ -157,7 +158,7 @@ jobs:
     name: header-truth (independent oracles vs header_quality, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets manifests)
     runs-on: ubuntu-latest
     needs: [scanner]
-    timeout-minutes: 45
+    timeout-minutes: 75
     env:
       # heavy apps only on pushes to main / manual runs (pull requests: SKIPPED in the summary)
       LAB_SKIP_HEAVY: ${{ github.event_name == 'pull_request' && '1' || '' }}

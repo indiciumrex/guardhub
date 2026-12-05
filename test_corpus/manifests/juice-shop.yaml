@@ -23,7 +23,7 @@ expect:
     outside: true # info_leak declares stack traces on the root and on its one 404 probe only
     why: "GET /rest/<unknown> returns 500 with an Express stack trace incl. /juice-shop/node_modules paths."
   - check: open_admin
-    key: server_status_exposed
+    key: metrics_exposed
     why: "/metrics serves Prometheus metrics without authentication (documented challenge)."
   - check: header_quality
     key: permissions_policy_missing
