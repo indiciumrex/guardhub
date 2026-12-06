@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "fee50bd6591c",
+  "source": "43e228678c98",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -23,6 +23,9 @@
     "av-cors-safe2",
     "av-cors2",
     "av-cors3",
+    "av-forms",
+    "av-forms-safe",
+    "av-forms2",
     "av-gql",
     "av-gql-closed",
     "av-gql2",
@@ -50,8 +53,8 @@
   "checks": [
     {
       "check_id": "active_auth",
-      "targets": 38,
-      "clean_runs": 37,
+      "targets": 41,
+      "clean_runs": 40,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -105,8 +108,8 @@
     },
     {
       "check_id": "active_cmdi",
-      "targets": 38,
-      "clean_runs": 37,
+      "targets": 41,
+      "clean_runs": 40,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -150,8 +153,8 @@
     },
     {
       "check_id": "active_cors",
-      "targets": 38,
-      "clean_runs": 35,
+      "targets": 41,
+      "clean_runs": 38,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -230,9 +233,101 @@
       "false_negatives": null
     },
     {
+      "check_id": "active_forms",
+      "targets": 41,
+      "clean_runs": 38,
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "fn_outside": 5,
+      "tolerated": 0,
+      "errors": 0,
+      "max_requests": 8,
+      "precision": 1,
+      "recall": 1,
+      "recall_all": 0.4444444444444444,
+      "meets_gate": true,
+      "by_key": {
+        "reflected_xss_post": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 3
+        },
+        "sql_error_post": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 2
+        }
+      },
+      "true_positives": [
+        {
+          "target": "av-forms",
+          "key": "reflected_xss_post",
+          "location": "http://av-forms.lab.test/login?user",
+          "why": "site_forms /login writes the submitted unknown username into the page without encoding."
+        },
+        {
+          "target": "av-forms",
+          "key": "sql_error_post",
+          "location": "http://av-forms.lab.test/forgot?user",
+          "why": "site_forms /forgot concatenates the username between single quotes and shows the SQLITE_ERROR message (status 200)."
+        },
+        {
+          "target": "av-forms2",
+          "key": "reflected_xss_post",
+          "location": "http://av-forms2.lab.test/recover?email",
+          "why": "site_forms2 /recover writes the address into value=\"...\" with only \u003c and \u003e encoded: a \" ends the attribute."
+        },
+        {
+          "target": "av-forms2",
+          "key": "sql_error_post",
+          "location": "http://av-forms2.lab.test/signin?login",
+          "why": "site_forms2 /signin concatenates login between single quotes; an unbalanced quote answers 500 SQLITE_ERROR."
+        }
+      ],
+      "false_positives": null,
+      "false_negatives": [
+        {
+          "target": "dvwa",
+          "key": "reflected_xss_post",
+          "location": "http://dvwa.lab.test/vulnerabilities/csp/?include",
+          "outside": true,
+          "why": "csp low.php writes the posted include URL into a script tag (a CSP-bypass lesson)."
+        },
+        {
+          "target": "dvwa",
+          "key": "reflected_xss_post",
+          "location": "http://dvwa.lab.test/vulnerabilities/xss_s/?mtxMessage",
+          "outside": true,
+          "why": "xss_s low.php strips tags from mtxMessage only partly before storing and printing it."
+        },
+        {
+          "target": "dvwa",
+          "key": "reflected_xss_post",
+          "location": "http://dvwa.lab.test/vulnerabilities/xss_s/?txtName",
+          "outside": true,
+          "why": "xss_s low.php stores txtName and prints it back unencoded (stored XSS; ZAP sees it on the next page)."
+        },
+        {
+          "target": "dvwa",
+          "key": "sql_error_post",
+          "location": "http://dvwa.lab.test/vulnerabilities/xss_s/?btnSign",
+          "outside": true,
+          "why": "ZAP reports SQL injection on the guestbook's submit button value; listed so the alert is not counted against a form GuardHub never submits."
+        },
+        {
+          "target": "dvwa",
+          "key": "sql_error_post",
+          "location": "http://dvwa.lab.test/vulnerabilities/xss_s/?txtName",
+          "outside": true,
+          "why": "ZAP reports SQL injection on the guestbook's txtName (low.php escapes it with mysqli_real_escape_string); listed so the alert is not counted against a form GuardHub never submits."
+        }
+      ]
+    },
+    {
       "check_id": "active_graphql",
-      "targets": 38,
-      "clean_runs": 36,
+      "targets": 41,
+      "clean_runs": 39,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -284,8 +379,8 @@
     },
     {
       "check_id": "active_idor",
-      "targets": 38,
-      "clean_runs": 36,
+      "targets": 41,
+      "clean_runs": 39,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -359,8 +454,8 @@
     },
     {
       "check_id": "active_path_traversal",
-      "targets": 38,
-      "clean_runs": 36,
+      "targets": 41,
+      "clean_runs": 39,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -404,8 +499,8 @@
     },
     {
       "check_id": "active_redirect",
-      "targets": 38,
-      "clean_runs": 33,
+      "targets": 41,
+      "clean_runs": 36,
       "tp": 11,
       "fp": 0,
       "fn": 0,
@@ -512,8 +607,8 @@
     },
     {
       "check_id": "active_sqli",
-      "targets": 38,
-      "clean_runs": 32,
+      "targets": 41,
+      "clean_runs": 35,
       "tp": 16,
       "fp": 0,
       "fn": 0,
@@ -643,8 +738,8 @@
     },
     {
       "check_id": "active_ssrf",
-      "targets": 38,
-      "clean_runs": 35,
+      "targets": 41,
+      "clean_runs": 38,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -730,8 +825,8 @@
     },
     {
       "check_id": "active_ssti",
-      "targets": 38,
-      "clean_runs": 37,
+      "targets": 41,
+      "clean_runs": 40,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -775,8 +870,8 @@
     },
     {
       "check_id": "active_xss",
-      "targets": 38,
-      "clean_runs": 32,
+      "targets": 41,
+      "clean_runs": 35,
       "tp": 18,
       "fp": 0,
       "fn": 0,
