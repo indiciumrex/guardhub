@@ -98,6 +98,7 @@ type authForm struct {
 	userField string     // the username/email field name
 	passField string     // the password field name ("" for a reset form)
 	hidden    url.Values // the form's other fields (hidden tokens, defaults)
+	hint      string     // the action, the form's id/name/class and submit labels (for active_forms' sign-up filter)
 }
 
 // forms finds POST login and reset forms on the crawled pages (+ start pages),
@@ -165,20 +166,21 @@ func parseAuthForms(page *url.URL, body []byte) []authForm {
 			}
 			hidden.Set(f.name, f.val)
 		}
+		hint := action.String() + " " + formID + " " + strings.Join(submits, " ")
 		switch {
 		case userField != "" && passField != "":
-			out = append(out, authForm{kind: formLogin, page: page, action: action, userField: userField, passField: passField, hidden: hidden})
+			out = append(out, authForm{kind: formLogin, page: page, action: action, userField: userField, passField: passField, hidden: hidden, hint: hint})
 		case userField != "" && passField == "":
 			// a reset-request form: no password field, and a reset hint in the action, the form id
 			// or a submit label (so a generic newsletter/search form is not mistaken for one)
-			hint := resetHintRe.MatchString(action.String()) || resetHintRe.MatchString(formID) || resetHintRe.MatchString(page.String())
+			isReset := resetHintRe.MatchString(action.String()) || resetHintRe.MatchString(formID) || resetHintRe.MatchString(page.String())
 			for _, s := range submits {
 				if resetHintRe.MatchString(s) {
-					hint = true
+					isReset = true
 				}
 			}
-			if hint {
-				out = append(out, authForm{kind: formReset, page: page, action: action, userField: userField, passField: "", hidden: hidden})
+			if isReset {
+				out = append(out, authForm{kind: formReset, page: page, action: action, userField: userField, passField: "", hidden: hidden, hint: hint})
 			}
 		}
 	}

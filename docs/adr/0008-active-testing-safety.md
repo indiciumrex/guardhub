@@ -91,13 +91,13 @@ reach a target that has not been fenced in.
   - 3 consecutive 5xx answers;
   - a median latency over the last 10 requests above 3× the baseline taken at scan start;
   - any connection failure after the target had answered.
-- **Methods: GET, plus a narrow POST lane for `active_auth` (§4 amendment, signed 2026-12-06).**
-  Query-string parameters are the only GET injection point. State-changing requests stay out of the
-  general path, because a POST can store a payload or change data even when the test looks harmless.
-  The single exception is the authentication & session check, which needs a POST to exercise a login
-  or a reset:
-  - **Only `active_auth`** builds POST requests, and only through the typed constructors in
-    `active/post.go` — a module still cannot send arbitrary bytes. The body is
+- **Methods: GET, plus a narrow POST lane for `active_auth` and `active_forms` (§4 amendment, signed
+  2026-12-06).** Query-string parameters are the only GET injection point. State-changing requests
+  stay out of the general path, because a POST can store a payload or change data even when the test
+  looks harmless. The exception is the login and password-reset forms, which need a POST to be
+  exercised at all:
+  - **Only `active_auth` and `active_forms`** build POST requests, and only through the typed
+    constructors in `active/post.go` — a module still cannot send arbitrary bytes. The body is
     `application/x-www-form-urlencoded`, assembled from (a) the fields a parsed form already carries
     (hidden tokens, defaults), (b) the fixed catalogue usernames `auth.user.absent1/2` (GuardHub's
     `.invalid` canary, never a real inbox) and the fixed wrong password `auth.pass.wrong`, and
@@ -115,6 +115,18 @@ reach a target that has not been fenced in.
     to two fixed-username probes) per scan, never more. The check acts on one login form and one
     reset form per scan. A POST response is never auto-followed, and a POST redirect is never
     re-issued as a POST. Every §4 rate/scope/kill/budget fence still applies.
+  - **`active_forms` (POST-form injection)** puts the GET checks' reviewed values into the
+    username/email field of the same one login form and one reset form: the inert XSS markers
+    (`forms.xss.tag`, then `forms.xss.attr` only where the first came back) and the read-only quote
+    test (`forms.sqli.base` / `.quote` / `.ctl`: a never-registered canary username, the same with
+    one quote, and with the quote doubled). A login form gets the fixed wrong password
+    `forms.pass.wrong`. It never sends a real identity, never a boolean/tautology condition (a true
+    condition in a login query could sign someone in), and every submit is anonymous (no session
+    cookie). A fake identity with a wrong password creates no session and no account, and a reset for
+    an account that does not exist sends nothing, so **no body stores or changes data**. Forms whose
+    action, id or submit label names registration are never submitted (a submit could create an
+    account). Caps: at most 3 submissions per technique (`forms.xss`, `forms.sqli`) and form action,
+    no real-account submission at all.
   - **Still gated and off by default**, like every active module, and additionally bound to a
     go-live that is CLOSED: customer active testing of the POST lane needs ownership-verified
     targets, the customer's own two consented test accounts, and consent text that covers POST.
@@ -281,6 +293,15 @@ Each active module follows ADR-0007's method:
   ZAP has no rule for these. The lab (`avlab` sites `av-auth` vulnerable, `av-auth2` rotating with a
   per-request nonce, `av-auth-safe` rotating with generic messages) is checked by a second,
   from-scratch client (`test_corpus/oracles/auth`) that implements each property independently.
+- **POST-form injection (`active_forms`, POST lane):** the active_xss marker rule (the HTML parser
+  builds the inert marker element or attribute) and the active_sqli error rule (a quote shows a
+  database error that the baseline and the doubled quote do not, and the doubled quote answers with
+  the baseline's status), applied to the username field of one login and one reset form. Truth:
+  ZAP's XSS (40012) and SQL injection (40018) rules attack the same POST form bodies; a POST alert
+  of those rules counts for `active_forms` (never for the GET checks). Lab: `av-forms`, `av-forms2`
+  (vulnerable, different field names and answer shapes) and `av-forms-safe` (encoded, bound, quote
+  refused without an error); ZAP's POST alerts on other forms (DVWA's guestbook, CSP page) are
+  `outside`.
 - **Truth:** each app's own documented vulnerability list (DVWA modules, Juice Shop challenges,
   WebGoat lessons; for av-* sites the lines marked VULN in their source), confirmed by an
   independent tool run unmodified in the lab (OWASP ZAP's active scan, pinned, with the pinned

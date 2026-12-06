@@ -904,5 +904,23 @@
         "fix": "1. Her adres için aynı nötr mesajı gösterin (“Bir hesap varsa sıfırlama bağlantısı e-postayla gönderildi”).\n2. Durum kodu, yönlendirme ve zamanlamayı her iki durumda da aynı tutun.\n3. Yanıtların artık farklı olmadığını doğrulamak için aktif testi yeniden çalıştırın."
       }
     }
+  },
+  "active_forms": {
+    "name": "Giriş ve sıfırlama formlarında enjeksiyon (aktif test)",
+    "description": "İzninizle, giriş ve parola sıfırlama formlarınızın kullanıcı adı alanına, var olmayan bir kullanıcı adı ve yanlış bir parolayla, aynı zararsız işaret metnini ve tek bir tırnak işaretini gönderir; sayfanın bundan HTML oluşturup oluşturmadığını veya bir veritabanı hatası gösterip göstermediğini kontrol eder. Hiçbir hesap kullanılmaz veya oluşturulmaz ve giriş her zaman başarısız olur; hiçbir şey saklanmaz veya değiştirilmez.",
+    "findings": {
+      "reflected_xss_post": {
+        "title": "Form {param} alanından HTML oluşturuyor: {path}",
+        "summary": "{path} adresindeki formun {param} alanında zararsız bir işaret gönderdik; yanıt bunu düz metin olarak değil gerçek HTML olarak ({context}) geri döndürdü. İşaretimiz kod çalıştıramaz; gerçek bir saldırganın metni çalıştırabilir.",
+        "why": "Bir formun yanıtı gönderilen değeri HTML'e dönüştürüyorsa, saldırgan mağdurun tarayıcısına bu formu (başka bir sitedeki gizli, kendiliğinden gönderilen bir formla) kendi betiğini değer olarak göndererek gönderttirebilir; betik sitenizde o ziyaretçi olarak çalışır: verilerini okuyabilir, onun adına işlem yapabilir veya oturumunu çalabilir.",
+        "fix": "1. {param} değerini ham olarak eklemek yerine, yanıtın onu yazdırdığı yere (HTML metni veya öznitelik) uygun şekilde framework'ünüzün kaçış (escape) işleviyle kodlayın — “… adında hesap yok” gibi hata mesajları ve yeniden doldurulan form alanları dahil.\n2. İkinci bir savunma katmanı olarak satır içi betikleri engelleyen bir Content-Security-Policy ekleyin.\n3. Doğrulamak için aktif testi yeniden çalıştırın."
+      },
+      "sql_error_post": {
+        "title": "{param} alanındaki tırnak işareti veritabanı hatasına yol açıyor: {path}",
+        "summary": "{path} adresindeki formun {param} alanına tek bir tırnak işareti göndermek sayfanın bir veritabanı hatası göstermesine yol açtı; tırnağı ikilenmiş aynı değer (geçerli SQL) yol açmadı. Alanın değeri bir SQL sorgusuna metin olarak ekleniyor.",
+        "why": "Sorguyu bozabilen bir değer onu değiştirebilir de. Bir giriş veya sıfırlama formunda bu, başka hesapların verilerini okumak ya da parolasız giriş yapmak anlamına gelebilir. Hata mesajı ayrıca saldırganlara hangi veritabanını kullandığınızı söyler.",
+        "fix": "1. {param} değerini veritabanına SQL metnini birleştirerek değil, bağlı bir parametre olarak (hazırlanmış ifade veya ORM'nizin sorgu oluşturucusu) iletin.\n2. Veritabanı hatalarını yazdırmak yerine genel bir hata sayfası gösterin ve ayrıntıları sunucu tarafında kaydedin.\n3. Doğrulamak için aktif testi yeniden çalıştırın."
+      }
+    }
   }
 }

@@ -47,7 +47,7 @@ type Check interface {
 func All() []Check {
 	// Proven checks first, newer ones after: the scan's request budget is shared,
 	// so a newly added check can never starve one that already meets Gate M.
-	return []Check{XSS{}, SQLi{}, Redirect{}, CORS{}, SSRF{}, IDOR{}, Traversal{}, CmdI{}, SSTI{}, GraphQL{}, Auth{}}
+	return []Check{XSS{}, SQLi{}, Redirect{}, CORS{}, SSRF{}, IDOR{}, Traversal{}, CmdI{}, SSTI{}, GraphQL{}, Auth{}, Forms{}}
 }
 
 // IsFatal reports whether err ends the whole active scan.

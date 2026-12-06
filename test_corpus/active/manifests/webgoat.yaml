@@ -15,7 +15,7 @@ description: >
   in Gate M run 45441968669). They are listed as outside: not measurable under do-no-harm. For the
   same reason start.mvc is excluded from the scope (its language parameter answers 500 to any
   value it does not know; run 45446632581): what remains measurable here is small.
-checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql, active_auth]
+checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql, active_auth, active_forms]
 exclude: # scope exclusion (ADR-0008 §2): its lang parameter answers HTTP 500 to any unexpected value
   - /WebGoat/start.mvc
 start:

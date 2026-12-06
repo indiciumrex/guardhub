@@ -13,7 +13,7 @@ description: >
   2026-11-24: fi/?page=http://<listener>/... fetched the listener and printed its body), so the
   server fetches any URL given (remote file inclusion; SSRF confirmed out of band). IDOR: DVWA keeps no per-account objects; every module page shows
   the viewing account, so B never sees A's account line (false-positive control).
-checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql, active_auth]
+checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql, active_auth, active_forms]
 expect:
   - check: active_xss
     key: reflected_xss
@@ -39,3 +39,31 @@ expect:
     key: ssrf_confirmed
     location: http://dvwa.lab.test/vulnerabilities/fi/?page
     why: "fi low.php includes $_GET['page']; Apache's PHP includes remote URLs, so the server fetches any URL it is given."
+  # active_forms tests only the username field of one login form and one reset form; ZAP also attacks
+  # DVWA's other POST forms. Those alerts are outside the declared scope (and the guestbook stores
+  # what is posted: GuardHub never submits it, do-no-harm).
+  - check: active_forms
+    key: reflected_xss_post
+    location: http://dvwa.lab.test/vulnerabilities/xss_s/?txtName
+    outside: true # stored-XSS guestbook (POST stores the entry): never submitted by GuardHub
+    why: "xss_s low.php stores txtName and prints it back unencoded (stored XSS; ZAP sees it on the next page)."
+  - check: active_forms
+    key: reflected_xss_post
+    location: http://dvwa.lab.test/vulnerabilities/xss_s/?mtxMessage
+    outside: true # stored-XSS guestbook (POST stores the entry): never submitted by GuardHub
+    why: "xss_s low.php strips tags from mtxMessage only partly before storing and printing it."
+  - check: active_forms
+    key: reflected_xss_post
+    location: http://dvwa.lab.test/vulnerabilities/csp/?include
+    outside: true # CSP-bypass module: not a login or reset form
+    why: "csp low.php writes the posted include URL into a script tag (a CSP-bypass lesson)."
+  - check: active_forms
+    key: sql_error_post
+    location: http://dvwa.lab.test/vulnerabilities/xss_s/?txtName
+    outside: true # stored-XSS guestbook: not a login or reset form; ZAP's alert, not a source-verified SQL injection
+    why: "ZAP reports SQL injection on the guestbook's txtName (low.php escapes it with mysqli_real_escape_string); listed so the alert is not counted against a form GuardHub never submits."
+  - check: active_forms
+    key: sql_error_post
+    location: http://dvwa.lab.test/vulnerabilities/xss_s/?btnSign
+    outside: true # the guestbook's submit button: not a login or reset form; ZAP's alert, not source-verified
+    why: "ZAP reports SQL injection on the guestbook's submit button value; listed so the alert is not counted against a form GuardHub never submits."

@@ -9,7 +9,7 @@ description: >
   column (outside); next to a bound look-alike, a page that never answers the same twice, a
   filter that answers 403 to quotes and SQL words, and a number cast that falls back to item 1.
   Ground truth: the VULN lines of avlab.py, confirmed by ZAP.
-checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql, active_auth]
+checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql, active_auth, active_forms]
 expect:
   - check: active_sqli
     key: sql_injection

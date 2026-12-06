@@ -8,18 +8,21 @@ import (
 )
 
 // The POST lane (ADR-0008 §4 amendment). It exists only for the active_auth
-// check and is deliberately tiny: a module cannot send arbitrary bytes, only
-// an x-www-form-urlencoded submission built from (a) the fields a parsed form
-// already carries (hidden tokens, defaults), (b) fixed catalogue usernames and
-// a fixed wrong password, and (c) one consented test account's own
-// credentials. Credential values are held for the scan only and never reach
-// the request log or any evidence: the log records field names, not values.
+// and active_forms checks and is deliberately tiny: a module cannot send
+// arbitrary bytes, only an x-www-form-urlencoded submission built from (a) the
+// fields a parsed form already carries (hidden tokens, defaults), (b) fixed
+// catalogue values (never-registered usernames, inert injection markers, a
+// fixed wrong password), and (c) for active_auth only, one consented test
+// account's own credentials. Credential values are held for the scan only and
+// never reach the request log or any evidence: the log records field names,
+// not values.
 //
 // Submit caps (client-enforced, post.go + client.reserveForm): at most 3
 // submissions per technique and form action, and at most 1 real-account
 // submission per technique in the whole scan ("fixation:", "enum:", "reset:"):
 // one real login, one wrong-password attempt and one reset request to the
-// consented test account per scan, never more.
+// consented test account per scan, never more. The active_forms techniques
+// ("forms.xss:", "forms.sqli:") never submit a real identity.
 
 // Credentials is one consented test account's own login, used by the POST lane
 // and nowhere else. The values never enter the request log, the scorecard or a
@@ -191,6 +194,48 @@ func ResetProbe(module string, action *url.URL, hidden url.Values, userField str
 		secret:  map[string]string{},
 		formKey: formKeyFor("reset", action),
 		marker:  "auth.reset.probe",
+	}
+	return Request{module: module, target: action, post: spec}, nil
+}
+
+// formTechs are the active_forms techniques, each with its own cap namespace.
+var formTechs = map[string]bool{"forms.xss": true, "forms.sqli": true}
+
+// FormInject is one submit of the POST-form injection check (active_forms):
+// the catalogued marker in the username/email field, the fixed wrong password
+// in the password field (login forms only, passField != ""), and the form's own
+// other fields. It carries no real identity (never a real submit), so no
+// session or account can result: the login fails, the reset names no account.
+// tech is "forms.xss" or "forms.sqli" (the per-form cap namespace).
+func FormInject(module, tech string, action *url.URL, hidden url.Values, userField, passField string, marker, wrongPass Payload) (Request, error) {
+	if module == "" || action == nil || userField == "" || !formTechs[tech] {
+		return Request{}, errors.New("active: a form injection needs a module, a known technique, an action and a user field")
+	}
+	mustCatalogued(module, marker)
+	if marker.In != InBody {
+		return Request{}, errors.New("active: a form marker must be an InBody payload")
+	}
+	skip := []string{userField}
+	if passField != "" {
+		mustCatalogued(module, wrongPass)
+		if wrongPass.In != InBody {
+			return Request{}, errors.New("active: the wrong-password payload must be an InBody payload")
+		}
+		skip = append(skip, passField)
+	}
+	fields, err := baseFields(hidden, skip...)
+	if err != nil {
+		return Request{}, err
+	}
+	fields.Set(userField, marker.Value)
+	if passField != "" {
+		fields.Set(passField, wrongPass.Value)
+	}
+	spec := &postSpec{
+		fields:  fields,
+		secret:  map[string]string{},
+		formKey: formKeyFor(tech, action),
+		marker:  marker.ID,
 	}
 	return Request{module: module, target: action, post: spec}, nil
 }

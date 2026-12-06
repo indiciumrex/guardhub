@@ -320,6 +320,15 @@
       ]
     },
     {
+      "id": "active_forms",
+      "category": "active",
+      "target": "active",
+      "finding_keys": [
+        { "key": "reflected_xss_post", "severity": "medium", "params": ["path", "param", "context"] },
+        { "key": "sql_error_post", "severity": "high", "params": ["path", "param"] }
+      ]
+    },
+    {
       "id": "dependency_vulns",
       "category": "repo",
       "target": "repo",

@@ -37,6 +37,12 @@ Third sample (B5 detection depth: one more reflection place or quoting style per
                 and filtered look-alikes
   av-sqli3      strings in double quotes: error shown (SQLITE_ERROR), error hidden (blind); bound
                 and quote-doubling look-alikes
+
+POST forms (active_forms; the username field of one login and one reset form):
+  av-forms      login echoes an unknown username unencoded; reset concatenates it into SQL (error shown)
+  av-forms2     sign-in concatenates the login into SQL (SQLITE_ERROR); recover re-fills the address
+                with " unencoded
+  av-forms-safe encoded echo and re-fill, bound queries, a quote refused without a database error
 """
 
 from __future__ import annotations
@@ -1490,6 +1496,94 @@ def site_auth_safe(path: str, a: dict, h: "Handler") -> Resp:
     return Resp(404, page("Not found", ""))
 
 
+# ---------------------------------------------------------------- POST-form injection (POST lane)
+# Login and reset forms whose username/email field is injectable (active_forms). Nothing here signs
+# anyone in: the only account is FORM_USER, and no test or oracle submits its password.
+DB.executescript("""
+CREATE TABLE form_users(login TEXT, email TEXT);
+INSERT INTO form_users VALUES ('ada', 'ada@forms.lab.test');
+""")
+
+
+def forms_index(login: tuple[str, str, str], reset: tuple[str, str]) -> str:
+    """login = (action, user field, password field); reset = (action, user field)."""
+    return (
+        f'<form id=login method=post action="{login[0]}">'
+        f"<input name={login[1]} type=text><input name={login[2]} type=password>"
+        "<button type=submit>Sign in</button></form>"
+        f'<form id=forgot method=post action="{reset[0]}">'
+        f"<input name={reset[1]} type=text>"
+        '<button type=submit>Send reset link</button></form>'
+    )
+
+
+def sql_error(e: sqlite3.Error) -> str:
+    return f"<p>Database error: sqlite3.{type(e).__name__}: {E(str(e))}</p>"
+
+
+def site_forms(path: str, a: dict, h: "Handler") -> Resp:
+    f = h.form() if h.command == "POST" else {}
+    if path == "/":
+        return Resp(body=page("Account", forms_index(("/login", "user", "password"), ("/forgot", "user"))))
+    if path == "/login" and h.command == "POST":
+        u = f.get("user", "")
+        rows = q("SELECT 1 FROM form_users WHERE login = ?", (u,))
+        if not rows:  # VULN (reflected XSS, POST): the unknown username is echoed unencoded
+            return Resp(401, page("Sign in", f"<p>No account named {u}.</p>"))
+        return Resp(401, page("Sign in", "<p>Wrong password.</p>"))
+    if path == "/forgot" and h.command == "POST":
+        u = f.get("user", "")
+        try:  # VULN (SQL injection, POST): the username is concatenated into the query; error shown
+            q(f"SELECT email FROM form_users WHERE login = '{u}'")  # noqa: S608 (lab VULN)
+        except sqlite3.Error as e:
+            return Resp(body=page("Reset", sql_error(e)))
+        return Resp(body=page("Reset", "<p>If an account exists, a reset link is on its way.</p>"))
+    return Resp(404, page("Not found", ""))
+
+
+def site_forms2(path: str, a: dict, h: "Handler") -> Resp:
+    f = h.form() if h.command == "POST" else {}
+    if path == "/":
+        return Resp(body=page("Members", forms_index(("/signin", "login", "pass"), ("/recover", "email"))))
+    if path == "/signin" and h.command == "POST":
+        u = f.get("login", "")
+        try:  # VULN (SQL injection, POST): login concatenated; SQLITE_ERROR shown; password never in SQL
+            q(f"SELECT login FROM form_users WHERE login = '{u}'")  # noqa: S608 (lab VULN)
+        except sqlite3.Error as e:
+            return Resp(500, page("Error", f"<p>SQLITE_ERROR: {E(str(e))}</p>"))
+        return Resp(401, page("Sign in", "<p>Invalid login or password.</p>"))  # one answer either way
+    if path == "/recover" and h.command == "POST":
+        u = f.get("email", "")
+        # VULN (reflected XSS, POST): the address is written back into the re-filled field; < and >
+        # are encoded but " is not, so the value can leave the attribute
+        v = u.replace("<", "&lt;").replace(">", "&gt;")
+        return Resp(body=page("Recover", '<p>If an account exists, a link is on its way.</p>'
+                                         f'<form method=post action="/recover"><input name=email value="{v}"></form>'))
+    return Resp(404, page("Not found", ""))
+
+
+def site_forms_safe(path: str, a: dict, h: "Handler") -> Resp:
+    """SAFE: the username is echoed encoded, queries are bound, and a quote is refused (400) without
+    a database error; the reset answer never changes."""
+    f = h.form() if h.command == "POST" else {}
+    if path == "/":
+        return Resp(body=page("Account", forms_index(("/login", "user", "password"), ("/forgot", "user"))))
+    if path == "/login" and h.command == "POST":
+        u = f.get("user", "")
+        rows = q("SELECT 1 FROM form_users WHERE login = ?", (u,))
+        if not rows:
+            return Resp(401, page("Sign in", f"<p>No account named {E(u)}.</p>"
+                                             f'<form method=post action="/login"><input name=user value="{E(u)}"></form>'))
+        return Resp(401, page("Sign in", "<p>Wrong password.</p>"))
+    if path == "/forgot" and h.command == "POST":
+        u = f.get("user", "")
+        if "'" in u:
+            return Resp(400, page("Reset", "<p>That does not look like a username.</p>"))
+        q("SELECT email FROM form_users WHERE login = ?", (u,))
+        return Resp(body=page("Reset", "<p>If an account exists, a reset link is on its way.</p>"))
+    return Resp(404, page("Not found", ""))
+
+
 SITES = {"av-xss": site_xss, "av-sqli": site_sqli, "av-redirect": site_redirect, "av-cors": site_cors,
          "av-cors-safe": site_cors_safe, "av-ssrf": site_ssrf, "av-idor": site_idor, "av-clean": site_clean,
          "av-xss2": site_xss2, "av-sqli2": site_sqli2, "av-redirect2": site_redirect2, "av-cors2": site_cors2,
@@ -1497,7 +1591,8 @@ SITES = {"av-xss": site_xss, "av-sqli": site_sqli, "av-redirect": site_redirect,
          "av-redirect3": site_redirect2, "av-redirect-safe2": site_redirect2, "av-spa": site_spa,
          "av-lfi": site_lfi, "av-cmdi": site_cmdi, "av-ssti": site_ssti,
          "av-xss3": site_xss3, "av-sqli3": site_sqli3,
-         "av-auth": site_auth, "av-auth2": site_auth2, "av-auth-safe": site_auth_safe}  # fmt: skip
+         "av-auth": site_auth, "av-auth2": site_auth2, "av-auth-safe": site_auth_safe,
+         "av-forms": site_forms, "av-forms2": site_forms2, "av-forms-safe": site_forms_safe}  # fmt: skip
 
 
 class Handler(BaseHTTPRequestHandler):

@@ -1,0 +1,9 @@
+target: av-forms-safe
+origin: http://av-forms-safe.lab.test
+active: true
+description: >
+  Gate M safe control for active_forms (avlab.py, site_forms_safe): the login answer echoes and
+  re-fills the username HTML-encoded, both queries are bound, and the reset form refuses any quote
+  with HTTP 400 and no database error. No active_forms finding is expected; ZAP confirms none.
+checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql, active_auth, active_forms]
+expect: []

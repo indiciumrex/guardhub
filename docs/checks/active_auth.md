@@ -2,7 +2,7 @@
 
 - **Code:** `apps/scanner/internal/activescan/auth.go` · POST lane: `internal/active/post.go` · tests: `auth_test.go`, `internal/active/payloads_test.go`
 - **i18n:** `checks.json` → `active_auth` (en, tr; the other locales are in the translation queue, §7.5)
-- **Module:** ships disabled (migration 0043); active (ADR-0008); the only check that uses the POST lane (§4 amendment)
+- **Module:** ships disabled (migration 0043); active (ADR-0008); POST lane (§4 amendment), shared with `active_forms`
 - **Finding keys:** `session_fixation (high)`, `username_enumeration (medium)`, `reset_enumeration (medium)`
 - **Decision record:** [ADR-0008](../adr/0008-active-testing-safety.md) §4 amendment
 

@@ -904,5 +904,23 @@
         "fix": "1. Show the same neutral message for every address (“If an account exists, we've emailed a reset link”).\n2. Keep status code, redirect and timing identical in both cases.\n3. Re-run the active test to confirm the answers no longer differ."
       }
     }
+  },
+  "active_forms": {
+    "name": "Injection in sign-in and reset forms (active test)",
+    "description": "With your consent, puts the same harmless marker text and a single quote into the username field of your sign-in and password-reset forms, as a username that does not exist and with a wrong password, and checks whether the page builds HTML from it or shows a database error. No account is used or created and the sign-in always fails, so nothing is stored or changed.",
+    "findings": {
+      "reflected_xss_post": {
+        "title": "Form builds HTML from the {param} field: {path}",
+        "summary": "We submitted a harmless marker in the {param} field of the form at {path} and the answer returned it as real HTML ({context}), not as plain text. The marker cannot run code; a real attacker's text could.",
+        "why": "If a form's answer turns a submitted value into HTML, an attacker can make a victim's browser submit that form (a hidden auto-submitting form on another site) with their script as the value, and the script runs on your site as that visitor: it can read their data, act for them or steal their session.",
+        "fix": "1. Encode {param} for the place where the answer prints it (HTML text or attribute) with your framework's escaping, instead of inserting it raw — including error messages like “no account named …” and re-filled form fields.\n2. Add a Content-Security-Policy that blocks inline scripts as a second line of defence.\n3. Run the active test again to confirm."
+      },
+      "sql_error_post": {
+        "title": "Database error from a quote in the {param} field: {path}",
+        "summary": "Submitting a single quote in the {param} field of the form at {path} made the page show a database error; the same value with the quote doubled (valid SQL) did not. The field's value is put into an SQL query as text.",
+        "why": "A value that can break the query can also change it. On a sign-in or reset form that can mean reading other accounts' data or signing in without a password. The error message also tells attackers which database you use.",
+        "fix": "1. Pass {param} to the database as a bound parameter (prepared statement or your ORM's query builder), never by building the SQL string.\n2. Show a generic error page and log the details server-side instead of printing database errors.\n3. Run the active test again to confirm."
+      }
+    }
   }
 }

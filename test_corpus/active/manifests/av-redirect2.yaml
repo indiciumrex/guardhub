@@ -6,7 +6,7 @@ description: >
   301, 307 and 303 and a redirect_uri that refuses only javascript:. Its look-alikes are on
   av-redirect-safe2 (one scan's budget per host). Ground truth: the VULN lines of avlab.py,
   confirmed by ZAP.
-checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql, active_auth]
+checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql, active_auth, active_forms]
 expect:
   - check: active_redirect
     key: open_redirect
