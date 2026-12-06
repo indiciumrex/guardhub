@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"context"
 	"fmt"
-	"regexp"
 
 	"github.com/hksolutions/guardhub/apps/scanner/internal/active"
 	"github.com/hksolutions/guardhub/apps/scanner/internal/evidence"
@@ -35,16 +34,12 @@ type Forms struct{}
 // ID implements Check.
 func (Forms) ID() string { return evidence.CheckActiveForms }
 
-// signupHintRe: a form whose action, id/name/class or submit label names
-// registration is never submitted (it could create an account).
-var signupHintRe = regexp.MustCompile(`(?i)(sign[-_ ]?up|regist|join|create[-_ ]?account|new[-_ ]?account|enrol)`)
-
 // Run implements Check.
 func (c Forms) Run(ctx context.Context, env Env) ([]evidence.Finding, error) {
 	var out []evidence.Finding
 	done := map[formKind]bool{}
 	for _, f := range (Auth{}).forms(env) {
-		if done[f.kind] || signupHintRe.MatchString(f.hint) {
+		if done[f.kind] { // sign-up forms are already filtered out by forms()
 			continue
 		}
 		done[f.kind] = true

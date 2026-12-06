@@ -30,6 +30,10 @@ It acts on at most four login/reset forms, discovered on the exact origin.
   did **not** rotate the session (no new session cookie value), **and** a GET of the landing page
   carrying `C0` shows the account's home marker (so the fixed id is authenticated). The real login
   is the one real login the lane allows in the scan.
+- **Registration forms are skipped.** A form whose action, id/name/class or submit label names
+  registration (sign up, register, join, create account) is never submitted: a fake username with
+  a fixed password could create an account. The filter is in the form discovery shared with
+  `active_forms`.
 - **username_enumeration / reset_enumeration.** The form is submitted three times with the same
   fixed wrong password: once with the real account's username, then with two never-registered
   catalogue usernames (`auth.user.absent1/2`). Each answer is reduced to a signature — HTTP status,

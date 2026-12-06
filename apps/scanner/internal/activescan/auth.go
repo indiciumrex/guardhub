@@ -98,8 +98,14 @@ type authForm struct {
 	userField string     // the username/email field name
 	passField string     // the password field name ("" for a reset form)
 	hidden    url.Values // the form's other fields (hidden tokens, defaults)
-	hint      string     // the action, the form's id/name/class and submit labels (for active_forms' sign-up filter)
+	hint      string     // the action, the form's id/name/class and submit labels (sign-up filter)
 }
+
+// signupHintRe: a form whose action, id/name/class or submit label names
+// registration is never submitted by either POST-lane check (a fake username
+// with a fixed password could create an account; ADR-0008 §4: no body that
+// stores or changes data).
+var signupHintRe = regexp.MustCompile(`(?i)(sign[-_ ]?up|regist|join|create[-_ ]?account|new[-_ ]?account|enrol)`)
 
 // forms finds POST login and reset forms on the crawled pages (+ start pages),
 // deduplicated by action and field set.
@@ -113,6 +119,9 @@ func (c Auth) forms(env Env) []authForm {
 		for _, f := range parseAuthForms(p.URL, p.Resp.Body) {
 			if !sameOrigin(env.Origin, f.action) {
 				continue // the POST lane stays on the exact origin
+			}
+			if signupHintRe.MatchString(f.hint) {
+				continue // a registration form could create an account: never submitted
 			}
 			key := string(rune(f.kind)) + "|" + f.action.String() + "|" + f.userField + "|" + f.passField
 			if seen[key] {

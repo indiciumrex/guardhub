@@ -185,6 +185,20 @@ func TestFormsSkipsRegistration(t *testing.T) {
 	}
 }
 
+// TestAuthSkipsRegistration: active_auth (which holds real credentials) never
+// submits to a registration form either; the filter lives in the shared forms().
+func TestAuthSkipsRegistration(t *testing.T) {
+	l := newFormsLab(t, "signup")
+	env, _ := formsEnv(t, l)
+	env.CredsA = active.Credentials{Username: authUser, Password: authPass}
+	if _, err := (Auth{}).Run(context.Background(), env); err != nil {
+		t.Fatal(err)
+	}
+	if n := l.posts["/register"]; n != 0 {
+		t.Errorf("active_auth must never submit a registration form; got %d POSTs", n)
+	}
+}
+
 // TestFormsCapsAnonymousAndLog: per form at most 2 XSS + 3 SQL submits, none
 // carries a cookie (never the consented session), and the log names fields only.
 func TestFormsCapsAnonymousAndLog(t *testing.T) {

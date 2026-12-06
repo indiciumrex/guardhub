@@ -124,8 +124,9 @@ reach a target that has not been fenced in.
     condition in a login query could sign someone in), and every submit is anonymous (no session
     cookie). A fake identity with a wrong password creates no session and no account, and a reset for
     an account that does not exist sends nothing, so **no body stores or changes data**. Forms whose
-    action, id or submit label names registration are never submitted (a submit could create an
-    account). Caps: at most 3 submissions per technique (`forms.xss`, `forms.sqli`) and form action,
+    action, id or submit label names registration are never submitted by either POST-lane check,
+    `active_auth` included (the filter sits in their shared form discovery: a submit could create
+    an account). Caps: at most 3 submissions per technique (`forms.xss`, `forms.sqli`) and form action,
     no real-account submission at all.
   - **Still gated and off by default**, like every active module, and additionally bound to a
     go-live that is CLOSED: customer active testing of the POST lane needs ownership-verified
