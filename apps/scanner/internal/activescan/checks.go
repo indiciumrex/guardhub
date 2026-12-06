@@ -96,13 +96,22 @@ func (XSS) ID() string { return evidence.CheckActiveXss }
 func (c XSS) Run(ctx context.Context, env Env) ([]evidence.Finding, error) {
 	var out []evidence.Finding
 	for _, pt := range env.Points {
-		for _, pid := range []string{"xss.marker.tag", "xss.marker.attr", "xss.marker.attr1"} {
+		reflected := false
+		for _, pid := range []string{"xss.marker.tag", "xss.marker.attr", "xss.marker.attr1", "xss.marker.unq", "xss.marker.rawtext"} {
+			// the raw-text and unquoted-attribute markers are only worth a request where an
+			// earlier marker came back in an HTML page at all (encoded or not)
+			if (pid == "xss.marker.rawtext" || pid == "xss.marker.unq") && !reflected {
+				break
+			}
 			resp, err := env.send(ctx, active.Probe(c.ID(), pt.URL, pt.Param, payload(pid)))
 			if err != nil {
 				return out, err
 			}
 			if resp == nil || !isHTML(resp) {
 				continue
+			}
+			if bytes.Contains(resp.Body, []byte("gh7")) {
+				reflected = true
 			}
 			ctxName := parsedMarker(resp.Body)
 			if ctxName == "" {
@@ -183,19 +192,31 @@ func (c SQLi) point(ctx context.Context, env Env, pt Point) (string, string, err
 	if err != nil || r == nil {
 		return "", "", err
 	}
-	if m := sqlErrorRe.Find(r.Body); m != nil && !sqlErrorRe.Match(base.Body) {
-		ctl, err := env.send(ctx, active.ControlProbe(c.ID(), pt.URL, pt.Param, q))
-		if err != nil {
+	if tech, why, err := c.errorBased(ctx, env, pt, base, q, r); tech != "" || err != nil {
+		return tech, why, err
+	}
+	// A double-quoted string is only plausible for a value that is not a number. There the
+	// double quote is asked too (one request); its control only when it shows a database
+	// error, and the double-quoted boolean pair below only when " answered unlike '
+	// (cost filters: a string in double quotes breaks on " and not on ').
+	dqDiffers := false
+	if !numericValue(pt) {
+		dq := payload("sqli.dquote")
+		d, err := env.send(ctx, active.Probe(c.ID(), pt.URL, pt.Param, dq))
+		if err != nil || d == nil {
 			return "", "", err
 		}
-		if ctl != nil && !sqlErrorRe.Match(ctl.Body) {
-			return "error", fmt.Sprintf("GET %s with %s=%s -> HTTP %d with a database error (%q); the same-length harmless value %s -> HTTP %d without it",
-				pt.URL.Path, pt.Param, q.Value, r.Status, evidence.Truncate(string(m), 80), q.Control, ctl.Status), nil
+		if tech, why, err := c.errorBased(ctx, env, pt, base, dq, d); tech != "" || err != nil {
+			return tech, why, err
 		}
+		dqDiffers = d.Status != r.Status || !similar(d.Body, r.Body, []string{q.Value, dq.Value})
 	}
 	// The conditions follow the parameter's own value ("3 AND 7=7" for a page linked with 3),
 	// so the true condition keeps the page's row; active.Probe fills it in (anchor.go).
-	for _, pid := range []string{"sqli.bool.orig", "sqli.bool.num.orig"} {
+	for _, pid := range []string{"sqli.bool.orig", "sqli.bool.num.orig", "sqli.bool.dq.orig"} {
+		if pid == "sqli.bool.dq.orig" && !dqDiffers {
+			continue
+		}
 		p := payload(pid)
 		tr, fr := active.Probe(c.ID(), pt.URL, pt.Param, p), active.ControlProbe(c.ID(), pt.URL, pt.Param, p)
 		t1, err := env.send(ctx, tr)
@@ -229,6 +250,24 @@ func (c SQLi) point(ctx context.Context, env Env, pt Point) (string, string, err
 		}
 	}
 	return "", "", nil
+}
+
+// errorBased: r (the answer to quote payload q) shows a database error that
+// neither the original page nor the same-length harmless control shows.
+func (c SQLi) errorBased(ctx context.Context, env Env, pt Point, base *active.Response, q active.Payload, r *active.Response) (string, string, error) {
+	m := sqlErrorRe.Find(r.Body)
+	if m == nil || sqlErrorRe.Match(base.Body) {
+		return "", "", nil
+	}
+	ctl, err := env.send(ctx, active.ControlProbe(c.ID(), pt.URL, pt.Param, q))
+	if err != nil {
+		return "", "", err
+	}
+	if ctl == nil || sqlErrorRe.Match(ctl.Body) {
+		return "", "", nil
+	}
+	return "error", fmt.Sprintf("GET %s with %s=%s -> HTTP %d with a database error (%q); the same-length harmless value %s -> HTTP %d without it",
+		pt.URL.Path, pt.Param, q.Value, r.Status, evidence.Truncate(string(m), 80), q.Control, ctl.Status), nil
 }
 
 var wordRe = regexp.MustCompile(`[A-Za-z0-9]+`)
@@ -278,10 +317,19 @@ func (Redirect) ID() string { return evidence.CheckActiveRedirect }
 func (c Redirect) Run(ctx context.Context, env Env) ([]evidence.Finding, error) {
 	var out []evidence.Finding
 	for _, pt := range env.Points {
-		for _, pid := range []string{"redirect.canary.abs", "redirect.canary.proto"} {
+		redirects := false
+		for _, pid := range []string{"redirect.canary.abs", "redirect.canary.proto", "redirect.canary.bslash", "redirect.canary.scheme"} {
+			// the backslash forms are only tried where the parameter already led to a redirect
+			// (to anywhere: a filter that refused the first two sends the browser elsewhere)
+			if (pid == "redirect.canary.bslash" || pid == "redirect.canary.scheme") && !redirects {
+				break
+			}
 			resp, err := env.send(ctx, active.Probe(c.ID(), pt.URL, pt.Param, payload(pid)))
 			if err != nil {
 				return out, err
+			}
+			if resp != nil && (redirected(pt, resp) || resp.Header.Get("Refresh") != "") {
+				redirects = true
 			}
 			if resp == nil || !redirectsToCanary(resp) {
 				continue
@@ -309,8 +357,46 @@ func redirectsToCanary(r *active.Response) bool {
 	if loc == "" {
 		return false
 	}
-	u, err := r.URL.Parse(strings.TrimSpace(loc))
-	return err == nil && strings.EqualFold(u.Hostname(), active.CanaryHost)
+	return strings.EqualFold(browserHost(r.URL, loc), active.CanaryHost)
+}
+
+// browserHost is the host a browser goes to for a Location (or Refresh URL)
+// value resolved against base, read as the WHATWG URL standard does for
+// http(s): surrounding spaces and control characters trimmed, tabs and
+// newlines removed, a backslash read as a slash. "//host" names host. A value
+// starting with http: or https: names a host when its scheme differs from
+// base's (any slashes may follow) or, for the same scheme, when two slashes
+// follow; otherwise it is a path on base's host ("https:/x" on an https page).
+// Anything else stays on base's host.
+func browserHost(base *url.URL, loc string) string {
+	own := ""
+	baseScheme := ""
+	if base != nil {
+		own, baseScheme = base.Hostname(), strings.ToLower(base.Scheme)
+	}
+	s := strings.TrimFunc(loc, func(r rune) bool { return r <= ' ' })
+	s = strings.NewReplacer("\t", "", "\n", "", "\r", "").Replace(s)
+	s = strings.ReplaceAll(s, `\`, "/")
+	lower := strings.ToLower(s)
+	authority := ""
+	switch {
+	case strings.HasPrefix(s, "//"):
+		authority = s
+	case strings.HasPrefix(lower, "https:") || strings.HasPrefix(lower, "http:"):
+		scheme := lower[:strings.Index(lower, ":")]
+		rest := s[len(scheme)+1:]
+		if scheme != baseScheme || strings.HasPrefix(rest, "//") {
+			authority = "//" + strings.TrimLeft(rest, "/")
+		}
+	}
+	if authority == "" {
+		return own
+	}
+	u, err := url.Parse("https://" + strings.TrimLeft(authority, "/"))
+	if err != nil {
+		return ""
+	}
+	return u.Hostname()
 }
 
 // ---- CORS ----

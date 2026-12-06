@@ -188,6 +188,11 @@ func (c *Client) Send(ctx context.Context, r Request) (*Response, error) {
 		if err != nil || resp.Location == "" || hop == maxRedirects {
 			return resp, err
 		}
+		// a backslash, tab or newline: browsers (WHATWG) and Go's parser may name different
+		// hosts ("\\host" is //host to a browser, a path to Go), so it is never followed
+		if strings.ContainsAny(resp.Location, "\\\t\r\n") {
+			return resp, nil
+		}
 		next, perr := u.Parse(resp.Location)
 		if perr != nil || c.scope.Check(next) != nil {
 			return resp, nil // a redirect elsewhere is a fact for the module, never followed

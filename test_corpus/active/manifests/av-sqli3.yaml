@@ -1,0 +1,18 @@
+target: av-sqli3
+origin: http://av-sqli3.lab.test
+active: true
+description: >
+  Gate M third sample, B5 detection depth (test_corpus/active/avlab/avlab.py, site_sqli3): SQLite
+  strings written between double quotes, with the database message shown (SQLITE_ERROR) and hidden
+  (found 200 / missing 404); next to a bound parameter and a quote-doubling escape. Ground truth: the
+  VULN lines of avlab.py, confirmed by the pinned OWASP ZAP oracle.
+checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor]
+expect:
+  - check: active_sqli
+    key: sql_injection
+    location: http://av-sqli3.lab.test/member?name
+    why: "name is concatenated between double quotes; a lone double quote shows a SQLITE_ERROR message."
+  - check: active_sqli
+    key: sql_injection
+    location: http://av-sqli3.lab.test/lookup?nick
+    why: "nick is concatenated between double quotes; errors are hidden; a true condition finds the member (200), a false one does not (404)."

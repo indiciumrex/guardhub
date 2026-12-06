@@ -13,8 +13,13 @@ A parameter that sends the browser to any absolute or protocol-relative URL.
 ## How it works
 
 The parameter gets `https://gh-canary.invalid/` or `//gh-canary.invalid/`
-(`.invalid` never resolves). A finding needs a `Location` (or `Refresh`) pointing at that
-host. The redirect is never followed.
+(`.invalid` never resolves). Where the parameter led to a redirect at all, two backslash forms
+follow (B5 detection depth): `\\gh-canary.invalid/` and `https:\gh-canary.invalid/`, which pass
+filters that refuse only `//` or strip `http://`. A finding needs a `Location` (or `Refresh`)
+naming that host as a browser reads it (WHATWG URL rules: a backslash is a slash; `https:\host`
+names the host only when the page's own scheme differs, otherwise it is a path on the same site).
+The redirect is never followed; a `Location` with a backslash, tab or newline is never followed
+even on the same site, since browsers and Go read it differently.
 
 ## Not reported (false-positive discipline)
 

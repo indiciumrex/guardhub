@@ -14,15 +14,23 @@ A query parameter whose value comes back as HTML elements or attributes, not tex
 
 Each discovered parameter gets up to three catalogue markers (`xss.marker.tag`: an unknown
 `<ghx7>` element; `xss.marker.attr` and `xss.marker.attr1`: break-outs of a double- and a
-single-quoted attribute). The response is parsed with the
-same HTML tokenizer browsers follow (`golang.org/x/net/html`); a finding needs the marker to
-appear as a real element or attribute. Markers have no script, no event handler and no URL.
+single-quoted attribute). Where one of them came back in an HTML page at all (encoded or not),
+two more follow (B5 detection depth): `xss.marker.unq`, a space and an inert `data-` attribute
+for a value written into an unquoted attribute, and `xss.marker.rawtext`, closing tags only
+(`-->`, `</script>`, `</textarea>`, `</title>`, `</style>`) followed by the same inert element, for
+a value written inside a comment, a script, a textarea, the title or a style element. The
+response is parsed with the same HTML tokenizer browsers follow (`golang.org/x/net/html`); a
+finding needs the marker to appear as a real element or attribute, so a reflection that cannot
+end the place it is written in is never reported. Markers have no script, no event handler and
+no URL.
 
 ## Not reported (false-positive discipline)
 
 - the marker reflected as text or HTML-encoded;
-- reflection inside comments or `<script>`/`<textarea>` text (a script-context reflection is a real
-  XSS this check does not declare: Gate M lists it as outside the declared scope);
+- a reflection inside a comment, script, textarea, title or style that cannot end it (encoded, or a
+  JSON-escaped script string): the HTML parser keeps it as text;
+- a break-out inside a script string that does not leave the script element (`';x=1;'`): proving it
+  needs a JavaScript parser, and a guess would be noise;
 - non-HTML responses;
 - DOM-only XSS (nothing reflected by the server) and POST forms (outside the declared scope).
 
