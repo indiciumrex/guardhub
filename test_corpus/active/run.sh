@@ -81,6 +81,12 @@ python3 active/check_activeproof.py "$OUT/activeproof-lab.json" "$OUT/activeproo
 tools -v "$PWD/oracles/graphql:/g:ro" python:3.12-alpine3.22@sha256:a190708a2dec1bd18b1decb539f8e8f5407abaa9bf39cacda583f7f8c11db322 python3 -I /g/oracle_gql.py $origins >"$OUT/gql-truth.tsv"
 python3 oracles/graphql/compare_gql.py "$OUT/gql-truth.tsv" active/manifests
 
+# 3d. IDOR / BOLA ground truth (ZAP has no IDOR rule): an independent client GETs every object URL of
+#     account A from the lab's design data (oracles/idor/objects.tsv) as A, as B and anonymously and
+#     classifies it with plain marker rules; its cross-account reads must be the manifests' exactly.
+tools -v "$PWD/oracles/idor:/i:ro" python:3.12-alpine3.22@sha256:a190708a2dec1bd18b1decb539f8e8f5407abaa9bf39cacda583f7f8c11db322   python3 -I /i/oracle_idor.py /a/manifests/av-idor-session.json /i/objects.tsv >"$OUT/idor-truth.tsv"
+python3 oracles/idor/compare_idor.py "$OUT/idor-truth.tsv" active/manifests
+
 # 4. ground truth: ZAP on every origin, logged in as account A where the manifest has sessions,
 #    starting from the manifest's route list too
 beta="$OUT/zap-addon/ascanrulesBeta-beta-67.zap"
