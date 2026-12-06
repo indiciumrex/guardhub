@@ -22,6 +22,8 @@ type Options struct {
 	// subdomain_takeover ("" = crt.sh, "off" = DNS-only discovery; the lab
 	// uses its own stand-in).
 	CTURL string
+	// StorageEndpoints: cloud_storage's lab stand-ins (nil = the providers).
+	StorageEndpoints map[string]string
 	// OSVURL and OSVTransport reach the OSV API for js_libraries ("" =
 	// api.osv.dev; the lab uses its replay stand-in). The transport is the
 	// scanner's egress transport; nil = http.DefaultTransport (tests).
@@ -88,6 +90,7 @@ func DefaultWith(o Options) *Registry {
 		ContentSignals{},
 		JSSecrets{},
 		ComputeConsole{},
+		CloudStorage{Endpoints: o.StorageEndpoints},
 	)
 }
 

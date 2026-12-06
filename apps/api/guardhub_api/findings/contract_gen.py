@@ -169,6 +169,10 @@ CHECK_FINDING_KEYS: dict[str, dict[str, Severity]] = {
         'jupyter_open': 'critical',
         'jupyter_login_exposed': 'medium',
     },
+    'cloud_storage': {
+        'bucket_listing_public': 'high',
+        'bucket_listing_public_empty': 'medium',
+    },
     'active_xss': {
         'reflected_xss': 'medium',
     },

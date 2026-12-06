@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "d446d40dbd8f",
+  "source": "bd0eb6cf1fa5",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -26,6 +26,11 @@
     "cs-sri",
     "cs-sriok",
     "cs-style",
+    "cst-missing",
+    "cst-objects",
+    "cst-private",
+    "cst-public",
+    "cst-raw",
     "dd-broken",
     "dd-dkim1024",
     "dd-dkim512",
@@ -164,9 +169,59 @@
   ],
   "checks": [
     {
+      "check_id": "cloud_storage",
+      "targets": 146,
+      "clean_runs": 145,
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "fn_outside": 0,
+      "tolerated": 0,
+      "errors": 0,
+      "max_requests": 7,
+      "precision": 1,
+      "recall": 1,
+      "recall_all": 1,
+      "meets_gate": true,
+      "by_key": {
+        "bucket_listing_public": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0
+        },
+        "bucket_listing_public_empty": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "true_positives": [
+        {
+          "target": "cst-public",
+          "key": "bucket_listing_public",
+          "location": "http://azurite.lab.test:10000/devstoreaccount1/public-list?restype=container\u0026comp=list\u0026maxresults=1",
+          "why": "storage-truth oracle: files.cst-public.lab.test CNAMEs to the ghlabstore account, and an anonymous List Blobs on container public-list answers with entries."
+        },
+        {
+          "target": "cst-public",
+          "key": "bucket_listing_public",
+          "location": "http://s3lab.lab.test:8333/gh-lab-public-list?list-type=2\u0026max-keys=1",
+          "why": "storage-truth oracle: media.cst-public.lab.test CNAMEs to gh-lab-public-list, and an unsigned list request answers with a listing that has entries."
+        },
+        {
+          "target": "cst-public",
+          "key": "bucket_listing_public_empty",
+          "location": "http://s3lab.lab.test:8333/gh-lab-public-two?list-type=2\u0026max-keys=1",
+          "why": "storage-truth oracle: pub.cst-public.lab.test CNAMEs to gh-lab-public-two, and an unsigned list request answers with an empty listing."
+        }
+      ],
+      "false_positives": null,
+      "false_negatives": null
+    },
+    {
       "check_id": "compute_console",
-      "targets": 142,
-      "clean_runs": 139,
+      "targets": 147,
+      "clean_runs": 144,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -215,8 +270,8 @@
     },
     {
       "check_id": "content_signals",
-      "targets": 142,
-      "clean_runs": 137,
+      "targets": 147,
+      "clean_runs": 142,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -282,8 +337,8 @@
     },
     {
       "check_id": "cookie_depth",
-      "targets": 142,
-      "clean_runs": 135,
+      "targets": 147,
+      "clean_runs": 140,
       "tp": 7,
       "fp": 0,
       "fn": 0,
@@ -366,8 +421,8 @@
     },
     {
       "check_id": "default_creds",
-      "targets": 142,
-      "clean_runs": 137,
+      "targets": 147,
+      "clean_runs": 142,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -647,8 +702,8 @@
     },
     {
       "check_id": "dns_depth",
-      "targets": 142,
-      "clean_runs": 122,
+      "targets": 147,
+      "clean_runs": 127,
       "tp": 20,
       "fp": 0,
       "fn": 0,
@@ -839,8 +894,8 @@
     },
     {
       "check_id": "dns_email",
-      "targets": 142,
-      "clean_runs": 133,
+      "targets": 147,
+      "clean_runs": 138,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -950,8 +1005,8 @@
     },
     {
       "check_id": "exposed_env",
-      "targets": 142,
-      "clean_runs": 140,
+      "targets": 147,
+      "clean_runs": 145,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -1011,8 +1066,8 @@
     },
     {
       "check_id": "exposed_files",
-      "targets": 142,
-      "clean_runs": 121,
+      "targets": 147,
+      "clean_runs": 126,
       "tp": 21,
       "fp": 0,
       "fn": 0,
@@ -1209,8 +1264,8 @@
     },
     {
       "check_id": "header_quality",
-      "targets": 142,
-      "clean_runs": 118,
+      "targets": 147,
+      "clean_runs": 123,
       "tp": 45,
       "fp": 0,
       "fn": 0,
@@ -1536,8 +1591,8 @@
     },
     {
       "check_id": "http_hardening",
-      "targets": 142,
-      "clean_runs": 133,
+      "targets": 147,
+      "clean_runs": 138,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -1637,8 +1692,8 @@
     },
     {
       "check_id": "info_leak",
-      "targets": 142,
-      "clean_runs": 133,
+      "targets": 147,
+      "clean_runs": 138,
       "tp": 13,
       "fp": 0,
       "fn": 0,
@@ -1770,8 +1825,8 @@
     },
     {
       "check_id": "js_libraries",
-      "targets": 142,
-      "clean_runs": 133,
+      "targets": 147,
+      "clean_runs": 138,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -1869,8 +1924,8 @@
     },
     {
       "check_id": "js_secrets",
-      "targets": 142,
-      "clean_runs": 135,
+      "targets": 147,
+      "clean_runs": 140,
       "tp": 7,
       "fp": 0,
       "fn": 0,
@@ -1943,8 +1998,8 @@
     },
     {
       "check_id": "open_admin",
-      "targets": 142,
-      "clean_runs": 132,
+      "targets": 147,
+      "clean_runs": 137,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -2190,8 +2245,8 @@
     },
     {
       "check_id": "security_headers",
-      "targets": 142,
-      "clean_runs": 127,
+      "targets": 147,
+      "clean_runs": 132,
       "tp": 31,
       "fp": 0,
       "fn": 0,
@@ -2418,8 +2473,8 @@
     },
     {
       "check_id": "subdomain_takeover",
-      "targets": 142,
-      "clean_runs": 136,
+      "targets": 147,
+      "clean_runs": 141,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -2486,8 +2541,8 @@
     },
     {
       "check_id": "tls_cert",
-      "targets": 142,
-      "clean_runs": 72,
+      "targets": 147,
+      "clean_runs": 77,
       "tp": 70,
       "fp": 0,
       "fn": 0,
@@ -2958,8 +3013,8 @@
     },
     {
       "check_id": "tls_config",
-      "targets": 142,
-      "clean_runs": 136,
+      "targets": 147,
+      "clean_runs": 141,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -3064,8 +3119,8 @@
     },
     {
       "check_id": "tls_depth",
-      "targets": 142,
-      "clean_runs": 137,
+      "targets": 147,
+      "clean_runs": 142,
       "tp": 5,
       "fp": 0,
       "fn": 0,
