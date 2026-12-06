@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "c8986c52e1fd",
+  "source": "a05469034d80",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -20,6 +20,9 @@
     "av-cors-safe2",
     "av-cors2",
     "av-cors3",
+    "av-gql",
+    "av-gql-closed",
+    "av-gql2",
     "av-idor",
     "av-idor2",
     "av-lfi",
@@ -44,8 +47,8 @@
   "checks": [
     {
       "check_id": "active_cmdi",
-      "targets": 32,
-      "clean_runs": 31,
+      "targets": 35,
+      "clean_runs": 34,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -89,8 +92,8 @@
     },
     {
       "check_id": "active_cors",
-      "targets": 32,
-      "clean_runs": 29,
+      "targets": 35,
+      "clean_runs": 32,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -169,9 +172,62 @@
       "false_negatives": null
     },
     {
+      "check_id": "active_graphql",
+      "targets": 35,
+      "clean_runs": 33,
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "fn_outside": 1,
+      "tolerated": 0,
+      "errors": 0,
+      "max_requests": 5,
+      "precision": 1,
+      "recall": 1,
+      "recall_all": 0.75,
+      "meets_gate": true,
+      "by_key": {
+        "graphql_introspection_enabled": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 1
+        }
+      },
+      "true_positives": [
+        {
+          "target": "av-gql",
+          "key": "graphql_introspection_enabled",
+          "location": "http://av-gql.lab.test/graphql",
+          "why": "introspection is on (graphql-core without NoSchemaIntrospectionCustomRule), GET and POST."
+        },
+        {
+          "target": "av-gql",
+          "key": "graphql_introspection_enabled",
+          "location": "http://av-gql.lab.test/v1/graphql",
+          "why": "introspection is on, GET and POST."
+        },
+        {
+          "target": "av-gql2",
+          "key": "graphql_introspection_enabled",
+          "location": "http://av-gql2.lab.test/api/graphql",
+          "why": "introspection is on, GET and POST."
+        }
+      ],
+      "false_positives": null,
+      "false_negatives": [
+        {
+          "target": "av-gql2",
+          "key": "graphql_introspection_enabled",
+          "location": "http://av-gql2.lab.test/graphql",
+          "outside": true,
+          "why": "introspection is on, but the endpoint answers POST only (GET -\u003e 405)."
+        }
+      ]
+    },
+    {
       "check_id": "active_idor",
-      "targets": 32,
-      "clean_runs": 30,
+      "targets": 35,
+      "clean_runs": 33,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -245,8 +301,8 @@
     },
     {
       "check_id": "active_path_traversal",
-      "targets": 32,
-      "clean_runs": 30,
+      "targets": 35,
+      "clean_runs": 33,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -290,8 +346,8 @@
     },
     {
       "check_id": "active_redirect",
-      "targets": 32,
-      "clean_runs": 27,
+      "targets": 35,
+      "clean_runs": 30,
       "tp": 11,
       "fp": 0,
       "fn": 0,
@@ -398,8 +454,8 @@
     },
     {
       "check_id": "active_sqli",
-      "targets": 32,
-      "clean_runs": 26,
+      "targets": 35,
+      "clean_runs": 29,
       "tp": 16,
       "fp": 0,
       "fn": 0,
@@ -529,8 +585,8 @@
     },
     {
       "check_id": "active_ssrf",
-      "targets": 32,
-      "clean_runs": 29,
+      "targets": 35,
+      "clean_runs": 32,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -616,8 +672,8 @@
     },
     {
       "check_id": "active_ssti",
-      "targets": 32,
-      "clean_runs": 31,
+      "targets": 35,
+      "clean_runs": 34,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -661,8 +717,8 @@
     },
     {
       "check_id": "active_xss",
-      "targets": 32,
-      "clean_runs": 26,
+      "targets": 35,
+      "clean_runs": 29,
       "tp": 18,
       "fp": 0,
       "fn": 0,
