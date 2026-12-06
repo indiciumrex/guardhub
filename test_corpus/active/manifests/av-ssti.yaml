@@ -9,7 +9,7 @@ description: >
   name in as data, and /preview only reflects the input encoded. Ground truth: the VULN lines of
   avlab.py, confirmed by the pinned OWASP ZAP oracle (Server Side Template Injection scan rule
   90035, ascanrules).
-checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor]
+checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql]
 expect:
   - check: active_ssti
     key: template_injection

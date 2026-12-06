@@ -821,6 +821,18 @@
       }
     }
   },
+  "active_graphql": {
+    "name": "GraphQL introspection (active test)",
+    "description": "With your consent, asks the usual GraphQL addresses of your site (such as /graphql) one read-only question: the name of the schema's query type. If anyone can get an answer, anyone can download your whole API schema. Nothing is changed or slowed down.",
+    "findings": {
+      "graphql_introspection_enabled": {
+        "title": "Your GraphQL API hands its full schema to anyone: {path}",
+        "summary": "The GraphQL endpoint at {path} answers introspection queries without authentication. We asked for one name only (the query root type) and got it; the same query can list every type, field and argument of your API.",
+        "why": "The schema is a map of your API: every query and mutation, internal and unfinished fields, argument names and types. It does not open a hole by itself, but it shows attackers exactly where to look — admin mutations, hidden fields, IDs to try — and makes automated attacks much easier.",
+        "fix": "1. Turn introspection off in production (Apollo Server: introspection: false; graphql-core/Graphene: the NoSchemaIntrospectionCustomRule validation rule; Hasura: disable it for public roles; GraphQL Yoga: the disable-introspection plugin).\n2. If your own tools need it, allow it only for authenticated staff or from internal networks.\n3. Check that error messages do not suggest field names (\"Did you mean ...\") either.\n4. Run the active test again to confirm."
+      }
+    }
+  },
   "active_redirect": {
     "name": "Open redirect (active test)",
     "description": "With your consent, puts GuardHub's test address into your pages' redirect parameters and checks whether your site sends visitors there.",

@@ -7,7 +7,7 @@ description: >
   a page that only shows the URL, and one that only parses it. Ground truth: the VULN lines of
   avlab.py, confirmed by ZAP's SSRF rule (40046, pinned ascanrulesBeta) through ZAP's own
   callback listener on the lab network; GuardHub confirms through the lab collaborator.
-checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor]
+checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql]
 expect:
   - check: active_ssrf
     key: ssrf_confirmed

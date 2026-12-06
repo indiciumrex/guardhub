@@ -176,6 +176,13 @@ var Payloads = []Payload{
 		Value: `gh7s#{7*191}x`, Control: `gh7s#{7*193}x`,
 		Why: "Ruby/Pug-style interpolation of plain arithmetic; nothing else is evaluated",
 	},
+	// GraphQL: the smallest introspection query, sent to the usual mount paths only. A query
+	// (read-only), never a mutation; it asks only for the name of the query root type.
+	{
+		ID: "graphql.introspect", Module: "active_graphql", In: InQuery,
+		Value: `{__schema{queryType{name}}}`, Control: "",
+		Why: "a read-only introspection query for one name (the query root type); GraphQL queries cannot change data, only mutations can, and none is sent",
+	},
 }
 
 // PayloadByID returns the catalogue entry with id.

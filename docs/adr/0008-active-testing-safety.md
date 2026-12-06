@@ -238,6 +238,14 @@ Each active module follows ADR-0007's method:
   target. The `av-ssti` site renders two concatenated parameters with a toy engine whose
   expressions are an AST whitelist of plain arithmetic, next to fixed-template and encoded-echo
   look-alikes. ZAP's Server Side Template Injection rule (90035) is the independent oracle.
+- **GraphQL introspection (`active_graphql`):** one GET per usual mount path (`/graphql`,
+  `/api/graphql`, `/v1/graphql`, `/graphql/v1`, `/gql`, plus discovered same-origin paths naming
+  graphql/gql; at most 8) with the smallest introspection query, `{__schema{queryType{name}}}` —
+  a read-only query, never a mutation. A finding needs JSON with `data.__schema.queryType.name`
+  set. Endpoints that take queries only by POST are outside the declared scope (GET only). ZAP's
+  GraphQL rule (50007-1, informational, alpha) asks by POST and is not used; the oracle is the
+  lab's own configuration (`gqllab`: introspection on, off, POST-only and a decoy page) checked by
+  an independent POST introspection client (`test_corpus/oracles/graphql`).
 - **Truth:** each app's own documented vulnerability list (DVWA modules, Juice Shop challenges,
   WebGoat lessons; for av-* sites the lines marked VULN in their source), confirmed by an
   independent tool run unmodified in the lab (OWASP ZAP's active scan, pinned, with the pinned

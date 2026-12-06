@@ -10,7 +10,7 @@ description: >
   without credentials, which is not cors_origin_reflected. The basket IDOR challenge
   (/rest/basket/<id>) needs a bearer token in the Authorization header, which a consented
   session (a Cookie header, ADR-0008 §5) cannot carry: not in the route list.
-checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor]
+checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql]
 start:
   - /rest/products/search?q=apple
   - /redirect?to=https://github.com/juice-shop/juice-shop
