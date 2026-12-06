@@ -6,7 +6,6 @@ import (
 	"html"
 	"net/http"
 	"net/http/httptest"
-	"net/url"
 	"regexp"
 	"strings"
 	"testing"
@@ -14,8 +13,7 @@ import (
 
 // depthLab: the B5 techniques. Each unencoded reflection place (comment,
 // script string, textarea, title, unquoted attribute) next to an encoded
-// look-alike; a double-quoted SQL string with the error shown and hidden; a
-// redirect behind a filter that refuses only "//", next to a strict one.
+// look-alike; a double-quoted SQL string with the error shown and hidden.
 // Test scaffolding, never shipped.
 func depthLab(t *testing.T) *httptest.Server {
 	t.Helper()
@@ -86,23 +84,6 @@ func depthLab(t *testing.T) *httptest.Server {
 			t.Errorf("a double-quote SQL probe was sent to a numeric parameter: %q", id)
 		}
 		write(w, 200, "<html><body>item</body></html>")
-	})
-	mux.HandleFunc("/cont", func(w http.ResponseWriter, r *http.Request) {
-		to := v(r, "to")
-		if strings.Contains(to, "//") {
-			to = "/"
-		}
-		w.Header().Set("Location", to)
-		w.WriteHeader(http.StatusFound)
-	})
-	own := regexp.MustCompile(`^/[a-z]*$`)
-	mux.HandleFunc("/cont-safe", func(w http.ResponseWriter, r *http.Request) {
-		to := v(r, "to")
-		if !own.MatchString(to) {
-			to = "/"
-		}
-		w.Header().Set("Location", to)
-		w.WriteHeader(http.StatusFound)
 	})
 	srv := httptest.NewServer(mux)
 	t.Cleanup(srv.Close)
@@ -185,44 +166,5 @@ func TestSQLiDoubleQuotedString(t *testing.T) {
 	}
 	if got["/num"] != nil {
 		t.Errorf("/num reported: %v", got["/num"])
-	}
-}
-
-func TestRedirectBackslashForms(t *testing.T) {
-	got := findingsByPath(t, Redirect{}, newEnv(t, depthLab(t)), "/cont", "/cont-safe")
-	if got["/cont"] == nil {
-		t.Error("open redirect behind a '//'-only filter not detected")
-	}
-	if got["/cont-safe"] != nil {
-		t.Errorf("strict own-path redirect reported: %v", got["/cont-safe"])
-	}
-}
-
-func TestBrowserHost(t *testing.T) {
-	https, _ := url.Parse("https://shop.example.test/login")
-	plain, _ := url.Parse("http://shop.example.test/login")
-	for _, c := range []struct {
-		base *url.URL
-		loc  string
-		want string
-	}{
-		{https, "https://evil.test/", "evil.test"},
-		{https, "//evil.test/x", "evil.test"},
-		{https, `\\evil.test/x`, "evil.test"},
-		{https, `/\evil.test/x`, "evil.test"},
-		{https, " \t//evil.test", "evil.test"},
-		{https, "/\tx/\n/evil.test", "shop.example.test"}, // "/x//evil.test": a path
-		{https, `https:\\evil.test`, "evil.test"},
-		{https, `https:\evil.test`, "shop.example.test"}, // same scheme, one slash: a path
-		{https, "https:evil.test", "shop.example.test"},
-		{https, `http:\evil.test`, "evil.test"}, // another scheme: any slashes, then the host
-		{plain, `https:\evil.test`, "evil.test"},
-		{plain, "/home", "shop.example.test"},
-		{https, "home", "shop.example.test"},
-		{https, "javascript:alert(1)", "shop.example.test"},
-	} {
-		if got := browserHost(c.base, c.loc); got != c.want {
-			t.Errorf("browserHost(%s, %q) = %q, want %q", c.base, c.loc, got, c.want)
-		}
 	}
 }

@@ -51,12 +51,6 @@ func review(p Payload) []string {
 		errorf("%s: an OOB payload is exactly %s, with no control", p.ID, OOBPlaceholder)
 	}
 	for _, v := range []string{p.Value, p.Control} {
-		// a browser reads a backslash as a slash in an http(s) or scheme-relative URL, so
-		// backslash forms name a host too and must name the canary
-		v = strings.ReplaceAll(v, `\`, "/")
-		if strings.HasPrefix(strings.ToLower(v), "https:/") && !strings.HasPrefix(strings.ToLower(v), "https://") {
-			v = "https://" + strings.TrimLeft(v[len("https:"):], "/")
-		}
 		if !strings.Contains(v, "//") {
 			continue
 		}

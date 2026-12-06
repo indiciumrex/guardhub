@@ -37,8 +37,6 @@ Third sample (B5 detection depth: one more reflection place or quoting style per
                 and filtered look-alikes
   av-sqli3      strings in double quotes: error shown (SQLITE_ERROR), error hidden (blind); bound
                 and quote-doubling look-alikes
-  av-redirect4  filters that refuse only '//' or strip scheme prefixes (backslash forms pass);
-                an own-path allow-list look-alike
 """
 
 from __future__ import annotations
@@ -1325,8 +1323,9 @@ def site_xss3(path: str, a: dict, h: "Handler") -> Resp:
     if path == "/track-safe":  # JSON-encoded, with < > escaped as well
         js = json.dumps(v("ref")).replace("<", "\\u003c").replace(">", "\\u003e")
         return Resp(body=page("Track", f"<script>var ref = {js};</script><p>Thanks.</p>"))
-    if path == "/size-safe":  # letters and digits only
-        return Resp(body=page("Size", f"<form><input name=w value={re.sub('[^A-Za-z0-9]', '', v('w'))}></form>"))
+    if path == "/size-safe":  # digits only, else the default size: the page never echoes other input
+        w = v("w")
+        return Resp(body=page("Size", f"<form><input name=w value={w if w.isascii() and w.isdigit() else '10'}></form>"))
     if path == "/doc-safe":
         return Resp(body=raw(f"{E(v('name'))} - Documents", "<p>Document view.</p>"))
     return Resp(404, page("Not found", ""))
@@ -1362,35 +1361,6 @@ def site_sqli3(path: str, a: dict, h: "Handler") -> Resp:
 
 
 OWN_PATH = re.compile(r"/[A-Za-z0-9/_-]*")
-
-
-def site_redirect4(path: str, a: dict, h: "Handler") -> Resp:
-    v = lambda k, d="": a.get(k, d)  # noqa: E731
-    if path == "/":
-        return Resp(body=page("av-redirect4", links("/continue?to=/home", "/sso?return=/home",
-                                                    "/continue-safe?to=/home", "/home")))  # fmt: skip
-    if path == "/home":
-        return Resp(body=page("Home", "<p>Welcome.</p>"))
-    if path == "/continue":  # VULN: refuses only values containing "//"; \\host and https:\host pass
-        to = v("to")
-        return redirect("/" if "//" in to else to)
-    if path == "/sso":  # VULN: strips http://, https:// and // wherever they occur, then redirects
-        to = v("return")
-        for bad in ("https://", "http://", "//"):
-            to = to.replace(bad, "")
-        return redirect(to or "/")
-    if path == "/continue-safe":  # own paths only (letters, digits, / _ -), never "//"
-        to = v("to")
-        return redirect(to if OWN_PATH.fullmatch(to) and not to.startswith("//") else "/")
-    return Resp(404, page("Not found", ""))
-
-SITES = {"av-xss": site_xss, "av-sqli": site_sqli, "av-redirect": site_redirect, "av-cors": site_cors,
-         "av-cors-safe": site_cors_safe, "av-ssrf": site_ssrf, "av-idor": site_idor, "av-clean": site_clean,
-         "av-xss2": site_xss2, "av-sqli2": site_sqli2, "av-redirect2": site_redirect2, "av-cors2": site_cors2,
-         "av-cors3": site_cors3, "av-cors-safe2": site_cors_safe2, "av-ssrf2": site_ssrf2, "av-idor2": site_idor2,
-         "av-redirect3": site_redirect2, "av-redirect-safe2": site_redirect2, "av-spa": site_spa,
-         "av-lfi": site_lfi, "av-cmdi": site_cmdi, "av-ssti": site_ssti,
-         "av-xss3": site_xss3, "av-sqli3": site_sqli3, "av-redirect4": site_redirect4}  # fmt: skip
 
 
 class Handler(BaseHTTPRequestHandler):

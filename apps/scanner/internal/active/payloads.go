@@ -103,16 +103,6 @@ var Payloads = []Payload{
 		Why: "protocol-relative variant of the canary; never followed",
 	},
 	{
-		ID: "redirect.canary.bslash", Module: "active_redirect", In: InQuery,
-		Value: `\\` + CanaryHost + "/", Control: "/",
-		Why: "the canary after two backslashes, which browsers read as //: for filters that refuse only '//'; never followed",
-	},
-	{
-		ID: "redirect.canary.scheme", Module: "active_redirect", In: InQuery,
-		Value: `https:\` + CanaryHost + "/", Control: "/",
-		Why: "the canary after https: and a backslash, which browsers read as https://; never followed",
-	},
-	{
 		ID: "ssrf.oob.http", Module: "active_ssrf", In: InQuery,
 		Value: OOBPlaceholder, Control: "",
 		Why: "a unique name on GuardHub's own collaborator; only a fetch of it is recorded, nothing internal is named",

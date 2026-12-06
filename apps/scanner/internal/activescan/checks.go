@@ -96,12 +96,14 @@ func (XSS) ID() string { return evidence.CheckActiveXss }
 func (c XSS) Run(ctx context.Context, env Env) ([]evidence.Finding, error) {
 	var out []evidence.Finding
 	for _, pt := range env.Points {
-		reflected := false
+		// The raw-text and unquoted-attribute markers each cost a request only where an
+		// earlier marker came back in the one place they can succeed (both can only work there):
+		// rawText = '<ghx7' came back unencoded yet built no element (a comment, script,
+		// textarea, title or style); unquoted = a marker came back as an unquoted attribute value.
+		rawText, unquoted := false, false
 		for _, pid := range []string{"xss.marker.tag", "xss.marker.attr", "xss.marker.attr1", "xss.marker.unq", "xss.marker.rawtext"} {
-			// the raw-text and unquoted-attribute markers are only worth a request where an
-			// earlier marker came back in an HTML page at all (encoded or not)
-			if (pid == "xss.marker.rawtext" || pid == "xss.marker.unq") && !reflected {
-				break
+			if (pid == "xss.marker.rawtext" && !rawText) || (pid == "xss.marker.unq" && !unquoted) {
+				continue
 			}
 			resp, err := env.send(ctx, active.Probe(c.ID(), pt.URL, pt.Param, payload(pid)))
 			if err != nil {
@@ -110,8 +112,11 @@ func (c XSS) Run(ctx context.Context, env Env) ([]evidence.Finding, error) {
 			if resp == nil || !isHTML(resp) {
 				continue
 			}
-			if bytes.Contains(resp.Body, []byte("gh7")) {
-				reflected = true
+			if unquotedMarker.Match(resp.Body) {
+				unquoted = true
+			}
+			if bytes.Contains(resp.Body, []byte("<ghx7 data-gh=1>")) {
+				rawText = true
 			}
 			ctxName := parsedMarker(resp.Body)
 			if ctxName == "" {
@@ -127,6 +132,9 @@ func (c XSS) Run(ctx context.Context, env Env) ([]evidence.Finding, error) {
 	}
 	return out, nil
 }
+
+// unquotedMarker: a marker written as (part of) an unquoted attribute value.
+var unquotedMarker = regexp.MustCompile("=[ \\t]*[^ \\t\\r\\n\"'=<>`]*gh7[a-z]")
 
 // parsedMarker returns "element" or "attribute" when the page parses into
 // the marker element <ghx7 data-gh=1> or an element with data-gh7a="1".
@@ -209,7 +217,10 @@ func (c SQLi) point(ctx context.Context, env Env, pt Point) (string, string, err
 		if tech, why, err := c.errorBased(ctx, env, pt, base, dq, d); tech != "" || err != nil {
 			return tech, why, err
 		}
-		dqDiffers = d.Status != r.Status || !similar(d.Body, r.Body, []string{q.Value, dq.Value})
+		// a page that writes the value back (often encoded: &quot; and &#39; differ) is
+		// compared on status alone; the words only where neither answer echoes it
+		echoes := bytes.Count(d.Body, []byte("gh")) > bytes.Count(base.Body, []byte("gh"))
+		dqDiffers = d.Status != r.Status || (!echoes && !similar(d.Body, r.Body, []string{q.Value, dq.Value}))
 	}
 	// The conditions follow the parameter's own value ("3 AND 7=7" for a page linked with 3),
 	// so the true condition keeps the page's row; active.Probe fills it in (anchor.go).
@@ -317,19 +328,10 @@ func (Redirect) ID() string { return evidence.CheckActiveRedirect }
 func (c Redirect) Run(ctx context.Context, env Env) ([]evidence.Finding, error) {
 	var out []evidence.Finding
 	for _, pt := range env.Points {
-		redirects := false
-		for _, pid := range []string{"redirect.canary.abs", "redirect.canary.proto", "redirect.canary.bslash", "redirect.canary.scheme"} {
-			// the backslash forms are only tried where the parameter already led to a redirect
-			// (to anywhere: a filter that refused the first two sends the browser elsewhere)
-			if (pid == "redirect.canary.bslash" || pid == "redirect.canary.scheme") && !redirects {
-				break
-			}
+		for _, pid := range []string{"redirect.canary.abs", "redirect.canary.proto"} {
 			resp, err := env.send(ctx, active.Probe(c.ID(), pt.URL, pt.Param, payload(pid)))
 			if err != nil {
 				return out, err
-			}
-			if resp != nil && (redirected(pt, resp) || resp.Header.Get("Refresh") != "") {
-				redirects = true
 			}
 			if resp == nil || !redirectsToCanary(resp) {
 				continue
@@ -357,49 +359,8 @@ func redirectsToCanary(r *active.Response) bool {
 	if loc == "" {
 		return false
 	}
-	return strings.EqualFold(browserHost(r.URL, loc), active.CanaryHost)
-}
-
-// browserHost is the host a browser goes to for a Location (or Refresh URL)
-// value resolved against base, read as the WHATWG URL standard does for
-// http(s): surrounding spaces and control characters trimmed, tabs and
-// newlines removed, a backslash read as a slash. "//host" names host. A value
-// starting with http: or https: names a host when its scheme differs from
-// base's (any slashes may follow) or, for the same scheme, when two slashes
-// follow; otherwise it is a path on base's host ("https:/x" on an https page).
-// Anything else stays on base's host.
-func browserHost(base *url.URL, loc string) string {
-	own := ""
-	baseScheme := ""
-	if base != nil {
-		own, baseScheme = base.Hostname(), strings.ToLower(base.Scheme)
-	}
-	s := strings.TrimFunc(loc, func(r rune) bool { return r <= ' ' })
-	s = strings.NewReplacer("\t", "", "\n", "", "\r", "").Replace(s)
-	s = strings.ReplaceAll(s, `\`, "/")
-	lower := strings.ToLower(s)
-	authority := ""
-	switch {
-	case strings.HasPrefix(s, "//"):
-		authority = s
-	case strings.HasPrefix(lower, "https:") || strings.HasPrefix(lower, "http:"):
-		scheme := "https"
-		if strings.HasPrefix(lower, "http:") {
-			scheme = "http"
-		}
-		rest := s[len(scheme)+1:]
-		if scheme != baseScheme || strings.HasPrefix(rest, "//") {
-			authority = "//" + strings.TrimLeft(rest, "/")
-		}
-	}
-	if authority == "" {
-		return own
-	}
-	u, err := url.Parse("https://" + strings.TrimLeft(authority, "/"))
-	if err != nil {
-		return ""
-	}
-	return u.Hostname()
+	u, err := r.URL.Parse(strings.TrimSpace(loc))
+	return err == nil && strings.EqualFold(u.Hostname(), active.CanaryHost)
 }
 
 // ---- CORS ----

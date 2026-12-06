@@ -14,11 +14,12 @@ A query parameter whose value comes back as HTML elements or attributes, not tex
 
 Each discovered parameter gets up to three catalogue markers (`xss.marker.tag`: an unknown
 `<ghx7>` element; `xss.marker.attr` and `xss.marker.attr1`: break-outs of a double- and a
-single-quoted attribute). Where one of them came back in an HTML page at all (encoded or not),
-two more follow (B5 detection depth): `xss.marker.unq`, a space and an inert `data-` attribute
-for a value written into an unquoted attribute, and `xss.marker.rawtext`, closing tags only
-(`-->`, `</script>`, `</textarea>`, `</title>`, `</style>`) followed by the same inert element, for
-a value written inside a comment, a script, a textarea, the title or a style element. The
+single-quoted attribute). Two more follow (B5 detection depth), each only where an earlier
+marker came back in the one place it can work: `xss.marker.unq`, a space and an inert `data-`
+attribute, where a marker was written as an unquoted attribute value; and `xss.marker.rawtext`,
+closing tags only (`-->`, `</script>`, `</textarea>`, `</title>`, `</style>`) followed by the same
+inert element, where `<ghx7 data-gh=1>` came back unencoded yet built no element (inside a
+comment, a script, a textarea, the title or a style element). The
 response is parsed with the same HTML tokenizer browsers follow (`golang.org/x/net/html`); a
 finding needs the marker to appear as a real element or attribute, so a reflection that cannot
 end the place it is written in is never reported. Markers have no script, no event handler and
