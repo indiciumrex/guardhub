@@ -1,0 +1,19 @@
+target: av-gql2
+origin: http://av-gql2.lab.test
+active: true
+description: >
+  Gate M, active_graphql  (test_corpus/gqllab/gqllab.py, a real graphql-core engine): introspection on at /api/graphql (GET
+  and POST) and at /graphql by POST only; /gql is an HTML documentation page that quotes an
+  introspection answer. Ground truth: the lab's endpoint settings, confirmed by the independent POST
+  introspection client (test_corpus/oracles/graphql).
+checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql]
+expect:
+  - check: active_graphql
+    key: graphql_introspection_enabled
+    location: http://av-gql2.lab.test/api/graphql
+    why: "introspection is on, GET and POST."
+  - check: active_graphql
+    key: graphql_introspection_enabled
+    location: http://av-gql2.lab.test/graphql
+    outside: true # POST only: active_graphql sends GET only (ADR-0008 §4)
+    why: "introspection is on, but the endpoint answers POST only (GET -> 405)."

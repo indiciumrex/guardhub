@@ -270,6 +270,14 @@
       ]
     },
     {
+      "id": "active_graphql",
+      "category": "active",
+      "target": "active",
+      "finding_keys": [
+        { "key": "graphql_introspection_enabled", "severity": "low", "params": ["path"] }
+      ]
+    },
+    {
       "id": "active_redirect",
       "category": "active",
       "target": "active",

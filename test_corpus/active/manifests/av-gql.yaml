@@ -1,0 +1,18 @@
+target: av-gql
+origin: http://av-gql.lab.test
+active: true
+description: >
+  Gate M, active_graphql  (test_corpus/gqllab/gqllab.py, a real graphql-core engine): introspection on at /graphql and
+  /v1/graphql (GET and POST), off at /api/graphql where real queries still work. Ground truth: the
+  lab's endpoint settings, confirmed by the independent POST introspection client
+  (test_corpus/oracles/graphql).
+checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql]
+expect:
+  - check: active_graphql
+    key: graphql_introspection_enabled
+    location: http://av-gql.lab.test/graphql
+    why: "introspection is on (graphql-core without NoSchemaIntrospectionCustomRule), GET and POST."
+  - check: active_graphql
+    key: graphql_introspection_enabled
+    location: http://av-gql.lab.test/v1/graphql
+    why: "introspection is on, GET and POST."

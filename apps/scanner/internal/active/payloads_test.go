@@ -205,3 +205,18 @@ func TestSstiPayloadsArithmeticOnly(t *testing.T) {
 		t.Error("no active_ssti payloads found")
 	}
 }
+
+// GraphQL payloads are queries only: braces and names, never the mutation or
+// subscription keywords, never an argument.
+func TestGraphqlPayloadsQueryOnly(t *testing.T) {
+	shape := regexp.MustCompile(`^\{[A-Za-z_{} ]+\}$`)
+	for _, p := range Payloads {
+		if p.Module != "active_graphql" {
+			continue
+		}
+		v := strings.ToLower(p.Value)
+		if !shape.MatchString(p.Value) || strings.Contains(v, "mutation") || strings.Contains(v, "subscription") {
+			t.Errorf("%s: not a plain read-only query: %q", p.ID, p.Value)
+		}
+	}
+}

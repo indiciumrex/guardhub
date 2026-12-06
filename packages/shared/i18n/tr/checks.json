@@ -821,6 +821,18 @@
       }
     }
   },
+  "active_graphql": {
+    "name": "GraphQL introspection (aktif test)",
+    "description": "Onayınızla, sitenizin bilinen GraphQL adreslerine (örneğin /graphql) salt okunur tek bir soru sorar: şemanın sorgu tipinin adı. Bu soruya herkes yanıt alabiliyorsa, API şemanızın tamamını da herkes indirebilir. Hiçbir şey değiştirilmez veya yavaşlatılmaz.",
+    "findings": {
+      "graphql_introspection_enabled": {
+        "title": "GraphQL API'niz tüm şemasını herkese veriyor: {path}",
+        "summary": "{path} adresindeki GraphQL uç noktası, kimlik doğrulaması olmadan introspection sorgularını yanıtlıyor. Yalnızca tek bir ad (sorgu kök tipi) istedik ve aldık; aynı sorgu API'nizin her tipini, alanını ve argümanını listeleyebilir.",
+        "why": "Şema, API'nizin haritasıdır: tüm sorgular ve mutasyonlar, iç ve yarım kalmış alanlar, argüman adları ve tipleri. Tek başına bir açık oluşturmaz ama saldırganlara tam olarak nereye bakacaklarını gösterir — yönetici mutasyonları, gizli alanlar, denenecek kimlikler — ve otomatik saldırıları çok kolaylaştırır.",
+        "fix": "1. Üretimde introspection'ı kapatın (Apollo Server: introspection: false; graphql-core/Graphene: NoSchemaIntrospectionCustomRule doğrulama kuralı; Hasura: herkese açık roller için kapatın; GraphQL Yoga: disable-introspection eklentisi).\n2. Kendi araçlarınız gerektiriyorsa yalnızca kimliği doğrulanmış çalışanlara veya iç ağlardan izin verin.\n3. Hata mesajlarının da alan adı önermediğini (\"Did you mean ...\") kontrol edin.\n4. Doğrulamak için aktif testi yeniden çalıştırın."
+      }
+    }
+  },
   "active_redirect": {
     "name": "Açık yönlendirme (aktif test)",
     "description": "İzninizle sayfalarınızın yönlendirme parametrelerine GuardHub'ın test adresini koyar ve sitenizin ziyaretçileri oraya gönderip göndermediğini kontrol eder.",

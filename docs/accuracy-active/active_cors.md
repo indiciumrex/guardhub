@@ -1,10 +1,10 @@
 # `active_cors` accuracy
 
-Lab source revision `c8986c52e1fd`. Verdict: **meets the gate**.
+Lab source revision `a05469034d80`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 9 | 0 | 0 | 0 | 0 | 32 | 29 | 0 |
+| 100.0% | 100.0% | 100.0% | 9 | 0 | 0 | 0 | 0 | 35 | 32 | 0 |
 
 ## By finding
 

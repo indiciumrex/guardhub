@@ -7,7 +7,7 @@ description: >
   browser refuses the credentialed read), "*" with credentials (refused by browsers), an
   allow-list of one named https subdomain compared on the parsed origin, and an echo with
   credentials "false". None grants a foreign origin a credentialed read.
-checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor]
+checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql]
 expect: []
 oracle_disputed: # ZAP verdicts judged wrong, with the evidence (test_corpus/oracles/zap/compare.py)
   - check: active_cors
