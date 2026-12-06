@@ -1363,6 +1363,15 @@ def site_sqli3(path: str, a: dict, h: "Handler") -> Resp:
 OWN_PATH = re.compile(r"/[A-Za-z0-9/_-]*")
 
 
+SITES = {"av-xss": site_xss, "av-sqli": site_sqli, "av-redirect": site_redirect, "av-cors": site_cors,
+         "av-cors-safe": site_cors_safe, "av-ssrf": site_ssrf, "av-idor": site_idor, "av-clean": site_clean,
+         "av-xss2": site_xss2, "av-sqli2": site_sqli2, "av-redirect2": site_redirect2, "av-cors2": site_cors2,
+         "av-cors3": site_cors3, "av-cors-safe2": site_cors_safe2, "av-ssrf2": site_ssrf2, "av-idor2": site_idor2,
+         "av-redirect3": site_redirect2, "av-redirect-safe2": site_redirect2, "av-spa": site_spa,
+         "av-lfi": site_lfi, "av-cmdi": site_cmdi, "av-ssti": site_ssti,
+         "av-xss3": site_xss3, "av-sqli3": site_sqli3}  # fmt: skip
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "avlab"
     sys_version = ""
