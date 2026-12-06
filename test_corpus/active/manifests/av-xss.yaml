@@ -23,5 +23,4 @@ expect:
   - check: active_xss
     key: reflected_xss
     location: http://av-xss.lab.test/lang?l
-    outside: true # script context: active_xss declares HTML element/attribute contexts only (docs/checks/active_xss.md)
     why: "l is written into a JavaScript string inside a script element without encoding."

@@ -19,6 +19,15 @@ func reflectsValue(pt Point, base *active.Response) bool {
 	return v != "" && bytes.Contains(base.Body, []byte(v))
 }
 
+// numericRe: a value made of digits only.
+var numericRe = regexp.MustCompile(`^[0-9]{1,18}$`)
+
+// numericValue reports whether the point's current value is a number (a
+// double-quoted SQL string is not tried there).
+func numericValue(pt Point) bool {
+	return numericRe.MatchString(pt.URL.Query().Get(pt.Param))
+}
+
 // redirected reports whether the baseline answer was a redirect (followed or not).
 func redirected(pt Point, base *active.Response) bool {
 	return base.Location != "" || (base.URL != nil && base.URL.Path != pt.URL.Path)

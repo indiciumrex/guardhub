@@ -58,9 +58,24 @@ var Payloads = []Payload{
 		Why: "the same inert data- attribute break-out for a single-quoted attribute; nothing executes",
 	},
 	{
+		ID: "xss.marker.rawtext", Module: "active_xss", In: InQuery,
+		Value: `gh7r--></script></textarea></title></style><ghx7 data-gh=1>`, Control: `gh7rplain`,
+		Why: "closing tags only (comment, script, textarea, title, style), then the same inert unknown tag: shows whether a reflection inside those raw-text places can end them; no element is opened that runs or loads anything",
+	},
+	{
+		ID: "xss.marker.unq", Module: "active_xss", In: InQuery,
+		Value: `gh7u data-gh7a=1`, Control: `gh7uplain`,
+		Why: "a space then the same inert data- attribute, for a value written into an unquoted attribute; nothing executes",
+	},
+	{
 		ID: "sqli.quote", Module: "active_sqli", In: InQuery,
 		Value: `gh'`, Control: `gh''`,
 		Why: "a single quote (error-based): reading only; the doubled quote is the same length and valid SQL",
+	},
+	{
+		ID: "sqli.dquote", Module: "active_sqli", In: InQuery,
+		Value: `gh"`, Control: `gh""`,
+		Why: "a double quote (error-based, for strings the query writes in double quotes): reading only; the doubled quote is the same length and valid",
 	},
 	{
 		ID: "sqli.bool.orig", Module: "active_sqli", In: InQuery, Anchor: AnchorWord,
@@ -71,6 +86,11 @@ var Payloads = []Payload{
 		ID: "sqli.bool.num.orig", Module: "active_sqli", In: InQuery, Anchor: AnchorNumber,
 		Value: `{orig} AND 7=7`, Control: `{orig} AND 7=8`,
 		Why: "a read-only numeric boolean comparison after the page's own number (digits only, or 1)",
+	},
+	{
+		ID: "sqli.bool.dq.orig", Module: "active_sqli", In: InQuery, Anchor: AnchorWord,
+		Value: `{orig}" AND "7"="7`, Control: `{orig}" AND "7"="8`,
+		Why: "the read-only boolean comparison for a double-quoted string after the page's own value (letters, digits, @ . _ - only, or 1)",
 	},
 	{
 		ID: "redirect.canary.abs", Module: "active_redirect", In: InQuery,

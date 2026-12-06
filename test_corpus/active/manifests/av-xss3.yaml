@@ -1,0 +1,31 @@
+target: av-xss3
+origin: http://av-xss3.lab.test
+active: true
+description: >
+  Gate M third sample, B5 detection depth (test_corpus/active/avlab/avlab.py, site_xss3): reflected
+  XSS inside an HTML comment, a single-quoted script string, a textarea, the page title and an
+  unquoted attribute; next to an encoded comment, a JSON-escaped script string, a letters-and-digits
+  unquoted attribute and an encoded title. Ground truth: the VULN lines of avlab.py, confirmed by the
+  pinned OWASP ZAP oracle.
+checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor]
+expect:
+  - check: active_xss
+    key: reflected_xss
+    location: http://av-xss3.lab.test/note?c
+    why: "c is written unencoded inside an HTML comment; --> ends it."
+  - check: active_xss
+    key: reflected_xss
+    location: http://av-xss3.lab.test/track?ref
+    why: "ref is written unencoded into a single-quoted string inside a script element; </script> ends it."
+  - check: active_xss
+    key: reflected_xss
+    location: http://av-xss3.lab.test/compose?body
+    why: "body is written unencoded inside a textarea; </textarea> ends it."
+  - check: active_xss
+    key: reflected_xss
+    location: http://av-xss3.lab.test/doc?name
+    why: "name is written unencoded into the page title; </title> ends it."
+  - check: active_xss
+    key: reflected_xss
+    location: http://av-xss3.lab.test/size?w
+    why: "w is written unencoded into an unquoted attribute value; a space starts a new attribute."

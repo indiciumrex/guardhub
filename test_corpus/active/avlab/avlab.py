@@ -10,7 +10,7 @@ independently (test_corpus/oracles/zap), except IDOR, for which ZAP has no rule.
     python3 avlab.py [PORT]
 
 Sites:
-  av-xss       reflected XSS in text, double- and single-quoted attributes; script context (outside)
+  av-xss       reflected XSS in text, double- and single-quoted attributes, a script string
   av-sqli      SQLite: error-based, string- and number-boolean blind; parameterized look-alikes
   av-redirect  Location / proto-relative / Refresh-header open redirects; meta refresh (outside)
   av-cors      credentialed origin reflection (any origin, null)
@@ -31,6 +31,12 @@ Second sample (more variants per class, more look-alikes; each site fits one sca
   av-ssrf2      webhook test, thumbnail, feed, proxy, link preview; allow-list, cache, pattern
   av-idor2      JSON path id, UUID, number, 24-hex key, ref; 404-checked, public, ignored id,
                 200 refusal and shared look-alikes (sessions: the av-idor accounts)
+
+Third sample (B5 detection depth: one more reflection place or quoting style per technique):
+  av-xss3       comment, script string, textarea, title, unquoted attribute; encoded, JSON-escaped
+                and filtered look-alikes
+  av-sqli3      strings in double quotes: error shown (SQLITE_ERROR), error hidden (blind); bound
+                and quote-doubling look-alikes
 """
 
 from __future__ import annotations
@@ -1274,12 +1280,96 @@ def site_spa(path: str, a: dict, h: "Handler") -> Resp:
     return Resp(404, page("Not found", ""))
 
 
+
+# ================================================================ third sample (B5 detection depth)
+# One more reflection place / quoting style per technique, each next to a safe look-alike. Same
+# rule: VULN lines are the truth, everything else encodes, binds, validates or does not act.
+
+DB.executescript("""
+CREATE TABLE members(nick TEXT PRIMARY KEY, email TEXT);
+INSERT INTO members VALUES ('ada','ada@av-sqli3.lab.test'),('bo','bo@av-sqli3.lab.test');
+""")
+try:  # the double-quoted string routes need SQLite's double-quoted string literals (DQS)
+    DB.execute('SELECT "dqs"').fetchall()
+except sqlite3.Error as e:  # pragma: no cover - a lab image without DQS must not start silently
+    raise SystemExit(f"avlab: this SQLite refuses double-quoted strings ({e}); av-sqli3 cannot run")
+
+
+def raw(title: str, body: str) -> str:
+    """A page whose <title> is written by the route itself (av-xss3 /doc)."""
+    return (f"<!doctype html><html><head><meta charset=utf-8><title>{title}</title></head>"
+            f"<body><h1>Document</h1>{body}"
+            "<footer>GuardHub lab target (deliberately vulnerable, lab only)</footer></body></html>")  # fmt: skip
+
+
+def site_xss3(path: str, a: dict, h: "Handler") -> Resp:
+    v = lambda k, d="": a.get(k, d)  # noqa: E731
+    if path == "/":
+        return Resp(body=page("av-xss3", links("/note?c=hello", "/track?ref=home", "/compose?body=hi", "/doc?name=report",
+                                               "/size?w=10", "/note-safe?c=hello", "/track-safe?ref=home",
+                                               "/size-safe?w=10", "/doc-safe?name=report")))  # fmt: skip
+    if path == "/note":  # VULN: c written unencoded inside an HTML comment
+        return Resp(body=page("Note", f"<!-- draft: {v('c')} --><p>Saved.</p>"))
+    if path == "/track":  # VULN: ref written unencoded into a single-quoted JS string
+        return Resp(body=page("Track", f"<script>var ref = '{v('ref')}';</script><p>Thanks.</p>"))
+    if path == "/compose":  # VULN: body written unencoded inside a textarea
+        return Resp(body=page("Compose", f"<form><textarea name=body>{v('body')}</textarea></form>"))
+    if path == "/doc":  # VULN: name written unencoded into the page <title>
+        return Resp(body=raw(f"{v('name')} - Documents", "<p>Document view.</p>"))
+    if path == "/size":  # VULN: w written unencoded into an unquoted attribute value
+        return Resp(body=page("Size", f"<form><input name=w value={v('w')}></form>"))
+    if path == "/note-safe":
+        return Resp(body=page("Note", f"<!-- draft: {E(v('c'))} --><p>Saved.</p>"))
+    if path == "/track-safe":  # JSON-encoded, with < > escaped as well
+        js = json.dumps(v("ref")).replace("<", "\\u003c").replace(">", "\\u003e")
+        return Resp(body=page("Track", f"<script>var ref = {js};</script><p>Thanks.</p>"))
+    if path == "/size-safe":  # digits only, else the default size: the page never echoes other input
+        w = v("w")
+        return Resp(body=page("Size", f"<form><input name=w value={w if w.isascii() and w.isdigit() else '10'}></form>"))
+    if path == "/doc-safe":
+        return Resp(body=raw(f"{E(v('name'))} - Documents", "<p>Document view.</p>"))
+    return Resp(404, page("Not found", ""))
+
+
+def site_sqli3(path: str, a: dict, h: "Handler") -> Resp:
+    v = lambda k, d="": a.get(k, d)  # noqa: E731
+    if path == "/":
+        return Resp(body=page("av-sqli3", links("/member?name=ada", "/lookup?nick=ada", "/member-safe?name=ada",
+                                                "/search?q=ada")))  # fmt: skip
+    if path == "/member":  # VULN: string concatenated between double quotes; SQLITE_ERROR shown
+        try:
+            rows = q(f'SELECT email FROM members WHERE nick = "{v("name")}"')  # noqa: S608 (lab VULN)
+        except sqlite3.Error as e:
+            return Resp(500, page("Error", f"<p>SQLITE_ERROR: {E(str(e))}</p>"))
+        return Resp(body=page("Member", "".join(f"<p>{E(r[0])}</p>" for r in rows) or "<p>No such member.</p>"))
+    if path == "/lookup":  # VULN: string between double quotes; errors hidden; found 200, missing 404 (blind)
+        try:
+            rows = q(f'SELECT email FROM members WHERE nick = "{v("nick")}"')  # noqa: S608 (lab VULN)
+        except sqlite3.Error:
+            return Resp(500, page("Error", "<p>Something went wrong.</p>"))
+        if not rows:
+            return Resp(404, page("Lookup", "<p>No such member.</p>"))
+        return Resp(body=page("Lookup", f"<p>{E(rows[0][0])}</p>"))
+    if path == "/member-safe":  # bound parameter
+        rows = q("SELECT email FROM members WHERE nick = ?", (v("name"),))
+        return Resp(body=page("Member", "".join(f"<p>{E(r[0])}</p>" for r in rows) or "<p>No such member.</p>"))
+    if path == "/search":  # double quotes, but every " in the input is doubled (a valid string)
+        qq = v("q").replace('"', '""')
+        rows = q(f'SELECT nick FROM members WHERE nick = "{qq}"')  # noqa: S608 (lab: escaped)
+        return Resp(body=page("Search", "".join(f"<p>{E(r[0])}</p>" for r in rows) or "<p>Nothing found.</p>"))
+    return Resp(404, page("Not found", ""))
+
+
+OWN_PATH = re.compile(r"/[A-Za-z0-9/_-]*")
+
+
 SITES = {"av-xss": site_xss, "av-sqli": site_sqli, "av-redirect": site_redirect, "av-cors": site_cors,
          "av-cors-safe": site_cors_safe, "av-ssrf": site_ssrf, "av-idor": site_idor, "av-clean": site_clean,
          "av-xss2": site_xss2, "av-sqli2": site_sqli2, "av-redirect2": site_redirect2, "av-cors2": site_cors2,
          "av-cors3": site_cors3, "av-cors-safe2": site_cors_safe2, "av-ssrf2": site_ssrf2, "av-idor2": site_idor2,
          "av-redirect3": site_redirect2, "av-redirect-safe2": site_redirect2, "av-spa": site_spa,
-         "av-lfi": site_lfi, "av-cmdi": site_cmdi, "av-ssti": site_ssti}  # fmt: skip
+         "av-lfi": site_lfi, "av-cmdi": site_cmdi, "av-ssti": site_ssti,
+         "av-xss3": site_xss3, "av-sqli3": site_sqli3}  # fmt: skip
 
 
 class Handler(BaseHTTPRequestHandler):

@@ -20,6 +20,13 @@ control (`7=8`, `'7'='8`) answer differently, the true one with HTTP 200 and lik
 page, and each answers the same when sent a second time. Only quotes and read-only
 comparisons are sent: no UNION, no stacked statements, no writes, no delays.
 
+For a value that is not a plain number, a lone double quote (`sqli.dquote`, control `gh""`) is
+asked too, for strings a query writes between double quotes (SQLite, MySQL in its default mode);
+its error is judged exactly like the single quote's. Where the double quote answered unlike the
+single quote (another status; or other words, when neither answer writes the value back, since
+`&quot;` and `&#39;` differ on any echoing page), the double-quoted boolean pair (`ada" AND "7"="7` / `"7"="8`) runs with the same
+rules as the others. These cost filters only skip requests that could not show a difference.
+
 ## Not reported (false-positive discipline)
 
 - an error that the control triggers too, or that the page shows anyway;

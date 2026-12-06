@@ -96,13 +96,27 @@ func (XSS) ID() string { return evidence.CheckActiveXss }
 func (c XSS) Run(ctx context.Context, env Env) ([]evidence.Finding, error) {
 	var out []evidence.Finding
 	for _, pt := range env.Points {
-		for _, pid := range []string{"xss.marker.tag", "xss.marker.attr", "xss.marker.attr1"} {
+		// The raw-text and unquoted-attribute markers each cost a request only where an
+		// earlier marker came back in the one place they can succeed (both can only work there):
+		// rawText = '<ghx7' came back unencoded yet built no element (a comment, script,
+		// textarea, title or style); unquoted = a marker came back as an unquoted attribute value.
+		rawText, unquoted := false, false
+		for _, pid := range []string{"xss.marker.tag", "xss.marker.attr", "xss.marker.attr1", "xss.marker.unq", "xss.marker.rawtext"} {
+			if (pid == "xss.marker.rawtext" && !rawText) || (pid == "xss.marker.unq" && !unquoted) {
+				continue
+			}
 			resp, err := env.send(ctx, active.Probe(c.ID(), pt.URL, pt.Param, payload(pid)))
 			if err != nil {
 				return out, err
 			}
 			if resp == nil || !isHTML(resp) {
 				continue
+			}
+			if unquotedMarker.Match(resp.Body) {
+				unquoted = true
+			}
+			if bytes.Contains(resp.Body, []byte("<ghx7 data-gh=1>")) {
+				rawText = true
 			}
 			ctxName := parsedMarker(resp.Body)
 			if ctxName == "" {
@@ -118,6 +132,9 @@ func (c XSS) Run(ctx context.Context, env Env) ([]evidence.Finding, error) {
 	}
 	return out, nil
 }
+
+// unquotedMarker: a marker written as (part of) an unquoted attribute value.
+var unquotedMarker = regexp.MustCompile("=[ \\t]*[^ \\t\\r\\n\"'=<>`]*gh7[a-z]")
 
 // parsedMarker returns "element" or "attribute" when the page parses into
 // the marker element <ghx7 data-gh=1> or an element with data-gh7a="1".
@@ -183,19 +200,34 @@ func (c SQLi) point(ctx context.Context, env Env, pt Point) (string, string, err
 	if err != nil || r == nil {
 		return "", "", err
 	}
-	if m := sqlErrorRe.Find(r.Body); m != nil && !sqlErrorRe.Match(base.Body) {
-		ctl, err := env.send(ctx, active.ControlProbe(c.ID(), pt.URL, pt.Param, q))
-		if err != nil {
+	if tech, why, err := c.errorBased(ctx, env, pt, base, q, r); tech != "" || err != nil {
+		return tech, why, err
+	}
+	// A double-quoted string is only plausible for a value that is not a number. There the
+	// double quote is asked too (one request); its control only when it shows a database
+	// error, and the double-quoted boolean pair below only when " answered unlike '
+	// (cost filters: a string in double quotes breaks on " and not on ').
+	dqDiffers := false
+	if !numericValue(pt) {
+		dq := payload("sqli.dquote")
+		d, err := env.send(ctx, active.Probe(c.ID(), pt.URL, pt.Param, dq))
+		if err != nil || d == nil {
 			return "", "", err
 		}
-		if ctl != nil && !sqlErrorRe.Match(ctl.Body) {
-			return "error", fmt.Sprintf("GET %s with %s=%s -> HTTP %d with a database error (%q); the same-length harmless value %s -> HTTP %d without it",
-				pt.URL.Path, pt.Param, q.Value, r.Status, evidence.Truncate(string(m), 80), q.Control, ctl.Status), nil
+		if tech, why, err := c.errorBased(ctx, env, pt, base, dq, d); tech != "" || err != nil {
+			return tech, why, err
 		}
+		// a page that writes the value back (often encoded: &quot; and &#39; differ) is
+		// compared on status alone; the words only where neither answer echoes it
+		echoes := bytes.Count(d.Body, []byte("gh")) > bytes.Count(base.Body, []byte("gh"))
+		dqDiffers = d.Status != r.Status || (!echoes && !similar(d.Body, r.Body, []string{q.Value, dq.Value}))
 	}
 	// The conditions follow the parameter's own value ("3 AND 7=7" for a page linked with 3),
 	// so the true condition keeps the page's row; active.Probe fills it in (anchor.go).
-	for _, pid := range []string{"sqli.bool.orig", "sqli.bool.num.orig"} {
+	for _, pid := range []string{"sqli.bool.orig", "sqli.bool.num.orig", "sqli.bool.dq.orig"} {
+		if pid == "sqli.bool.dq.orig" && !dqDiffers {
+			continue
+		}
 		p := payload(pid)
 		tr, fr := active.Probe(c.ID(), pt.URL, pt.Param, p), active.ControlProbe(c.ID(), pt.URL, pt.Param, p)
 		t1, err := env.send(ctx, tr)
@@ -229,6 +261,24 @@ func (c SQLi) point(ctx context.Context, env Env, pt Point) (string, string, err
 		}
 	}
 	return "", "", nil
+}
+
+// errorBased: r (the answer to quote payload q) shows a database error that
+// neither the original page nor the same-length harmless control shows.
+func (c SQLi) errorBased(ctx context.Context, env Env, pt Point, base *active.Response, q active.Payload, r *active.Response) (string, string, error) {
+	m := sqlErrorRe.Find(r.Body)
+	if m == nil || sqlErrorRe.Match(base.Body) {
+		return "", "", nil
+	}
+	ctl, err := env.send(ctx, active.ControlProbe(c.ID(), pt.URL, pt.Param, q))
+	if err != nil {
+		return "", "", err
+	}
+	if ctl == nil || sqlErrorRe.Match(ctl.Body) {
+		return "", "", nil
+	}
+	return "error", fmt.Sprintf("GET %s with %s=%s -> HTTP %d with a database error (%q); the same-length harmless value %s -> HTTP %d without it",
+		pt.URL.Path, pt.Param, q.Value, r.Status, evidence.Truncate(string(m), 80), q.Control, ctl.Status), nil
 }
 
 var wordRe = regexp.MustCompile(`[A-Za-z0-9]+`)
