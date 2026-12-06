@@ -1363,13 +1363,141 @@ def site_sqli3(path: str, a: dict, h: "Handler") -> Resp:
 OWN_PATH = re.compile(r"/[A-Za-z0-9/_-]*")
 
 
+# ---------------------------------------------------------------- auth & session (POST lane)
+# One consented test account per auth site (the manifest's session file carries these creds,
+# lab-only). The username is an identifier, not a secret; the password never leaves the lab.
+# HOME_MARKER is the unique text the authenticated landing shows (the session file's marker),
+# used to confirm an authenticated page.
+AUTH_USER = "gh7user@auth.lab.test"
+AUTH_PASS = "auth-lab-pass"  # noqa: S105 (lab-only fixture password)
+HOME_MARKER = "gh7-home-secret-QZ9"
+AUTH_SESS: dict[str, str | None] = {}  # sid -> username or None (anonymous)
+
+
+def auth_sid(h: "Handler") -> str | None:
+    for part in (h.headers.get("Cookie") or "").split(";"):
+        k, _, val = part.strip().partition("=")
+        if k == "sid":
+            return val
+    return None
+
+
+def new_anon_sid() -> dict:
+    sid = secrets.token_hex(16)
+    AUTH_SESS[sid] = None  # a pre-login (anonymous) session
+    return {"Set-Cookie": f"sid={sid}; Path=/; HttpOnly"}
+
+
+def login_forms(nonce: str = "") -> str:
+    hidden = f'<input type=hidden name=csrf value="{E(nonce)}">' if nonce else ""
+    # the login form and the forgot-password form both sit on the index, so discovery (which does
+    # not crawl a path named "reset"/"forgot") still reaches them
+    return (
+        f'<form id=login method=post action="/login">{hidden}'
+        "<input name=user type=email><input name=password type=password>"
+        '<button type=submit name=do value=signin>Sign in</button></form>'
+        f'<form id=forgot method=post action="/forgot">{hidden}'
+        "<input name=user type=email>"
+        '<button type=submit name=do value="forgot password">Send reset link</button></form>'
+    )
+
+
+def site_auth(path: str, a: dict, h: "Handler") -> Resp:
+    """VULN: session fixation (no rotation on login), username and reset enumeration."""
+    f = h.form() if h.command == "POST" else {}
+    sid = auth_sid(h)
+    if path == "/":
+        if sid and sid in AUTH_SESS:
+            return Resp(body=page("Account", login_forms()))
+        return Resp(body=page("Account", login_forms()), headers=new_anon_sid())
+    if path == "/login" and h.command == "POST":
+        u, pw = f.get("user", ""), f.get("password", "")
+        if u == AUTH_USER and pw == AUTH_PASS:
+            # VULN (session fixation): the pre-login sid is promoted to authenticated and NOT
+            # rotated (no new Set-Cookie), so a session id fixed before login stays valid after.
+            if sid in AUTH_SESS:
+                AUTH_SESS[sid] = u
+            return redirect("/home")
+        # VULN (username enumeration): a real username and an unknown one get different answers,
+        # and neither echoes the submitted value (so no reflected-XSS/SQLi noise for ZAP).
+        if u == AUTH_USER:
+            return Resp(401, page("Sign in", "<p>Wrong password for that account.</p>" + login_forms()))
+        return Resp(404, page("Sign in", "<p>No account is registered with that address.</p>" + login_forms()))
+    if path == "/home":
+        if sid and AUTH_SESS.get(sid):
+            return Resp(body=page("Home", f"<p>{HOME_MARKER} Signed in as {E(AUTH_SESS[sid])}.</p>"))
+        return redirect("/")
+    if path == "/forgot" and h.command == "POST":
+        u = f.get("user", "")
+        # VULN (reset enumeration): a registered address and an unknown one get different answers.
+        if u == AUTH_USER:
+            return Resp(body=page("Reset", "<p>A reset link has been sent to your email.</p>"))
+        return Resp(404, page("Reset", "<p>No account is registered with that address.</p>"))
+    return Resp(404, page("Not found", ""))
+
+
+def site_auth2(path: str, a: dict, h: "Handler") -> Resp:
+    """SAFE: session rotates on login; generic identical messages; a per-request nonce in every
+    body (so raw bodies differ per request — the check's stability control must see past it)."""
+    f = h.form() if h.command == "POST" else {}
+    sid = auth_sid(h)
+    nonce = secrets.token_hex(16)
+    note = f"<!-- req {nonce} --><input type=hidden value={nonce}>"
+    if path == "/":
+        if sid and sid in AUTH_SESS:
+            return Resp(body=page("Account", login_forms(nonce) + note))
+        return Resp(body=page("Account", login_forms(nonce) + note), headers=new_anon_sid())
+    if path == "/login" and h.command == "POST":
+        u, pw = f.get("user", ""), f.get("password", "")
+        if u == AUTH_USER and pw == AUTH_PASS:
+            fresh = secrets.token_hex(16)  # SAFE: a new session id on login (rotation)
+            AUTH_SESS[fresh] = u
+            return Resp(302, "", headers={"Location": "/home", "Set-Cookie": f"sid={fresh}; Path=/; HttpOnly"})
+        # SAFE: one generic message whether or not the account exists (no enumeration); the only
+        # per-request difference is the nonce, which the check normalizes away.
+        return Resp(401, page("Sign in", "<p>Invalid username or password.</p>" + login_forms(nonce) + note))
+    if path == "/home":
+        if sid and AUTH_SESS.get(sid):
+            return Resp(body=page("Home", f"<p>{HOME_MARKER} Signed in as {E(AUTH_SESS[sid])}.</p>"))
+        return redirect("/")
+    if path == "/forgot" and h.command == "POST":
+        return Resp(body=page("Reset", "<p>If an account exists for that address, a reset link is on its way.</p>" + note))
+    return Resp(404, page("Not found", ""))
+
+
+def site_auth_safe(path: str, a: dict, h: "Handler") -> Resp:
+    """SAFE: rotation on login and generic messages, with the same status everywhere (a site
+    whose failures never vary at all)."""
+    f = h.form() if h.command == "POST" else {}
+    sid = auth_sid(h)
+    if path == "/":
+        if sid and sid in AUTH_SESS:
+            return Resp(body=page("Account", login_forms()))
+        return Resp(body=page("Account", login_forms()), headers=new_anon_sid())
+    if path == "/login" and h.command == "POST":
+        u, pw = f.get("user", ""), f.get("password", "")
+        if u == AUTH_USER and pw == AUTH_PASS:
+            fresh = secrets.token_hex(16)
+            AUTH_SESS[fresh] = u
+            return Resp(302, "", headers={"Location": "/home", "Set-Cookie": f"sid={fresh}; Path=/; HttpOnly"})
+        return Resp(body=page("Sign in", "<p>Invalid username or password.</p>" + login_forms()))
+    if path == "/home":
+        if sid and AUTH_SESS.get(sid):
+            return Resp(body=page("Home", f"<p>{HOME_MARKER} Signed in as {E(AUTH_SESS[sid])}.</p>"))
+        return redirect("/")
+    if path == "/forgot" and h.command == "POST":
+        return Resp(body=page("Reset", "<p>If an account exists for that address, a reset link is on its way.</p>"))
+    return Resp(404, page("Not found", ""))
+
+
 SITES = {"av-xss": site_xss, "av-sqli": site_sqli, "av-redirect": site_redirect, "av-cors": site_cors,
          "av-cors-safe": site_cors_safe, "av-ssrf": site_ssrf, "av-idor": site_idor, "av-clean": site_clean,
          "av-xss2": site_xss2, "av-sqli2": site_sqli2, "av-redirect2": site_redirect2, "av-cors2": site_cors2,
          "av-cors3": site_cors3, "av-cors-safe2": site_cors_safe2, "av-ssrf2": site_ssrf2, "av-idor2": site_idor2,
          "av-redirect3": site_redirect2, "av-redirect-safe2": site_redirect2, "av-spa": site_spa,
          "av-lfi": site_lfi, "av-cmdi": site_cmdi, "av-ssti": site_ssti,
-         "av-xss3": site_xss3, "av-sqli3": site_sqli3}  # fmt: skip
+         "av-xss3": site_xss3, "av-sqli3": site_sqli3,
+         "av-auth": site_auth, "av-auth2": site_auth2, "av-auth-safe": site_auth_safe}  # fmt: skip
 
 
 class Handler(BaseHTTPRequestHandler):

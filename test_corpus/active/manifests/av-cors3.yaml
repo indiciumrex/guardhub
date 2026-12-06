@@ -5,7 +5,7 @@ description: >
   Gate M second sample (avlab.py, site_cors3): an HTML export and a JSON feed (any request
   header allowed) that echo any Origin with credentials, and an allow-list that also admits
   null. Ground truth: the VULN lines of avlab.py, confirmed by ZAP (risk High).
-checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql]
+checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql, active_auth]
 expect:
   - check: active_cors
     key: cors_origin_reflected

@@ -9,7 +9,7 @@ description: >
   allow-lists the value before the shell sees it, and /echo only reflects the input encoded.
   Ground truth: the VULN lines of avlab.py, confirmed by the pinned OWASP ZAP oracle (Remote OS
   Command Injection scan rule 90020, ascanrules).
-checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql]
+checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql, active_auth]
 expect:
   - check: active_cmdi
     key: command_injection

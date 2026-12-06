@@ -54,6 +54,9 @@ done
 tools guardhub-lab-tools:local sh /a/login-dvwa.sh /a/manifests/dvwa-session.json
 tools guardhub-lab-tools:local sh /a/login-avidor.sh /a/manifests/av-idor-session.json
 tools guardhub-lab-tools:local sh /a/login-webgoat.sh /a/manifests/webgoat-session.json
+for s in av-auth av-auth2 av-auth-safe; do
+  tools guardhub-lab-tools:local sh /a/login-avauth.sh /a/manifests/"$s"-session.json http://"$s".lab.test
+done
 
 # 3. the measurement (production path; 5 requests/s against the local lab instead of 1)
 mkdir -p ../docs/accuracy-active
@@ -86,6 +89,36 @@ python3 oracles/graphql/compare_gql.py "$OUT/gql-truth.tsv" active/manifests
 #     classifies it with plain marker rules; its cross-account reads must be the manifests' exactly.
 tools -v "$PWD/oracles/idor:/i:ro" python:3.12-alpine3.22@sha256:a190708a2dec1bd18b1decb539f8e8f5407abaa9bf39cacda583f7f8c11db322   python3 -I /i/oracle_idor.py /a/manifests/av-idor-session.json /i/objects.tsv >"$OUT/idor-truth.tsv"
 python3 oracles/idor/compare_idor.py "$OUT/idor-truth.tsv" active/manifests
+
+# 3e. auth & session ground truth (active_auth; ZAP has no rule): a second, from-scratch client
+#     tests session fixation and username / reset enumeration on every auth site, reading the
+#     lab account's credentials from the manifest's session file. Its findings must be the
+#     manifests' active_auth expectations exactly. (run.sh builds the arguments with PyYAML on the
+#     host; the oracle itself is stdlib-only, so it runs in the pinned python image.)
+authargs=$(python3 - active/manifests <<'PY'
+import glob, json, os, sys
+import yaml
+d = sys.argv[1]
+for p in sorted(glob.glob(os.path.join(d, "*.yaml"))):
+    m = yaml.safe_load(open(p, encoding="utf-8"))
+    if "active_auth" not in (m.get("checks") or []) or not m.get("sessions"):
+        continue
+    sfile = os.path.join(d, m["sessions"])
+    if not os.path.exists(sfile):
+        continue
+    creds = json.load(open(sfile, encoding="utf-8")).get("creds") or {}
+    if not creds.get("username"):
+        continue
+    print(f'{m["target"]}::{m["origin"].rstrip("/")}::/a/manifests/{m["sessions"]}')
+PY
+)
+if [ -n "$authargs" ]; then
+  # shellcheck disable=SC2086
+  tools -v "$PWD/oracles/auth:/au:ro" python:3.12-alpine3.22@sha256:a190708a2dec1bd18b1decb539f8e8f5407abaa9bf39cacda583f7f8c11db322 python3 -I /au/oracle_auth.py $authargs >"$OUT/auth-truth.tsv"
+else
+  : >"$OUT/auth-truth.tsv"
+fi
+python3 oracles/auth/compare_auth.py "$OUT/auth-truth.tsv" active/manifests
 
 # 4. ground truth: ZAP on every origin, logged in as account A where the manifest has sessions,
 #    starting from the manifest's route list too

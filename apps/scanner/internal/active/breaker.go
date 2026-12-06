@@ -20,6 +20,11 @@ var ErrBudget = errors.New("active: request budget exhausted")
 // next check, still within the scan's budget (ADR-0008 §4).
 var ErrModuleBudget = errors.New("active: module request budget exhausted")
 
+// ErrFormBudget is returned (and logged as budget) when a form's POST-submit
+// cap is reached: at most 3 submissions per form, at most 1 with the real test
+// account (ADR-0008 §4 amendment). It ends only that form's submissions.
+var ErrFormBudget = errors.New("active: form submit budget exhausted")
+
 // Limits are the do-no-harm limits of one active scan.
 type Limits struct {
 	RPS             float64       // requests per second to the target (default 1)

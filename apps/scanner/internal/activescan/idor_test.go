@@ -253,7 +253,7 @@ func TestChecksProbeAsSessionA(t *testing.T) {
 	} {
 		env := idorEnv(t, srv, &active.RequestLog{})
 		scope, _ := active.NewScope(srv.URL, nil)
-		fs, outs, _ := Run(context.Background(), env.Client, scope, []string{"active_xss"}, tc.sess, nil, nil, nil)
+		fs, outs, _ := Run(context.Background(), env.Client, scope, []string{"active_xss"}, tc.sess, nil, active.Credentials{}, nil, nil)
 		for _, o := range outs {
 			if o.Err != nil {
 				t.Fatalf("%s: %s: %v", tc.name, o.CheckID, o.Err)
@@ -292,7 +292,7 @@ func TestSQLiBooleanByStatus(t *testing.T) {
 	t.Cleanup(srv.Close)
 	env := idorEnv(t, srv, &active.RequestLog{})
 	scope, _ := active.NewScope(srv.URL, nil)
-	fs, _, _ := Run(context.Background(), env.Client, scope, []string{"active_sqli"}, nil, nil, nil, nil)
+	fs, _, _ := Run(context.Background(), env.Client, scope, []string{"active_sqli"}, nil, nil, active.Credentials{}, nil, nil)
 	if len(fs) != 1 || fs[0].Params["path"] != "/user" || fs[0].Params["technique"] != "boolean" {
 		t.Fatalf("findings = %+v, want exactly one boolean finding on /user", fs)
 	}
@@ -342,7 +342,7 @@ func TestStartURLsAndSingleQuotedAttribute(t *testing.T) {
 	scope, _ := active.NewScope(srv.URL, nil)
 	hidden, _ := url.Parse(srv.URL + "/hidden?who=friend")
 	foreign, _ := url.Parse("http://other.example.test/x?y=1")
-	fs, _, _ := Run(context.Background(), env.Client, scope, []string{"active_xss"}, nil, nil, nil, []*url.URL{hidden, foreign})
+	fs, _, _ := Run(context.Background(), env.Client, scope, []string{"active_xss"}, nil, nil, active.Credentials{}, nil, []*url.URL{hidden, foreign})
 	if len(fs) != 1 || fs[0].Params["path"] != "/hidden" || fs[0].Params["context"] != "attribute" {
 		t.Fatalf("findings = %+v, want one attribute XSS on /hidden", fs)
 	}
@@ -351,7 +351,7 @@ func TestStartURLsAndSingleQuotedAttribute(t *testing.T) {
 			t.Fatalf("a foreign start URL was requested: %+v", e)
 		}
 	}
-	none, _, _ := Run(context.Background(), env.Client, scope, []string{"active_xss"}, nil, nil, nil, nil)
+	none, _, _ := Run(context.Background(), env.Client, scope, []string{"active_xss"}, nil, nil, active.Credentials{}, nil, nil)
 	if len(none) != 0 {
 		t.Fatalf("without the start URL nothing is reachable, got %+v", none)
 	}
@@ -419,7 +419,7 @@ func TestSQLiBlindFollowsOriginalValue(t *testing.T) {
 	log := &active.RequestLog{}
 	env := idorEnv(t, srv, log)
 	scope, _ := active.NewScope(srv.URL, nil)
-	fs, _, _ := Run(context.Background(), env.Client, scope, []string{"active_sqli"}, nil, nil, nil, nil)
+	fs, _, _ := Run(context.Background(), env.Client, scope, []string{"active_sqli"}, nil, nil, active.Credentials{}, nil, nil)
 	got := map[string]string{}
 	for _, f := range fs {
 		got[f.Params["path"]] = f.Params["technique"]

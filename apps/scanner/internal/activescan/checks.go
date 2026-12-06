@@ -29,6 +29,9 @@ type Env struct {
 	OOBWait time.Duration
 	// SessionA/SessionB: two consented test accounts (nil: IDOR is not run).
 	SessionA, SessionB *active.Session
+	// CredsA: account A's own login (username + password), for the auth check's
+	// POST lane. Unset: active_auth is not run.
+	CredsA active.Credentials
 	// Start: the start URLs discovery began with (the origin's "/" first);
 	// IDOR's own discovery as account A uses them too.
 	Start []*url.URL
@@ -44,7 +47,7 @@ type Check interface {
 func All() []Check {
 	// Proven checks first, newer ones after: the scan's request budget is shared,
 	// so a newly added check can never starve one that already meets Gate M.
-	return []Check{XSS{}, SQLi{}, Redirect{}, CORS{}, SSRF{}, IDOR{}, Traversal{}, CmdI{}, SSTI{}, GraphQL{}}
+	return []Check{XSS{}, SQLi{}, Redirect{}, CORS{}, SSRF{}, IDOR{}, Traversal{}, CmdI{}, SSTI{}, GraphQL{}, Auth{}}
 }
 
 // IsFatal reports whether err ends the whole active scan.

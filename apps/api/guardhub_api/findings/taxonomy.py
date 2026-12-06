@@ -119,6 +119,7 @@ _BY_CHECK: dict[str, _Entry] = {
     "active_cors": _Entry((942, 346), "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:N/A:N", 6.5),
     "active_ssrf": _Entry((918,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:L/I:L/A:N", 7.2),
     "active_idor": _Entry((639, 284), "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N", 6.5),
+    "active_auth": _Entry((384, 204), "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:N", 8.1),
 }
 
 _CVE = re.compile(r"\bCVE-\d{4}-\d{4,7}\b")

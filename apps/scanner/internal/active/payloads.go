@@ -16,6 +16,7 @@ package active
 const (
 	InQuery  = "query"  // the value of one query-string parameter
 	InOrigin = "origin" // the Origin request header
+	InBody   = "body"   // one field of an x-www-form-urlencoded POST body (auth lane only)
 )
 
 // Payload is one reviewed probe value.
@@ -182,6 +183,27 @@ var Payloads = []Payload{
 		ID: "graphql.introspect", Module: "active_graphql", In: InQuery,
 		Value: `{__schema{queryType{name}}}`, Control: "",
 		Why: "a read-only introspection query for one name (the query root type); GraphQL queries cannot change data, only mutations can, and none is sent",
+	},
+	// Auth (POST lane, ADR-0008 §4 amendment): the two fixed, never-registered usernames the
+	// username/reset enumeration probes submit, and the fixed wrong password used with every
+	// enumeration submit. They name GuardHub's own canary (.invalid, never a real inbox), carry
+	// no markup, no SQL and no separators, and change nothing: a login/reset with an account that
+	// does not exist cannot create, read or alter data. The real test account's own credentials
+	// are never catalogued — they come from the per-scan Credentials and are never logged.
+	{
+		ID: "auth.user.absent1", Module: "active_auth", In: InBody,
+		Value: "gh7-absent-a1@user.gh-canary.invalid", Control: "",
+		Why: "a syntactically valid but never-registered username (GuardHub canary, .invalid); submitting it only makes the login or reset form answer 'no such account'",
+	},
+	{
+		ID: "auth.user.absent2", Module: "active_auth", In: InBody,
+		Value: "gh7-absent-b2@user.gh-canary.invalid", Control: "",
+		Why: "a second never-registered username, different from the first, so the two agreeing is the stability control for enumeration; same canary, changes nothing",
+	},
+	{
+		ID: "auth.pass.wrong", Module: "active_auth", In: InBody,
+		Value: "gh7-not-a-valid-password-Zx9q", Control: "",
+		Why: "a fixed wrong password sent with every enumeration submit so no real session is ever created; it is not a credential of any account",
 	},
 }
 

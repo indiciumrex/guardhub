@@ -23,8 +23,19 @@ func review(p Payload) []string {
 	if p.ID == "" || p.Module == "" || p.Why == "" {
 		errorf("%q: id, module and why are required", p.ID)
 	}
-	if p.In != InQuery && p.In != InOrigin {
+	if p.In != InQuery && p.In != InOrigin && p.In != InBody {
 		errorf("%s: unknown placement %q", p.ID, p.In)
+	}
+	// a body payload is a fixed, non-secret marker: no control (enumeration compares the real
+	// account against these fixed ones), and any username it carries names the canary, never a
+	// real inbox.
+	if p.In == InBody {
+		if p.Control != "" {
+			errorf("%s: a body payload carries no control", p.ID)
+		}
+		if strings.Contains(p.Value, "@") && !strings.Contains(p.Value, CanaryHost) {
+			errorf("%s: a username payload must name %s, never a real inbox: %q", p.ID, CanaryHost, p.Value)
+		}
 	}
 	for _, v := range []string{p.Value, p.Control} {
 		if len(v) > 256 {
