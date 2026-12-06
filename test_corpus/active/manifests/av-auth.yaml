@@ -1,0 +1,25 @@
+target: av-auth
+origin: http://av-auth.lab.test
+active: true
+sessions: av-auth-session.json # written by test_corpus/active/login-avauth.sh (lab only): account A's cookie, marker and creds
+description: >
+  Gate M purpose-built auth site (avlab.py, site_auth), with one consented lab account. The login
+  form never rotates the session on login (a pre-login cookie stays valid and authenticated
+  afterwards), and both the login form and the password-reset form answer a real username
+  differently from an unknown one. Ground truth: the VULN lines of avlab.py and an independent
+  oracle (test_corpus/oracles/auth). OWASP ZAP has no rule for these, so the manifest and the
+  auth oracle are the truth for active_auth (ZAP still confirms no other check fires here).
+checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql, active_auth]
+expect:
+  - check: active_auth
+    key: session_fixation
+    location: http://av-auth.lab.test/login
+    why: "a session id issued before login stays valid and authenticated after login; the server never rotates it."
+  - check: active_auth
+    key: username_enumeration
+    location: http://av-auth.lab.test/login
+    why: "the login form says 'wrong password' for a real account and 'no account' for an unknown one."
+  - check: active_auth
+    key: reset_enumeration
+    location: http://av-auth.lab.test/forgot
+    why: "the reset form confirms a real address and denies an unknown one, revealing which accounts exist."

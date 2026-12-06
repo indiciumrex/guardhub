@@ -6,7 +6,7 @@ description: >
   cross-origin reads to any Origin they are sent, or to the "null" origin. Ground truth: the
   VULN lines of avlab.py, confirmed by ZAP's CORS rule (40040, pinned ascanrulesBeta) at risk
   High (credentialed). Its look-alikes are the av-cors-safe target.
-checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql]
+checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql, active_auth]
 expect:
   - check: active_cors
     key: cors_origin_reflected

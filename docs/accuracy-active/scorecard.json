@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "a05469034d80",
+  "source": "fee50bd6591c",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -13,6 +13,9 @@
     "active-ef-dump",
     "active-hh-csp-weak",
     "active-hq-eval",
+    "av-auth",
+    "av-auth-safe",
+    "av-auth2",
     "av-clean",
     "av-cmdi",
     "av-cors",
@@ -46,9 +49,64 @@
   ],
   "checks": [
     {
+      "check_id": "active_auth",
+      "targets": 38,
+      "clean_runs": 37,
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "fn_outside": 0,
+      "tolerated": 0,
+      "errors": 0,
+      "max_requests": 9,
+      "precision": 1,
+      "recall": 1,
+      "recall_all": 1,
+      "meets_gate": true,
+      "by_key": {
+        "reset_enumeration": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "session_fixation": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "username_enumeration": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "true_positives": [
+        {
+          "target": "av-auth",
+          "key": "reset_enumeration",
+          "location": "http://av-auth.lab.test/forgot",
+          "why": "the reset form confirms a real address and denies an unknown one, revealing which accounts exist."
+        },
+        {
+          "target": "av-auth",
+          "key": "session_fixation",
+          "location": "http://av-auth.lab.test/login",
+          "why": "a session id issued before login stays valid and authenticated after login; the server never rotates it."
+        },
+        {
+          "target": "av-auth",
+          "key": "username_enumeration",
+          "location": "http://av-auth.lab.test/login",
+          "why": "the login form says 'wrong password' for a real account and 'no account' for an unknown one."
+        }
+      ],
+      "false_positives": null,
+      "false_negatives": null
+    },
+    {
       "check_id": "active_cmdi",
-      "targets": 35,
-      "clean_runs": 34,
+      "targets": 38,
+      "clean_runs": 37,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -92,8 +150,8 @@
     },
     {
       "check_id": "active_cors",
-      "targets": 35,
-      "clean_runs": 32,
+      "targets": 38,
+      "clean_runs": 35,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -173,8 +231,8 @@
     },
     {
       "check_id": "active_graphql",
-      "targets": 35,
-      "clean_runs": 33,
+      "targets": 38,
+      "clean_runs": 36,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -226,8 +284,8 @@
     },
     {
       "check_id": "active_idor",
-      "targets": 35,
-      "clean_runs": 33,
+      "targets": 38,
+      "clean_runs": 36,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -301,8 +359,8 @@
     },
     {
       "check_id": "active_path_traversal",
-      "targets": 35,
-      "clean_runs": 33,
+      "targets": 38,
+      "clean_runs": 36,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -346,8 +404,8 @@
     },
     {
       "check_id": "active_redirect",
-      "targets": 35,
-      "clean_runs": 30,
+      "targets": 38,
+      "clean_runs": 33,
       "tp": 11,
       "fp": 0,
       "fn": 0,
@@ -454,8 +512,8 @@
     },
     {
       "check_id": "active_sqli",
-      "targets": 35,
-      "clean_runs": 29,
+      "targets": 38,
+      "clean_runs": 32,
       "tp": 16,
       "fp": 0,
       "fn": 0,
@@ -585,8 +643,8 @@
     },
     {
       "check_id": "active_ssrf",
-      "targets": 35,
-      "clean_runs": 32,
+      "targets": 38,
+      "clean_runs": 35,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -672,8 +730,8 @@
     },
     {
       "check_id": "active_ssti",
-      "targets": 35,
-      "clean_runs": 34,
+      "targets": 38,
+      "clean_runs": 37,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -717,8 +775,8 @@
     },
     {
       "check_id": "active_xss",
-      "targets": 35,
-      "clean_runs": 29,
+      "targets": 38,
+      "clean_runs": 32,
       "tp": 18,
       "fp": 0,
       "fn": 0,

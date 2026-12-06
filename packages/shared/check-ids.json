@@ -310,6 +310,16 @@
       ]
     },
     {
+      "id": "active_auth",
+      "category": "active",
+      "target": "active",
+      "finding_keys": [
+        { "key": "session_fixation", "severity": "high", "params": ["path", "form"] },
+        { "key": "username_enumeration", "severity": "medium", "params": ["path", "form"] },
+        { "key": "reset_enumeration", "severity": "medium", "params": ["path", "form"] }
+      ]
+    },
+    {
       "id": "dependency_vulns",
       "category": "repo",
       "target": "repo",

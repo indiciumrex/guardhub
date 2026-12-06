@@ -880,5 +880,29 @@
         "fix": "1. On every request for {path}, check on the server that the logged-in user owns (or may see) the requested object, not only that someone is logged in.\n2. Prefer looking objects up through the current user (for example user.orders.find(id)).\n3. Run the active test again with your two test accounts to confirm."
       }
     }
+  },
+  "active_auth": {
+    "name": "Authentication & session (active test)",
+    "description": "With your consent and your own two test accounts, checks your sign-in and password-reset pages for three weaknesses: a session that is not replaced when you log in (session fixation), and sign-in or reset pages that answer a real username differently from an unknown one (so attackers can learn which accounts exist). Only your test accounts are used, with fixed values; nothing is stored or changed.",
+    "findings": {
+      "session_fixation": {
+        "title": "The session is not renewed at login: {path}",
+        "summary": "A session identifier issued before sign-in at {path} was still valid, and authenticated, after the test account logged in with it. The login did not replace the session.",
+        "why": "If the session is not replaced at login, an attacker who plants a known session id in a victim's browser (a link, a shared computer, a network position) keeps a session that becomes the victim's once they log in — session fixation, leading to account takeover.",
+        "fix": "1. Issue a brand-new session identifier the moment a user authenticates, and invalidate the pre-login one (most frameworks: a “regenerate/rotate session id” call at login).\n2. Mark session cookies HttpOnly, Secure and SameSite.\n3. Re-run the active test to confirm the {form} login now rotates the session."
+      },
+      "username_enumeration": {
+        "title": "The sign-in form reveals which usernames exist: {path}",
+        "summary": "The login form at {path} answered a real account's username differently from two never-registered usernames that answered identically — so the form tells an attacker which usernames are registered (field {form}).",
+        "why": "A different answer for a real versus an unknown username lets attackers build a list of valid accounts to target with password-guessing, phishing or credential-stuffing. The difference can be the message, the status code, a redirect or a set cookie.",
+        "fix": "1. Return one identical response (message, status and timing) whether or not the username exists.\n2. Apply the same rate limiting and lockout to unknown and known usernames.\n3. Re-run the active test to confirm the answers no longer differ."
+      },
+      "reset_enumeration": {
+        "title": "The password-reset form reveals which accounts exist: {path}",
+        "summary": "The password-reset form at {path} confirmed a registered address and denied an unknown one (field {form}), so it tells an attacker which accounts exist.",
+        "why": "A reset form that says “sent” for real addresses and “no such account” for others is an account directory for attackers, feeding password attacks and phishing. A reset request should never reveal whether an address is registered.",
+        "fix": "1. Show the same neutral message for every address (“If an account exists, we've emailed a reset link”).\n2. Keep status code, redirect and timing identical in both cases.\n3. Re-run the active test to confirm the answers no longer differ."
+      }
+    }
   }
 }

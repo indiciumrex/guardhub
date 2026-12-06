@@ -71,7 +71,7 @@ func runActiveLab(cfg config.Config, logger *slog.Logger, args []string) int {
 			logger.Error("refusing a non-lab target", "target", m.Target, "origin", m.Origin)
 			return 1
 		}
-		sessA, sessB, err := loadLabSessions(*manifests, m.Sessions)
+		sessA, sessB, credsA, err := loadLabSessions(*manifests, m.Sessions)
 		if err != nil {
 			logger.Error("cannot read lab sessions", "target", m.Target, "err", err)
 			return 1
@@ -101,7 +101,7 @@ func runActiveLab(cfg config.Config, logger *slog.Logger, args []string) int {
 			}
 			start = append(start, s)
 		}
-		findings, outs, _ := activescan.Run(ctx, client, scope, m.Checks, sessA, sessB, collab, start)
+		findings, outs, _ := activescan.Run(ctx, client, scope, m.Checks, sessA, sessB, credsA, collab, start)
 		cancel()
 		run := accuracy.TargetRun{Target: m.Target, Origin: m.Origin, Findings: findings, Failed: map[string]string{},
 			Requests: map[string]int{}}
@@ -141,31 +141,37 @@ func runActiveLab(cfg config.Config, logger *slog.Logger, args []string) int {
 	return 0
 }
 
-// loadLabSessions reads the lab-made session file (none: anonymous scan).
-func loadLabSessions(dir, name string) (*active.Session, *active.Session, error) {
+// loadLabSessions reads the lab-made session file (none: anonymous scan). The
+// file may also carry account A's own login (creds) for the auth check's POST
+// lane; it is lab-only and never leaves the lab network.
+func loadLabSessions(dir, name string) (*active.Session, *active.Session, active.Credentials, error) {
 	if name == "" {
-		return nil, nil, nil
+		return nil, nil, active.Credentials{}, nil
 	}
 	if strings.Contains(name, "..") || filepath.IsAbs(name) {
-		return nil, nil, fmt.Errorf("sessions must be a file name under the manifests directory: %q", name)
+		return nil, nil, active.Credentials{}, fmt.Errorf("sessions must be a file name under the manifests directory: %q", name)
 	}
 	b, err := os.ReadFile(filepath.Join(dir, name)) //nolint:gosec // lab-made file under the manifests directory
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, active.Credentials{}, err
 	}
 	var s struct {
-		A *active.Session `json:"a"`
-		B *active.Session `json:"b"`
+		A     *active.Session `json:"a"`
+		B     *active.Session `json:"b"`
+		Creds struct {
+			Username string `json:"username"`
+			Password string `json:"password"`
+		} `json:"creds"`
 	}
 	if err := json.Unmarshal(b, &s); err != nil {
-		return nil, nil, err
+		return nil, nil, active.Credentials{}, err
 	}
 	for _, x := range []*active.Session{s.A, s.B} {
 		if x != nil {
 			if err := x.Validate(); err != nil {
-				return nil, nil, err
+				return nil, nil, active.Credentials{}, err
 			}
 		}
 	}
-	return s.A, s.B, nil
+	return s.A, s.B, active.Credentials{Username: s.Creds.Username, Password: s.Creds.Password}, nil
 }

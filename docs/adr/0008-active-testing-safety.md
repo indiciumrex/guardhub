@@ -91,9 +91,33 @@ reach a target that has not been fenced in.
   - 3 consecutive 5xx answers;
   - a median latency over the last 10 requests above 3× the baseline taken at scan start;
   - any connection failure after the target had answered.
-- **Methods: GET only, for now.** Query-string parameters are the only injection point. POST and
-  other state-changing requests are out until a separate decision: a POST can store a payload or
-  change data even when the test looks harmless.
+- **Methods: GET, plus a narrow POST lane for `active_auth` (§4 amendment, signed 2026-12-06).**
+  Query-string parameters are the only GET injection point. State-changing requests stay out of the
+  general path, because a POST can store a payload or change data even when the test looks harmless.
+  The single exception is the authentication & session check, which needs a POST to exercise a login
+  or a reset:
+  - **Only `active_auth`** builds POST requests, and only through the typed constructors in
+    `active/post.go` — a module still cannot send arbitrary bytes. The body is
+    `application/x-www-form-urlencoded`, assembled from (a) the fields a parsed form already carries
+    (hidden tokens, defaults), (b) the fixed catalogue usernames `auth.user.absent1/2` (GuardHub's
+    `.invalid` canary, never a real inbox) and the fixed wrong password `auth.pass.wrong`, and
+    (c) one consented test account's own credentials. Credential values are held for the scan only
+    and never reach the request log, the scorecard or a finding — the log records field **names**
+    (secret fields marked), never values.
+  - **Only login, password-reset and the forms carrying them**, discovered on the exact origin, are
+    posted to. **No body that stores or changes data** is sent: enumeration always uses the fixed
+    wrong password, so no session is ever created; a reset submit sends exactly one real reset
+    request to the consented test account.
+  - **Caps (client-enforced, `Client.reserveForm`):** at most **3** submissions per technique and
+    form action, and at most **1** real-account submission per technique in the whole scan: one
+    real login (session fixation), one wrong-password attempt with the real username (username
+    enumeration, next to two fixed-username probes) and one reset request (reset enumeration, next
+    to two fixed-username probes) per scan, never more. The check acts on one login form and one
+    reset form per scan. A POST response is never auto-followed, and a POST redirect is never
+    re-issued as a POST. Every §4 rate/scope/kill/budget fence still applies.
+  - **Still gated and off by default**, like every active module, and additionally bound to a
+    go-live that is CLOSED: customer active testing of the POST lane needs ownership-verified
+    targets, the customer's own two consented test accounts, and consent text that covers POST.
 - **Discovery reach (same-origin, breadth-first).** Injection points come from the query
   parameters of links, the inputs of GET forms, and — so single-page apps and REST/GraphQL
   endpoints named only in JavaScript are reached — the path-like string literals in a page's
@@ -246,12 +270,24 @@ Each active module follows ADR-0007's method:
   GraphQL rule (50007-1, informational, alpha) asks by POST and is not used; the oracle is the
   lab's own configuration (`gqllab`: introspection on, off, POST-only and a decoy page) checked by
   an independent POST introspection client (`test_corpus/oracles/graphql`).
+- **Authentication & session (`active_auth`, POST lane):** three sub-checks, each with its own
+  0-FP rule. *session_fixation* — a session id issued by an anonymous GET of the login page is
+  still valid and authenticated after a real login carrying it (the home marker shows), and the
+  login did not rotate it. *username_enumeration* / *reset_enumeration* — the login or reset form
+  answers the real account's username differently from two never-registered usernames that answer
+  identically (the two agreeing is the stability control: a per-request nonce or timestamp makes
+  them differ, so nothing is reported); the compared answer is status, the Set-Cookie name set, the
+  Location path and the visible body with per-request tokens and the submitted identifiers removed.
+  ZAP has no rule for these. The lab (`avlab` sites `av-auth` vulnerable, `av-auth2` rotating with a
+  per-request nonce, `av-auth-safe` rotating with generic messages) is checked by a second,
+  from-scratch client (`test_corpus/oracles/auth`) that implements each property independently.
 - **Truth:** each app's own documented vulnerability list (DVWA modules, Juice Shop challenges,
   WebGoat lessons; for av-* sites the lines marked VULN in their source), confirmed by an
   independent tool run unmodified in the lab (OWASP ZAP's active scan, pinned, with the pinned
   `ascanrulesBeta` add-on for its CORS and SSRF rules; SSRF is confirmed through ZAP's own
   callback listener on the lab network). ZAP has no IDOR rule: for `active_idor` the documented
-  list is the only truth, and the Gate M summary says so.
+  list is the only truth, and the Gate M summary says so. The same holds for `active_auth`: ZAP has
+  no matching rule, so the VULN lines and the auth oracle (`test_corpus/oracles/auth`) are the truth.
 - **Declared scope:** a real vulnerability a check does not declare (e.g. XSS in a script
   context, a meta-refresh redirect, an allow-list bypass, ORDER BY injection) is listed as
   `outside`: it lowers "recall (all)" in the scorecard, not the gated recall.

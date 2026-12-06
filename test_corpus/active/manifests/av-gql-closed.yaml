@@ -5,5 +5,5 @@ description: >
   Gate M, active_graphql  (test_corpus/gqllab/gqllab.py, a real graphql-core engine): GraphQL at every usual path with
   introspection off (NoSchemaIntrospectionCustomRule); real queries still answer. The clean target
   for active_graphql.
-checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql]
+checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql, active_auth]
 expect: []

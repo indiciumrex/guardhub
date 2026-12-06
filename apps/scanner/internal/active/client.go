@@ -35,9 +35,10 @@ type Request struct {
 	control bool    // send the payload's Control instead of its Value
 	target  *url.URL
 	param   string
-	oob     string   // OOB name substituted for {oob}
-	orig    string   // the anchor substituted for {orig} (anchor.go); set by Probe
-	session *Session // nil: anonymous (session.go)
+	oob     string    // OOB name substituted for {oob}
+	orig    string    // the anchor substituted for {orig} (anchor.go); set by Probe
+	session *Session  // nil: anonymous (session.go)
+	post    *postSpec // non-nil: an x-www-form-urlencoded POST submission (auth lane, post.go)
 }
 
 // Baseline is an unmodified GET of target (a page with its own query).
@@ -129,10 +130,18 @@ type Client struct {
 	limiter *rate.Limiter
 	brk     *breaker
 
-	mu       sync.Mutex
-	sent     int
-	byModule map[string]int
+	mu         sync.Mutex
+	sent       int
+	byModule   map[string]int
+	byForm     map[string]int // POST submissions per form (auth lane cap)
+	realByTech map[string]int // real-account POST submissions per technique in the scan (cap 1)
 }
+
+// POST-lane per-form caps (ADR-0008 §4 amendment).
+const (
+	maxSubmitsPerForm     = 3
+	maxRealSubmitsPerTech = 1
+)
 
 // Options configure a Client.
 type Options struct {
@@ -172,9 +181,11 @@ func NewClient(o Options) (*Client, error) {
 		log:    o.Log,
 		http: &http.Client{Transport: keepBadLocation{tr}, Timeout: o.Timeout,
 			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }},
-		limiter:  rate.NewLimiter(rate.Limit(o.Limits.RPS), 1),
-		brk:      &breaker{lim: o.Limits},
-		byModule: map[string]int{},
+		limiter:    rate.NewLimiter(rate.Limit(o.Limits.RPS), 1),
+		brk:        &breaker{lim: o.Limits},
+		byModule:   map[string]int{},
+		byForm:     map[string]int{},
+		realByTech: map[string]int{},
 	}, nil
 }
 
@@ -187,6 +198,12 @@ func (c *Client) Send(ctx context.Context, r Request) (*Response, error) {
 		resp, err := c.one(ctx, r, u)
 		if err != nil || resp.Location == "" || hop == maxRedirects {
 			return resp, err
+		}
+		// a POST submission (auth lane) is never auto-followed: the login/reset answer itself —
+		// its status, Location and Set-Cookie — is the evidence, and following it as a GET could
+		// load a post-login landing page the check never intended to fetch.
+		if r.post != nil {
+			return resp, nil
 		}
 		// a backslash, tab or newline: browsers (WHATWG) and Go's parser may name different
 		// hosts ("\\host" is //host to a browser, a path to Go), so it is never followed
@@ -203,13 +220,22 @@ func (c *Client) Send(ctx context.Context, r Request) (*Response, error) {
 }
 
 func (c *Client) one(ctx context.Context, r Request, u *url.URL) (*Response, error) {
+	method := http.MethodGet
+	if r.post != nil {
+		method = http.MethodPost
+	}
 	entry := LogEntry{At: time.Now().UTC(), Module: r.module, PayloadID: r.payloadID(), PayloadHash: payloadHash(r.value()),
-		Method: http.MethodGet, Path: u.EscapedPath(), Param: r.param}
+		Method: method, Path: u.EscapedPath(), Param: r.param}
 	if r.session != nil {
 		entry.Session = r.session.Name // never the cookie
 	}
 	if r.payload.ID == "" {
 		entry.PayloadHash = ""
+	}
+	if r.post != nil { // the body never reaches the log: only its field names and a marker
+		entry.PayloadID = r.post.marker
+		entry.PayloadHash = payloadHash(r.post.marker)
+		entry.Param = r.post.loggedParam()
 	}
 	refuse := func(outcome string, err error) error {
 		entry.Outcome = outcome
@@ -225,6 +251,11 @@ func (c *Client) one(ctx context.Context, r Request, u *url.URL) (*Response, err
 	if c.brk.isTripped() {
 		return nil, refuse(OutcomeBreaker, ErrBreaker)
 	}
+	if r.post != nil { // the per-form submit caps (ADR-0008 §4 amendment): at most 3 per form, 1 real
+		if err := c.reserveForm(r.post.formKey, r.post.real); err != nil {
+			return nil, refuse(OutcomeBudget, err)
+		}
+	}
 	if err := c.reserve(r.module); err != nil {
 		return nil, refuse(OutcomeBudget, err)
 	}
@@ -234,12 +265,19 @@ func (c *Client) one(ctx context.Context, r Request, u *url.URL) (*Response, err
 	if c.kill.Killed(ctx) { // the wait may have been long: check again
 		return nil, refuse(OutcomeKilled, ErrKilled)
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u.String(), nil)
+	var reqBody io.Reader
+	if r.post != nil {
+		reqBody = strings.NewReader(r.post.body())
+	}
+	req, err := http.NewRequestWithContext(ctx, method, u.String(), reqBody)
 	if err != nil {
 		return nil, refuse(OutcomeScope, ErrOutOfScope)
 	}
 	req.Header.Set("User-Agent", UserAgent)
 	req.Header.Set("Accept", "text/html,application/json;q=0.9,*/*;q=0.8")
+	if r.post != nil {
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	}
 	if r.session != nil {
 		if err := r.session.Validate(); err != nil {
 			return nil, refuse(OutcomeScope, err)
@@ -310,6 +348,27 @@ func (c *Client) reserve(module string) error {
 	}
 	c.sent++
 	c.byModule[module]++
+	return nil
+}
+
+// reserveForm counts one POST submission against the caps (ADR-0008 §4
+// amendment): at most 3 per technique and form action, and at most 1 with the
+// real test account per technique in the whole scan. It is the client-side
+// backstop for the module's own plan.
+func (c *Client) reserveForm(formKey string, real bool) error {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	tech, _, _ := strings.Cut(formKey, ":")
+	if c.byForm[formKey] >= maxSubmitsPerForm {
+		return ErrFormBudget
+	}
+	if real && c.realByTech[tech] >= maxRealSubmitsPerTech {
+		return ErrFormBudget
+	}
+	c.byForm[formKey]++
+	if real {
+		c.realByTech[tech]++
+	}
 	return nil
 }
 

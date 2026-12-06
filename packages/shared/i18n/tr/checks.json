@@ -880,5 +880,29 @@
         "fix": "1. {path} için her istekte, yalnızca birinin oturum açmış olmasını değil, oturum açan kullanıcının istenen nesnenin sahibi olduğunu (veya görme yetkisi olduğunu) sunucuda kontrol edin.\n2. Nesneleri tercihen mevcut kullanıcı üzerinden arayın (örneğin user.orders.find(id)).\n3. Doğrulamak için aktif testi iki test hesabınızla yeniden çalıştırın."
       }
     }
+  },
+  "active_auth": {
+    "name": "Kimlik doğrulama ve oturum (aktif test)",
+    "description": "Onayınızla ve kendi iki test hesabınızla, giriş ve parola sıfırlama sayfalarınızı üç zayıflık için denetler: girişte oturumun yenilenmemesi (oturum sabitleme) ve giriş ya da sıfırlama sayfalarının gerçek bir kullanıcı adına bilinmeyen birinden farklı yanıt vermesi (böylece saldırganlar hangi hesapların var olduğunu öğrenebilir). Yalnızca test hesaplarınız, sabit değerlerle kullanılır; hiçbir şey saklanmaz veya değiştirilmez.",
+    "findings": {
+      "session_fixation": {
+        "title": "Oturum girişte yenilenmiyor: {path}",
+        "summary": "{path} adresinde girişten önce verilen bir oturum kimliği, test hesabı onunla giriş yaptıktan sonra da geçerli ve kimliği doğrulanmış durumdaydı. Giriş oturumu değiştirmedi.",
+        "why": "Oturum girişte değiştirilmezse, mağdurun tarayıcısına bilinen bir oturum kimliği yerleştiren saldırgan (bağlantı, ortak bilgisayar, ağ konumu), mağdur giriş yapınca onun hesabına dönüşen bir oturumu elinde tutar — oturum sabitleme, hesap ele geçirmeye yol açar.",
+        "fix": "1. Kullanıcı kimliğini doğrular doğrulamaz yepyeni bir oturum kimliği verin ve giriş öncesini geçersiz kılın (çoğu çatı: girişte “oturum kimliğini yenile” çağrısı).\n2. Oturum çerezlerini HttpOnly, Secure ve SameSite olarak işaretleyin.\n3. {form} girişinin oturumu artık yenilediğini doğrulamak için aktif testi yeniden çalıştırın."
+      },
+      "username_enumeration": {
+        "title": "Giriş formu hangi kullanıcı adlarının var olduğunu açık ediyor: {path}",
+        "summary": "{path} adresindeki giriş formu, gerçek bir hesabın kullanıcı adına, aynı yanıtı veren iki hiç kayıtlı olmayan kullanıcı adından farklı yanıt verdi — böylece form, saldırgana hangi kullanıcı adlarının kayıtlı olduğunu söyler ({form} alanı).",
+        "why": "Gerçek ve bilinmeyen bir kullanıcı adı için farklı yanıt, saldırganların hedef alacakları geçerli hesapların listesini çıkarmasını sağlar. Fark; mesaj, durum kodu, yönlendirme veya ayarlanan bir çerez olabilir.",
+        "fix": "1. Kullanıcı adı var olsa da olmasa da aynı yanıtı (mesaj, durum ve zamanlama) döndürün.\n2. Aynı hız sınırlamasını ve kilitlemeyi bilinen ve bilinmeyen kullanıcı adlarına uygulayın.\n3. Yanıtların artık farklı olmadığını doğrulamak için aktif testi yeniden çalıştırın."
+      },
+      "reset_enumeration": {
+        "title": "Parola sıfırlama formu hangi hesapların var olduğunu açık ediyor: {path}",
+        "summary": "{path} adresindeki parola sıfırlama formu kayıtlı bir adresi onayladı ve bilinmeyen birini reddetti ({form} alanı), böylece saldırgana hangi hesapların var olduğunu söyler.",
+        "why": "Gerçek adreslere “gönderildi”, diğerlerine “böyle bir hesap yok” diyen bir sıfırlama formu, saldırganlar için bir hesap rehberidir. Sıfırlama isteği bir adresin kayıtlı olup olmadığını asla açık etmemelidir.",
+        "fix": "1. Her adres için aynı nötr mesajı gösterin (“Bir hesap varsa sıfırlama bağlantısı e-postayla gönderildi”).\n2. Durum kodu, yönlendirme ve zamanlamayı her iki durumda da aynı tutun.\n3. Yanıtların artık farklı olmadığını doğrulamak için aktif testi yeniden çalıştırın."
+      }
+    }
   }
 }

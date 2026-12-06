@@ -6,7 +6,7 @@ description: >
   signing off, a filter that strips a leading http:// or https:// once (so //host/ passes) and
   a Refresh header written as 0;URL='...'. Ground truth: the VULN lines of avlab.py, confirmed
   by ZAP.
-checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql]
+checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql, active_auth]
 expect:
   - check: active_redirect
     key: open_redirect

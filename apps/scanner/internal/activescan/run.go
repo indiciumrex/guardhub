@@ -34,7 +34,7 @@ type Coverage struct {
 // the same error; a check that spends its own module budget fails alone and
 // the next check runs. Findings so far are kept.
 func Run(ctx context.Context, client *active.Client, scope active.Scope, ids []string,
-	sessA, sessB *active.Session, collab active.Collaborator, start []*url.URL) ([]evidence.Finding, []Outcome, Coverage) {
+	sessA, sessB *active.Session, credsA active.Credentials, collab active.Collaborator, start []*url.URL) ([]evidence.Finding, []Outcome, Coverage) {
 	byID := map[string]Check{}
 	for _, c := range All() {
 		byID[c.ID()] = c
@@ -48,7 +48,7 @@ func Run(ctx context.Context, client *active.Client, scope active.Scope, ids []s
 		stop = err
 	}
 	env := Env{Client: client, Origin: scope.Origin(), Points: points, Pages: pages, Collab: collab,
-		SessionA: sessA, SessionB: sessB, Start: start}
+		SessionA: sessA, SessionB: sessB, CredsA: credsA, Start: start}
 	for _, id := range ids {
 		if stop != nil {
 			outs = append(outs, Outcome{id, stop})
