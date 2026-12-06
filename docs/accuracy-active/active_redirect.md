@@ -1,10 +1,10 @@
 # `active_redirect` accuracy
 
-Lab source revision `a05469034d80`. Verdict: **meets the gate**.
+Lab source revision `fee50bd6591c`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 84.6% | 11 | 0 | 0 | 2 | 0 | 35 | 30 | 0 |
+| 100.0% | 100.0% | 84.6% | 11 | 0 | 0 | 2 | 0 | 38 | 33 | 0 |
 
 ## By finding
 
