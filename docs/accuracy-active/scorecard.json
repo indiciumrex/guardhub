@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "2cb3ddb05bcb",
+  "source": "c8986c52e1fd",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -30,11 +30,13 @@
     "av-spa",
     "av-sqli",
     "av-sqli2",
+    "av-sqli3",
     "av-ssrf",
     "av-ssrf2",
     "av-ssti",
     "av-xss",
     "av-xss2",
+    "av-xss3",
     "dvwa",
     "juice-shop",
     "webgoat"
@@ -42,8 +44,8 @@
   "checks": [
     {
       "check_id": "active_cmdi",
-      "targets": 30,
-      "clean_runs": 29,
+      "targets": 32,
+      "clean_runs": 31,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -87,8 +89,8 @@
     },
     {
       "check_id": "active_cors",
-      "targets": 30,
-      "clean_runs": 27,
+      "targets": 32,
+      "clean_runs": 29,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -168,8 +170,8 @@
     },
     {
       "check_id": "active_idor",
-      "targets": 30,
-      "clean_runs": 28,
+      "targets": 32,
+      "clean_runs": 30,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -243,8 +245,8 @@
     },
     {
       "check_id": "active_path_traversal",
-      "targets": 30,
-      "clean_runs": 28,
+      "targets": 32,
+      "clean_runs": 30,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -288,8 +290,8 @@
     },
     {
       "check_id": "active_redirect",
-      "targets": 30,
-      "clean_runs": 25,
+      "targets": 32,
+      "clean_runs": 27,
       "tp": 11,
       "fp": 0,
       "fn": 0,
@@ -396,22 +398,22 @@
     },
     {
       "check_id": "active_sqli",
-      "targets": 30,
-      "clean_runs": 25,
-      "tp": 14,
+      "targets": 32,
+      "clean_runs": 26,
+      "tp": 16,
       "fp": 0,
       "fn": 0,
       "fn_outside": 1,
       "tolerated": 0,
       "errors": 0,
-      "max_requests": 78,
+      "max_requests": 91,
       "precision": 1,
       "recall": 1,
-      "recall_all": 0.9333333333333333,
+      "recall_all": 0.9411764705882353,
       "meets_gate": true,
       "by_key": {
         "sql_injection": {
-          "tp": 14,
+          "tp": 16,
           "fp": 0,
           "fn": 1
         }
@@ -484,6 +486,18 @@
           "why": "name is concatenated into a quoted WHERE string and the SQLite message is shown."
         },
         {
+          "target": "av-sqli3",
+          "key": "sql_injection",
+          "location": "http://av-sqli3.lab.test/lookup?nick",
+          "why": "nick is concatenated between double quotes; errors are hidden; a true condition finds the member (200), a false one does not (404)."
+        },
+        {
+          "target": "av-sqli3",
+          "key": "sql_injection",
+          "location": "http://av-sqli3.lab.test/member?name",
+          "why": "name is concatenated between double quotes; a lone double quote shows a SQLITE_ERROR message."
+        },
+        {
           "target": "dvwa",
           "key": "sql_injection",
           "location": "http://dvwa.lab.test/vulnerabilities/sqli/?id",
@@ -515,8 +529,8 @@
     },
     {
       "check_id": "active_ssrf",
-      "targets": 30,
-      "clean_runs": 27,
+      "targets": 32,
+      "clean_runs": 29,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -602,8 +616,8 @@
     },
     {
       "check_id": "active_ssti",
-      "targets": 30,
-      "clean_runs": 29,
+      "targets": 32,
+      "clean_runs": 31,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -647,24 +661,24 @@
     },
     {
       "check_id": "active_xss",
-      "targets": 30,
-      "clean_runs": 25,
-      "tp": 12,
+      "targets": 32,
+      "clean_runs": 26,
+      "tp": 18,
       "fp": 0,
       "fn": 0,
-      "fn_outside": 2,
+      "fn_outside": 1,
       "tolerated": 0,
       "errors": 0,
-      "max_requests": 39,
+      "max_requests": 40,
       "precision": 1,
       "recall": 1,
-      "recall_all": 0.8571428571428571,
+      "recall_all": 0.9473684210526315,
       "meets_gate": true,
       "by_key": {
         "reflected_xss": {
-          "tp": 12,
+          "tp": 18,
           "fp": 0,
-          "fn": 2
+          "fn": 1
         }
       },
       "true_positives": [
@@ -679,6 +693,12 @@
           "key": "reflected_xss",
           "location": "http://av-xss.lab.test/greet?who",
           "why": "who is written into a single-quoted title attribute without encoding."
+        },
+        {
+          "target": "av-xss",
+          "key": "reflected_xss",
+          "location": "http://av-xss.lab.test/lang?l",
+          "why": "l is written into a JavaScript string inside a script element without encoding."
         },
         {
           "target": "av-xss",
@@ -735,6 +755,36 @@
           "why": "label has its quotes encoded but not \u003c and \u003e, inside page text."
         },
         {
+          "target": "av-xss3",
+          "key": "reflected_xss",
+          "location": "http://av-xss3.lab.test/compose?body",
+          "why": "body is written unencoded inside a textarea; \u003c/textarea\u003e ends it."
+        },
+        {
+          "target": "av-xss3",
+          "key": "reflected_xss",
+          "location": "http://av-xss3.lab.test/doc?name",
+          "why": "name is written unencoded into the page title; \u003c/title\u003e ends it."
+        },
+        {
+          "target": "av-xss3",
+          "key": "reflected_xss",
+          "location": "http://av-xss3.lab.test/note?c",
+          "why": "c is written unencoded inside an HTML comment; --\u003e ends it."
+        },
+        {
+          "target": "av-xss3",
+          "key": "reflected_xss",
+          "location": "http://av-xss3.lab.test/size?w",
+          "why": "w is written unencoded into an unquoted attribute value; a space starts a new attribute."
+        },
+        {
+          "target": "av-xss3",
+          "key": "reflected_xss",
+          "location": "http://av-xss3.lab.test/track?ref",
+          "why": "ref is written unencoded into a single-quoted string inside a script element; \u003c/script\u003e ends it."
+        },
+        {
           "target": "dvwa",
           "key": "reflected_xss",
           "location": "http://dvwa.lab.test/vulnerabilities/xss_r/?name",
@@ -743,13 +793,6 @@
       ],
       "false_positives": null,
       "false_negatives": [
-        {
-          "target": "av-xss",
-          "key": "reflected_xss",
-          "location": "http://av-xss.lab.test/lang?l",
-          "outside": true,
-          "why": "l is written into a JavaScript string inside a script element without encoding."
-        },
         {
           "target": "webgoat",
           "key": "reflected_xss",
