@@ -383,7 +383,10 @@ func browserHost(base *url.URL, loc string) string {
 	case strings.HasPrefix(s, "//"):
 		authority = s
 	case strings.HasPrefix(lower, "https:") || strings.HasPrefix(lower, "http:"):
-		scheme := lower[:strings.Index(lower, ":")]
+		scheme := "https"
+		if strings.HasPrefix(lower, "http:") {
+			scheme = "http"
+		}
 		rest := s[len(scheme)+1:]
 		if scheme != baseScheme || strings.HasPrefix(rest, "//") {
 			authority = "//" + strings.TrimLeft(rest, "/")
