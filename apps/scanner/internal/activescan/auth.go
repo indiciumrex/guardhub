@@ -7,7 +7,6 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
-	"sort"
 	"strings"
 
 	htmlx "golang.org/x/net/html"
@@ -352,22 +351,17 @@ func (c Auth) threeSubmits(ctx context.Context, env Env, f authForm) (real, p1, 
 }
 
 // submitSig is the part of a response that a username-enumeration difference
-// shows in: status, the set of Set-Cookie names, the Location path, and the
-// visible body with per-request noise and the submitted identifiers removed.
+// shows in: the HTTP status, the Location path, and the visible body with
+// per-request noise and the submitted identifiers removed. Set-Cookie is left
+// out on purpose: a framework that sets a flash/session cookie on only one
+// error branch would otherwise read as enumeration — a false positive.
 func submitSig(r *active.Response, env Env) string {
-	var cookieNames []string
-	for _, sc := range r.Header.Values("Set-Cookie") {
-		if i := strings.IndexByte(sc, '='); i > 0 {
-			cookieNames = append(cookieNames, strings.ToLower(strings.TrimSpace(sc[:i])))
-		}
-	}
-	sort.Strings(cookieNames)
 	loc := ""
 	if u, err := url.Parse(strings.TrimSpace(r.Location)); err == nil {
 		loc = u.Path
 	}
 	body := normalizeAuthBody(r.Body, env.CredsA.Username)
-	return fmt.Sprintf("%d|%s|%s|%s", r.Status, strings.Join(cookieNames, ","), loc, body)
+	return fmt.Sprintf("%d|%s|%s", r.Status, loc, body)
 }
 
 var (

@@ -133,9 +133,10 @@ def normalize(body: str, *drop: str) -> str:
 
 
 def sig(status: int, location: str, set_cookies: list[str], body: str, user: str) -> str:
-    names = sorted(sc.split("=", 1)[0].strip().lower() for sc in set_cookies if "=" in sc)
+    # Set-Cookie is deliberately left out (see submitSig in auth.go): a flash/session cookie set on
+    # only one error branch would otherwise read as enumeration.
     loc = urllib.parse.urlsplit(location).path if location else ""
-    return f"{status}|{','.join(names)}|{loc}|{normalize(body, user, ABSENT1, ABSENT2, WRONGPASS)}"
+    return f"{status}|{loc}|{normalize(body, user, ABSENT1, ABSENT2, WRONGPASS)}"
 
 
 def abs_url(origin: str, action: str) -> str:
