@@ -41,9 +41,6 @@ type Auth struct{}
 // ID implements Check.
 func (Auth) ID() string { return evidence.CheckActiveAuth }
 
-// authMaxForms bounds the login/reset forms acted on per scan.
-const authMaxForms = 4
-
 var (
 	userFieldRe  = regexp.MustCompile(`(?i)(^|[_\-])(user(name)?|email|e-?mail|login|account|userid|uid|loginid)([_\-]|$)`)
 	resetHintRe  = regexp.MustCompile(`(?i)(reset|forgot|recover|lost[-_]?pass)`)
@@ -57,12 +54,14 @@ func (c Auth) Run(ctx context.Context, env Env) ([]evidence.Finding, error) {
 	}
 	forms := c.forms(env)
 	var out []evidence.Finding
-	n := 0
+	// One login form and one reset form per scan: the consented account gets at most one
+	// real login, one wrong-password attempt and one reset request (the client enforces it too).
+	done := map[formKind]bool{}
 	for _, f := range forms {
-		if n >= authMaxForms {
-			break
+		if done[f.kind] {
+			continue
 		}
-		n++
+		done[f.kind] = true
 		if f.kind == formLogin {
 			fnd, err := c.fixation(ctx, env, f)
 			if err != nil {

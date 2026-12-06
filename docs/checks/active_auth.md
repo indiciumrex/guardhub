@@ -29,7 +29,7 @@ It acts on at most four login/reset forms, discovered on the exact origin.
   The test account logs in (real username and password) carrying `C0`. A finding needs: the login
   did **not** rotate the session (no new session cookie value), **and** a GET of the landing page
   carrying `C0` shows the account's home marker (so the fixed id is authenticated). The real login
-  is the one real submit the lane allows for this form.
+  is the one real login the lane allows in the scan.
 - **username_enumeration / reset_enumeration.** The form is submitted three times with the same
   fixed wrong password: once with the real account's username, then with two never-registered
   catalogue usernames (`auth.user.absent1/2`). Each answer is reduced to a signature — HTTP status,
@@ -37,8 +37,9 @@ It acts on at most four login/reset forms, discovered on the exact origin.
   identifiers, CSRF tokens / nonces and digits removed. A finding needs the two unknown usernames to
   produce the **same** signature (the stability control) **and** the real one to differ.
 
-Per form and per technique the lane allows at most 3 submissions and 1 real-account submission
-(client-enforced). Enumeration never logs in (fixed wrong password), so no session is created; a
+The lane allows at most 3 submissions per technique and form action, and 1 real-account
+submission per technique in the whole scan (client-enforced); the check acts on one login form and
+one reset form per scan. Enumeration never logs in (fixed wrong password), so no session is created; a
 reset submit sends exactly one real reset request to the test account. The check runs last in the
 active order, so it never takes budget from a check that already meets Gate M.
 

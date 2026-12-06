@@ -108,11 +108,13 @@ reach a target that has not been fenced in.
     posted to. **No body that stores or changes data** is sent: enumeration always uses the fixed
     wrong password, so no session is ever created; a reset submit sends exactly one real reset
     request to the consented test account.
-  - **Per-form, per-technique caps (client-enforced, `Client.reserveForm`):** at most **3**
-    submissions and at most **1** real-account submission per form per technique (session fixation
-    uses its one real login; enumeration uses two fixed-username probes and one real-username
-    submit). A POST response is never auto-followed, and a POST redirect is never re-issued as a
-    POST. Every §4 rate/scope/kill/budget fence still applies.
+  - **Caps (client-enforced, `Client.reserveForm`):** at most **3** submissions per technique and
+    form action, and at most **1** real-account submission per technique in the whole scan: one
+    real login (session fixation), one wrong-password attempt with the real username (username
+    enumeration, next to two fixed-username probes) and one reset request (reset enumeration, next
+    to two fixed-username probes) per scan, never more. The check acts on one login form and one
+    reset form per scan. A POST response is never auto-followed, and a POST redirect is never
+    re-issued as a POST. Every §4 rate/scope/kill/budget fence still applies.
   - **Still gated and off by default**, like every active module, and additionally bound to a
     go-live that is CLOSED: customer active testing of the POST lane needs ownership-verified
     targets, the customer's own two consented test accounts, and consent text that covers POST.

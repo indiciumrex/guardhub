@@ -15,11 +15,11 @@ import (
 // credentials. Credential values are held for the scan only and never reach
 // the request log or any evidence: the log records field names, not values.
 //
-// Per-form submit caps (client-enforced, post.go + client.reserveForm): at
-// most 3 submissions and at most 1 real-account submission per form key. Each
-// auth technique uses its own form-key namespace ("fixation:", "enum:",
-// "reset:") so the founder's "≤3 submits, 1 real" rule holds per technique on
-// a form, never multiplied across techniques that happen to share the form.
+// Submit caps (client-enforced, post.go + client.reserveForm): at most 3
+// submissions per technique and form action, and at most 1 real-account
+// submission per technique in the whole scan ("fixation:", "enum:", "reset:"):
+// one real login, one wrong-password attempt and one reset request to the
+// consented test account per scan, never more.
 
 // Credentials is one consented test account's own login, used by the POST lane
 // and nowhere else. The values never enter the request log, the scorecard or a
@@ -47,13 +47,11 @@ func looksSecret(name string) bool {
 	return strings.Contains(n, "pass") || n == "pwd"
 }
 
-// formKeyFor builds a technique-namespaced key: the technique, the action path
-// and the sorted field names. The same form reached twice in one technique
-// shares one cap; the same form in another technique has its own cap.
-func formKeyFor(tech string, action *url.URL, fieldNames ...string) string {
-	names := append([]string(nil), fieldNames...)
-	sort.Strings(names)
-	return tech + ":" + action.EscapedPath() + "#" + strings.Join(names, ",")
+// formKeyFor builds a technique-namespaced key: the technique and the action
+// path. Every form that submits to one action shares one cap, whatever page it
+// was found on or which fields it carries.
+func formKeyFor(tech string, action *url.URL) string {
+	return tech + ":" + action.EscapedPath()
 }
 
 // baseFields copies a form's non-secret fields, refusing any that look like a
@@ -80,19 +78,6 @@ func baseFields(hidden url.Values, skip ...string) (url.Values, error) {
 	return out, nil
 }
 
-func fieldNames(fields url.Values, extra ...string) []string {
-	var names []string
-	for k := range fields {
-		names = append(names, k)
-	}
-	for _, e := range extra {
-		if e != "" {
-			names = append(names, e)
-		}
-	}
-	return names
-}
-
 // FixationLogin is the one real login (real username and password) of the
 // session-fixation test: it carries a pre-login session cookie (sess) that the
 // test watches for rotation. The credentials are secret.
@@ -110,7 +95,7 @@ func FixationLogin(module string, action *url.URL, hidden url.Values, userField,
 	spec := &postSpec{
 		fields:  fields,
 		secret:  map[string]string{userField: creds.Username, passField: creds.Password},
-		formKey: formKeyFor("fixation", action, fieldNames(fields, userField, passField)...),
+		formKey: formKeyFor("fixation", action),
 		real:    true,
 		marker:  "auth.fixation.login",
 	}
@@ -156,7 +141,7 @@ func enumSubmit(module string, action *url.URL, hidden url.Values, userField, pa
 	spec := &postSpec{
 		fields:  fields,
 		secret:  map[string]string{},
-		formKey: formKeyFor("enum", action, fieldNames(fields)...),
+		formKey: formKeyFor("enum", action),
 		real:    real,
 		marker:  marker,
 	}
@@ -180,7 +165,7 @@ func ResetReal(module string, action *url.URL, hidden url.Values, userField stri
 	spec := &postSpec{
 		fields:  fields,
 		secret:  map[string]string{},
-		formKey: formKeyFor("reset", action, fieldNames(fields)...),
+		formKey: formKeyFor("reset", action),
 		real:    true,
 		marker:  "auth.reset.real",
 	}
@@ -204,7 +189,7 @@ func ResetProbe(module string, action *url.URL, hidden url.Values, userField str
 	spec := &postSpec{
 		fields:  fields,
 		secret:  map[string]string{},
-		formKey: formKeyFor("reset", action, fieldNames(fields)...),
+		formKey: formKeyFor("reset", action),
 		marker:  "auth.reset.probe",
 	}
 	return Request{module: module, target: action, post: spec}, nil

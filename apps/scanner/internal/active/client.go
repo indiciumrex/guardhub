@@ -134,13 +134,13 @@ type Client struct {
 	sent       int
 	byModule   map[string]int
 	byForm     map[string]int // POST submissions per form (auth lane cap)
-	realByForm map[string]int // real-account POST submissions per form (cap 1)
+	realByTech map[string]int // real-account POST submissions per technique in the scan (cap 1)
 }
 
 // POST-lane per-form caps (ADR-0008 §4 amendment).
 const (
 	maxSubmitsPerForm     = 3
-	maxRealSubmitsPerForm = 1
+	maxRealSubmitsPerTech = 1
 )
 
 // Options configure a Client.
@@ -185,7 +185,7 @@ func NewClient(o Options) (*Client, error) {
 		brk:        &breaker{lim: o.Limits},
 		byModule:   map[string]int{},
 		byForm:     map[string]int{},
-		realByForm: map[string]int{},
+		realByTech: map[string]int{},
 	}, nil
 }
 
@@ -351,21 +351,23 @@ func (c *Client) reserve(module string) error {
 	return nil
 }
 
-// reserveForm counts one POST submission against a form's caps (ADR-0008 §4
-// amendment): at most 3 per form, at most 1 with the real test account. It is
-// the client-side backstop for the module's own plan.
+// reserveForm counts one POST submission against the caps (ADR-0008 §4
+// amendment): at most 3 per technique and form action, and at most 1 with the
+// real test account per technique in the whole scan. It is the client-side
+// backstop for the module's own plan.
 func (c *Client) reserveForm(formKey string, real bool) error {
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	tech, _, _ := strings.Cut(formKey, ":")
 	if c.byForm[formKey] >= maxSubmitsPerForm {
 		return ErrFormBudget
 	}
-	if real && c.realByForm[formKey] >= maxRealSubmitsPerForm {
+	if real && c.realByTech[tech] >= maxRealSubmitsPerTech {
 		return ErrFormBudget
 	}
 	c.byForm[formKey]++
 	if real {
-		c.realByForm[formKey]++
+		c.realByTech[tech]++
 	}
 	return nil
 }
