@@ -261,7 +261,7 @@ func (c Auth) fixation(ctx context.Context, env Env, f authForm) ([]evidence.Fin
 		return nil, nil
 	}
 	// did the server rotate the session on login? (a new session value => not vulnerable)
-	if n, v := sessionCookie(resp.Header); n != "" && !(n == preName && v == preVal) {
+	if n, v := sessionCookie(resp.Header); n != "" && (n != preName || v != preVal) {
 		return nil, nil
 	}
 	// 3. is the pre-login cookie authenticated now? ask for the landing page carrying it
