@@ -17,4 +17,4 @@ expect:
   - check: active_forms
     key: sql_error_post
     location: http://av-forms.lab.test/forgot?user
-    why: "site_forms /forgot concatenates the username between single quotes and shows sqlite3's error."
+    why: "site_forms /forgot concatenates the username between single quotes and shows the SQLITE_ERROR message (status 200)."

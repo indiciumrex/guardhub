@@ -1517,10 +1517,6 @@ def forms_index(login: tuple[str, str, str], reset: tuple[str, str]) -> str:
     )
 
 
-def sql_error(e: sqlite3.Error) -> str:
-    return f"<p>Database error: sqlite3.{type(e).__name__}: {E(str(e))}</p>"
-
-
 def site_forms(path: str, a: dict, h: "Handler") -> Resp:
     f = h.form() if h.command == "POST" else {}
     if path == "/":
@@ -1536,7 +1532,9 @@ def site_forms(path: str, a: dict, h: "Handler") -> Resp:
         try:  # VULN (SQL injection, POST): the username is concatenated into the query; error shown
             q(f"SELECT email FROM form_users WHERE login = '{u}'")  # noqa: S608 (lab VULN)
         except sqlite3.Error as e:
-            return Resp(body=page("Reset", sql_error(e)))
+            # SQLite's own error code name, status 200 (ZAP's error rule knows SQLITE_ERROR, not
+            # Python's sqlite3.OperationalError text; a username field gives its boolean rules nothing)
+            return Resp(body=page("Reset", f"<p>SQLITE_ERROR: {E(str(e))}</p>"))
         return Resp(body=page("Reset", "<p>If an account exists, a reset link is on its way.</p>"))
     return Resp(404, page("Not found", ""))
 
