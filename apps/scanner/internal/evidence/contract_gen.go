@@ -75,6 +75,7 @@ const (
 	CheckActiveSsrf          = "active_ssrf"
 	CheckActiveIdor          = "active_idor"
 	CheckActiveAuth          = "active_auth"
+	CheckActiveForms         = "active_forms"
 	CheckDependencyVulns     = "dependency_vulns"
 	CheckRepoSecrets         = "repo_secrets"
 )
@@ -253,6 +254,10 @@ var FindingKeys = map[string]map[string]Severity{
 		"username_enumeration": SeverityMedium,
 		"reset_enumeration":    SeverityMedium,
 	},
+	"active_forms": {
+		"reflected_xss_post": SeverityMedium,
+		"sql_error_post":     SeverityHigh,
+	},
 	"dependency_vulns": {
 		"vulnerable_dependency_high":   SeverityHigh,
 		"vulnerable_dependency_medium": SeverityMedium,
@@ -286,6 +291,7 @@ var ActiveChecks = map[string]bool{
 	"active_ssrf":           true,
 	"active_idor":           true,
 	"active_auth":           true,
+	"active_forms":          true,
 }
 
 // ObserveChecks holds the observe-only site checks (check-ids.json "observe": true).

@@ -2,8 +2,8 @@
 
     python3 compare.py OUT_DIR
 
-For every active manifest, the set of (check, location) the oracle reports for GET requests at
-risk Medium or higher (CORS: only risk High, i.e. a foreign or null origin granted with
+For every active manifest, the set of (check, location) the oracle reports for GET requests (and,
+for active_forms, ZAP's XSS/SQLi alerts on POST form fields) at risk Medium or higher (CORS: only risk High, i.e. a foreign or null origin granted with
 credentials; "*" or an echo without credentials is not cors_origin_reflected; XSS at risk Low is
 ZAP's "reflected in a JSON response" weakness, not an HTML reflection) must equal the manifest's
 expectations that are not `outside`, for every check ZAP has a rule for (active_idor has none:
@@ -40,7 +40,12 @@ ORACLE_CHECKS = {
     "active_redirect",
     "active_cors",
     "active_ssrf",
+    "active_forms",
 }
+# ZAP's XSS and SQLi rules also attack POST form bodies; GuardHub's GET checks never send a POST,
+# so a POST alert of those rules is ground truth for active_forms (the POST-form check), never
+# for active_xss / active_sqli.
+POST_CHECK = {"active_xss": "active_forms", "active_sqli": "active_forms"}
 
 
 def load_truth(out: str) -> dict[str, dict]:
@@ -49,6 +54,13 @@ def load_truth(out: str) -> dict[str, dict]:
         with open(path, encoding="utf-8") as f:
             truth.update(json.load(f))
     return truth
+
+
+def alert_check(a: dict) -> str:
+    """The GuardHub check an alert is ground truth for (a POST XSS/SQLi alert: active_forms)."""
+    if a.get("method") == "POST" and a["check"] in POST_CHECK:
+        return POST_CHECK[a["check"]]
+    return a["check"]
 
 
 def oracle_set(
@@ -63,11 +75,14 @@ def oracle_set(
             continue
         if (a["check"], a["location"]) in disputed:
             continue
-        if a["method"] != "GET" or a["check"] not in checks:
+        check = alert_check(a)
+        if a["method"] != "GET" and check == a["check"]:
+            continue  # a non-GET alert counts only where it maps to active_forms
+        if check not in checks or (check, a["location"]) in disputed:
             continue
         if a["risk"] not in RISK_OK_BY_CHECK.get(a["check"], RISK_OK):
             continue
-        got.add((a["check"], a["location"]))
+        got.add((check, a["location"]))
     return got
 
 
@@ -119,7 +134,7 @@ def main() -> int:
                         for o in outside
                         if t
                         and any(
-                            (o[0], o[1]) == (a["check"], a["location"])
+                            (o[0], o[1]) == (alert_check(a), a["location"])
                             for a in t["alerts"]
                         )
                     ]
@@ -137,7 +152,7 @@ def main() -> int:
                         a.get("confidence", ""),
                     ]
                     for a in (t or {}).get("alerts", [])
-                    if (a["check"], a["location"])
+                    if (alert_check(a), a["location"])
                     not in oracle_set(t, set(m["checks"]), disp)
                 ),
                 "notes": (t or {}).get("notes", ["no oracle output"]),

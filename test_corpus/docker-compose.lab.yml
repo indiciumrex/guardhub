@@ -449,7 +449,8 @@ services:
       av-cors-safe2.lab.test, av-ssrf2.lab.test, av-idor2.lab.test, av-redirect3.lab.test,
       av-redirect-safe2.lab.test, av-spa.lab.test, av-lfi.lab.test, av-cmdi.lab.test, av-ssti.lab.test,
       av-xss3.lab.test, av-sqli3.lab.test,
-      av-auth.lab.test, av-auth2.lab.test, av-auth-safe.lab.test] } }
+      av-auth.lab.test, av-auth2.lab.test, av-auth-safe.lab.test,
+      av-forms.lab.test, av-forms2.lab.test, av-forms-safe.lab.test] } }
   gqllab: # test_corpus/gqllab/gqllab.py: GraphQL endpoints with introspection on, off, POST-only (active_graphql)
     build: { context: ./gqllab }
     image: guardhub-lab-gql:local

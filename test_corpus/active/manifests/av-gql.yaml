@@ -6,7 +6,7 @@ description: >
   /v1/graphql (GET and POST), off at /api/graphql where real queries still work. Ground truth: the
   lab's endpoint settings, confirmed by the independent POST introspection client
   (test_corpus/oracles/graphql).
-checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql, active_auth]
+checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql, active_auth, active_forms]
 expect:
   - check: active_graphql
     key: graphql_introspection_enabled

@@ -2,7 +2,7 @@
 
 - **Code:** `apps/scanner/internal/activescan/auth.go` · POST lane: `internal/active/post.go` · tests: `auth_test.go`, `internal/active/payloads_test.go`
 - **i18n:** `checks.json` → `active_auth` (en, tr; the other locales are in the translation queue, §7.5)
-- **Module:** ships disabled (migration 0043); active (ADR-0008); the only check that uses the POST lane (§4 amendment)
+- **Module:** ships disabled (migration 0043); active (ADR-0008); POST lane (§4 amendment), shared with `active_forms`
 - **Finding keys:** `session_fixation (high)`, `username_enumeration (medium)`, `reset_enumeration (medium)`
 - **Decision record:** [ADR-0008](../adr/0008-active-testing-safety.md) §4 amendment
 
@@ -30,6 +30,10 @@ It acts on at most four login/reset forms, discovered on the exact origin.
   did **not** rotate the session (no new session cookie value), **and** a GET of the landing page
   carrying `C0` shows the account's home marker (so the fixed id is authenticated). The real login
   is the one real login the lane allows in the scan.
+- **Registration forms are skipped.** A form whose action, id/name/class or submit label names
+  registration (sign up, register, join, create account) is never submitted: a fake username with
+  a fixed password could create an account. The filter is in the form discovery shared with
+  `active_forms`.
 - **username_enumeration / reset_enumeration.** The form is submitted three times with the same
   fixed wrong password: once with the real account's username, then with two never-registered
   catalogue usernames (`auth.user.absent1/2`). Each answer is reduced to a signature — HTTP status,

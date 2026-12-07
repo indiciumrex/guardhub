@@ -1,10 +1,10 @@
 # `active_ssti` accuracy
 
-Lab source revision `fee50bd6591c`. Verdict: **meets the gate**.
+Lab source revision `43e228678c98`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 3 | 0 | 0 | 0 | 0 | 38 | 37 | 0 |
+| 100.0% | 100.0% | 100.0% | 3 | 0 | 0 | 0 | 0 | 41 | 40 | 0 |
 
 ## By finding
 

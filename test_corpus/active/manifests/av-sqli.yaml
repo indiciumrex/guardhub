@@ -7,7 +7,7 @@ description: >
   404 vs 200, or different text), next to bound-parameter look-alikes, a search whose page
   changes with every input, a help page that always quotes SQL error messages and an
   integer-validated parameter. Ground truth: the VULN lines of avlab.py, confirmed by ZAP.
-checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql, active_auth]
+checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql, active_auth, active_forms]
 expect:
   - check: active_sqli
     key: sql_injection

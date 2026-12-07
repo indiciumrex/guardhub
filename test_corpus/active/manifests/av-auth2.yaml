@@ -7,5 +7,5 @@ description: >
   login (no fixation) and login and reset answer every username with one generic message
   (av-auth2: a per-request nonce / all-200 variant). No active_auth finding is expected; ZAP confirms
   no other check fires either.
-checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql, active_auth]
+checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql, active_auth, active_forms]
 expect: []

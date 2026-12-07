@@ -126,6 +126,7 @@ CHECK_GROUP: dict[str, str] = {
     "active_ssrf": "active",
     "active_idor": "active",
     "active_auth": "active",
+    "active_forms": "active",
     "dependency_vulns": "repo",
     "repo_secrets": "repo",
 }

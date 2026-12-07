@@ -1,0 +1,20 @@
+target: av-forms
+origin: http://av-forms.lab.test
+active: true
+description: >
+  Gate M purpose-built POST-form site (avlab.py, site_forms): the index carries one login form and
+  one password-reset form. Login echoes an unknown username into the answer unencoded (reflected
+  XSS through a POST field); reset concatenates the username into an SQL string and prints the
+  database error (error-based SQL injection through a POST field). Ground truth: the VULN lines of
+  avlab.py, confirmed by OWASP ZAP, which spiders the forms and attacks the POST bodies (its POST
+  XSS/SQLi alerts count for active_forms, test_corpus/oracles/zap/compare.py).
+checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql, active_auth, active_forms]
+expect:
+  - check: active_forms
+    key: reflected_xss_post
+    location: http://av-forms.lab.test/login?user
+    why: "site_forms /login writes the submitted unknown username into the page without encoding."
+  - check: active_forms
+    key: sql_error_post
+    location: http://av-forms.lab.test/forgot?user
+    why: "site_forms /forgot concatenates the username between single quotes and shows the SQLITE_ERROR message (status 200)."

@@ -205,6 +205,42 @@ var Payloads = []Payload{
 		Value: "gh7-not-a-valid-password-Zx9q", Control: "",
 		Why: "a fixed wrong password sent with every enumeration submit so no real session is ever created; it is not a credential of any account",
 	},
+	// POST-form injection (active_forms, POST lane, ADR-0008 §4 amendment): the values the check
+	// puts into the username/email field of one login form and one reset form. They are the same
+	// inert markers and read-only quotes as the GET checks, sent as a never-registered identity
+	// with the fixed wrong password: the login fails and the reset names no account, so nothing is
+	// created, stored or changed. No boolean or tautology payload is sent (a true condition in a
+	// login query could sign someone in).
+	{
+		ID: "forms.xss.tag", Module: "active_forms", In: InBody,
+		Value: `gh7x"'<ghx7 data-gh=1>`, Control: "",
+		Why: "an unknown, attribute-only tag as a username: it shows whether < > \" ' come back unencoded; nothing executes",
+	},
+	{
+		ID: "forms.xss.attr", Module: "active_forms", In: InBody,
+		Value: `gh7a" data-gh7a="1`, Control: "",
+		Why: "breaks out of a quoted attribute (a form re-filled with the username) into an inert data- attribute; nothing executes",
+	},
+	{
+		ID: "forms.sqli.base", Module: "active_forms", In: InBody,
+		Value: "gh7-forms@user." + CanaryHost, Control: "",
+		Why: "a never-registered username on GuardHub's canary (.invalid): the baseline answer of the form",
+	},
+	{
+		ID: "forms.sqli.quote", Module: "active_forms", In: InBody,
+		Value: "gh7-forms@user." + CanaryHost + "'", Control: "",
+		Why: "the same username with one single quote (error-based): reading only, no condition, no comment",
+	},
+	{
+		ID: "forms.sqli.ctl", Module: "active_forms", In: InBody,
+		Value: "gh7-forms@user." + CanaryHost + "''", Control: "",
+		Why: "the same username with the quote doubled: a valid SQL string, the harmless control for the quote",
+	},
+	{
+		ID: "forms.pass.wrong", Module: "active_forms", In: InBody,
+		Value: "gh7-not-a-valid-password-Zx9q", Control: "",
+		Why: "the fixed wrong password sent with every login-form submit so no session is ever created; it is not a credential of any account",
+	},
 }
 
 // PayloadByID returns the catalogue entry with id.

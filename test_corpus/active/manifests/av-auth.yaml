@@ -9,7 +9,7 @@ description: >
   differently from an unknown one. Ground truth: the VULN lines of avlab.py and an independent
   oracle (test_corpus/oracles/auth). OWASP ZAP has no rule for these, so the manifest and the
   auth oracle are the truth for active_auth (ZAP still confirms no other check fires here).
-checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql, active_auth]
+checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql, active_auth, active_forms]
 expect:
   - check: active_auth
     key: session_fixation
