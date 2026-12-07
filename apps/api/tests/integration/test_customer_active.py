@@ -215,3 +215,54 @@ async def test_terms_must_be_the_published_file(
     assert (await client.get("/api/v1/legal/active-testing")).status_code == 404
     body = (await client.get(f"/api/v1/projects/{project_id}/active")).json()
     assert "terms_final" in body["blocked_by"] and body["terms_version"] is None
+
+
+def _publish_terms(monkeypatch: pytest.MonkeyPatch, version: str) -> str:
+    """Publish a terms file of this version (legal.py: exactly the hashed text in LEGAL_DIR)."""
+    text = f"GuardHub active-testing terms {version} (test only)\n".encode()
+    digest = hashlib.sha256(text).hexdigest()
+    legal = tempfile.mkdtemp()
+    (Path(legal) / f"active-testing-{version}.txt").write_bytes(text)
+    s = get_settings()
+    monkeypatch.setattr(s, "active_tos_version", version)
+    monkeypatch.setattr(s, "active_tos_sha256", digest)
+    monkeypatch.setattr(s, "legal_dir", legal)
+    return digest
+
+
+async def test_form_tests_need_terms_that_cover_post(
+    client: httpx.AsyncClient, redis: Redis, monkeypatch: pytest.MonkeyPatch, modules_restored: object
+) -> None:
+    await signed_in(client)
+    project_id = await _site(client)
+    await _open_every_lock(redis, monkeypatch)  # terms 2026-12-01: published, but not covering POST
+    async with db_session(DbContext.system()) as session:
+        await session.execute(
+            update(Module).where(Module.key.in_(["active_forms", "active_auth"])).values(enabled_global=True)
+        )
+    body = (await client.get(f"/api/v1/projects/{project_id}/active")).json()
+    assert "active_forms" not in body["checks"] and "active_auth" not in body["checks"]
+    assert body["available"] is True  # the other active checks are unaffected
+    r = await client.post(f"/api/v1/projects/{project_id}/active/scans", json=_body(checks=["active_forms"]))
+    assert r.status_code == 422 and r.json()["error"]["code"] == "terms_not_covering_forms"
+    assert await _active_jobs(redis) == []
+
+    digest = _publish_terms(monkeypatch, "2026-12-06")  # the signed text that covers the POST lane
+    body = (await client.get(f"/api/v1/projects/{project_id}/active")).json()
+    assert "active_forms" in body["checks"] and "active_auth" not in body["checks"]
+    assert body["terms_version"] == "2026-12-06"
+    r = await client.post(
+        f"/api/v1/projects/{project_id}/active/scans",
+        json=_body(checks=["active_auth"], terms_version="2026-12-06"),
+    )
+    assert r.json()["error"]["code"] == "not_a_customer_active_check"  # needs test accounts: not offered
+    r = await client.post(
+        f"/api/v1/projects/{project_id}/active/scans",
+        json=_body(checks=["active_forms"], terms_version="2026-12-06"),
+    )
+    assert r.status_code == 202, r.text
+    [job] = await _active_jobs(redis)
+    assert job["checks"] == ["active_forms"]
+    async with db_session(DbContext.system()) as session:
+        consent = (await session.execute(select(ActiveConsent).where(ActiveConsent.id == uuid.UUID(str(job["consent_id"]))))).scalar_one()  # fmt: skip
+    assert consent.consent_version == "customer-2026-12-06" and consent.consent_sha256 == digest
