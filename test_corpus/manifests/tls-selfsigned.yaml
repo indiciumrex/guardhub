@@ -8,3 +8,20 @@ expect:
   - check: tls_cert
     key: cert_untrusted
     why: "labpki 'selfsigned': the leaf is self-signed, not under the lab root."
+oracle_disputed: # testssl verdicts judged wrong, with the evidence (test_corpus/oracles/tls/compare.py)
+  - check: tls_config
+    location: https://tls-selfsigned.lab.test#chain_incomplete
+    why: >-
+      testssl 3.2 reports cert_chain_of_trust "failed (chain incomplete)" (tls-truth run 47572148191)
+      because OpenSSL finds no issuer for the leaf. The leaf is self-signed (issuer == subject): no
+      intermediate exists that the server could serve, so nothing is missing from the chain. Browsers
+      refuse it as an unknown authority (Chromium NET::ERR_CERT_AUTHORITY_INVALID), which is
+      cert_untrusted (expected above, and testssl agrees on it). tls_config's chainIncomplete skips a
+      self-signed leaf by design.
+  - check: tls_depth
+    location: https://tls-selfsigned.lab.test#cert_no_sct
+    why: >-
+      testssl 3.2 reports certificate_transparency "--" (no SCT). Certificate Transparency policy
+      (Chrome, Apple) applies to certificates issued by publicly trusted CAs; a self-signed
+      certificate is refused for trust before CT is ever consulted, so a missing SCT is not a
+      separate finding. tls_depth judges SCTs only on a trusted leaf.

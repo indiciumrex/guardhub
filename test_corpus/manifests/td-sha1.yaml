@@ -12,3 +12,12 @@ expect:
   - check: tls_cert
     key: cert_untrusted
     why: "Browsers (and Go's verifier, which tls_cert uses) reject SHA-1 signed certificates since 2017; OpenSSL/testssl still build the chain ('passed')."
+oracle_disputed: # testssl verdicts judged wrong, with the evidence (test_corpus/oracles/tls/compare.py)
+  - check: tls_cert
+    location: https://td-sha1.lab.test#cert_untrusted
+    why: >-
+      testssl 3.2 reports cert_chain_of_trust "passed." (tls-truth run 47572148191): OpenSSL still
+      builds a chain whose leaf is signed with ECDSA-SHA1. Browsers have refused SHA-1 signed
+      certificates since 2017 (Chrome 56, Firefox 51) and Go's verifier, which tls_cert uses, returns
+      InsecureAlgorithmError, so the ground truth is untrusted. testssl itself flags the signature
+      (cert_signatureAlgorithm MEDIUM -> cert_weak_signature, agreed).
