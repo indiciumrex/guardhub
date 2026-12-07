@@ -135,7 +135,12 @@ export default async function AccountHomePage() {
         )}
       </section>
 
-      <Panel id="sites-h" title={tAccount("projectsHeading")} bodyClassName="overflow-x-auto">
+      <Panel
+        id="sites-h"
+        title={tAccount("projectsHeading")}
+        intro={tAccount("projectsIntro")}
+        bodyClassName="overflow-x-auto"
+      >
         {projects.length === 0 ? (
           <p className="gh-muted px-5 py-4 text-sm">{tAccount("noProjects")}</p>
         ) : (

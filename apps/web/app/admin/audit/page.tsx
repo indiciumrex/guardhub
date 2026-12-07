@@ -70,7 +70,7 @@ export default async function AdminAuditPage({
       {mon ? (
         <Section id="mon-h" title={t("monitoringHeading")}>
           <div className="grid gap-4 lg:grid-cols-3">
-            <Card id="system-h" title={t("system")}>
+            <Card id="system-h" title={t("system")} intro={t("systemIntro")}>
               <KV
                 rows={[
                   { key: "overall", label: t("overall"), value: healthLabel(mon.health.status) },
@@ -108,7 +108,12 @@ export default async function AdminAuditPage({
                 )}
               </ul>
             </Card>
-            <Card id="module-health-h" title={t("moduleHealth")} bodyClassName="overflow-x-auto">
+            <Card
+              id="module-health-h"
+              title={t("moduleHealth")}
+              intro={t("moduleHealthIntro")}
+              bodyClassName="overflow-x-auto"
+            >
               <table className="gh-table-admin">
                 <caption className="sr-only">{t("moduleHealth")}</caption>
                 <thead>

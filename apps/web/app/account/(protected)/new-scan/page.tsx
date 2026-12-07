@@ -137,7 +137,7 @@ export default async function NewScanPage() {
         <AddProjectForm />
       </Panel>
 
-      <Panel id="more-h" title={t("moreTitle")}>
+      <Panel id="more-h" title={t("moreTitle")} intro={t("moreIntro")}>
         <ul className="grid gap-3 text-sm sm:grid-cols-2">
           <li className="rounded-lg border border-slate-200 p-3 dark:border-navy-800">
             <Link href="/account#github" className="gh-link font-semibold">

@@ -1,17 +1,20 @@
 "use client";
 /**
  * The one navigation of the signed-in app (profile prompt item 4): customers and admins see the
- * same sidebar. "New scan" is the primary action at the top, then the scan → result → report
- * flow, then the account, and (for admins) the console in three groups: operations, monitoring,
- * platform. Safety-critical state (kill switch, active testing) stays visible for admins: here in
- * the customer panel, and in the console header strip (ConsoleBar) inside the console.
- * The current page carries aria-current="page", a filled background and a bar (not colour alone).
- * Below lg the groups fold into a "Menu" disclosure; "New scan" stays visible.
+ * same sidebar: the scan → result → report flow, then the account, and (for admins) the console
+ * in three groups: operations, monitoring, platform. "Scan a site", the primary action, sits in
+ * the top bar of every page (AppArea). Safety-critical state (kill switch, active testing) stays
+ * visible for admins: here in the customer panel, and in the console header strip (ConsoleBar).
+ * Every item carries its area's icon and accent (lib/areas.ts), the same accent as the page it
+ * opens. The current page carries aria-current="page", a tinted background, a 3 px bar and bold
+ * text (not colour alone). Below lg the groups fold into a "Menu" disclosure.
  */
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { StatusBadge } from "@/components/admin/Stat";
+import { AreaIcon } from "@/components/layout/AreaIcon";
+import { areaOf } from "@/lib/areas";
 
 export interface Safety {
   killEngaged: boolean | null; // null: unknown (treated as a warning, never as "fine")
@@ -38,18 +41,20 @@ function NavGroup({ title, items, pathname }: { title: string; items: Item[]; pa
           const current = item.match
             ? item.match(pathname)
             : pathname === item.href || pathname.startsWith(`${item.href}/`);
+          const area = areaOf(item.href);
           return (
-            <li key={item.href}>
+            <li key={item.href} data-area={area}>
               <Link
                 href={item.href}
                 aria-current={current ? "page" : undefined}
-                className={`flex min-h-10 items-center rounded-lg border-l-4 px-3 text-sm font-semibold transition-colors ${
+                className={`flex min-h-10 items-center gap-2 rounded-lg border-l-[3px] px-3 text-sm transition-colors ${
                   current
-                    ? "border-l-teal-500 bg-navy-900 text-white dark:border-l-navy-950 dark:bg-teal-300 dark:text-navy-950"
-                    : "border-l-transparent text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-navy-800"
+                    ? "border-l-[var(--area-accent)] bg-[var(--area-tint)] font-bold text-navy-950 dark:text-white"
+                    : "border-l-transparent font-medium text-slate-700 hover:border-l-[var(--area-accent)] hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-navy-800"
                 }`}
               >
-                {item.label}
+                <AreaIcon area={area} />
+                <span className="min-w-0 truncate">{item.label}</span>
               </Link>
             </li>
           );
@@ -144,10 +149,9 @@ export function AppNav({
     { href: "/admin/billing", label: tn("billing") },
     { href: "/admin/users", label: tn("users") },
   ];
-  const newScanCurrent = pathname.startsWith("/account/new-scan");
 
   const groups = (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <NavGroup title={t("scanning")} items={scanning} pathname={pathname} />
       <NavGroup title={t("account")} items={account} pathname={pathname} />
       {isAdmin ? (
@@ -162,22 +166,9 @@ export function AppNav({
 
   return (
     <nav aria-label={t("label")} className="space-y-4 print:hidden">
-      <Link
-        href="/account/new-scan"
-        aria-current={newScanCurrent ? "page" : undefined}
-        className="gh-btn-primary w-full text-base shadow-sm"
-      >
-        <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden="true" focusable="false">
-          <path
-            fill="currentColor"
-            d="M8.5 2a6.5 6.5 0 0 1 5.2 10.4l4 4-1.4 1.4-4-4A6.5 6.5 0 1 1 8.5 2Zm0 2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"
-          />
-        </svg>
-        {t("newScan")}
-      </Link>
       {isAdmin && safety ? <SafetyBlock safety={safety} /> : null}
       <div className="hidden lg:block">{groups}</div>
-      <details className="gh-panel lg:hidden">
+      <details className="rounded-lg border border-slate-200 lg:hidden dark:border-navy-800">
         <summary className="flex min-h-11 cursor-pointer items-center px-4 text-sm font-semibold">
           {t("menu")}
         </summary>

@@ -42,6 +42,7 @@ export default async function PlanPage({
       <Panel
         id="current-h"
         title={t("current", { plan: tp(billing.plan) })}
+        intro={t("currentIntro")}
         actions={
           billing.status === "trialing" ? (
             <StatusBadge tone="info">
@@ -61,7 +62,12 @@ export default async function PlanPage({
           <Stat label={t("concurrent")} value={current.concurrent_scans} />
         </dl>
       </Panel>
-      <Panel id="plans-h" title={t("plansTitle")} bodyClassName="overflow-x-auto">
+      <Panel
+        id="plans-h"
+        title={t("plansTitle")}
+        intro={t("plansIntro")}
+        bodyClassName="overflow-x-auto"
+      >
         <table className="gh-table-admin">
           <caption className="sr-only">{t("plansTitle")}</caption>
           <thead>

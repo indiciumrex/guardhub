@@ -74,6 +74,7 @@ export default async function AccountSecurityPage() {
       <Panel
         id="mfa-h"
         title={t("mfaTitle")}
+        intro={t("mfaIntro")}
         emphasis="ok"
         actions={<StatusBadge tone="ok">{t("mfaOn")}</StatusBadge>}
       >

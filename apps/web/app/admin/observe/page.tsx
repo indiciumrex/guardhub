@@ -30,6 +30,7 @@ export default async function ObserveScanPage() {
       <Panel
         id="observe-boundary-h"
         title={t("boundaryTitle")}
+        intro={t("boundaryIntro")}
         emphasis="locked"
         actions={
           readiness.enabled ? (
@@ -59,7 +60,7 @@ export default async function ObserveScanPage() {
         </div>
         {!readiness.enabled ? <p className="mt-4 text-sm">{t("offHelp")}</p> : null}
       </Panel>
-      <Panel id="observe-form-h" title={t("formLabel")}>
+      <Panel id="observe-form-h" title={t("formLabel")} intro={t("formIntro")}>
         <ObserveScanForm readiness={readiness} />
       </Panel>
     </>

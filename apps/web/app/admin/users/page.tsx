@@ -73,6 +73,7 @@ export default async function AdminUsersPage() {
       <Panel
         id="policy-h"
         title={t("policyTitle")}
+        intro={t("policyIntro")}
         emphasis="locked"
         actions={<StatusBadge tone="locked">{t("enforced")}</StatusBadge>}
       >

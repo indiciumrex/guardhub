@@ -131,6 +131,7 @@ export default async function CustomerPage({
           <Panel
             id="hold-h"
             title={t(`status.${customer.status}`)}
+            intro={t("overview.holdIntro")}
             emphasis={customer.status === "suspended" ? "crit" : "neutral"}
           >
             <KV
@@ -163,7 +164,11 @@ export default async function CustomerPage({
           <Stat label={t("overview.plan")} value={plan(customer.plan)} />
         </dl>
         <div className="grid gap-4 lg:grid-cols-2">
-          <Panel id="account-h" title={t("overview.accountTitle")}>
+          <Panel
+            id="account-h"
+            title={t("overview.accountTitle")}
+            intro={t("overview.accountIntro")}
+          >
             <KV
               rows={[
                 { label: t("cols.created"), value: when(customer.created_at) },
@@ -278,7 +283,7 @@ export default async function CustomerPage({
             </Panel>
           </>
         ) : customer.admin_note ? (
-          <Panel id="note-h" title={t("edit.note")}>
+          <Panel id="note-h" title={t("edit.note")} intro={t("edit.noteIntro")}>
             <p className="text-sm whitespace-pre-line">{customer.admin_note}</p>
           </Panel>
         ) : null}

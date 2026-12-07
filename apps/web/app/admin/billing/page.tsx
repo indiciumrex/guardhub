@@ -33,6 +33,7 @@ export default async function AdminBillingPage() {
       <Panel
         id="charging-h"
         title={t("chargingTitle")}
+        intro={t("chargingIntro")}
         emphasis="locked"
         actions={
           <StatusBadge tone={view.charging_live ? "warn" : "locked"}>
@@ -73,7 +74,12 @@ export default async function AdminBillingPage() {
       <Panel id="assign-h" title={t("assignTitle")} intro={t("assignIntro")}>
         <AssignPlan />
       </Panel>
-      <Panel id="subs-h" title={t("subsTitle")} bodyClassName="overflow-x-auto">
+      <Panel
+        id="subs-h"
+        title={t("subsTitle")}
+        intro={t("subsIntro")}
+        bodyClassName="overflow-x-auto"
+      >
         {view.subscriptions.length === 0 ? (
           <p className="gh-muted px-5 py-4 text-sm">{t("noSubs")}</p>
         ) : (

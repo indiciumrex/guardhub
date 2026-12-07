@@ -63,7 +63,12 @@ export default async function CustomersPage({
     <>
       <PageHeader eyebrow={tConsole("eyebrow")} title={t("title")} intro={t("intro")} />
 
-      <Panel id="boundary-h" title={t("boundaryTitle")} emphasis="locked">
+      <Panel
+        id="boundary-h"
+        title={t("boundaryTitle")}
+        intro={t("boundaryIntro")}
+        emphasis="locked"
+      >
         <p className="text-sm">{t("boundary")}</p>
       </Panel>
 

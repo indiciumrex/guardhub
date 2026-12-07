@@ -58,6 +58,7 @@ export default async function AdminAlertsPage() {
           <Panel
             id="open-h"
             title={t("openTitle")}
+            intro={t("openIntro")}
             emphasis={view.open.length ? "crit" : "ok"}
             actions={
               view.open.length ? (
@@ -111,7 +112,7 @@ export default async function AdminAlertsPage() {
             <p className="gh-muted mt-3 text-xs">{t("resolveNote")}</p>
           </Panel>
 
-          <Panel id="channels-h" title={t("channelsTitle")}>
+          <Panel id="channels-h" title={t("channelsTitle")} intro={t("channelsIntro")}>
             <ul className="space-y-2 text-sm">
               <li className="flex flex-wrap items-center gap-2">
                 <StatusBadge tone="ok">{t("inAppOn")}</StatusBadge>
@@ -152,7 +153,12 @@ export default async function AdminAlertsPage() {
             </ul>
           </Panel>
 
-          <Panel id="recent-h" title={t("recentTitle")} bodyClassName="overflow-x-auto">
+          <Panel
+            id="recent-h"
+            title={t("recentTitle")}
+            intro={t("recentIntro")}
+            bodyClassName="overflow-x-auto"
+          >
             {view.recent.length === 0 ? (
               <p className="gh-muted px-5 py-4 text-sm">{t("noRecent")}</p>
             ) : (
