@@ -223,6 +223,46 @@ print(f"api.github.com -> {ok}; example.com -> {bad}")
 PY
 }
 
+g_billing_egress() { # ADR-0010: billing egress is a narrow, isolated air-gap exception.
+  # SECURITY (blocking): billing-egress's allowlist is exactly the approved host; it shares a
+  # network with api only (never the scanner, api-worker, api-jobs, web, github-egress or the data
+  # layer); from api it refuses the live host (not approved yet), another host and port 80.
+  # REACHABILITY (never blocking): CONNECT to the sandbox host is tunnelled (200).
+  local c allow nets m shared=""; c=$(active_color)
+  local want="sandbox-api.iyzipay.com" # widen only together with ADR-0010 and docker-compose.yml
+  allow=$(docker inspect "guardhub-$c-billing-egress-1" --format '{{range .Config.Env}}{{println .}}{{end}}' |
+    sed -n 's/^EGRESS_PROXY_ALLOW=//p') || { echo "billing-egress is not running"; return 1; }
+  [[ $allow == "$want" ]] || { echo "billing-egress allowlist is '$allow' (want '$want')"; return 1; }
+  nets=$(docker inspect "guardhub-$c-billing-egress-1" --format '{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}')
+  [[ $(tr ' ' '\n' <<<"$nets" | sed '/^$/d' | sort | tr '\n' ' ') == "guardhub-${c}_billing guardhub-${c}_billing-out " ]] ||
+    { echo "billing-egress networks: $nets"; return 1; }
+  members() { docker network inspect "$1" --format '{{range .Containers}}{{.Name}} {{end}}' | tr ' ' '\n' | sed '/^$/d' | sort | tr '\n' ' '; }
+  m=$(members "guardhub-${c}_billing")
+  [[ $m == "guardhub-$c-api-1 guardhub-$c-billing-egress-1 " ]] || shared+="billing: $m; "
+  m=$(members "guardhub-${c}_billing-out")
+  [[ $m == "guardhub-$c-billing-egress-1 " ]] || shared+="billing-out: $m; "
+  [[ -z $shared ]] || { echo "billing networks hold more than api + billing-egress: $shared"; return 1; }
+  docker exec -i "guardhub-$c-api-1" python - <<'PY'
+import socket, sys
+def connect(host, port=443):
+    try:
+        s = socket.create_connection(("billing-egress", 8888), timeout=10)
+    except OSError as e:
+        sys.exit(f"api cannot reach billing-egress: {e}")
+    s.sendall(f"CONNECT {host}:{port} HTTP/1.1\r\nHost: {host}:{port}\r\n\r\n".encode())
+    line = s.recv(256).split(b"\r\n")[0].decode(errors="replace"); s.close(); return line
+for host, port in (("api.iyzipay.com", 443), ("example.com", 443), ("sandbox-api.iyzipay.com", 80)):
+    r = connect(host, port)
+    if " 200" in r: sys.exit(f"{host}:{port} allowed: {r}")
+ok = connect("sandbox-api.iyzipay.com")
+sec = "allowlist sandbox-api.iyzipay.com only, shared with api only; api.iyzipay.com, example.com, :80 refused"
+if " 200" not in ok:
+    print(f"WARNING: sandbox-api.iyzipay.com not reachable ({ok}); {sec}")
+else:
+    print(f"sandbox-api.iyzipay.com -> {ok}; {sec}")
+PY
+}
+
 g_oob() { # air-gap except OOB. SECURITY (blocking, always): api/api-worker hold no OOB secret and
   # reach no collaborator; a query without the secret answers 401 whenever the query API answers at
   # all. REACHABILITY (never blocking): probe -> empty 204 and the scanner's secret sees the hit. If
@@ -354,6 +394,7 @@ run_gates() { # run_gates <version> <neighbours-snapshot>
   gate E-no-internet "api has no internet" g_no_internet
   gate E-egress "github-egress allow-list" g_egress_allowlist
   gate E-oob "air-gap except OOB (scanner only)" g_oob
+  gate E-billing "billing egress: iyzico sandbox only, api only" g_billing_egress
   gate E-exposure "no public DB/Redis/app ports" g_exposure
   gate E-neighbours "other projects untouched" g_neighbours "$2"
   gate C-secrets "env file root-only" g_secrets

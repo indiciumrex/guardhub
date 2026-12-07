@@ -40,7 +40,8 @@ Charging is live only when all of these are set **on the server** (never in the 
 | `BILLING_WEBHOOK_SECRET` | the provider's webhook signing secret |
 | `BILLING_API_KEY` | the provider's secret API key, used by the checkout |
 | `BILLING_PRICE_IDS` | `pro=price_...,agency=price_...`: the provider price for each paid plan |
-| `BILLING_EGRESS_PROXY` | the CONNECT egress proxy the API reaches the provider through |
+| `BILLING_EGRESS_PROXY` | the CONNECT egress proxy the API reaches the provider through (default `http://billing-egress:8888`, ADR-0010) |
+| `IYZICO_API_KEY`, `IYZICO_SECRET_KEY`, `IYZICO_BASE_URL` | iyzico sandbox keys and base URL (server `.env` only; base URL defaults to the sandbox) |
 
 Prices and the plan line-up are the founder's decision and live with the provider: no price is
 in the repository or shown by GuardHub; the provider's page shows it.
@@ -64,7 +65,9 @@ in the repository or shown by GuardHub; the provider's page shows it.
 1. Create the products and prices in the provider; set `BILLING_PRICE_IDS`.
 2. Set `BILLING_PROVIDER=stripe`, `BILLING_API_KEY`, `BILLING_WEBHOOK_SECRET` (webhook URL
    `https://guardhub.dev/api/v1/billing/webhook/stripe`, events `customer.subscription.*`).
-3. Add `api.stripe.com` to the egress proxy allow-list and set `BILLING_EGRESS_PROXY`.
+3. Add the provider's API host to the `billing-egress` allowlist. Today it allows only
+   `sandbox-api.iyzipay.com`. Adding a host, e.g. the live `api.iyzipay.com`, is a reviewed
+   change to `docker-compose.yml`, ADR-0010 and gate E-billing together, never a server setting.
 4. Make the paid plans public (Admin → Billing), set `BILLING_CHARGING_ENABLED=true`, recreate
    the serving colour's api and re-run gates A–K.
 

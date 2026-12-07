@@ -14,9 +14,13 @@ networks:
   # reaches GitHub only through github-egress). web keeps its published port via `frontend`.
   # Compose recreates the network when this flag differs (the colour being started is stopped).
   app: { internal: true }
+  # Per colour too (ADR-0010): api <-> its own colour's billing-egress (internal), and that
+  # proxy's own way out. Neither is shared with the scanner or the other colour.
+  billing: { internal: true }
+  billing-out: {}
 
 services:
   api:
-    networks: [backend, app]
+    networks: [backend, app, billing]
   web:
     networks: !override [app, frontend]

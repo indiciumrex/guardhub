@@ -13,8 +13,9 @@ Safety:
 - The base URL must be https on an iyzico API host (sandbox or live); anything else is refused
   before a request is made. IYZICO_BASE_URL defaults to the sandbox.
 - TLS 1.2 is the floor (certificate and host verification stay on).
-- Like the Stripe calls, the API reaches iyzico only through the billing egress proxy
-  (BILLING_EGRESS_PROXY) when one is configured.
+- The API reaches iyzico only through `billing-egress` (BILLING_EGRESS_PROXY, ADR-0010): a
+  CONNECT-only proxy whose allowlist is sandbox-api.iyzipay.com alone, on networks that only `api`
+  shares (never the scanner). TLS stays end to end; the proxy never sees keys or bodies.
 
 Connection check (sandbox only, read-only BIN lookup):
   python -m guardhub_api.billing.iyzico
