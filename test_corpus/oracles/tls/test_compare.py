@@ -42,5 +42,10 @@ def test_chain():
     assert tls_keys([rec("cert_chain_of_trust", "CRITICAL", "failed (chain incomplete).")]) == {"cert_untrusted", "chain_incomplete"}
 
 
+def test_expiry_is_one_finding_not_also_untrusted():
+    r = [rec("cert_chain_of_trust", "CRITICAL", "failed (expired)."), rec("cert_expirationStatus", "CRITICAL", "expired")]
+    assert tls_keys(r) == {"cert_expired"}
+
+
 def test_ocsp_info_without_responder_is_not_missing_stapling():
     assert tls_keys([rec("OCSP_stapling", "INFO", "not offered")]) == set()

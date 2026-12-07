@@ -72,8 +72,14 @@ def tls_keys(records: list[dict]) -> set[str]:
     # FS MEDIUM "No ciphers supporting Forward Secrecy offered"
     if any_rec("FS", lambda s, f: s in PROBLEM and "no ciphers supporting forward secrecy" in f.lower()):
         keys.add("no_forward_secrecy")
-    # cert_chain_of_trust CRITICAL "failed (<reason>)" with the lab CA added
-    chain_fail = [r for r in by.get("cert_chain_of_trust", []) if r.get("severity") == "CRITICAL"]
+    # cert_chain_of_trust CRITICAL "failed (<reason>)" with the lab CA added. "failed (expired)"
+    # is the expiry itself (cert_expirationStatus -> cert_expired), not a second, trust finding:
+    # the chain is otherwise valid, and GuardHub reports an expired certificate once.
+    chain_fail = [
+        r
+        for r in by.get("cert_chain_of_trust", [])
+        if r.get("severity") == "CRITICAL" and r.get("finding", "").strip().lower().rstrip(".") != "failed (expired)"
+    ]
     if chain_fail:
         keys.add("cert_untrusted")
         if any("chain incomplete" in r.get("finding", "").lower() for r in chain_fail):
