@@ -5,9 +5,10 @@
  * OOB) and whether this admin is a super-admin (the observe-only page answers 404 otherwise).
  * Both lookups fail closed: an unreadable kill switch shows as "unknown", never as fine.
  *
- * Both use the full viewport width (gh-console) with the same sidebar grid. The console also
- * carries a header bar with the safety strip and the quick actions (ConsoleBar), so the sidebar
- * does not repeat the safety block there.
+ * Both use the full viewport width (gh-console) with the same sidebar grid. The page column
+ * (AppArea) carries the sticky top bar with the one primary action, "Scan a site", and the page's
+ * area accent. The console also carries a header bar with the safety strip and the quick actions
+ * (ConsoleBar), so the sidebar does not repeat the safety block there.
  */
 import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
@@ -16,6 +17,7 @@ import { SupportAccessNotice } from "@/components/account/SupportAccess";
 import { ConsoleBar } from "@/components/admin/ConsoleBar";
 import { PoweredBy } from "@/components/brand/PoweredBy";
 import { ShieldMark } from "@/components/brand/ShieldMark";
+import { AppArea } from "@/components/layout/AppArea";
 import { AppNav, type Safety } from "@/components/layout/AppNav";
 import { serverApiFetch } from "@/lib/api-server";
 import type { CustomerSupportGrant, Orchestration } from "@/lib/admin-types";
@@ -59,8 +61,8 @@ export async function AppShell({
     ? null
     : await serverApiFetch<CustomerSupportGrant[]>("/account/support-access").catch(() => null);
   return (
-    <div className="gh-console py-6 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8 2xl:grid-cols-[16rem_minmax(0,1fr)] 2xl:gap-10">
-      <aside className="mb-6 min-w-0 space-y-4 lg:sticky lg:top-4 lg:mb-0 lg:self-start">
+    <div className="gh-console py-6 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-6 2xl:grid-cols-[16rem_minmax(0,1fr)] 2xl:gap-6">
+      <aside className="gh-panel mb-6 min-w-0 space-y-4 p-4 lg:sticky lg:top-4 lg:mb-0 lg:self-start">
         <p className="flex items-center gap-2 text-sm font-semibold">
           <ShieldMark className="h-6 w-6 shrink-0" />
           <span>{inConsole ? t("consoleTitle") : t("panelTitle")}</span>
@@ -77,11 +79,11 @@ export async function AppShell({
           {inConsole ? <PoweredBy className="block pt-2 text-xs" /> : null}
         </div>
       </aside>
-      <div className="min-w-0 space-y-8">
+      <AppArea>
         {inConsole ? <ConsoleBar safety={state?.safety ?? null} /> : null}
         {support ? <SupportAccessNotice grants={support} /> : null}
         {children}
-      </div>
+      </AppArea>
     </div>
   );
 }

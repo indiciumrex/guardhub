@@ -34,7 +34,7 @@ export default async function CheckoutPage({
     <>
       <PageHeader eyebrow={tb("title")} title={t("title")} intro={t("intro")} />
       {plan ? (
-        <Panel id="plan-h" title={t("planTitle", { plan: tp(plan.key) })}>
+        <Panel id="plan-h" title={t("planTitle", { plan: tp(plan.key) })} intro={t("planIntro")}>
           <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <Stat label={tb("sites")} value={plan.max_sites} />
             <Stat label={tb("scansPerDay")} value={plan.scans_per_day} />
@@ -42,7 +42,12 @@ export default async function CheckoutPage({
           </dl>
         </Panel>
       ) : null}
-      <Panel id="pay-h" title={t("payTitle")} emphasis={open ? undefined : "warn"}>
+      <Panel
+        id="pay-h"
+        title={t("payTitle")}
+        intro={t("payIntro")}
+        emphasis={open ? undefined : "warn"}
+      >
         {open && plan ? (
           <div className="space-y-3 text-sm">
             <p>{t("providerNote")}</p>

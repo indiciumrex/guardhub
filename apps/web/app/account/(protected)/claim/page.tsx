@@ -11,7 +11,9 @@ export default async function ClaimPage() {
   const t = await getTranslations("claim");
   return (
     <div className="gh-measure">
-      <h1 className="text-3xl font-bold">{t("title")}</h1>
+      <header className="gh-area-band">
+        <h1 className="gh-h1">{t("title")}</h1>
+      </header>
       <div className="mt-6">
         <ClaimScan />
       </div>

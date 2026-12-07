@@ -1,21 +1,16 @@
 /**
  * The console header bar, on every admin page: a compact, read-only safety strip (kill switch,
  * active testing, the four active-test locks, OOB/SSRF) that links to the full controls, and the
- * quick actions (new scan, manage customers, findings). It only shows the state AppShell already
- * read from GET /admin/orchestration; it changes nothing. A missing source shows "unknown",
- * never "fine".
+ * quick actions (manage customers, findings; "Scan a site" is in the app's top bar, AppArea).
+ * It only shows the state AppShell already read from GET /admin/orchestration; it changes
+ * nothing. A missing source shows "unknown", never "fine".
  */
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { Safety } from "@/components/layout/AppNav";
 import { StatusBadge, type Tone } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
-import {
-  ADMIN_CUSTOMERS_HREF,
-  ADMIN_FINDINGS_HREF,
-  ADMIN_NEW_SCAN_HREF,
-  ADMIN_SAFETY_HREF,
-} from "@/lib/admin-links";
+import { ADMIN_CUSTOMERS_HREF, ADMIN_FINDINGS_HREF, ADMIN_SAFETY_HREF } from "@/lib/admin-links";
 
 /** Locks still closed out of the four (founder approval, scanner switch, modules, kill switch). */
 export function closedLocks(s: Safety): number | null {
@@ -89,9 +84,6 @@ export async function ConsoleBar({ safety }: { safety: Safety | null }) {
         </div>
       </section>
       <section aria-label={t("quickActions")} className="flex flex-wrap gap-2">
-        <ButtonLink href={ADMIN_NEW_SCAN_HREF} variant="primary" size="sm">
-          {t("newScan")}
-        </ButtonLink>
         <ButtonLink href={ADMIN_CUSTOMERS_HREF} variant="secondary" size="sm">
           {t("customers")}
         </ButtonLink>

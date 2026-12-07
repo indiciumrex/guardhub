@@ -47,7 +47,7 @@ export default async function SupportAccessPage() {
               showCustomer
             />
           </Panel>
-          <Panel id="support-history-h" title={t("historyTitle")}>
+          <Panel id="support-history-h" title={t("historyTitle")} intro={t("historyIntro")}>
             <SupportGrantTable grants={rest} permissions={permissions} showCustomer />
           </Panel>
         </>

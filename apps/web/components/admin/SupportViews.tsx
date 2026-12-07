@@ -171,7 +171,7 @@ async function CustomerView({
       <p className="gh-muted text-sm">{tAdmin("unavailable")}</p>
     ) : (
       <>
-        <Panel id="support-scan-h" title={scan.target_url}>
+        <Panel id="support-scan-h" title={scan.target_url} intro={t("scanIntro")}>
           <KV
             rows={[
               { label: t("status"), value: scan.status },
@@ -201,7 +201,7 @@ async function CustomerView({
     body = !scans ? (
       <p className="gh-muted text-sm">{tAdmin("unavailable")}</p>
     ) : (
-      <Panel id="support-scans-h" title={t("scans")}>
+      <Panel id="support-scans-h" title={t("scans")} intro={t("scansIntro")}>
         <DataTable
           framed={false}
           caption={t("scans")}
@@ -235,7 +235,7 @@ async function CustomerView({
     body = !projects ? (
       <p className="gh-muted text-sm">{tAdmin("unavailable")}</p>
     ) : (
-      <Panel id="support-projects-h" title={t("projects")}>
+      <Panel id="support-projects-h" title={t("projects")} intro={t("projectsIntro")}>
         <DataTable
           framed={false}
           caption={t("projects")}
@@ -320,6 +320,7 @@ export async function SupportTab({
         <Panel
           id="support-active-h"
           title={t("activeTitle")}
+          intro={t("activeIntro")}
           emphasis="warn"
           actions={
             <ButtonLink
@@ -336,7 +337,12 @@ export async function SupportTab({
         </Panel>
       ) : null}
       {grantId && !open ? (
-        <Panel id="support-closed-h" title={t("view.closedTitle")} emphasis="neutral">
+        <Panel
+          id="support-closed-h"
+          title={t("view.closedTitle")}
+          intro={t("view.closedIntro")}
+          emphasis="neutral"
+        >
           <p className="text-sm">{t("view.closedBody")}</p>
         </Panel>
       ) : null}

@@ -49,7 +49,7 @@ export default async function AdminScanPage({ params }: { params: Promise<{ id: 
 
   return (
     <>
-      <header>
+      <header className="gh-area-band">
         <Link href="/admin/scans" className="gh-link text-sm">
           {t("back")}
         </Link>

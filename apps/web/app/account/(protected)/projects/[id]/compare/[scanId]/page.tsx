@@ -78,15 +78,15 @@ export default async function CompareScansPage({
   const candidates = earlierDoneScans(scans, diff.scan_id);
 
   return (
-    <div className="min-w-0 space-y-8">
-      <div>
+    <div className="min-w-0 space-y-6">
+      <header className="gh-area-band">
         <Link
           href={`/account/projects/${encodeURIComponent(project.id)}`}
           className="gh-link text-sm"
         >
           {tProject("backToProject")}
         </Link>
-        <h1 className="mt-2 text-3xl font-bold">{t("title")}</h1>
+        <h1 className="gh-h1 mt-2">{t("title")}</h1>
         <p className="mt-1 font-semibold">{project.name}</p>
         <p className="gh-muted break-all text-sm">{project.target_url}</p>
         {current ? (
@@ -99,7 +99,7 @@ export default async function CompareScansPage({
               : t("subtitleBaseline", { date: formatDate(current.created_at) })}
           </p>
         ) : null}
-      </div>
+      </header>
 
       {invalidAgainst ? (
         <Alert tone="info" label={t("noticeLabel")}>

@@ -14,6 +14,9 @@
   --color-navy-900: #0b2545;
   --color-navy-950: #071833;
 
+  /* The signed-in app's page ground: a soft neutral, so white panels stand off it. */
+  --color-canvas: #f7f8fa;
+
   --font-sans:
     ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
     "Noto Sans", "Noto Sans SC", "Noto Sans Devanagari", sans-serif;
@@ -27,7 +30,64 @@
   }
 
   body {
-    @apply bg-slate-50 text-navy-950 antialiased dark:bg-navy-950 dark:text-slate-100;
+    @apply bg-canvas text-navy-950 antialiased dark:bg-navy-950 dark:text-slate-100;
+  }
+
+  /* App areas (lib/areas.ts): a ~50-level tint and an accent per area. Used ONLY for the page
+   * header band, the 3 px edge of menu items, panel header bands and area icons: never as a large
+   * fill, never as the colour of running text (text keeps the ink tokens, so contrast is the
+   * text's own). Dark mode: a lighter accent and a tint mixed into the raised surface. */
+  [data-area="scan"] {
+    --area-tint: #eef0ff;
+    --area-accent: #6366f1;
+  }
+  [data-area="verify"] {
+    --area-tint: #e7f6f3;
+    --area-accent: #0e9f8e;
+  }
+  [data-area="reports"] {
+    --area-tint: #f3eefb;
+    --area-accent: #8b5cf6;
+  }
+  [data-area="billing"] {
+    --area-tint: #fbf2e2;
+    --area-accent: #d98a1f;
+  }
+  [data-area="security"] {
+    --area-tint: #fbecee;
+    --area-accent: #e25563;
+  }
+  [data-area="account"] {
+    --area-tint: #eef1f5;
+    --area-accent: #64748b;
+  }
+  [data-area] {
+    --area-tint-soft: color-mix(in srgb, var(--area-tint) 55%, #ffffff);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    [data-area="scan"] {
+      --area-accent: #818cf8;
+    }
+    [data-area="verify"] {
+      --area-accent: #2dd4bf;
+    }
+    [data-area="reports"] {
+      --area-accent: #a78bfa;
+    }
+    [data-area="billing"] {
+      --area-accent: #fbbf24;
+    }
+    [data-area="security"] {
+      --area-accent: #fb7185;
+    }
+    [data-area="account"] {
+      --area-accent: #94a3b8;
+    }
+    [data-area] {
+      --area-tint: color-mix(in srgb, var(--area-accent) 16%, var(--color-navy-900));
+      --area-tint-soft: color-mix(in srgb, var(--area-accent) 7%, var(--color-navy-900));
+    }
   }
 
   /* Visible, high-contrast focus ring for keyboard users on every interactive element. */
@@ -64,7 +124,7 @@
 }
 
 @utility gh-card {
-  @apply rounded-xl border border-slate-200 bg-white shadow-sm dark:border-navy-800 dark:bg-navy-900;
+  @apply rounded-xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgb(15_23_42/0.05),0_1px_3px_rgb(15_23_42/0.04)] dark:border-navy-800 dark:bg-navy-900 dark:shadow-none;
 }
 
 @utility gh-btn {
@@ -109,15 +169,36 @@
  * severity; every tone is paired with an icon and text, never colour alone (WCAG 1.4.1). Light
  * and dark follow prefers-color-scheme; each pair meets AA contrast on its surface. */
 @utility gh-panel {
-  @apply rounded-xl border border-slate-200 bg-white shadow-sm dark:border-navy-800 dark:bg-navy-900;
+  @apply rounded-xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgb(15_23_42/0.05),0_1px_3px_rgb(15_23_42/0.04)] dark:border-navy-800 dark:bg-navy-900 dark:shadow-none;
 }
 
+/* Panel header: title + short subtitle on a soft band of the page's area (none outside an area).
+ * The rounded top keeps the band inside the panel's 12 px corners. */
 @utility gh-panel-head {
-  @apply flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 px-5 py-4 dark:border-navy-800;
+  @apply flex flex-wrap items-start justify-between gap-3 rounded-t-xl border-b border-slate-200/80 px-6 py-4 dark:border-navy-800;
+  background-color: var(--area-tint-soft, transparent);
 }
 
 @utility gh-panel-body {
-  @apply px-5 py-4;
+  @apply px-6 py-4;
+}
+
+/* The page header band: the area's tint with a 3 px accent edge. Text keeps the ink tokens. */
+@utility gh-area-band {
+  @apply rounded-xl px-6 py-4;
+  border-left: 3px solid var(--area-accent, var(--color-slate-400));
+  background-color: var(--area-tint, transparent);
+}
+
+/* An area icon or mark (decorative, always next to text naming the area). */
+@utility gh-area-ink {
+  color: var(--area-accent, currentColor);
+}
+
+/* The one primary action of the app ("Scan a site"), in the scan area's indigo: white on
+ * indigo-600 is 6.3:1, navy-950 on indigo-300 is 9.6:1 (both AA). */
+@utility gh-btn-scan {
+  @apply gh-btn bg-indigo-600 text-white shadow-sm hover:bg-indigo-700 dark:bg-indigo-300 dark:text-navy-950 dark:hover:bg-indigo-200;
 }
 
 @utility gh-eyebrow {

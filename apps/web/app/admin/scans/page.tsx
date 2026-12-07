@@ -92,6 +92,7 @@ export default async function ScanOrchestrationPage({
             id="effective-h"
             emphasis={a.effective === "on" ? "warn" : "locked"}
             title={t("effective")}
+            intro={t("effectiveIntro")}
             actions={
               <StatusBadge size="lg" tone={a.effective === "on" ? "warn" : "ok"}>
                 {a.effective === "on" ? tc("on") : tc("off")}
@@ -144,7 +145,7 @@ export default async function ScanOrchestrationPage({
 
       <Section id="limits-h" title={t("limitsHeading")} intro={t("limitsIntro")}>
         <div className="grid gap-4 md:grid-cols-3">
-          <Card id="passive-limits-h" title={t("passiveLimits")}>
+          <Card id="passive-limits-h" title={t("passiveLimits")} intro={t("passiveLimitsIntro")}>
             {orch.passive_limits ? (
               <KV
                 rows={Object.entries(orch.passive_limits).map(([k, v]) => ({
@@ -157,7 +158,7 @@ export default async function ScanOrchestrationPage({
               <p className="gh-muted text-sm">{t("noScannerReport")}</p>
             )}
           </Card>
-          <Card id="active-limits-h" title={t("activeLimits")}>
+          <Card id="active-limits-h" title={t("activeLimits")} intro={t("activeLimitsIntro")}>
             <KV
               rows={Object.entries(orch.active_limits).map(([k, v]) => ({
                 key: k,
@@ -166,7 +167,7 @@ export default async function ScanOrchestrationPage({
               }))}
             />
           </Card>
-          <Card id="backpressure-h" title={t("backpressure")}>
+          <Card id="backpressure-h" title={t("backpressure")} intro={t("backpressureIntro")}>
             {orch.queue.available ? (
               <KV
                 rows={[

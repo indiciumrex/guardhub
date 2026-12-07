@@ -20,8 +20,10 @@ export default async function AdminInvitePage({
   const t = await getTranslations("adminInvite");
   return (
     <div className="gh-measure space-y-4">
-      <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
-      <p className="gh-muted">{t("intro")}</p>
+      <header className="gh-area-band">
+        <h1 className="gh-h1">{t("title")}</h1>
+        <p className="gh-muted mt-2 text-sm">{t("intro")}</p>
+      </header>
       <ul className="list-disc space-y-1 pl-5 text-sm">
         <li>{t("ruleEmail")}</li>
         <li>{t("ruleMfa")}</li>

@@ -60,6 +60,7 @@ export default async function AdminIntegrationsPage({
       <Panel
         id="boundary-h"
         title={t("boundaryTitle")}
+        intro={t("boundaryIntro")}
         emphasis="locked"
         actions={<StatusBadge tone="locked">{t("enforced")}</StatusBadge>}
       >

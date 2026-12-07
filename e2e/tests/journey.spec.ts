@@ -150,8 +150,9 @@ test("account: duplicate refused; a second user adds, verifies and scans their o
   await expect(active).toContainText("GuardHub's go-live decision for customer sites");
   await expect(active.getByRole("button", { name: "Start the active scan" })).toHaveCount(0);
 
-  // the primary action: "New scan" in the menu lists the verified site with one-click "Scan now"
-  await menu.getByRole("link", { name: "New scan" }).click();
+  // the primary action: "Scan a site" in the top bar of every page lists the verified site with
+  // one-click "Scan now"
+  await other.getByRole("link", { name: "Scan a site" }).click();
   await expect(other.getByRole("heading", { name: "New scan", level: 1 })).toBeVisible();
   const ready = other.getByRole("region", { name: "Ready to scan" });
   await expect(ready).toContainText("Demo site (direct)");

@@ -160,7 +160,8 @@ export function ScanLive({ scanId, source, initial, renderActions }: ScanLivePro
   const { scan } = state;
   return (
     <div className="space-y-8">
-      <header>
+      {/* In the signed-in app the header sits on the page's area band; the free scan keeps its own. */}
+      <header className={source === "account" ? "gh-area-band" : undefined}>
         <p className="text-sm font-semibold uppercase tracking-wide text-teal-800 dark:text-teal-300">
           {t(`statusHeading.${scan.status}`)}
         </p>

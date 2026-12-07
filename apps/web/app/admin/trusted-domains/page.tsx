@@ -22,14 +22,14 @@ export default async function TrustedDomainsPage() {
   const t = await getTranslations("trustedDomains");
 
   return (
-    <div className="space-y-10">
-      <div>
+    <div className="space-y-6">
+      <header className="gh-area-band">
         <Link href="/admin" className="gh-link text-sm">
           {t("back")}
         </Link>
         <h1 className="gh-h1 mt-2">{t("title")}</h1>
         <p className="gh-muted gh-measure mt-2">{t("intro")}</p>
-      </div>
+      </header>
 
       <section
         aria-labelledby="rules-heading"

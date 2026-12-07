@@ -145,6 +145,7 @@ export default async function AdminOverviewPage() {
               <Panel
                 id="components-h"
                 title={t("components")}
+                intro={t("componentsIntro")}
                 actions={
                   <StatusBadge tone={healthTone(ov.health.status)}>
                     {healthLabel(ov.health.status)}
@@ -161,7 +162,7 @@ export default async function AdminOverviewPage() {
                   }))}
                 />
               </Panel>
-              <Panel id="queue-h" title={t("queue")}>
+              <Panel id="queue-h" title={t("queue")} intro={t("queueIntro")}>
                 {ov.queue.available ? (
                   <KV
                     rows={[
@@ -174,7 +175,7 @@ export default async function AdminOverviewPage() {
                   unavailable
                 )}
               </Panel>
-              <Panel id="ai-h" title={tAdmin("aiHeading")}>
+              <Panel id="ai-h" title={tAdmin("aiHeading")} intro={tAdmin("aiIntro")}>
                 {ai ? (
                   <p className="text-sm">
                     {ai.active

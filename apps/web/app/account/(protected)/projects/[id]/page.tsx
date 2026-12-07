@@ -53,14 +53,14 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   const oldestDoneId = doneScans.at(-1)?.id ?? null;
 
   return (
-    <div className="space-y-10">
-      <div>
+    <div className="space-y-6">
+      <header className="gh-area-band">
         <Link href="/account" className="gh-link text-sm">
           {t("back")}
         </Link>
-        <h1 className="mt-2 text-3xl font-bold">{project.name}</h1>
+        <h1 className="gh-h1 mt-2">{project.name}</h1>
         <p className="gh-muted mt-1 break-all">{project.target_url}</p>
-      </div>
+      </header>
 
       <section aria-labelledby="ownership-heading" className="space-y-4">
         <h2 id="ownership-heading" className="text-xl font-semibold">

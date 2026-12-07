@@ -51,7 +51,7 @@ export default async function VerifiedSitesPage() {
       <Panel id="sites-h" title={t("listTitle")} intro={t("listIntro")}>
         <VerifiedSitesTable sites={sites} />
       </Panel>
-      <Panel id="rules-h" title={t("rulesTitle")} emphasis="locked">
+      <Panel id="rules-h" title={t("rulesTitle")} intro={t("rulesIntro")} emphasis="locked">
         <ul className="list-disc space-y-1 pl-5 text-sm">
           <li>{t("ruleVerified")}</li>
           <li>{t("ruleExpired")}</li>
