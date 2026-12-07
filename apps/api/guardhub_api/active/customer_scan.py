@@ -23,7 +23,13 @@ The customer and the site:
 The three operating preconditions: one active scan per site (10), the request log deleted after
 30 days (migration 0018, daily purge), and the customer's own "stop" for a running scan (the
 per-scan kill key, honoured by the scanner within a second).
-IDOR (needs test-account cookies) is not offered to customers in this version.
+IDOR (needs test-account cookies) and the authentication check (needs a test account's
+credentials) are not offered to customers in this version: there is no path yet that hands a
+customer's test accounts to the scanner.
+The POST lane (ADR-0008 §4: active_forms submits login/reset forms) needs, besides every lock
+above, published terms that cover POST: one of POST_LANE_TERMS, the signed consent text
+(2026-12-06). Under any other published version it is neither offered nor accepted (fail-closed:
+a new terms version is added here, reviewed, once its text covers POST).
 """
 
 from __future__ import annotations
@@ -57,8 +63,12 @@ from guardhub_api.legal import published_terms
 from guardhub_api.projects.scanning import ScanTarget, ensure_fresh_ownership
 from guardhub_api.scans.queue import JOBS_STREAM, STREAM_MAXLEN
 
-CUSTOMER_CHECKS: tuple[str, ...] = tuple(c for c in ACTIVE_CHECK_IDS if c != "active_idor")
+NEEDS_TEST_ACCOUNTS = frozenset({"active_idor", "active_auth"})
+CUSTOMER_CHECKS: tuple[str, ...] = tuple(c for c in ACTIVE_CHECK_IDS if c not in NEEDS_TEST_ACCOUNTS)
 SSRF = "active_ssrf"
+POST_LANE = frozenset({"active_forms"})  # the customer checks that submit forms (ADR-0008 §4)
+# Terms versions whose text covers the POST lane (founder-signed consent, 2026-12-06).
+POST_LANE_TERMS = frozenset({"2026-12-06"})
 Lock = Literal[
     "customer_go",
     "terms_final",
@@ -98,6 +108,12 @@ def _terms() -> tuple[str, str] | None:
     """The terms version and hash, only while that exact text is published (legal.py)."""
     terms = published_terms()
     return (terms.version, terms.sha256) if terms else None
+
+
+def _terms_cover_post() -> bool:
+    """True only while the published terms are a version whose text covers the POST lane."""
+    terms = _terms()
+    return terms is not None and terms[0] in POST_LANE_TERMS
 
 
 async def _own_site(claims: SessionClaims, project_id: uuid.UUID) -> Project:
@@ -159,6 +175,8 @@ async def readiness(claims: SessionClaims, redis: Redis, project_id: uuid.UUID) 
     ssrf = oob and get_settings().customer_active_ssrf_go
     if not ssrf:
         offered = [c for c in offered if c != SSRF]  # SSRF has its own gates: a live OOB + its go
+    if not _terms_cover_post():
+        offered = [c for c in offered if c not in POST_LANE]  # form submits need POST-covering terms
     blocked = await _locks(redis, project, offered)
     terms = _terms()
     return Readiness(
@@ -193,6 +211,10 @@ async def start(claims: SessionClaims, redis: Redis, project_id: uuid.UUID, req:
         )
     terms = _terms()
     assert terms is not None  # the terms lock held
+    if POST_LANE & set(checks) and terms[0] not in POST_LANE_TERMS:
+        raise UnprocessableError(
+            "terms_not_covering_forms", "The published active-testing terms do not cover form submissions."
+        )
     if not req.accept_terms or req.terms_version != terms[0]:
         raise UnprocessableError("terms_not_accepted", "Accept the current active-testing terms first.")
     target = ScanTarget.of(project)

@@ -131,6 +131,10 @@ reach a target that has not been fenced in.
   - **Still gated and off by default**, like every active module, and additionally bound to a
     go-live that is CLOSED: customer active testing of the POST lane needs ownership-verified
     targets, the customer's own two consented test accounts, and consent text that covers POST.
+    Enforced in `customer_scan.py`: `active_forms` is offered and accepted only while the
+    published terms version is in `POST_LANE_TERMS` (the founder-signed consent text,
+    2026-12-06; fail-closed for any other version); `active_auth`, like `active_idor`, is not
+    offered to customers until a path hands the customer's test accounts to the scanner.
 - **Discovery reach (same-origin, breadth-first).** Injection points come from the query
   parameters of links, the inputs of GET forms, and — so single-page apps and REST/GraphQL
   endpoints named only in JavaScript are reached — the path-like string literals in a page's

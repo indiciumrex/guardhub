@@ -19,6 +19,7 @@ The locks are checked in this order, on every request:
 | 8 | The customer's own site, with a fresh §9.2 proof | re-proven if stale; the scanner proves it again at scan start | per site |
 | 9 | The customer accepts exactly the current terms version | `active_consents` row (version + SHA-256) per scan | per scan |
 | 10 | One active scan per site | origin lock | always |
+| 11 | Form tests (POST lane, `active_forms`) only: terms that cover POST | the published `ACTIVE_TOS_VERSION` is in `POST_LANE_TERMS` (`2026-12-06`, the founder-signed consent text). Under any other version form tests are not offered and a request for them is refused (`terms_not_covering_forms`); the other modules are unaffected. | needs the 2026-12-06 terms published |
 
 ## The three operating preconditions, enforced
 
@@ -30,7 +31,10 @@ The locks are checked in this order, on every request:
 
 The scope guard, budgets, GET-only requests, 1 request a second and the global kill switch
 (ADR-0008) apply unchanged: the scan runs through the same scanner path as owner-target scans.
-IDOR is not offered to customers (it needs test-account cookies).
+IDOR and the authentication check (`active_auth`) are not offered to customers: both need the
+customer's test accounts, and no path yet hands those to the scanner. The form check
+(`active_forms`) sends a few form submissions (POST, ADR-0008 §4) with a made-up identity only;
+it is offered only under terms that cover POST (lock 11).
 
 ## Going live (the founder's gate; nothing here is done without the founder's "go")
 

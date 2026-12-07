@@ -109,6 +109,7 @@
     "active_module_off": "One of the chosen active checks is switched off or in maintenance.",
     "oob_not_configured": "SSRF needs the out-of-band collaborator, which is not set up yet.",
     "ssrf_not_live": "SSRF is not offered on customer sites yet.",
+    "terms_not_covering_forms": "The current active-testing terms do not cover form tests yet.",
     "active_killed": "The active-test kill switch is engaged.",
     "scanner_active_disabled": "No scanner runs with active testing switched on.",
     "trusted_domain_not_active": "Choose a proven (active) GuardHub-owned domain.",
