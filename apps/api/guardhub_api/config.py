@@ -74,6 +74,11 @@ class Settings(BaseSettings):
     billing_price_ids: str = ""
     billing_egress_proxy: str = ""
     billing_api_url: str = "https://api.stripe.com"
+    # iyzico (billing/iyzico.py): keys only from the server's .env, never in the repository; the
+    # base URL defaults to the sandbox and must be an iyzico API host. Not wired into checkout.
+    iyzico_api_key: SecretStr = SecretStr("")
+    iyzico_secret_key: SecretStr = SecretStr("")
+    iyzico_base_url: str = "https://sandbox-api.iyzipay.com"
     active_tos_version: str = ""
     active_tos_sha256: str = ""
     # Where the founder places the approved terms file(s) (read-only mount; see legal.py). Empty =
