@@ -6,6 +6,8 @@ the web app's same-origin rewrite. Interactive docs are disabled (a smaller publ
 
 from __future__ import annotations
 
+import asyncio
+import contextlib
 import logging
 import time
 import uuid
@@ -30,6 +32,7 @@ from guardhub_api.admin.trusted_domains.router import router as trusted_domains_
 from guardhub_api.alerts.router import router as alerts_router
 from guardhub_api.anomaly.router import router as anomaly_router
 from guardhub_api.auth.router import router as auth_router
+from guardhub_api.billing import iyzico_subscriptions as iyzico_subs
 from guardhub_api.billing.router import admin_router as billing_admin_router
 from guardhub_api.billing.router import router as billing_router
 from guardhub_api.common import audit
@@ -78,7 +81,15 @@ SECURITY_HEADERS = {
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     configure_logging(get_settings().log_level)
+    # iyzico reconcile (ADR-0010): only the api process can reach billing-egress
+    reconcile = (
+        asyncio.create_task(iyzico_subs.reconcile_forever()) if iyzico_subs.reconcile_configured() else None
+    )
     yield
+    if reconcile is not None:
+        reconcile.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await reconcile
     await close_arq()
     await close_redis()
     await dispose_engine()
@@ -109,7 +120,12 @@ def create_app() -> FastAPI:
         # need a CORS preflight that this API never approves.
         # The provider webhook is called server-to-server without cookies or our header; it is
         # authenticated by the provider's signature instead (billing/service.py).
-        webhook = request.url.path.startswith("/api/v1/billing/webhook/")
+        # The iyzico checkout callback is a cross-site form POST by design (iyzico redirects the
+        # browser); it changes nothing by itself: it only triggers a server-to-server re-fetch for
+        # a token GuardHub issued (billing/iyzico_subscriptions.py).
+        webhook = request.url.path.startswith("/api/v1/billing/webhook/") or (
+            request.url.path == "/api/v1/billing/iyzico/callback"
+        )
         if request.method not in SAFE_METHODS and not webhook and request.headers.get(CSRF_HEADER) != "1":
             response: Response = JSONResponse(
                 {"error": {"code": "csrf_header_missing", "message": "Missing X-GuardHub-CSRF header."}},

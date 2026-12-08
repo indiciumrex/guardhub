@@ -119,3 +119,55 @@ def test_bin_number_is_validated() -> None:
         import asyncio
 
         asyncio.run(client.bin_check("55496x"))
+
+
+# ---- subscriptions (v2) ----
+
+
+def test_subscription_webhook_signature_matches_an_independent_openssl_vector() -> None:
+    # printf '%s' "3440030test-secretsubscription.order.successsub-ref-0001order-ref-0001cust-ref-0001" \
+    #   | openssl dgst -sha256 -hmac "test-secret"
+    assert (
+        iyzico.subscription_webhook_signature(
+            "3440030",
+            "test-secret",
+            "subscription.order.success",
+            "sub-ref-0001",
+            "order-ref-0001",
+            "cust-ref-0001",
+        )
+        == "36d931a318f69d8b3ad7e13f549aa2abf73e3a705e4d720708aaa3b36b70cc71"
+    )
+
+
+async def test_get_signs_an_empty_body_and_paths_take_only_reference_codes() -> None:
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return httpx.Response(200, json={"status": "success", "data": {"subscriptionStatus": "ACTIVE"}})
+
+    client = iyzico.IyzicoClient(
+        SecretStr("k-test"), SecretStr("s-test"), "https://sandbox-api.iyzipay.com",
+        transport=httpx.MockTransport(handler),
+    )  # fmt: skip
+    res = await client.get_subscription("ea0362e2-a1c4-4fda-89f0-3758a5c20a28")
+    assert res.ok and seen[0].method == "GET" and seen[0].content == b""
+    path = "/v2/subscription/subscriptions/ea0362e2-a1c4-4fda-89f0-3758a5c20a28"
+    rnd = seen[0].headers["x-iyzi-rnd"]
+    raw = base64.b64decode(seen[0].headers["authorization"].removeprefix("IYZWSv2 ")).decode()
+    assert raw.endswith("signature:" + iyzico.signature("s-test", rnd, path, ""))
+    for bad in ("../x", "a/b-12345678", "short", "ref?x=1-12345678", ""):
+        with pytest.raises(ValueError):
+            await client.get_subscription(bad)
+    assert len(seen) == 1
+
+
+def test_status_mapping() -> None:
+    from guardhub_api.billing import iyzico_subscriptions as subs
+
+    assert {k: subs.map_status(k) for k in ("ACTIVE", "PENDING", "UNPAID", "CANCELED", "EXPIRED", "UPGRADED")} == {
+        "ACTIVE": "active", "PENDING": "pending", "UNPAID": "past_due",
+        "CANCELED": "canceled", "EXPIRED": "expired", "UPGRADED": "upgraded",
+    }  # fmt: skip
+    assert subs.map_status("SOMETHING") is None

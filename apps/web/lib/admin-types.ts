@@ -1046,3 +1046,43 @@ export function formatCountdown(seconds: number): string {
   const ss = s % 60;
   return `${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}`;
 }
+
+/** iyzico subscriptions (admin): catalogue reference codes and each tenant's re-fetched state. */
+export interface IyzicoAdminView {
+  configured: boolean;
+  environment: "sandbox" | "live" | null;
+  merchant_id_configured: boolean;
+  catalog: {
+    environment: string;
+    kind: "product" | "plan";
+    key: string;
+    name: string;
+    reference_code: string;
+    price: string | null;
+    currency: string | null;
+    payment_interval: string | null;
+    guardhub_plan: string | null;
+  }[];
+  subscriptions: {
+    id: string;
+    user_id: string;
+    email: string;
+    environment: string;
+    plan_key: string;
+    subscription_reference_code: string | null;
+    iyzico_status: string;
+    billing_status:
+      | "checkout"
+      | "active"
+      | "pending"
+      | "past_due"
+      | "upgraded"
+      | "canceled"
+      | "expired"
+      | "failed";
+    test: boolean;
+    last_synced_at: string | null;
+    last_error_code: string | null;
+    created_at: string;
+  }[];
+}

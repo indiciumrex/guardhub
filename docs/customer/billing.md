@@ -72,3 +72,54 @@ in the repository or shown by GuardHub; the provider's page shows it.
    the serving colour's api and re-run gates A–K.
 
 Until then customers upgrade by contacting GuardHub and an admin assigns the plan.
+
+## iyzico subscriptions (sandbox; built, customer purchase off)
+
+Payment model: iyzico's hosted **Subscription Checkout Form**
+(`/v2/subscription/checkoutform/initialize`). GuardHub never receives card data and does not use
+the direct card API. Code: `apps/api/guardhub_api/billing/iyzico_subscriptions.py`.
+
+- **Catalogue.** One product (`GuardHub`) and two monthly TRY plans:
+  - `starter` (Başlangıç), 499 TRY;
+  - `pro`, 1499 TRY.
+
+  They are created once per environment, and the reference codes iyzico returns are stored in
+  `iyzico_catalog`. A plan is changed by its reference code. `guardhub_plan` is the GuardHub plan
+  a live subscription will give (`starter` → `pro`, `pro` → `agency`). Applying a plan is a
+  go-live step, not done today.
+- **State comes only from iyzico.** Every status is re-fetched server to server through
+  `billing-egress` (ADR-0010), using `GET /v2/subscription/checkoutform/{token}` and
+  `GET /v2/subscription/subscriptions/{ref}`:
+  - **Callback** (`POST /api/v1/billing/iyzico/callback`, the browser after the form): the
+    token must be one GuardHub issued. The POSTed fields are never trusted.
+  - **Webhook** (`POST /api/v1/billing/webhook/iyzico`, inbound, not egress): only a trigger.
+    - It always answers `200 {"result":"ok"}`.
+    - Unknown or malformed references are ignored with no re-fetch and no write.
+    - Each notification is processed once (`billing_events`).
+    - Re-fetches are limited to one per subscription per 30 s, and callers to 120 per minute.
+    - When `X-IYZ-SIGNATURE-V3` is present and `IYZICO_MERCHANT_ID` is set, the signature must
+      verify (HMAC-SHA256 over merchantId + secretKey + iyziEventType + subscriptionReferenceCode
+      + orderReferenceCode + customerReferenceCode). Otherwise the re-fetch alone decides.
+  - **Reconcile:** the api process, one tick per minute across processes and colours (Redis
+    lock). It re-fetches open subscriptions every `IYZICO_RECONCILE_SECONDS` (default 900) and
+    any row a notification flagged. Correctness never depends on webhook delivery.
+- **Status mapping** (iyzico → billing status): ACTIVE → active, PENDING → pending,
+  UNPAID → past_due, UPGRADED → upgraded, CANCELED → canceled, EXPIRED → expired. A form that
+  failed or was left open for 45 minutes → failed.
+- **Tenant isolation.** `iyzico_subscriptions` rows belong to a tenant (`user_id`). With RLS, a
+  tenant reads only its own rows and only an admin or system context writes.
+- **Customer purchase is off.** There is no customer route: a checkout starts only from the
+  operator CLI, against the sandbox, for the synthetic test tenant
+  `iyzico-sandbox-e2e@guardhub.invalid` (disabled, no login). Test rows are marked `test` and
+  never change a plan. The customer flow opens with go-live + consent.
+- **Operator CLI**, run in the serving api container. It is sandbox-only and prints no keys:
+
+  ```
+  python -m guardhub_api.billing.iyzico_ops catalog | test-tenant | test-checkout --plan starter
+  python -m guardhub_api.billing.iyzico_ops sync --id <uuid> | reconcile | cancel-test --id <uuid> | show
+  ```
+- **Settings:** `IYZICO_API_KEY`, `IYZICO_SECRET_KEY`, `IYZICO_BASE_URL` (sandbox default),
+  `IYZICO_MERCHANT_ID` (not secret; enables the signature layer), `IYZICO_RECONCILE_SECONDS`.
+- **iyzico panel (founder):** for webhooks, set the subscription notification URL to
+  `https://guardhub.dev/api/v1/billing/webhook/iyzico`. To receive `X-IYZ-SIGNATURE-V3`, ask
+  iyzico to enable the webhook signature.
