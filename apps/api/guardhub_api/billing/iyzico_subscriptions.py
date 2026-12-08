@@ -280,6 +280,7 @@ async def sync_checkout(
         else:  # iyzico unreachable or the form still open: try again later
             row.last_error_code, row.last_synced_at = (res.error_code or f"http_{res.http_status}")[:64], now
         await _record_change(session, row, before)
+        await session.flush()  # persist before detaching (expunge drops unflushed changes)
         session.expunge(row)
         return row
 
@@ -310,6 +311,7 @@ async def sync_subscription(client: IyzicoClient, row_id: uuid.UUID) -> IyzicoSu
         else:
             await _set_state(row, status, billing, now, error=None)
         await _record_change(session, row, before)
+        await session.flush()  # persist before detaching (expunge drops unflushed changes)
         session.expunge(row)
         return row
 
