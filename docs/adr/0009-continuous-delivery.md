@@ -43,6 +43,10 @@ unlimited.
        public IP. `github-egress` allows `api.github.com` and refuses `example.com`. Only
        loopback ports are published, and postgres/redis publish none. Every other project's
        containers are unchanged (names, ids, states).
+     - **E-billing** (ADR-0010) has two parts. *Security, blocking:* `billing-egress` allows exactly
+       `sandbox-api.iyzipay.com`, and only api shares a network with it. From api it refuses
+       `api.iyzipay.com`, `example.com` and port 80. *Reachability, never blocking:* the sandbox
+       host is tunnelled (`200`); if not, the gate is `ok-with-warning`.
      - **E-oob** (when the OOB collaborator is configured) has two parts. *Security, blocking:*
        api and api-worker do not mount the OOB secret and cannot reach the collaborator, and
        whenever the query API answers, a query without the secret gets `401` (anything else is

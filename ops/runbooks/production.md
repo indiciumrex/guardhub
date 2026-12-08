@@ -42,6 +42,11 @@ active colour and versions are in `/opt/guardhub/state/`.
   switches `active_ssrf` off, raises the `oob_unreachable` alert and logs `GATE E-oob
   ok-with-warning` (see §5). Its security part (api/api-worker hold no OOB secret and reach no
   collaborator; no answer but `401` without the secret) stays blocking.
+- Gate E-billing (ADR-0010) works the same way:
+  - *Blocking:* `billing-egress` allows exactly `sandbox-api.iyzipay.com`, and only api shares a
+    network with it. From api, `api.iyzipay.com`, `example.com` and port 80 are refused.
+  - *Never blocking:* if iyzico's sandbox is unreachable, the gate logs `ok-with-warning`.
+    Nothing to switch off: charging is off.
 - On any red gate it rolls back and **halts**. Log: `/var/log/guardhub-cd.log` (rotated weekly or at 10 MB, 8 kept, by
   `/etc/logrotate.d/guardhub-cd`, installed by `cd.sh` on every successful deploy); reports in
   `/opt/guardhub/state/cd/runs/`.
@@ -442,6 +447,16 @@ Then redeploy the current release (`guardhub-ctl.sh activate <current>`, or the 
   - `api` and `api-worker` keep having no internet. The per-colour `app` network (web ↔ api)
     is `internal` too. Before ed779c7 it was not, so `api` could reach the internet directly.
     Check: `docker network inspect guardhub-<colour>_app --format '{{.Internal}}'` → `true`.
+- **`billing-egress`** (`scanner egress-proxy`, ADR-0010) is the only way `api` reaches the
+  payment provider:
+  - CONNECT-only, to `sandbox-api.iyzipay.com:443` only. The live host is a later, separate
+    change.
+  - It is on `guardhub-<colour>_billing` (internal: api + billing-egress only) and
+    `guardhub-<colour>_billing-out` (billing-egress only), never `backend` or `egress`, so the
+    scanner cannot reach it.
+  - Check: `docker network inspect guardhub-<colour>_billing --format '{{range .Containers}}{{.Name}} {{end}}'`
+    should list only `api` and `billing-egress`.
+  - The keys stay in `shared/.env` (api only) and are never logged.
 - **The private key** is mounted read-only at `/run/github-app` in `api` and `api-jobs` only.
   The scanner never has it.
 - **Each repo scan** mints a token for exactly one repository (contents:read, 1 hour). It

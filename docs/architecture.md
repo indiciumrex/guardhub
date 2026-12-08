@@ -426,6 +426,9 @@ Clarifications (as built):
     `repo_too_large`, `manifest_unreadable`, `advisory_db_unavailable`.
 - **Egress:**
   - `api`/`api-jobs` reach GitHub only through `github-egress` (CONNECT-only allowlist).
+  - `api` (only) reaches the payment provider only through `billing-egress`: CONNECT-only, with
+    allowlist `sandbox-api.iyzipay.com`. It sits on its own `billing`/`billing-out` networks,
+    which the scanner shares nothing with (ADR-0010, gate E-billing).
   - The scanner reaches `api.github.com`, `codeload.github.com` and `api.osv.dev` through the
     probe IP guard (`probe.NewEgressTransport`), outside the per-target request budget.
 - **Check selection:** `modules.enabled_check_ids(session, "repo"|"site")`. Repo checks

@@ -10,6 +10,9 @@
 # (profile "sentry"); scanner and web report directly. See docs/architecture.md §7.
 # api-jobs (Arq: scheduled scans + alerts, docs/architecture.md §8.1) is the only Python service
 # with egress, and only to send alerts (SMTP host from .env, Slack webhooks).
+# Billing (ADR-0010): `api` reaches the payment provider only through `billing-egress`, a
+# CONNECT-only proxy on its own two networks (`billing`, internal: api only; `billing-out`: the
+# proxy only). The scanner shares no network with it. Allowlist: sandbox-api.iyzipay.com only.
 
 name: guardhub
 
@@ -43,7 +46,7 @@ x-api-env: &api-env
   BILLING_WEBHOOK_SECRET: ${BILLING_WEBHOOK_SECRET:-}
   BILLING_API_KEY: ${BILLING_API_KEY:-}
   BILLING_PRICE_IDS: ${BILLING_PRICE_IDS:-}
-  BILLING_EGRESS_PROXY: ${BILLING_EGRESS_PROXY:-}
+  BILLING_EGRESS_PROXY: ${BILLING_EGRESS_PROXY:-http://billing-egress:8888}
   IYZICO_API_KEY: ${IYZICO_API_KEY:-}
   IYZICO_SECRET_KEY: ${IYZICO_SECRET_KEY:-}
   IYZICO_BASE_URL: ${IYZICO_BASE_URL:-https://sandbox-api.iyzipay.com}
@@ -138,7 +141,8 @@ services:
       timeout: 5s
       retries: 12
       start_period: 10s
-    networks: [backend]
+    # `billing`: the only way to billing-egress (ADR-0010). api-worker/api-jobs are not on it.
+    networks: [backend, billing]
 
   api-worker:
     image: guardhub-api:${GUARDHUB_VERSION:-local}
@@ -261,6 +265,26 @@ services:
     cap_drop: [ALL]
     networks: [backend, egress]
 
+  # CONNECT-only billing egress proxy (ADR-0010): the ONLY way `api` reaches the payment
+  # provider. Same code as github-egress (CONNECT only, port 443 only, exact host allowlist,
+  # private addresses refused), but its own container and networks: `billing` (internal, shared
+  # with api only) and `billing-out` (its own way out, shared with nothing). It is not on
+  # `backend` or `egress`, so the scanner cannot reach it and it cannot reach the scanner.
+  # The allowlist is fixed here, not in .env: widening it (e.g. the live api.iyzipay.com) is a
+  # reviewed change to this file, ADR-0010 and CD gate E-billing, never a server setting.
+  # Inbound webhooks (iyzico -> GuardHub) arrive through nginx/web, never through this proxy.
+  billing-egress:
+    image: guardhub-scanner:${GUARDHUB_VERSION:-local}
+    restart: unless-stopped
+    command: ["egress-proxy"]
+    environment:
+      EGRESS_PROXY_LISTEN: ":8888"
+      EGRESS_PROXY_ALLOW: "sandbox-api.iyzipay.com"
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    networks: [billing, billing-out]
+
   # Sentry Relay in proxy mode: the ONLY way api/api-worker reach the error-tracking server.
   # api and api-worker stay on the internal network; only the relay gets egress, and it only
   # forwards Sentry envelopes to the DSN's host. Enable with COMPOSE_PROFILES=sentry (in .env).
@@ -284,6 +308,9 @@ networks:
     internal: true # no internet access for postgres/redis/api
   frontend: {}
   egress: {}
+  billing:
+    internal: true # api <-> billing-egress only (ADR-0010)
+  billing-out: {} # billing-egress's own way out; nothing else joins it
 
 volumes:
   pgdata: {}

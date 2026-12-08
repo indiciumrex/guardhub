@@ -66,6 +66,10 @@ services:
     <<: *logging
     deploy: { resources: { limits: { cpus: "0.25", memory: 64M, pids: 64 } } }
 
+  billing-egress:
+    <<: *logging
+    deploy: { resources: { limits: { cpus: "0.25", memory: 64M, pids: 64 } } }
+
   web:
     <<: *logging
     deploy: { resources: { limits: { cpus: "1.0", memory: 512M, pids: 128 } } }
