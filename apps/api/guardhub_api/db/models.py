@@ -8,8 +8,21 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
+from decimal import Decimal
 
-from sqlalchemy import ARRAY, BigInteger, Boolean, DateTime, Float, ForeignKey, Integer, String, Text, func
+from sqlalchemy import (
+    ARRAY,
+    BigInteger,
+    Boolean,
+    DateTime,
+    Float,
+    ForeignKey,
+    Integer,
+    Numeric,
+    String,
+    Text,
+    func,
+)
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -460,6 +473,48 @@ class BillingEvent(Base):
     type: Mapped[str] = mapped_column(Text)
     payload_sha256: Mapped[str] = mapped_column(Text)
     received_at: Mapped[datetime] = _now()
+
+
+class IyzicoCatalog(Base):
+    """iyzico product and pricing plans with their reference codes (migration 0045). Admin/system."""
+
+    __tablename__ = "iyzico_catalog"
+    environment: Mapped[str] = mapped_column(Text, primary_key=True)  # sandbox | live
+    kind: Mapped[str] = mapped_column(Text, primary_key=True)  # product | plan
+    key: Mapped[str] = mapped_column(Text, primary_key=True)  # guardhub | starter | pro
+    reference_code: Mapped[str] = mapped_column(Text)
+    product_reference_code: Mapped[str | None] = mapped_column(Text)
+    name: Mapped[str] = mapped_column(Text)
+    price: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
+    currency: Mapped[str | None] = mapped_column(Text)
+    payment_interval: Mapped[str | None] = mapped_column(Text)
+    interval_count: Mapped[int | None] = mapped_column(Integer)
+    guardhub_plan: Mapped[str | None] = mapped_column(Text)  # the plan a live ACTIVE subscription gives
+    created_at: Mapped[datetime] = _now()
+    updated_at: Mapped[datetime] = _now()
+
+
+class IyzicoSubscription(Base):
+    """One checkout a tenant started and the iyzico subscription it became (migration 0045).
+    State is written only from a server-to-server re-fetch; the tenant reads its own rows."""
+
+    __tablename__ = "iyzico_subscriptions"
+    id: Mapped[uuid.UUID] = _pk()
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
+    environment: Mapped[str] = mapped_column(Text)
+    plan_key: Mapped[str] = mapped_column(Text)
+    pricing_plan_reference_code: Mapped[str] = mapped_column(Text)
+    checkout_token: Mapped[str | None] = mapped_column(Text)
+    subscription_reference_code: Mapped[str | None] = mapped_column(Text)
+    customer_reference_code: Mapped[str | None] = mapped_column(Text)
+    iyzico_status: Mapped[str] = mapped_column(Text, default="INITIALIZED")
+    billing_status: Mapped[str] = mapped_column(Text, default="checkout")
+    test: Mapped[bool] = mapped_column(Boolean, default=False)
+    sync_requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_synced_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_error_code: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = _now()
+    updated_at: Mapped[datetime] = _now()
 
 
 class FindingTriage(Base):

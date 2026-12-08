@@ -1,0 +1,624 @@
+"""iyzico subscriptions (Subscription Checkout Form). Charging stays OFF; sandbox first.
+
+Trust model:
+- GuardHub never sees card data: iyzico's hosted Subscription Checkout Form collects it.
+- iyzico's answer is the ONLY source of subscription state. The callback (browser POST) and the
+  webhook (iyzico POST) are only triggers: each leads to a server-to-server re-fetch through
+  billing-egress (ADR-0010), GET /v2/subscription/checkoutform/{token} and
+  GET /v2/subscription/subscriptions/{ref}. Nothing in their bodies is trusted for state.
+- A periodic reconcile (api process, Redis-locked) re-fetches every open subscription, so
+  correctness never depends on webhook delivery; the webhook only makes it faster.
+- The webhook signature (X-IYZ-SIGNATURE-V3) is an extra layer: when the header is present and
+  the merchant id is configured it must verify, otherwise the notification is dropped. Without
+  the header the re-fetch alone is authoritative.
+- The webhook endpoint always answers 200 with the same body (no enumeration). Unknown or
+  malformed references are ignored without a re-fetch; each notification is processed once
+  (billing_events); re-fetches are rate-limited per subscription and per caller.
+- A checkout starts only from the ops CLI (`python -m guardhub_api.billing.iyzico_ops`) against
+  the sandbox. There is no customer route: customer purchase stays off until go-live + consent.
+- Sandbox/test rows never change a tenant's plan. Applying a plan is a go-live step.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import hmac
+import json
+import logging
+import uuid
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+from decimal import Decimal
+from typing import Any
+
+from pydantic import BaseModel
+from sqlalchemy import or_, select
+from sqlalchemy.dialects.postgresql import insert
+
+from guardhub_api.auth.security import SessionClaims
+from guardhub_api.billing.iyzico import (
+    REF_RE,
+    IyzicoClient,
+    IyzicoConfigError,
+    subscription_webhook_signature,
+)
+from guardhub_api.common import audit, ratelimit
+from guardhub_api.common.redis import get_redis
+from guardhub_api.config import get_settings
+from guardhub_api.db.models import BillingEvent, IyzicoCatalog, IyzicoSubscription, User
+from guardhub_api.db.session import DbContext, db_session
+
+log = logging.getLogger(__name__)
+
+PROVIDER = "iyzico"
+# iyzico subscriptionStatus -> the tenant's billing status
+STATUS_MAP = {
+    "ACTIVE": "active",
+    "PENDING": "pending",
+    "UNPAID": "past_due",
+    "UPGRADED": "upgraded",
+    "CANCELED": "canceled",
+    "EXPIRED": "expired",
+}
+OPEN_BILLING = ("checkout", "active", "pending", "past_due")
+EVENT_TYPES = frozenset({"subscription.order.success", "subscription.order.failure"})
+SIGNATURE_HEADER = "x-iyz-signature-v3"
+
+
+@dataclass(frozen=True, slots=True)
+class PlanSpec:
+    key: str
+    name: str
+    price: str
+    guardhub_plan: str
+
+
+PRODUCT_NAME = "GuardHub"
+# Starting prices (the founder's proposal, 2026-12-08). A plan is changed by its reference code;
+# guardhub_plan is the plan a live ACTIVE subscription will give (applied only after go-live).
+PLANS = (
+    PlanSpec("starter", "Başlangıç", "499.00", "pro"),  # noqa: RUF001 (Turkish name)
+    PlanSpec("pro", "Pro", "1499.00", "agency"),
+)
+# a form not completed within this time is over (iyzico tokens live ~30 minutes)
+CHECKOUT_STALE_AFTER = timedelta(minutes=45)
+REFETCH_COOLDOWN_SECONDS = 30
+RECONCILE_TICK_SECONDS = 60
+RECONCILE_BATCH = 50
+
+
+class IyzicoError(RuntimeError):
+    """iyzico refused a call. Carries only iyzico's error code, never a key or a card detail."""
+
+    def __init__(self, what: str, code: str | None) -> None:
+        super().__init__(f"{what}: iyzico error {code or 'unknown'}")
+        self.code = code
+
+
+def environment(client: IyzicoClient) -> str:
+    return "sandbox" if client.is_sandbox else "live"
+
+
+def map_status(iyzico_status: str) -> str | None:
+    return STATUS_MAP.get(iyzico_status.upper())
+
+
+# ---- catalogue -----------------------------------------------------------------------------
+
+
+async def ensure_catalog(client: IyzicoClient) -> list[IyzicoCatalog]:
+    """Create the product and the two plans in iyzico once per environment, storing the
+    reference codes iyzico returns. Idempotent: existing rows are kept as they are."""
+    env = environment(client)
+    async with db_session(DbContext.system()) as session:
+        product = await session.get(IyzicoCatalog, (env, "product", "guardhub"))
+        if product is None:
+            res = await client.create_product(PRODUCT_NAME, "GuardHub website security monitoring")
+            ref = str((res.data.get("data") or {}).get("referenceCode", ""))
+            if not res.ok or not REF_RE.fullmatch(ref):
+                raise IyzicoError("product create", res.error_code)
+            product = IyzicoCatalog(
+                environment=env, kind="product", key="guardhub", reference_code=ref, name=PRODUCT_NAME
+            )
+            session.add(product)
+            await session.flush()
+        for spec in PLANS:
+            if await session.get(IyzicoCatalog, (env, "plan", spec.key)) is not None:
+                continue
+            res = await client.create_pricing_plan(
+                product.reference_code, name=spec.name, price=spec.price, currency="TRY"
+            )
+            ref = str((res.data.get("data") or {}).get("referenceCode", ""))
+            if not res.ok or not REF_RE.fullmatch(ref):
+                raise IyzicoError(f"plan create {spec.key}", res.error_code)
+            session.add(
+                IyzicoCatalog(
+                    environment=env,
+                    kind="plan",
+                    key=spec.key,
+                    reference_code=ref,
+                    product_reference_code=product.reference_code,
+                    name=spec.name,
+                    price=Decimal(spec.price),
+                    currency="TRY",
+                    payment_interval="MONTHLY",
+                    interval_count=1,
+                    guardhub_plan=spec.guardhub_plan,
+                )
+            )
+            await session.flush()
+        rows = (
+            (await session.execute(select(IyzicoCatalog).where(IyzicoCatalog.environment == env)))
+            .scalars()
+            .all()
+        )
+        await audit.record(
+            session,
+            actor="system:billing:iyzico",
+            action="billing.iyzico_catalog_ensured",
+            target=env,
+            metadata={r.key: r.reference_code for r in rows},
+        )
+        return list(rows)
+
+
+# ---- checkout --------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class CheckoutStarted:
+    subscription_id: uuid.UUID
+    token: str
+    checkout_form_content: str
+    token_expire_time: int | None
+
+
+def callback_url() -> str:
+    return get_settings().public_base_url.rstrip("/") + "/api/v1/billing/iyzico/callback"
+
+
+async def start_test_checkout(
+    client: IyzicoClient, user_id: uuid.UUID, plan_key: str, customer: dict[str, Any]
+) -> CheckoutStarted:
+    """A sandbox checkout for an end-to-end test (ops CLI only). `customer` is synthetic test
+    data, never a real person's. The row is marked test: it never changes a plan."""
+    if not client.is_sandbox:
+        raise IyzicoConfigError("test checkouts run against the sandbox only")
+    env = environment(client)
+    async with db_session(DbContext.system()) as session:
+        plan = await session.get(IyzicoCatalog, (env, "plan", plan_key))
+        user = await session.get(User, user_id)
+    if plan is None:
+        raise IyzicoConfigError(f"no {env} plan {plan_key!r}: run the catalog step first")
+    if user is None:
+        raise IyzicoConfigError("no such tenant")
+    row_id = uuid.uuid4()
+    res = await client.checkout_initialize(
+        {
+            "locale": "tr",
+            "conversationId": str(row_id),
+            "callbackUrl": callback_url(),
+            "pricingPlanReferenceCode": plan.reference_code,
+            "subscriptionInitialStatus": "ACTIVE",
+            "customer": customer,
+        }
+    )
+    token = str(res.data.get("token", ""))
+    content = res.data.get("checkoutFormContent")
+    if not res.ok or not REF_RE.fullmatch(token) or not isinstance(content, str):
+        raise IyzicoError("checkout initialize", res.error_code)
+    async with db_session(DbContext.system()) as session:
+        session.add(
+            IyzicoSubscription(
+                id=row_id,
+                user_id=user_id,
+                environment=env,
+                plan_key=plan_key,
+                pricing_plan_reference_code=plan.reference_code,
+                checkout_token=token,
+                test=True,
+            )
+        )
+        await audit.record(
+            session,
+            actor="system:billing:iyzico",
+            action="billing.iyzico_checkout_started",
+            target=str(user_id),
+            metadata={"plan": plan_key, "environment": env, "test": "true"},
+        )
+    expire = res.data.get("tokenExpireTime")
+    return CheckoutStarted(row_id, token, content, int(expire) if isinstance(expire, int) else None)
+
+
+# ---- re-fetch (the only writer of state) --------------------------------------------------
+
+
+async def _set_state(
+    row: IyzicoSubscription, iyzico_status: str, billing_status: str, now: datetime, *, error: str | None
+) -> bool:
+    changed = (row.iyzico_status, row.billing_status) != (iyzico_status, billing_status)
+    row.iyzico_status, row.billing_status = iyzico_status, billing_status
+    row.last_synced_at, row.sync_requested_at, row.updated_at = now, None, now
+    row.last_error_code = error
+    return changed
+
+
+async def sync_checkout(
+    client: IyzicoClient, row_id: uuid.UUID, *, completed: bool = False
+) -> IyzicoSubscription | None:
+    """A checkout row (no subscription yet): ask iyzico for the form's result by token.
+    `completed`: the callback says the customer left the form, so a failure is final. Otherwise
+    a failure is final only once the form is stale (the customer may still be on it)."""
+    async with db_session(DbContext.system()) as session:
+        row = await session.get(IyzicoSubscription, row_id)
+        if row is None or row.checkout_token is None:
+            return None
+        token = row.checkout_token
+    res = await client.checkout_result(token)
+    now = datetime.now(UTC)
+    data = res.data.get("data") if isinstance(res.data.get("data"), dict) else {}
+    assert isinstance(data, dict)
+    async with db_session(DbContext.system()) as session:
+        row = await session.get(IyzicoSubscription, row_id, with_for_update=True)
+        assert row is not None
+        before = row.billing_status
+        if res.ok and REF_RE.fullmatch(str(data.get("referenceCode", ""))):
+            row.subscription_reference_code = str(data["referenceCode"])
+            cust = str(data.get("customerReferenceCode", ""))
+            row.customer_reference_code = cust if REF_RE.fullmatch(cust) else row.customer_reference_code
+            status = str(data.get("subscriptionStatus", "")).upper()
+            billing = map_status(status)
+            if billing is None:
+                row.last_error_code, row.last_synced_at = "unknown_status", now
+            else:
+                await _set_state(row, status, billing, now, error=None)
+        elif res.data.get("status") == "failure" and (
+            completed or now - row.created_at > CHECKOUT_STALE_AFTER
+        ):
+            await _set_state(row, "FAILED", "failed", now, error=(res.error_code or "checkout_failed")[:64])
+        else:  # iyzico unreachable or the form still open: try again later
+            row.last_error_code, row.last_synced_at = (res.error_code or f"http_{res.http_status}")[:64], now
+        await _record_change(session, row, before)
+        await session.flush()  # persist before detaching (expunge drops unflushed changes)
+        session.expunge(row)
+        return row
+
+
+async def sync_subscription(client: IyzicoClient, row_id: uuid.UUID) -> IyzicoSubscription | None:
+    async with db_session(DbContext.system()) as session:
+        row = await session.get(IyzicoSubscription, row_id)
+        if row is None:
+            return None
+        ref = row.subscription_reference_code
+    if ref is None:
+        return await sync_checkout(client, row_id)
+    res = await client.get_subscription(ref)
+    now = datetime.now(UTC)
+    data = res.data.get("data") if isinstance(res.data.get("data"), dict) else {}
+    assert isinstance(data, dict)
+    async with db_session(DbContext.system()) as session:
+        row = await session.get(IyzicoSubscription, row_id, with_for_update=True)
+        assert row is not None
+        before = row.billing_status
+        status = str(data.get("subscriptionStatus", "")).upper()
+        billing = map_status(status) if res.ok and str(data.get("referenceCode", "")) == ref else None
+        if billing is None:
+            row.last_error_code = (
+                res.error_code or ("unknown_status" if res.ok else f"http_{res.http_status}")
+            )[:64]
+            row.last_synced_at = now
+        else:
+            await _set_state(row, status, billing, now, error=None)
+        await _record_change(session, row, before)
+        await session.flush()  # persist before detaching (expunge drops unflushed changes)
+        session.expunge(row)
+        return row
+
+
+async def _record_change(session: Any, row: IyzicoSubscription, before: str) -> None:
+    if row.billing_status == before:
+        return
+    await audit.record(
+        session,
+        actor="system:billing:iyzico",
+        action="billing.iyzico_status_synced",
+        target=str(row.user_id),
+        metadata={
+            "from": before,
+            "to": row.billing_status,
+            "iyzico_status": row.iyzico_status,
+            "environment": row.environment,
+            "test": str(row.test).lower(),
+        },
+    )
+
+
+# ---- callback (browser POST after the form) --------------------------------------------------
+
+
+async def handle_callback(token: str) -> tuple[str | None, bool]:
+    """(billing status, test row). The token must be one GuardHub issued; the outcome comes from
+    iyzico, never from the POST."""
+    if not REF_RE.fullmatch(token):
+        return None, False
+    async with db_session(DbContext.system()) as session:
+        found = (
+            await session.execute(
+                select(IyzicoSubscription.id, IyzicoSubscription.test).where(
+                    IyzicoSubscription.checkout_token == token
+                )
+            )
+        ).first()
+    if found is None:
+        return None, False
+    row_id, test = found
+    try:
+        row = await sync_checkout(IyzicoClient.from_settings(), row_id, completed=True)
+        if row is not None and row.subscription_reference_code:  # confirm on the subscription itself
+            row = await sync_subscription(IyzicoClient.from_settings(), row_id)
+    except (IyzicoConfigError, OSError, ValueError):
+        log.warning("iyzico_callback_sync_failed")
+        await _request_sync(row_id)
+        return "checkout", bool(test)
+    return (row.billing_status if row else None), bool(test)
+
+
+async def _request_sync(row_id: uuid.UUID) -> None:
+    async with db_session(DbContext.system()) as session:
+        row = await session.get(IyzicoSubscription, row_id, with_for_update=True)
+        if row is not None and row.sync_requested_at is None:
+            row.sync_requested_at = datetime.now(UTC)
+
+
+# ---- webhook (iyzico POST): a trigger only ----------------------------------------------------
+
+
+def _event_id(event: dict[str, Any]) -> str:
+    raw = "|".join(
+        str(event.get(k, ""))
+        for k in ("iyziEventType", "subscriptionReferenceCode", "orderReferenceCode", "iyziReferenceCode")
+    )
+    return hashlib.sha256(raw.encode()).hexdigest()
+
+
+def signature_ok(event: dict[str, Any], header: str) -> bool | None:
+    """True/False when the header can be checked; None when there is no header or no merchant id
+    (then the re-fetch alone decides)."""
+    s = get_settings()
+    if not header or not s.iyzico_merchant_id:
+        return None
+    expected = subscription_webhook_signature(
+        s.iyzico_merchant_id,
+        s.iyzico_secret_key.get_secret_value(),
+        str(event.get("iyziEventType", "")),
+        str(event.get("subscriptionReferenceCode", "")),
+        str(event.get("orderReferenceCode", "")),
+        str(event.get("customerReferenceCode", "")),
+    )
+    return hmac.compare_digest(expected, header.strip().lower())
+
+
+async def handle_webhook(body: bytes, signature_header: str, caller: str) -> str:
+    """Returns an internal outcome for logs and tests; the HTTP answer is always the same 200."""
+    redis = get_redis()
+    allowed, _ = await ratelimit.hit(redis, "iyzico-webhook", caller, limit=120, window=60)
+    if not allowed:
+        return "rate_limited"
+    if len(body) > 4096:
+        return "ignored"
+    try:
+        event = json.loads(body)
+    except ValueError:
+        return "ignored"
+    if not isinstance(event, dict) or event.get("iyziEventType") not in EVENT_TYPES:
+        return "ignored"
+    refs = [
+        str(event.get(k, ""))
+        for k in ("subscriptionReferenceCode", "orderReferenceCode", "customerReferenceCode")
+    ]
+    if not all(REF_RE.fullmatch(r) for r in refs):
+        return "ignored"
+    async with db_session(DbContext.system()) as session:
+        row_id = (
+            await session.execute(
+                select(IyzicoSubscription.id).where(IyzicoSubscription.subscription_reference_code == refs[0])
+            )
+        ).scalar()
+    if row_id is None:
+        return "ignored"  # not ours: no re-fetch, no write
+    verdict = signature_ok(event, signature_header)
+    if verdict is False:
+        log.warning("iyzico_webhook_signature_invalid")
+        return "signature_invalid"
+    async with db_session(DbContext.system()) as session:
+        stored = (
+            await session.execute(
+                insert(BillingEvent)
+                .values(
+                    provider=PROVIDER,
+                    event_id=_event_id(event),
+                    type=str(event["iyziEventType"])[:100],
+                    payload_sha256=hashlib.sha256(body).hexdigest(),
+                )
+                .on_conflict_do_nothing(index_elements=["provider", "event_id"])
+                .returning(BillingEvent.event_id)
+            )
+        ).scalar()
+    if stored is None:
+        return "duplicate"
+    if not await redis.set(f"gh:iyzico:refetch:{row_id}", "1", nx=True, ex=REFETCH_COOLDOWN_SECONDS):
+        await _request_sync(row_id)  # fetched moments ago: the reconcile tick picks it up
+        return "deferred"
+    try:
+        await sync_subscription(IyzicoClient.from_settings(), row_id)
+    except (IyzicoConfigError, OSError, ValueError):
+        await _request_sync(row_id)
+        return "deferred"
+    return "synced" if verdict is None else "synced_signed"
+
+
+# ---- reconcile (correctness never depends on webhook delivery) ---------------------------------
+
+
+async def reconcile_once(client: IyzicoClient, now: datetime | None = None) -> int:
+    now = now or datetime.now(UTC)
+    every = timedelta(seconds=get_settings().iyzico_reconcile_seconds)
+    async with db_session(DbContext.system()) as session:
+        ids = (
+            (
+                await session.execute(
+                    select(IyzicoSubscription.id)
+                    .where(
+                        IyzicoSubscription.environment == environment(client),
+                        or_(
+                            IyzicoSubscription.sync_requested_at.is_not(None),
+                            IyzicoSubscription.billing_status.in_(OPEN_BILLING[1:])
+                            & or_(
+                                IyzicoSubscription.last_synced_at.is_(None),
+                                IyzicoSubscription.last_synced_at < now - every,
+                            ),
+                            # an open form is left alone until it is stale (or its callback came)
+                            (IyzicoSubscription.billing_status == "checkout")
+                            & (IyzicoSubscription.created_at < now - CHECKOUT_STALE_AFTER),
+                        ),
+                    )
+                    .order_by(IyzicoSubscription.sync_requested_at.asc().nulls_last())
+                    .limit(RECONCILE_BATCH)
+                )
+            )
+            .scalars()
+            .all()
+        )
+    done = 0
+    for row_id in ids:
+        try:
+            await sync_subscription(client, row_id)
+            done += 1
+        except (OSError, ValueError) as exc:
+            log.warning("iyzico_reconcile_failed", extra={"error": type(exc).__name__})
+    return done
+
+
+async def reconcile_forever() -> None:
+    """Runs in the api process (the only service on billing-egress's network). One tick per
+    minute across all api processes and colours (Redis lock)."""
+    redis = get_redis()
+    while True:
+        try:
+            if await redis.set("gh:iyzico:reconcile", "1", nx=True, ex=RECONCILE_TICK_SECONDS - 5):
+                n = await reconcile_once(IyzicoClient.from_settings())
+                if n:
+                    log.info("iyzico_reconciled", extra={"rows": n})
+        except asyncio.CancelledError:
+            raise
+        except Exception:  # never let the loop die; the next tick retries
+            log.exception("iyzico_reconcile_tick_failed")
+        await asyncio.sleep(RECONCILE_TICK_SECONDS)
+
+
+def reconcile_configured() -> bool:
+    s = get_settings()
+    return bool(s.iyzico_api_key.get_secret_value() and s.iyzico_secret_key.get_secret_value())
+
+
+# ---- admin view ----------------------------------------------------------------------------
+
+
+class CatalogRow(BaseModel):
+    environment: str
+    kind: str
+    key: str
+    name: str
+    reference_code: str
+    price: str | None
+    currency: str | None
+    payment_interval: str | None
+    guardhub_plan: str | None
+
+
+class SubscriptionRow(BaseModel):
+    id: uuid.UUID
+    user_id: uuid.UUID
+    email: str
+    environment: str
+    plan_key: str
+    subscription_reference_code: str | None
+    iyzico_status: str
+    billing_status: str
+    test: bool
+    last_synced_at: datetime | None
+    last_error_code: str | None
+    created_at: datetime
+
+
+class IyzicoAdminView(BaseModel):
+    configured: bool
+    environment: str | None
+    merchant_id_configured: bool
+    catalog: list[CatalogRow]
+    subscriptions: list[SubscriptionRow]
+
+
+async def admin_view(claims: SessionClaims) -> IyzicoAdminView:
+    s = get_settings()
+    env: str | None = None
+    if reconcile_configured():
+        try:
+            env = environment(IyzicoClient.from_settings())
+        except IyzicoConfigError:
+            env = None
+    async with db_session(DbContext(role="admin", user_id=claims.user_id)) as session:
+        catalog = (
+            (
+                await session.execute(
+                    select(IyzicoCatalog).order_by(IyzicoCatalog.environment, IyzicoCatalog.kind)
+                )
+            )
+            .scalars()
+            .all()
+        )
+        subs = (
+            await session.execute(
+                select(IyzicoSubscription, User.email)
+                .join(User, User.id == IyzicoSubscription.user_id)
+                .order_by(IyzicoSubscription.created_at.desc())
+                .limit(200)
+            )
+        ).all()
+    return IyzicoAdminView(
+        configured=env is not None,
+        environment=env,
+        merchant_id_configured=bool(s.iyzico_merchant_id),
+        catalog=[
+            CatalogRow(
+                environment=c.environment,
+                kind=c.kind,
+                key=c.key,
+                name=c.name,
+                reference_code=c.reference_code,
+                price=str(c.price) if c.price is not None else None,
+                currency=c.currency,
+                payment_interval=c.payment_interval,
+                guardhub_plan=c.guardhub_plan,
+            )
+            for c in catalog
+        ],
+        subscriptions=[
+            SubscriptionRow(
+                id=r.id,
+                user_id=r.user_id,
+                email=email,
+                environment=r.environment,
+                plan_key=r.plan_key,
+                subscription_reference_code=r.subscription_reference_code,
+                iyzico_status=r.iyzico_status,
+                billing_status=r.billing_status,
+                test=r.test,
+                last_synced_at=r.last_synced_at,
+                last_error_code=r.last_error_code,
+                created_at=r.created_at,
+            )
+            for r, email in subs
+        ],
+    )

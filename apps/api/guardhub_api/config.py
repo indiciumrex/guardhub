@@ -76,10 +76,15 @@ class Settings(BaseSettings):
     billing_egress_proxy: str = ""
     billing_api_url: str = "https://api.stripe.com"
     # iyzico (billing/iyzico.py): keys only from the server's .env, never in the repository; the
-    # base URL defaults to the sandbox and must be an iyzico API host. Not wired into checkout.
+    # base URL defaults to the sandbox and must be an iyzico API host. Subscriptions:
+    # billing/iyzico_subscriptions.py (state only from a server-to-server re-fetch). The merchant
+    # id (not secret) only enables the optional webhook signature check. Reconcile: seconds
+    # between re-fetches of an open subscription.
     iyzico_api_key: SecretStr = SecretStr("")
     iyzico_secret_key: SecretStr = SecretStr("")
     iyzico_base_url: str = "https://sandbox-api.iyzipay.com"
+    iyzico_merchant_id: str = Field(default="", pattern=r"^[0-9]{0,20}$")
+    iyzico_reconcile_seconds: int = Field(default=900, ge=60, le=86400)
     active_tos_version: str = ""
     active_tos_sha256: str = ""
     # Where the founder places the approved terms file(s) (read-only mount; see legal.py). Empty =

@@ -1,4 +1,4 @@
-"""iyzico client skeleton (sandbox first). Not wired into checkout: charging stays OFF.
+"""iyzico API client (sandbox first). Subscriptions: billing/iyzico_subscriptions.py. Charging stays OFF.
 
 Auth is iyzico's IYZWSv2 scheme, per request:
   randomKey  = a fresh nonce (milliseconds + random hex), also sent as `x-iyzi-rnd`
@@ -28,6 +28,7 @@ import hashlib
 import hmac
 import json
 import logging
+import re
 import secrets
 import ssl
 import sys
@@ -48,6 +49,11 @@ SANDBOX_HOST = "sandbox-api.iyzipay.com"
 LIVE_HOST = "api.iyzipay.com"
 ALLOWED_HOSTS = frozenset({SANDBOX_HOST, LIVE_HOST})
 BIN_CHECK_PATH = "/payment/bin/check"
+# Subscription API (v2). A path segment taken from outside (a token or reference code) must match
+# REF_RE before it is put into a path: never a slash, a dot or a query.
+PRODUCTS_PATH = "/v2/subscription/products"
+CHECKOUT_INIT_PATH = "/v2/subscription/checkoutform/initialize"
+REF_RE = re.compile(r"[A-Za-z0-9-]{8,64}")
 
 
 class IyzicoConfigError(ValueError):
@@ -151,8 +157,18 @@ class IyzicoClient:
             "Accept": "application/json",
         }
 
-    async def post(self, path: str, payload: dict[str, Any]) -> IyzicoResult:
-        body = json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
+    async def post(self, path: str, payload: dict[str, Any], *, label: str | None = None) -> IyzicoResult:
+        return await self._request("POST", path, payload, label=label)
+
+    async def get(self, path: str, *, label: str | None = None) -> IyzicoResult:
+        return await self._request("GET", path, None, label=label)
+
+    async def _request(
+        self, method: str, path: str, payload: dict[str, Any] | None, *, label: str | None
+    ) -> IyzicoResult:
+        """One signed call. `label` is what the log shows instead of the path (a path may hold a
+        checkout token). GET calls sign an empty body."""
+        body = "" if payload is None else json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
         kwargs: dict[str, Any] = {"timeout": self._timeout}
         if self._transport is not None:
             kwargs["transport"] = self._transport
@@ -160,8 +176,11 @@ class IyzicoClient:
             kwargs["verify"] = tls_context()
             kwargs["proxy"] = self._proxy
         async with httpx.AsyncClient(**kwargs) as client:
-            r = await client.post(
-                self.base_url + path, content=body.encode(), headers=self._headers(path, body)
+            headers = self._headers(path, body)
+            if method == "GET":
+                headers.pop("Content-Type")
+            r = await client.request(
+                method, self.base_url + path, content=body.encode() or None, headers=headers
             )
         try:
             data = r.json()
@@ -171,7 +190,7 @@ class IyzicoClient:
         log.info(
             "iyzico_call",
             extra={
-                "path": path,
+                "path": label or path,
                 "http_status": r.status_code,
                 "status": result.data.get("status"),
                 "error_code": result.error_code,
@@ -187,6 +206,88 @@ class IyzicoClient:
             BIN_CHECK_PATH,
             {"locale": locale, "conversationId": f"gh-{uuid.uuid4().hex[:12]}", "binNumber": bin_number},
         )
+
+    # ---- subscriptions (v2) ----
+
+    async def create_product(self, name: str, description: str) -> IyzicoResult:
+        return await self.post(
+            PRODUCTS_PATH,
+            {"locale": "en", "conversationId": _conversation(), "name": name, "description": description},
+        )
+
+    async def create_pricing_plan(
+        self,
+        product_ref: str,
+        *,
+        name: str,
+        price: str,
+        currency: str = "TRY",
+        interval: str = "MONTHLY",
+        interval_count: int = 1,
+    ) -> IyzicoResult:
+        path = f"{PRODUCTS_PATH}/{_ref(product_ref)}/pricing-plans"
+        return await self.post(
+            path,
+            {
+                "locale": "en",
+                "conversationId": _conversation(),
+                "name": name,
+                "price": price,
+                "currencyCode": currency,
+                "paymentInterval": interval,
+                "paymentIntervalCount": interval_count,
+                "planPaymentType": "RECURRING",
+            },
+            label=f"{PRODUCTS_PATH}/{{product}}/pricing-plans",
+        )
+
+    async def checkout_initialize(self, payload: dict[str, Any]) -> IyzicoResult:
+        """The hosted Subscription Checkout Form: iyzico collects the card, GuardHub never sees it."""
+        return await self.post(CHECKOUT_INIT_PATH, payload)
+
+    async def checkout_result(self, token: str) -> IyzicoResult:
+        return await self.get(
+            f"/v2/subscription/checkoutform/{_ref(token)}", label="/v2/subscription/checkoutform/{token}"
+        )
+
+    async def get_subscription(self, reference_code: str) -> IyzicoResult:
+        return await self.get(
+            f"/v2/subscription/subscriptions/{_ref(reference_code)}",
+            label="/v2/subscription/subscriptions/{ref}",
+        )
+
+    async def cancel_subscription(self, reference_code: str) -> IyzicoResult:
+        return await self.post(
+            f"/v2/subscription/subscriptions/{_ref(reference_code)}/cancel",
+            {"locale": "en", "conversationId": _conversation()},
+            label="/v2/subscription/subscriptions/{ref}/cancel",
+        )
+
+
+def _conversation() -> str:
+    return f"gh-{uuid.uuid4().hex[:16]}"
+
+
+def _ref(value: str) -> str:
+    if not REF_RE.fullmatch(value):
+        raise ValueError("not an iyzico token or reference code")
+    return value
+
+
+def subscription_webhook_signature(  # noqa: PLR0917 (iyzico's field order, kept explicit)
+    merchant_id: str,
+    secret_key: str,
+    event_type: str,
+    subscription_ref: str,
+    order_ref: str,
+    customer_ref: str,
+) -> str:
+    """X-IYZ-SIGNATURE-V3 for subscription notifications (docs.iyzico.com, advanced/webhook):
+    hex(HMAC-SHA256(secretKey, merchantId + secretKey + iyziEventType + subscriptionReferenceCode
+    + orderReferenceCode + customerReferenceCode)). Only an extra layer: state always comes from a
+    server-to-server re-fetch, never from the notification body."""
+    msg = merchant_id + secret_key + event_type + subscription_ref + order_ref + customer_ref
+    return hmac.new(secret_key.encode(), msg.encode(), hashlib.sha256).hexdigest()
 
 
 async def _probe() -> int:

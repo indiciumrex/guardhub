@@ -6,18 +6,31 @@
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { PageHeader, Panel, StatusBadge } from "@/components/admin/Stat";
+import { IyzicoPanel } from "@/components/admin/IyzicoPanel";
 import { AssignPlan, PlanEditor } from "@/components/customer/BillingControls";
 import { serverApiFetch } from "@/lib/api-server";
 import { loadProtected } from "@/lib/auth-server";
-import type { AdminBillingView } from "@/lib/admin-types";
+import type { AdminBillingView, IyzicoAdminView } from "@/lib/admin-types";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("billing.admin");
   return { title: t("title") };
 }
 
-export default async function AdminBillingPage() {
-  const view = await loadProtected(() => serverApiFetch<AdminBillingView>("/admin/billing"));
+const RESULTS = new Set(["checkout", "active", "pending", "past_due", "failed", "unknown"]);
+
+export default async function AdminBillingPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ iyzico?: string }>;
+}) {
+  const [view, iyzico] = await loadProtected(() =>
+    Promise.all([
+      serverApiFetch<AdminBillingView>("/admin/billing"),
+      serverApiFetch<IyzicoAdminView>("/admin/billing/iyzico"),
+    ]),
+  );
+  const { iyzico: result } = await searchParams;
   const t = await getTranslations("billing.admin");
   const tp = await getTranslations("billing.plan");
   const tConsole = await getTranslations("adminCenter.console");
@@ -61,6 +74,7 @@ export default async function AdminBillingPage() {
         </dl>
         <p className="gh-muted mt-3 text-xs">{t("chargingHelp")}</p>
       </Panel>
+      <IyzicoPanel view={iyzico} result={result && RESULTS.has(result) ? result : undefined} />
       <Panel id="plans-h" title={t("plansTitle")} intro={t("plansIntro")}>
         <ul className="divide-y divide-slate-200 dark:divide-navy-800">
           {view.plans.map((p) => (
