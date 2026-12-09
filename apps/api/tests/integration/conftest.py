@@ -44,7 +44,7 @@ class FakeScanner:
     fail_scan: str | None = None
     failed_checks: set[str] = field(default_factory=set)  # checks reported as failed
     fail_reason: str = "timeout"  # the reason code sent for them
-    last_id: str = "$"
+    last_id: str = "0-0"  # redis is flushed per test; "$" lost jobs added between reads
     scan_jobs: list[dict[str, object]] = field(default_factory=list)
 
     async def run(self, stop: asyncio.Event) -> None:

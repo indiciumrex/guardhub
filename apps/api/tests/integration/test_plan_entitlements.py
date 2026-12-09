@@ -103,11 +103,11 @@ async def test_only_a_super_admin_assigns(client: httpx.AsyncClient) -> None:
         )  # billing.manage, but not plans.assign
     try:
         r = await client.put(f"{ADMIN}/customers/{user_id}/plan", json={"plan": "pro", "reason": "try"})
-        assert r.status_code == 404
+        assert r.status_code == 403 and r.json()["error"]["code"] == "permission_denied"
         r = await client.post(
             f"{ADMIN}/billing/subscriptions", json={"email": email, "plan": "pro", "reason": "try"}
         )
-        assert r.status_code == 404
+        assert r.status_code == 403 and r.json()["error"]["code"] == "permission_denied"
     finally:
         async with db_session(DbContext.system()) as session:
             await session.execute(
