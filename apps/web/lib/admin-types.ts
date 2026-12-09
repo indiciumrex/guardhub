@@ -24,8 +24,8 @@ export const TRIAGE_STATUSES: TriageStatus[] = [
 ];
 
 export type ModuleStatus = "active" | "maintenance" | "disabled";
-export type Plan = "free" | "pro" | "agency";
-export const PLANS: Plan[] = ["free", "pro", "agency"];
+export type Plan = "free" | "starter" | "pro" | "internal_full";
+export const PLANS: Plan[] = ["free", "starter", "pro", "internal_full"];
 
 export interface ScanCounts {
   total: number;
@@ -774,13 +774,26 @@ export interface FailedSignIns {
 // ---- billing (Phase 5C; charging off) ----
 
 export interface PlanLimits {
-  key: "free" | "pro" | "agency";
+  key: Plan;
   rank: number;
   max_sites: number;
   scans_per_day: number;
   concurrent_scans: number;
   trial_days: number;
   public: boolean;
+  /** Monitoring schedules the plan allows. */
+  scan_frequencies: ("weekly" | "daily")[];
+}
+
+/** One switched-on module and whether the account's plan covers it. */
+export interface ModuleCoverage {
+  key: string;
+  name: string;
+  category: string;
+  included: boolean;
+  /** An active test: also needs ownership proof and the active-testing locks. */
+  active: boolean;
+  min_plan: Plan;
 }
 
 export interface BillingView {
@@ -794,6 +807,7 @@ export interface BillingView {
   charging_live: boolean;
   /** Paid plans a checkout can start for; empty while charging is off. */
   checkout_plans: PlanLimits["key"][];
+  coverage: ModuleCoverage[];
 }
 
 export interface AdminBillingView {

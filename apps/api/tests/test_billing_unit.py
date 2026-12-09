@@ -63,16 +63,16 @@ def test_effective_plan() -> None:
 
 def test_checkout_prices_exist_only_while_charging_is_live(monkeypatch: pytest.MonkeyPatch) -> None:
     s = get_settings()
-    monkeypatch.setattr(s, "billing_price_ids", "pro=price_123,agency=price_456")
+    monkeypatch.setattr(s, "billing_price_ids", "starter=price_123,pro=price_456")
     assert checkout_prices() == {}  # charging off (default): no checkout at all
     monkeypatch.setattr(s, "billing_charging_enabled", True)
     monkeypatch.setattr(s, "billing_provider", "stripe")
     monkeypatch.setattr(s, "billing_webhook_secret", SecretStr(SECRET))
     assert checkout_prices() == {}  # no API key yet
     monkeypatch.setattr(s, "billing_api_key", SecretStr("sk_test_x"))
-    assert checkout_prices() == {"pro": "price_123", "agency": "price_456"}
-    monkeypatch.setattr(s, "billing_price_ids", " pro = price_1 , free=price_2, agency=nope, x")
-    assert checkout_prices() == {"pro": "price_1"}  # unknown plans and malformed ids are ignored
+    assert checkout_prices() == {"starter": "price_123", "pro": "price_456"}
+    monkeypatch.setattr(s, "billing_price_ids", " starter = price_1 , free=price_2, pro=nope, x")
+    assert checkout_prices() == {"starter": "price_1"}  # unknown plans and malformed ids are ignored
 
 
 async def test_webhook_noise_is_a_quiet_404_never_an_error_report(

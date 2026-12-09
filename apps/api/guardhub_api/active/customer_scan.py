@@ -53,6 +53,7 @@ from guardhub_api.active.owner_scan import (
     _valid_exclude,
 )
 from guardhub_api.auth.security import SessionClaims
+from guardhub_api.billing import entitlements
 from guardhub_api.common import audit
 from guardhub_api.common.errors import ConflictError, NotFoundError, UnprocessableError
 from guardhub_api.config import get_settings
@@ -77,6 +78,7 @@ Lock = Literal[
     "kill",
     "scanner",
     "site_verified",
+    "plan",  # the account's plan does not cover these checks (billing/entitlements.py)
 ]
 
 
@@ -136,6 +138,12 @@ async def _modules_on(checks: list[str]) -> set[str]:
         return set(rows.scalars())
 
 
+async def _plan_covers(user_id: uuid.UUID, checks: list[str]) -> bool:
+    async with db_session(DbContext.system()) as session:
+        ent = await entitlements.for_user(session, user_id)
+    return all(ent.covers(c) for c in checks)
+
+
 async def _locks(redis: Redis, project: Project, checks: list[str]) -> list[Lock]:
     """Every lock that does not allow the scan, in order (empty: all hold)."""
     s = get_settings()
@@ -155,6 +163,8 @@ async def _locks(redis: Redis, project: Project, checks: list[str]) -> list[Lock
         blocked.append("scanner")
     if project.ownership_verified_at is None:
         blocked.append("site_verified")
+    if checks and not await _plan_covers(project.user_id, checks):
+        blocked.append("plan")  # one more lock: a plan never opens any of the others
     return blocked
 
 

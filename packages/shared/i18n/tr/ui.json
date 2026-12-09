@@ -213,7 +213,9 @@
     "support_grant_revoked": "Bu destek erişimi iptal edildi.",
     "support_grant_ended": "Bu destek erişimi zaten sona erdi.",
     "support_grant_mismatch": "Onay bu destek erişimiyle eşleşmiyor.",
-    "no_approver_available": "Şu anda bu isteği onaylayabilecek başka bir yönetici yok."
+    "no_approver_available": "Şu anda bu isteği onaylayabilecek başka bir yönetici yok.",
+    "plan_frequency_not_included": "Planınız bu tarama sıklığını kapsamıyor.",
+    "internal_plan_private": "Dahili plan hiçbir zaman herkese açık olmaz."
   },
   "severity": {
     "critical": "Kritik",
@@ -951,8 +953,9 @@
       "plan": "En düşük plan",
       "plans": {
         "free": "Ücretsiz",
+        "starter": "Başlangıç",
         "pro": "Pro",
-        "agency": "Ajans"
+        "internal_full": "Dahili (Tam)"
       },
       "safeStopped7d": "Eksik (güvenli durma, 7 gün)"
     },
@@ -1991,6 +1994,15 @@
         "colDetails": "Ayrıntılar",
         "emptyTitle": "Henüz etkinlik yok",
         "emptyBody": "Hesap kullanıldıkça ve değiştikçe girdiler burada görünür."
+      },
+      "plan": {
+        "title": "Plan",
+        "intro": "Bu müşterinin planını atayın veya değiştirin. Her değişiklik denetim kaydına yazılır (kim, ne zaman, eski → yeni). Ücretlendirme kapalıyken de çalışır ve hiçbir güvenlik kapısını açmaz.",
+        "formLabel": "Planı ata veya değiştir",
+        "planLabel": "Plan",
+        "reason": "Gerekçe (denetim kaydı için)",
+        "assign": "Planı ata",
+        "saved": "Plan kaydedildi."
       }
     },
     "risk": {
@@ -2498,7 +2510,8 @@
       "modules": "test modüllerinin açılması",
       "kill": "platform durdurma anahtarının serbest bırakılması",
       "scanner": "aktif testi açık bir tarayıcı",
-      "site_verified": "bu sitenin sahibi olduğunuzun kanıtı"
+      "site_verified": "bu sitenin sahibi olduğunuzun kanıtı",
+      "plan": "aktif testleri kapsayan bir plan (Pro)"
     },
     "formLabel": "Aktif tarama başlat",
     "checksLabel": "Kontroller",
@@ -2517,8 +2530,9 @@
     "intro": "Planınız, sınırları ve bugün kullandıklarınız.",
     "plan": {
       "free": "Ücretsiz",
+      "starter": "Başlangıç",
       "pro": "Pro",
-      "agency": "Ajans"
+      "internal_full": "Dahili (Tam)"
     },
     "current": "Planınız: {plan}",
     "currentIntro": "Planınızın sınırları ve bugün bunların ne kadarını kullandığınız.",
@@ -2619,12 +2633,29 @@
           "failed": "Ödeme tamamlanmadı",
           "unknown": "Bilinmiyor"
         }
-      }
+      },
+      "schedules": "Sıklıklar: {list}"
     },
     "upgrade": "Yükselt",
     "upgradeNamed": "{plan} planına yükselt",
     "checkoutDone": "Teşekkürler. Planınız, ödeme sağlayıcısı ödemeyi onaylar onaylamaz (genellikle bir dakika içinde) değişir.",
-    "checkoutCancelled": "Ödeme iptal edildi. Hiçbir ücret alınmadı ve planınız değişmedi."
+    "checkoutCancelled": "Ödeme iptal edildi. Hiçbir ücret alınmadı ve planınız değişmedi.",
+    "frequency": {
+      "weekly": "haftalık",
+      "daily": "günlük"
+    },
+    "coverage": {
+      "title": "Planınız neleri kapsıyor",
+      "intro": "Bu planda taramalarınızda çalışan kontroller ve daha üst bir planın eklediği kontroller.",
+      "schedules": "İzleme sıklıkları: {list}",
+      "included": "Dahil ({count})",
+      "notIncluded": "Planınızda yok ({count})",
+      "yes": "Dahil",
+      "activeNote": "aktif test: yalnızca sahipliğini kanıtladığınız sitede, müşteri siteleri için aktif test açıldığında ve onayınızla çalışır",
+      "everything": "Planınız açık olan tüm kontrolleri kapsıyor.",
+      "needs": "{plan} gerekir",
+      "gatesNote": "Plan yalnızca hangi kontrolleri alacağınızı belirler. Hiçbir güvenlik adımını atlamaz: sahiplik kanıtı, aktif test kuralları ve onayınız her zaman geçerlidir."
+    }
   },
   "profile": {
     "title": "Profil",

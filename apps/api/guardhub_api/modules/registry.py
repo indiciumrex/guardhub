@@ -13,6 +13,7 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from guardhub_api.billing.entitlements import PLAN_KEYS, PlanKey
 from guardhub_api.common import audit
 from guardhub_api.common.errors import NotFoundError, UnprocessableError
 from guardhub_api.config import get_settings
@@ -21,8 +22,8 @@ from guardhub_api.findings.contract_gen import ACTIVE_CHECK_IDS, CHECK_IDS, REPO
 from guardhub_api.modules import accuracy, scorecards
 from guardhub_api.modules.accuracy import CheckAccuracy
 
-Plan = Literal["free", "pro", "agency"]
-PLANS: tuple[str, ...] = ("free", "pro", "agency")
+Plan = PlanKey
+PLANS: tuple[str, ...] = PLAN_KEYS
 
 
 class ModuleView(BaseModel):

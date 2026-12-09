@@ -37,6 +37,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.dialects.postgresql import insert
 
 from guardhub_api.auth.security import SessionClaims
+from guardhub_api.billing import service as billing_service
 from guardhub_api.billing.iyzico import (
     REF_RE,
     IyzicoClient,
@@ -78,8 +79,8 @@ PRODUCT_NAME = "GuardHub"
 # Starting prices (the founder's proposal, 2026-12-08). A plan is changed by its reference code;
 # guardhub_plan is the plan a live ACTIVE subscription will give (applied only after go-live).
 PLANS = (
-    PlanSpec("starter", "Başlangıç", "499.00", "pro"),  # noqa: RUF001 (Turkish name)
-    PlanSpec("pro", "Pro", "1499.00", "agency"),
+    PlanSpec("starter", "Başlangıç", "499.00", "starter"),  # noqa: RUF001 (Turkish name)
+    PlanSpec("pro", "Pro", "1499.00", "pro"),
 )
 # a form not completed within this time is over (iyzico tokens live ~30 minutes)
 CHECKOUT_STALE_AFTER = timedelta(minutes=45)
@@ -313,7 +314,20 @@ async def sync_subscription(client: IyzicoClient, row_id: uuid.UUID) -> IyzicoSu
         await _record_change(session, row, before)
         await session.flush()  # persist before detaching (expunge drops unflushed changes)
         session.expunge(row)
-        return row
+    await _connect_plan(row, before)
+    return row
+
+
+async def _connect_plan(row: IyzicoSubscription, before: str) -> bool:
+    """The automatic path to the account's plan (billing/entitlements.py): a live, non-test
+    subscription that became ACTIVE sets the plan it was sold as. Inert while charging is off
+    (billing.service.apply_provider_plan refuses); sandbox and test rows never change a plan."""
+    if row.billing_status != "active" or before == "active" or row.test or row.environment != "live":
+        return False
+    spec = next((p for p in PLANS if p.key == row.plan_key), None)
+    if spec is None:
+        return False
+    return await billing_service.apply_provider_plan(row.user_id, spec.guardhub_plan, PROVIDER)
 
 
 async def _record_change(session: Any, row: IyzicoSubscription, before: str) -> None:

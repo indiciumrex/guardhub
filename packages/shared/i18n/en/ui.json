@@ -213,7 +213,9 @@
     "support_grant_revoked": "This support access was revoked.",
     "support_grant_ended": "This support access has already ended.",
     "support_grant_mismatch": "The approval does not match this support access.",
-    "no_approver_available": "No other admin can approve this request right now."
+    "no_approver_available": "No other admin can approve this request right now.",
+    "plan_frequency_not_included": "Your plan does not include this schedule.",
+    "internal_plan_private": "The internal plan is never public."
   },
   "severity": {
     "critical": "Critical",
@@ -951,8 +953,9 @@
       "plan": "Minimum plan",
       "plans": {
         "free": "Free",
+        "starter": "Starter",
         "pro": "Pro",
-        "agency": "Agency"
+        "internal_full": "Internal (Full)"
       },
       "safeStopped7d": "Incomplete (safe stop, 7 days)"
     },
@@ -1991,6 +1994,15 @@
         "colDetails": "Details",
         "emptyTitle": "No activity yet",
         "emptyBody": "Entries appear here as the account is used and changed."
+      },
+      "plan": {
+        "title": "Plan",
+        "intro": "Assign or change this customer's plan. Every change is recorded in the audit log (who, when, old → new). It works with charging off and opens no safety gate.",
+        "formLabel": "Assign or change the plan",
+        "planLabel": "Plan",
+        "reason": "Reason (for the audit log)",
+        "assign": "Assign plan",
+        "saved": "Plan saved."
       }
     },
     "risk": {
@@ -2498,7 +2510,8 @@
       "modules": "the test modules being switched on",
       "kill": "the platform stop switch being released",
       "scanner": "a scanner with active testing switched on",
-      "site_verified": "proof that you own this site"
+      "site_verified": "proof that you own this site",
+      "plan": "a plan that includes active testing (Pro)"
     },
     "formLabel": "Start an active scan",
     "checksLabel": "Checks",
@@ -2517,8 +2530,9 @@
     "intro": "Your plan, its limits and what you use today.",
     "plan": {
       "free": "Free",
+      "starter": "Starter",
       "pro": "Pro",
-      "agency": "Agency"
+      "internal_full": "Internal (Full)"
     },
     "current": "Your plan: {plan}",
     "currentIntro": "What your plan allows and how much of it you use today.",
@@ -2619,12 +2633,29 @@
           "failed": "Payment not completed",
           "unknown": "Unknown"
         }
-      }
+      },
+      "schedules": "Schedules: {list}"
     },
     "upgrade": "Upgrade",
     "upgradeNamed": "Upgrade to {plan}",
     "checkoutDone": "Thank you. Your plan changes as soon as the payment provider confirms the payment, usually within a minute.",
-    "checkoutCancelled": "The payment was cancelled. Nothing was charged and your plan is unchanged."
+    "checkoutCancelled": "The payment was cancelled. Nothing was charged and your plan is unchanged.",
+    "frequency": {
+      "weekly": "weekly",
+      "daily": "daily"
+    },
+    "coverage": {
+      "title": "What your plan covers",
+      "intro": "The checks that run in your scans on this plan, and the ones a higher plan adds.",
+      "schedules": "Monitoring schedules: {list}",
+      "included": "Included ({count})",
+      "notIncluded": "Not in your plan ({count})",
+      "yes": "Included",
+      "activeNote": "active test: runs only on a site you proved you own, once active testing is switched on for customer sites, with your consent",
+      "everything": "Your plan covers every check that is switched on.",
+      "needs": "Needs {plan}",
+      "gatesNote": "A plan decides which checks you get. It never skips a safety step: ownership proof, the active-testing rules and your consent always apply."
+    }
   },
   "profile": {
     "title": "Profile",

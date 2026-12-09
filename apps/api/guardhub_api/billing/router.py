@@ -15,6 +15,7 @@ from guardhub_api.auth import rbac
 from guardhub_api.auth.deps import FullSession
 from guardhub_api.billing import iyzico_subscriptions as iyzico_subs
 from guardhub_api.billing import service
+from guardhub_api.billing.entitlements import PlanKey
 from guardhub_api.common import ratelimit
 from guardhub_api.common.crypto import keyed_hash
 from guardhub_api.common.redis import get_redis
@@ -26,7 +27,7 @@ admin_router = APIRouter(prefix="/admin/billing", tags=["admin"])
 
 
 class TrialRequest(BaseModel):
-    plan: service.PlanKey
+    plan: PlanKey
 
 
 @router.get("")
@@ -40,7 +41,7 @@ async def start_trial(body: TrialRequest, claims: FullSession) -> service.Billin
 
 
 class CheckoutRequest(BaseModel):
-    plan: service.PlanKey
+    plan: PlanKey
 
 
 @router.post("/checkout")
@@ -108,5 +109,5 @@ async def update_plan(key: str, body: service.UpdatePlan, claims: rbac.BillingMa
 
 
 @admin_router.post("/subscriptions")
-async def assign_plan(body: service.AssignPlan, claims: rbac.BillingManage) -> service.AdminSubscription:
+async def assign_plan(body: service.AssignPlan, claims: rbac.PlansAssign) -> service.AdminSubscription:
     return await service.assign_plan(claims, body)

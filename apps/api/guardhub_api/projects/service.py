@@ -20,6 +20,7 @@ from guardhub_api.admin.trusted_domains.ownership import (
     trusted_domain_covers,
 )
 from guardhub_api.auth.security import SessionClaims
+from guardhub_api.billing import entitlements
 from guardhub_api.billing import service as billing
 from guardhub_api.common import audit, ratelimit
 from guardhub_api.common.crypto import keyed_hash
@@ -149,6 +150,13 @@ async def update_project(
         if scan_frequency is not None:
             if scan_frequency != "off" and project.ownership_verified_at is None:
                 raise UnprocessableError("ownership_not_verified", "Verify that you own this site first.")
+            allowed = (await entitlements.for_user(session, claims.user_id)).scan_frequencies
+            if scan_frequency != "off" and scan_frequency not in allowed:
+                raise UnprocessableError(
+                    "plan_frequency_not_included",
+                    "Your plan does not include this schedule.",
+                    {"allowed": ",".join(allowed)},
+                )
             project.scan_frequency = scan_frequency
             project.next_scan_at = (
                 None

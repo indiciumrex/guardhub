@@ -22,6 +22,7 @@ from redis.asyncio import Redis
 from sqlalchemy import select, update
 
 from guardhub_api.active import kill, owner_scan
+from guardhub_api.billing import entitlements
 from guardhub_api.config import get_settings
 from guardhub_api.db.models import ActiveConsent, Module, Project
 from guardhub_api.db.session import DbContext, db_session
@@ -34,11 +35,19 @@ TERMS = ("2026-12-01", hashlib.sha256(TERMS_TEXT).hexdigest())
 CHECKS = ["active_cors", "active_xss"]
 
 
-async def _site(client: httpx.AsyncClient, *, verified: bool = True) -> str:
+async def _site(client: httpx.AsyncClient, *, verified: bool = True, plan: str = "pro") -> str:
+    """A site of the signed-in customer, whose plan (default pro) covers active testing."""
     r = await client.post(
         "/api/v1/projects", json={"name": "Mine", "target_url": f"mine-{uuid.uuid4().hex[:6]}.example"}
     )
     project_id = r.json()["id"]
+    async with db_session(DbContext.system()) as session:
+        owner = (
+            await session.execute(select(Project.user_id).where(Project.id == uuid.UUID(project_id)))
+        ).scalar_one()
+        await entitlements.set_plan(
+            session, user_id=owner, plan=plan, actor="system:test", source="manual", reason="test"
+        )
     if verified:
         async with db_session(DbContext.system()) as session:
             await session.execute(
@@ -266,3 +275,24 @@ async def test_form_tests_need_terms_that_cover_post(
     async with db_session(DbContext.system()) as session:
         consent = (await session.execute(select(ActiveConsent).where(ActiveConsent.id == uuid.UUID(str(job["consent_id"]))))).scalar_one()  # fmt: skip
     assert consent.consent_version == "customer-2026-12-06" and consent.consent_sha256 == digest
+
+
+async def test_the_plan_is_one_more_lock_and_opens_nothing(
+    client: httpx.AsyncClient, redis: Redis, monkeypatch: pytest.MonkeyPatch, modules_restored: object
+) -> None:
+    await signed_in(client)
+    project_id = await _site(client, plan="starter")  # passive checks only
+    await _open_every_lock(redis, monkeypatch)
+    body = (await client.get(f"/api/v1/projects/{project_id}/active")).json()
+    assert body["available"] is False and body["blocked_by"] == ["plan"]
+    r = await client.post(f"/api/v1/projects/{project_id}/active/scans", json=_body())
+    assert r.status_code == 422 and r.json()["error"]["details"]["blocked_by"] == "plan"
+    assert await _active_jobs(redis) == []
+
+    # the top plan with every other lock closed: still nothing runs
+    monkeypatch.setattr(get_settings(), "customer_active_testing_go", False)
+    project_id = await _site(client, plan="internal_full")
+    body = (await client.get(f"/api/v1/projects/{project_id}/active")).json()
+    assert body["available"] is False and "customer_go" in body["blocked_by"]
+    assert "plan" not in body["blocked_by"]
+    assert await _active_jobs(redis) == []

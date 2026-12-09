@@ -11,6 +11,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from guardhub_api.billing import entitlements
 from guardhub_api.common.errors import UnprocessableError
 from guardhub_api.config import get_settings
 from guardhub_api.db.models import Scan
@@ -28,7 +29,10 @@ async def fake_session(_ctx: object) -> AsyncIterator[object]:
 
 def _project(minutes_overdue: int = 1) -> SimpleNamespace:
     return SimpleNamespace(
-        id=uuid.uuid4(), next_scan_at=NOW - timedelta(minutes=minutes_overdue), scan_frequency="daily"
+        id=uuid.uuid4(),
+        user_id=uuid.uuid4(),
+        next_scan_at=NOW - timedelta(minutes=minutes_overdue),
+        scan_frequency="daily",
     )
 
 
@@ -56,6 +60,11 @@ def fake_db(monkeypatch: pytest.MonkeyPatch) -> dict[str, object]:
     monkeypatch.setattr(scheduler.project_repo, "lock_due", lock_due)
     monkeypatch.setattr(scheduler.scan_repo, "has_active", has_active)
     monkeypatch.setattr(scheduler.scan_repo, "count_inflight_scheduled", inflight)
+
+    async def every_schedule(_s: object, _user_id: uuid.UUID) -> entitlements.Entitlement:
+        return entitlements.Entitlement("pro", 2, ("weekly", "daily"), {}, {})
+
+    monkeypatch.setattr(scheduler.entitlements, "for_user", every_schedule)
     return state
 
 

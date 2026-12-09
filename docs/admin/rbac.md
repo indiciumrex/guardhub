@@ -83,6 +83,7 @@ must never wait.
 | `support.approve` | ● | | ● | | | | | |
 | `billing.view` | ● | | | | | | ● | |
 | `billing.manage` | ● | | | | | | ● | |
+| `plans.assign` | ● | | | | | | | |
 | `config.view` | ● | ● | ● | | | | | |
 | `config.manage` | ● | ● | | | | | | |
 | `integrations.view` | ● | ● | ● | | | | | |
@@ -119,7 +120,8 @@ read-only customer view, `support.approve` approves and revokes it.
 | `users.manage` | `POST /people/{id}/disable`, `/enable`, `/reset-two-factor`, `/sessions/end`, `/people/invites/{id}/revoke` |
 | `roles.assign` | `PATCH /people/{id}/admin-role`, `POST /people/invites` |
 | `approvals.view` | `GET`/`POST /approvals`, `POST /approvals/{id}/approve`, `/reject`. The action's own permission is checked as well. |
-| `billing.view` / `billing.manage` | `GET /billing` / `PUT /billing/plans/{key}`, `POST /billing/subscriptions` |
+| `billing.view` / `billing.manage` | `GET /billing` / `PUT /billing/plans/{key}` |
+| `plans.assign` | `PUT /customers/{id}/plan`, `POST /billing/subscriptions`: assign or change an account's plan (super admin only; audited from -> to, see [docs/customer/billing.md](../customer/billing.md)) |
 | `config.view` / `config.manage` | `GET /config` / `PUT /config/settings/{key}`, `POST /config/settings/{key}/reset`, `POST /config/history/{id}/revert`, `PUT /risk/policy`, `/risk/sla` ([risk-policy-sla.md](risk-policy-sla.md)), `PUT /cost/prices` ([cost.md](cost.md)) |
 | `integrations.view` / `integrations.manage` | `GET /integrations/keys`, `/integrations/traffic`, `/webhooks` / `POST /integrations/keys…`, `/webhooks…` |
 | `reports.view` / `reports.manage` | `GET /reports/{kind}`, `/report-schedules` / `PUT /report-schedules/{frequency}` |

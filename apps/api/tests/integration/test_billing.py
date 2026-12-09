@@ -29,8 +29,8 @@ from .test_active import make_admin
 
 SEED = {
     "free": (25, 1000, 25, 0, True),
+    "starter": (25, 1000, 25, 14, False),
     "pro": (25, 1000, 25, 14, False),
-    "agency": (25, 1000, 25, 14, False),
 }
 
 
@@ -70,20 +70,20 @@ async def test_site_limit_and_one_trial_per_account(client: httpx.AsyncClient) -
     email, _ = await signed_in(client)
     async with db_session(DbContext.system()) as session:
         await session.execute(update(BillingPlan).where(BillingPlan.key == "free").values(max_sites=1))
-        await session.execute(update(BillingPlan).where(BillingPlan.key == "pro").values(public=True))
+        await session.execute(update(BillingPlan).where(BillingPlan.key == "starter").values(public=True))
     assert (
         await client.post("/api/v1/projects", json={"name": "A", "target_url": "a-plan.example"})
     ).status_code == 201
     r = await client.post("/api/v1/projects", json={"name": "B", "target_url": "b-plan.example"})
     assert r.status_code == 422 and r.json()["error"]["code"] == "plan_limit_sites"
 
-    r = await client.post("/api/v1/billing/trial", json={"plan": "pro"})
+    r = await client.post("/api/v1/billing/trial", json={"plan": "starter"})
     assert r.status_code == 200, r.text
-    assert r.json()["plan"] == "pro" and r.json()["status"] == "trialing"
+    assert r.json()["plan"] == "starter" and r.json()["status"] == "trialing"
     assert (
         await client.post("/api/v1/projects", json={"name": "B", "target_url": "b-plan.example"})
     ).status_code == 201
-    r = await client.post("/api/v1/billing/trial", json={"plan": "pro"})
+    r = await client.post("/api/v1/billing/trial", json={"plan": "starter"})
     assert r.status_code == 422 and r.json()["error"]["code"] == "trial_used"
 
     assert await service.end_expired_trials(datetime.now(UTC) + timedelta(days=15)) >= 1
@@ -105,7 +105,7 @@ async def test_manual_scan_limits_and_module_tier(client: httpx.AsyncClient) -> 
         with pytest.raises(Exception, match="daily scan limit"):
             await _within_plan(session, user_id, ["tls_cert"], manual=True)
         # scheduled scans are not counted, only filtered by the module tier
-        await session.execute(update(Module).where(Module.key == "tls_cert").values(min_plan="pro"))
+        await session.execute(update(Module).where(Module.key == "tls_cert").values(min_plan="starter"))
         assert await _within_plan(session, user_id, ["tls_cert", "info_leak"], manual=False) == ["info_leak"]
 
 
@@ -115,7 +115,7 @@ async def test_a_customer_can_never_change_their_own_subscription(client: httpx.
     with pytest.raises(DBAPIError, match="admin or system context"):
         async with db_session(DbContext(role="user", user_id=user_id)) as session:
             await session.execute(
-                text("INSERT INTO subscriptions (user_id, plan, status) VALUES (:u, 'agency', 'active')"),
+                text("INSERT INTO subscriptions (user_id, plan, status) VALUES (:u, 'pro', 'active')"),
                 {"u": user_id},
             )
 
@@ -129,11 +129,11 @@ async def test_admin_assigns_a_plan_and_edits_limits(client: httpx.AsyncClient) 
         assert (await nobody.get("/api/v1/admin/billing")).status_code == 404
     await make_admin(client)
     r = await client.post(
-        "/api/v1/admin/billing/subscriptions", json={"email": email, "plan": "agency", "reason": "invoice 42"}
+        "/api/v1/admin/billing/subscriptions", json={"email": email, "plan": "pro", "reason": "invoice 42"}
     )
-    assert r.status_code == 200 and r.json()["effective_plan"] == "agency"
+    assert r.status_code == 200 and r.json()["effective_plan"] == "pro"
     body = {"max_sites": 50, "scans_per_day": 200, "concurrent_scans": 5, "trial_days": 7, "public": True}
-    r = await client.put("/api/v1/admin/billing/plans/agency", json=body)
+    r = await client.put("/api/v1/admin/billing/plans/pro", json=body)
     assert r.status_code == 200 and r.json()["max_sites"] == 50
     assert (
         await client.put("/api/v1/admin/billing/plans/free", json={**body, "public": False})
@@ -227,7 +227,7 @@ async def test_checkout_is_inert_while_charging_is_off_and_opens_the_provider_pa
         await session.execute(update(BillingPlan).where(BillingPlan.key == "pro").values(public=True))
     try:
         assert (await client.get("/api/v1/billing")).json()["checkout_plans"] == ["pro"]
-        r = await client.post("/api/v1/billing/checkout", json={"plan": "agency"})
+        r = await client.post("/api/v1/billing/checkout", json={"plan": "starter"})
         assert r.status_code == 422 and r.json()["error"]["code"] == "plan_not_available"  # no price
         r = await client.post("/api/v1/billing/checkout", json={"plan": "free"})
         assert r.status_code == 422  # not an upgrade

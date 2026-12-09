@@ -433,7 +433,7 @@ class RecoveryCode(Base):
 
 
 class BillingPlan(Base):
-    """Per-plan limits (migration 0027). Readable by everyone, changed by admins only."""
+    """Per-plan limits (migrations 0027, 0046). Readable by everyone, changed by admins only."""
 
     __tablename__ = "billing_plans"
     key: Mapped[str] = mapped_column(Text, primary_key=True)
@@ -443,6 +443,8 @@ class BillingPlan(Base):
     concurrent_scans: Mapped[int] = mapped_column(Integer)
     trial_days: Mapped[int] = mapped_column(Integer, default=0)
     public: Mapped[bool] = mapped_column(Boolean, default=False)
+    # monitoring schedules the plan allows (migration 0046): weekly and/or daily
+    scan_frequencies: Mapped[list[str]] = mapped_column(ARRAY(Text), default=lambda: ["weekly", "daily"])
     updated_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
     updated_at: Mapped[datetime] = _now()
 

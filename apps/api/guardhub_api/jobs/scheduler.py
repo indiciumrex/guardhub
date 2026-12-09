@@ -21,6 +21,7 @@ from datetime import UTC, datetime, timedelta
 
 from redis.asyncio import Redis
 
+from guardhub_api.billing import entitlements
 from guardhub_api.common import audit
 from guardhub_api.common.errors import (
     ConflictError,
@@ -80,14 +81,20 @@ async def claim_due(now: datetime, report: SchedulerReport) -> list[uuid.UUID]:
     batch = await platform.int_value("scheduler.batch")
     async with db_session(DbContext.system()) as session:
         room = max(0, max_inflight - await scan_repo.count_inflight_scheduled(session))
+        cadence: dict[uuid.UUID, entitlements.Entitlement] = {}
         for project in await project_repo.lock_due(session, now, batch):
             assert project.next_scan_at is not None
+            # the plan's schedules (billing/entitlements.py): a daily schedule on a weekly-only
+            # plan runs weekly; the stored choice is kept, so an upgrade restores it
+            if project.user_id not in cadence:
+                cadence[project.user_id] = await entitlements.for_user(session, project.user_id)
+            frequency = cadence[project.user_id].frequency(project.scan_frequency)
             if await scan_repo.has_active(session, project.id):
-                project.next_scan_at = next_run_after(project.next_scan_at, project.scan_frequency, now)
+                project.next_scan_at = next_run_after(project.next_scan_at, frequency, now)
                 report.moved_on.append(project.id)
             elif room > 0:
                 room -= 1
-                project.next_scan_at = next_run_after(project.next_scan_at, project.scan_frequency, now)
+                project.next_scan_at = next_run_after(project.next_scan_at, frequency, now)
                 claimed.append(project.id)
             else:
                 report.waiting_for_capacity += 1
