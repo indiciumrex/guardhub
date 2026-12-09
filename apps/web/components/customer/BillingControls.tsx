@@ -8,7 +8,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { apiFetch } from "@/lib/api";
-import type { PlanLimits } from "@/lib/admin-types";
+import { PLANS, type PlanLimits } from "@/lib/admin-types";
 import { useErrorMessage } from "@/lib/use-error-message";
 
 function useAction() {
@@ -208,7 +208,7 @@ export function AssignPlan() {
           onChange={(e) => setPlan(e.target.value)}
           className="gh-input mt-1 w-auto min-w-28 py-1.5"
         >
-          {(["free", "pro", "agency"] as const).map((k) => (
+          {PLANS.map((k) => (
             <option key={k} value={k}>
               {tp(k)}
             </option>

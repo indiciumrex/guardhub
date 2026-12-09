@@ -10,7 +10,7 @@ import { IyzicoPanel } from "@/components/admin/IyzicoPanel";
 import { AssignPlan, PlanEditor } from "@/components/customer/BillingControls";
 import { serverApiFetch } from "@/lib/api-server";
 import { loadProtected } from "@/lib/auth-server";
-import type { AdminBillingView, IyzicoAdminView } from "@/lib/admin-types";
+import type { AdminBillingView, ConsoleMe, IyzicoAdminView } from "@/lib/admin-types";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("billing.admin");
@@ -24,15 +24,18 @@ export default async function AdminBillingPage({
 }: {
   searchParams: Promise<{ iyzico?: string }>;
 }) {
-  const [view, iyzico] = await loadProtected(() =>
+  const [view, iyzico, me] = await loadProtected(() =>
     Promise.all([
       serverApiFetch<AdminBillingView>("/admin/billing"),
       serverApiFetch<IyzicoAdminView>("/admin/billing/iyzico"),
+      serverApiFetch<ConsoleMe>("/admin/me"),
     ]),
   );
+  const canAssign = me.permissions.includes("plans.assign");
   const { iyzico: result } = await searchParams;
   const t = await getTranslations("billing.admin");
   const tp = await getTranslations("billing.plan");
+  const tSched = await getTranslations("billing.frequency");
   const tConsole = await getTranslations("adminCenter.console");
   const format = await getFormatter();
   const when = (v: string | null) =>
@@ -80,14 +83,21 @@ export default async function AdminBillingPage({
           {view.plans.map((p) => (
             <li key={p.key} className="space-y-2 py-4 first:pt-0">
               <p className="font-semibold">{tp(p.key)}</p>
+              <p className="gh-muted text-xs">
+                {t("schedules", {
+                  list: p.scan_frequencies.map((f) => tSched(f)).join(", "),
+                })}
+              </p>
               <PlanEditor plan={p} label={tp(p.key)} />
             </li>
           ))}
         </ul>
       </Panel>
-      <Panel id="assign-h" title={t("assignTitle")} intro={t("assignIntro")}>
-        <AssignPlan />
-      </Panel>
+      {canAssign ? (
+        <Panel id="assign-h" title={t("assignTitle")} intro={t("assignIntro")}>
+          <AssignPlan />
+        </Panel>
+      ) : null}
       <Panel
         id="subs-h"
         title={t("subsTitle")}

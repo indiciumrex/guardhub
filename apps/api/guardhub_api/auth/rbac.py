@@ -59,6 +59,7 @@ Permission = Literal[
     "support.approve",
     "billing.view",
     "billing.manage",
+    "plans.assign",
     "config.view",
     "config.manage",
     "integrations.view",
@@ -252,6 +253,7 @@ RolesAssign = Annotated[SessionClaims, Depends(require("roles.assign"))]
 ApprovalsView = Annotated[SessionClaims, Depends(require("approvals.view"))]
 BillingView = Annotated[SessionClaims, Depends(require("billing.view"))]
 BillingManage = Annotated[SessionClaims, Depends(require("billing.manage"))]
+PlansAssign = Annotated[SessionClaims, Depends(require("plans.assign"))]  # super_admin only
 ConfigView = Annotated[SessionClaims, Depends(require("config.view"))]
 ConfigManage = Annotated[SessionClaims, Depends(require("config.manage"))]
 IntegrationsView = Annotated[SessionClaims, Depends(require("integrations.view"))]

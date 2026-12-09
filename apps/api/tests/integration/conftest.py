@@ -27,7 +27,11 @@ from redis.asyncio import Redis
 if not os.environ.get("GUARDHUB_TEST_DATABASE_URL"):
     pytest.skip("integration tests need GUARDHUB_TEST_DATABASE_URL", allow_module_level=True)
 
+from sqlalchemy import update
+
 from guardhub_api.common.redis import get_redis
+from guardhub_api.db.models import BillingPlan, Module
+from guardhub_api.db.session import DbContext, db_session
 from guardhub_api.main import app
 from guardhub_api.scans.queue import EVENTS_STREAM, JOBS_STREAM
 
@@ -87,6 +91,18 @@ def raw_finding(
         "evidence": {"kind": "http_response", "location": location, "redacted_payload": "API_KEY=****wxyz"},
         "fingerprint": hashlib.sha256(f"{check_id}|{key}|{location}".encode()).hexdigest(),
     }
+
+
+@pytest.fixture(autouse=True)
+async def _every_module_on_the_free_tier() -> None:
+    """Migration 0046 seeds plan tiers (free = the passive core, weekly schedules). Test accounts
+    have no plan, so tests run with every module on the free tier and both schedules allowed;
+    entitlement tests set the tiers and schedules they check."""
+    async with db_session(DbContext.system()) as session:
+        await session.execute(update(Module).values(min_plan="free"))
+        await session.execute(
+            update(BillingPlan).where(BillingPlan.key == "free").values(scan_frequencies=["weekly", "daily"])
+        )
 
 
 @pytest.fixture

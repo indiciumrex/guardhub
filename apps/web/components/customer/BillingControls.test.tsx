@@ -46,6 +46,7 @@ describe("billing controls", () => {
           concurrent_scans: 25,
           trial_days: 0,
           public: true,
+          scan_frequencies: ["weekly"],
         }}
       />,
     );
@@ -72,10 +73,10 @@ describe("billing controls", () => {
     fireEvent.change(screen.getByLabelText("Account e-mail"), {
       target: { value: "c@example.com" },
     });
-    fireEvent.change(screen.getByLabelText("Plan"), { target: { value: "agency" } });
+    fireEvent.change(screen.getByLabelText("Plan"), { target: { value: "pro" } });
     fireEvent.change(screen.getByLabelText("Reason"), { target: { value: "invoice 42" } });
     fireEvent.click(screen.getByRole("button", { name: "Assign" }));
     await waitFor(() => expect(router.refresh).toHaveBeenCalled());
-    expect(sent(0).body).toEqual({ email: "c@example.com", plan: "agency", reason: "invoice 42" });
+    expect(sent(0).body).toEqual({ email: "c@example.com", plan: "pro", reason: "invoice 42" });
   });
 });

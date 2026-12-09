@@ -68,7 +68,7 @@ class Settings(BaseSettings):
     billing_webhook_secret: SecretStr = SecretStr("")
     billing_api_key: SecretStr = SecretStr("")
     # The checkout (final prompt item 7): which provider price each paid plan uses, set by the
-    # founder on the server ("pro=price_...,agency=price_..."); no price lives in the repository
+    # founder on the server ("starter=price_...,pro=price_..."); no price lives in the repository
     # (the provider's own page shows it). The API reaches the provider only through the egress
     # proxy `billing-egress` (ADR-0010; allowlist sandbox-api.iyzipay.com only, compose default
     # http://billing-egress:8888). Empty = no checkout.

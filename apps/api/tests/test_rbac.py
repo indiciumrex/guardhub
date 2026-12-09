@@ -133,7 +133,8 @@ ROUTES: dict[tuple[str, str], str] = {
     ("GET", "/api/v1/admin/billing"): "billing.view",
     ("GET", "/api/v1/admin/billing/iyzico"): "billing.view",
     ("PUT", "/api/v1/admin/billing/plans/{key}"): "billing.manage",
-    ("POST", "/api/v1/admin/billing/subscriptions"): "billing.manage",
+    ("POST", "/api/v1/admin/billing/subscriptions"): "plans.assign",
+    ("PUT", "/api/v1/admin/customers/{user_id}/plan"): "plans.assign",
     # customer (tenant) management, docs/admin/tenants.md
     ("GET", "/api/v1/admin/customers"): "tenants.view",
     ("POST", "/api/v1/admin/customers"): "tenants.manage",

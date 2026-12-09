@@ -2,20 +2,42 @@
 
 ## What exists
 
-- **Plans** `free`, `pro`, `agency` (`billing_plans`, migration 0027). Each has limits: websites,
-  manual scans per day, scans at once, and the module tier (a module whose `min_plan` ranks above
-  the account's plan is left out of its scans). Admins edit them in Admin → Billing (audited).
-  All three are **seeded with today's behaviour** (25 sites, no practical scan cap), so nothing
-  changes for any customer until the founder sets values. Only `free` is public.
+- **Plans** `free`, `starter`, `pro`, `internal_full` (`billing_plans`, migrations 0027 and
+  0046; `starter` and `pro` match the iyzico catalogue, Başlangıç and Pro). Each has limits:
+  websites, manual scans per day, scans at once, the monitoring schedules it allows, and the
+  module tier. Admins edit limits in Admin → Billing (audited). Only `free` is public;
+  `internal_full` (every module, generous limits) is for GuardHub's own accounts and is never
+  public or sold.
+- **Plan → modules (entitlements, `billing/entitlements.py`).** A module runs for an account only
+  when its `min_plan` ranks at or below the account's plan:
+  - `free`: the passive core (security headers, HTTP hardening, TLS certificate and
+    configuration, e-mail DNS, information leaks, exposed files);
+  - `starter`: every passive and repository check;
+  - `pro` and `internal_full`: every module, active tests included. Active checks never need
+    less than `pro`, whatever their row says.
+  A plan only decides which modules an account gets. It never opens a safety gate: ownership
+  proof (§9.2), the active-testing locks, customer go-live and consent apply on every plan.
+- **Plan → schedules.** `free` allows weekly monitoring; the others weekly and daily. Choosing a
+  schedule the plan lacks is refused (`plan_frequency_not_included`); a stored daily schedule on
+  a weekly-only plan runs weekly, and runs daily again after an upgrade.
 - **Enforcement.**
   - Adding a website: the plan's site limit.
   - Manual scans: the daily limit and scans at once.
   - All scans, scheduled ones included: the module tier.
+  - Customer active testing: one more lock, `plan` (needs `pro`), next to the existing ones.
+- **What the customer sees.** Account → Plan shows the plan, its limits and usage, the
+  schedules, and "What your plan covers": the switched-on modules it includes and the plan each
+  missing one needs.
 - **Trial.** Once per account, from free, only for a public plan with trial days. A daily job
   (00:15 UTC) ends expired trials and moves the account back to free. Audited as
   `billing.trial_started` and `billing.trial_ended`.
-- **Manual assignment.** Admins assign a plan by e-mail with a reason, for customers billed
-  outside the platform. Audited as `billing.plan_assigned`.
+- **Manual assignment (super admin only, `plans.assign`).** Admin → Customers → a customer →
+  Plan, or Admin → Billing by e-mail, with a reason. Works with charging off and no provider.
+  Audited as `billing.plan_assigned` (actor, time, `from` → `to`, `source: manual`).
+  `billing/entitlements.py:set_plan` is the only writer of the plan field.
+- **Automatic assignment (later).** An iyzico subscription that becomes ACTIVE (live, not a test
+  row) calls the same writer (`source: provider`) through `billing.service.apply_provider_plan`,
+  which does nothing while charging is off. A provider can only set `starter` or `pro`.
 - **Guard.** `subscriptions` changes only in an admin or system context (DB trigger). A customer
   can never upgrade themselves.
 - **Provider webhooks.** `POST /api/v1/billing/webhook/{provider}`:
@@ -39,7 +61,7 @@ Charging is live only when all of these are set **on the server** (never in the 
 | `BILLING_PROVIDER` | e.g. `stripe` (the first supported webhook format) |
 | `BILLING_WEBHOOK_SECRET` | the provider's webhook signing secret |
 | `BILLING_API_KEY` | the provider's secret API key, used by the checkout |
-| `BILLING_PRICE_IDS` | `pro=price_...,agency=price_...`: the provider price for each paid plan |
+| `BILLING_PRICE_IDS` | `starter=price_...,pro=price_...`: the provider price for each paid plan |
 | `BILLING_EGRESS_PROXY` | the CONNECT egress proxy the API reaches the provider through (default `http://billing-egress:8888`, ADR-0010) |
 | `IYZICO_API_KEY`, `IYZICO_SECRET_KEY`, `IYZICO_BASE_URL` | iyzico sandbox keys and base URL (server `.env` only; base URL defaults to the sandbox) |
 
@@ -85,8 +107,8 @@ the direct card API. Code: `apps/api/guardhub_api/billing/iyzico_subscriptions.p
 
   They are created once per environment, and the reference codes iyzico returns are stored in
   `iyzico_catalog`. A plan is changed by its reference code. `guardhub_plan` is the GuardHub plan
-  a live subscription will give (`starter` → `pro`, `pro` → `agency`). Applying a plan is a
-  go-live step, not done today.
+  a live subscription will give (`starter` → `starter`, `pro` → `pro`). It is applied through the
+  automatic path above, only once charging is live.
 - **State comes only from iyzico.** Every status is re-fetched server to server through
   `billing-egress` (ADR-0010), using `GET /v2/subscription/checkoutform/{token}` and
   `GET /v2/subscription/subscriptions/{ref}`:

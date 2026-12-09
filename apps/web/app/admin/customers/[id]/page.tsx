@@ -19,6 +19,7 @@ import {
   ModuleOverride,
   NewSetPasswordLink,
 } from "@/components/admin/CustomerControls";
+import { CustomerPlan } from "@/components/admin/CustomerPlan";
 import { CustomerStatusBadge } from "@/components/admin/CustomerStatus";
 import { SupportTab } from "@/components/admin/SupportViews";
 import { KV, PageHeader, Panel, Stat, StatusBadge } from "@/components/admin/Stat";
@@ -163,6 +164,11 @@ export default async function CustomerPage({
           <Stat label={t("overview.openFindings")} value={customer.open_findings} />
           <Stat label={t("overview.plan")} value={plan(customer.plan)} />
         </dl>
+        {permissions.has("plans.assign") ? (
+          <Panel id="plan-h" title={t("plan.title")} intro={t("plan.intro")}>
+            <CustomerPlan customerId={customer.id} current={customer.plan} />
+          </Panel>
+        ) : null}
         <div className="grid gap-4 lg:grid-cols-2">
           <Panel
             id="account-h"

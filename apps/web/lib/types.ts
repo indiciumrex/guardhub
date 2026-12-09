@@ -270,7 +270,7 @@ export interface AdminModule {
   name: string;
   category: string;
   enabled_global: boolean;
-  min_plan: "free" | "pro" | "agency";
+  min_plan: "free" | "starter" | "pro" | "internal_full";
 }
 
 export interface HealthCheck {

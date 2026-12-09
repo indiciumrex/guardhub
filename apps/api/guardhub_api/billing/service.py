@@ -6,7 +6,8 @@
   scans per day, concurrent manual scans, and the module tier (a module whose min_plan ranks
   above the account's plan is left out of its scans).
 - A trial: once per account, only for a public plan with trial days, from free.
-- Admins assign a plan by hand (e.g. invoiced customers); every change is audited.
+- A super admin assigns a plan by hand (plans.assign; billing/entitlements.py is the one writer);
+  every change is audited from -> to. The plan decides the module tier and the schedules.
 - Provider webhooks: verified with the provider's signature (Stripe's scheme first), stored once
   per event id, and applied only while charging is switched on and a provider is configured.
   Checkout (taking money) is not offered until the founder switches charging on.
@@ -30,6 +31,8 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from guardhub_api.auth.security import SessionClaims
+from guardhub_api.billing import entitlements
+from guardhub_api.billing.entitlements import PlanKey
 from guardhub_api.common import audit
 from guardhub_api.common.errors import (
     ConflictError,
@@ -38,13 +41,13 @@ from guardhub_api.common.errors import (
     UnprocessableError,
 )
 from guardhub_api.config import get_settings
-from guardhub_api.db.models import BillingEvent, BillingPlan, Project, Scan, Subscription, User
+from guardhub_api.db.models import BillingEvent, BillingPlan, Module, Project, Scan, Subscription, User
 from guardhub_api.db.session import DbContext, db_session
+from guardhub_api.findings.contract_gen import ACTIVE_CHECK_IDS
 from guardhub_api.tenants import policy as tenant_policy
 
 log = logging.getLogger(__name__)
 
-PlanKey = Literal["free", "pro", "agency"]
 SIGNATURE_TOLERANCE_SECONDS = 300
 
 
@@ -65,14 +68,7 @@ async def _plan_row(session: AsyncSession, key: str) -> BillingPlan:
     return row
 
 
-def effective_plan(sub: Subscription | None, now: datetime) -> str:
-    if sub is None:
-        return "free"
-    if sub.status == "trialing":
-        return sub.plan if sub.trial_ends_at and sub.trial_ends_at > now else "free"
-    if sub.status in ("active", "past_due"):
-        return sub.plan
-    return "free"
+effective_plan = entitlements.effective_plan
 
 
 async def limits_for(user_id: uuid.UUID) -> Limits:
@@ -149,6 +145,16 @@ class PlanView(BaseModel):
     concurrent_scans: int
     trial_days: int
     public: bool
+    scan_frequencies: list[str] = ["weekly", "daily"]
+
+
+class ModuleCoverage(BaseModel):
+    key: str
+    name: str
+    category: str
+    included: bool  # the plan covers it (it runs when switched on and its own gates allow)
+    active: bool  # an active test: also needs ownership proof and the active-testing locks
+    min_plan: str
 
 
 class BillingView(BaseModel):
@@ -161,6 +167,7 @@ class BillingView(BaseModel):
     plans: list[PlanView]
     charging_live: bool
     checkout_plans: list[str]  # paid plans a checkout can start for (empty while charging is off)
+    coverage: list[ModuleCoverage] = []  # the switched-on modules and whether this plan covers them
 
 
 def _plan_view(p: BillingPlan) -> PlanView:
@@ -172,6 +179,7 @@ def _plan_view(p: BillingPlan) -> PlanView:
         concurrent_scans=p.concurrent_scans,
         trial_days=p.trial_days,
         public=p.public,
+        scan_frequencies=list(p.scan_frequencies or ["weekly", "daily"]),
     )
 
 
@@ -210,6 +218,18 @@ async def view(claims: SessionClaims) -> BillingView:
                 )
             ).scalar_one()
         )
+        ent = await entitlements.for_user(session, claims.user_id)
+        modules = (
+            (
+                await session.execute(
+                    select(Module)
+                    .where(Module.enabled_global.is_(True), Module.maintenance.is_(False))
+                    .order_by(Module.category, Module.key)
+                )
+            )
+            .scalars()
+            .all()
+        )
     effective = await limits_for(claims.user_id)
     trial_available = not (sub and sub.trial_used) and any(
         p.public and p.trial_days > 0 and p.rank > 0 for p in plans
@@ -232,6 +252,17 @@ async def view(claims: SessionClaims) -> BillingView:
         checkout_plans=[
             p.key for p in plans if p.public and p.rank > current.rank and p.key in checkout_prices()
         ],
+        coverage=[
+            ModuleCoverage(
+                key=m.key,
+                name=m.name,
+                category=m.category,
+                included=ent.covers(m.key),
+                active=m.key in ACTIVE_CHECK_IDS,
+                min_plan=m.min_plan,
+            )
+            for m in modules
+        ],
     )
 
 
@@ -250,7 +281,7 @@ def checkout_prices() -> dict[str, str]:
     for part in s.billing_price_ids.split(","):
         key, _, price = part.strip().partition("=")
         key, price = key.strip(), price.strip()
-        if key in ("pro", "agency") and price.startswith("price_") and len(price) <= 255:
+        if key in entitlements.PAID_PLANS and price.startswith("price_") and len(price) <= 255:
             out[key] = price
     return out
 
@@ -376,10 +407,19 @@ class UpdatePlan(BaseModel):
     concurrent_scans: int = Field(ge=1, le=100)
     trial_days: int = Field(ge=0, le=90)
     public: bool
+    # None keeps the plan's schedules (an older console sends none)
+    scan_frequencies: list[Literal["weekly", "daily"]] | None = Field(
+        default=None, min_length=1, max_length=2
+    )
 
 
 class AssignPlan(BaseModel):
     email: EmailStr
+    plan: PlanKey
+    reason: str = Field(min_length=3, max_length=200)
+
+
+class TenantPlanRequest(BaseModel):
     plan: PlanKey
     reason: str = Field(min_length=3, max_length=200)
 
@@ -459,6 +499,10 @@ async def update_plan(claims: SessionClaims, key: str, body: UpdatePlan) -> Plan
             body.concurrent_scans,
         )
         row.trial_days, row.public = (0 if key == "free" else body.trial_days), body.public
+        if body.scan_frequencies is not None:
+            row.scan_frequencies = [f for f in entitlements.FREQUENCIES if f in body.scan_frequencies]
+        if key == "internal_full" and row.public:
+            raise UnprocessableError("internal_plan_private", "The internal plan is never public.")
         row.updated_by, row.updated_at = claims.user_id, datetime.now(UTC)
         after = _plan_view(row).model_dump()
         await audit.record(
@@ -472,41 +516,63 @@ async def update_plan(claims: SessionClaims, key: str, body: UpdatePlan) -> Plan
 
 
 async def assign_plan(claims: SessionClaims, body: AssignPlan) -> AdminSubscription:
-    now = datetime.now(UTC)
     async with db_session(_ctx(claims)) as session:
         user = (await session.execute(select(User).where(User.email == str(body.email).lower()))).scalar()
         if user is None:
             raise NotFoundError("user_not_found", "User not found.")
-        user_id = user.id
-        sub = (
-            await session.execute(
-                select(Subscription).where(Subscription.user_id == user_id).with_for_update()
-            )
-        ).scalar()
-        if sub is None:
-            sub = Subscription(user_id=user_id)
-            session.add(sub)
-        previous = sub.plan if sub.plan else "free"
-        sub.plan, sub.status, sub.trial_ends_at, sub.updated_at = body.plan, "active", None, now
-        sub.provider = sub.provider or "manual"
-        await audit.record(
+        return await _assign(session, claims, user, body.plan, body.reason)
+
+
+async def assign_plan_to(
+    claims: SessionClaims, user_id: uuid.UUID, plan: str, reason: str
+) -> AdminSubscription:
+    async with db_session(_ctx(claims)) as session:
+        user = await session.get(User, user_id)
+        if user is None:
+            raise NotFoundError("user_not_found", "User not found.")
+        return await _assign(session, claims, user, plan, reason)
+
+
+async def _assign(
+    session: AsyncSession, claims: SessionClaims, user: User, plan: str, reason: str
+) -> AdminSubscription:
+    _previous, sub = await entitlements.set_plan(
+        session,
+        user_id=user.id,
+        plan=plan,
+        actor=f"admin:{claims.user_id}",
+        source="manual",
+        reason=reason,
+    )
+    now = datetime.now(UTC)
+    return AdminSubscription(
+        user_id=user.id,
+        email=user.email,
+        plan=sub.plan,
+        effective_plan=effective_plan(sub, now),
+        status=sub.status,
+        trial_ends_at=None,
+        provider=sub.provider,
+        updated_at=sub.updated_at,
+    )
+
+
+async def apply_provider_plan(user_id: uuid.UUID, plan: str, provider: str) -> bool:
+    """Where an ACTIVE provider subscription meets the account's plan (iyzico, after go-live).
+    Inert while charging is off: returns False and changes nothing."""
+    if not charging_live():
+        return False
+    async with db_session(DbContext.system()) as session:
+        await entitlements.set_plan(
             session,
-            actor=f"admin:{claims.user_id}",
-            action="billing.plan_assigned",
-            target=str(user_id),
-            metadata={"from": previous, "to": body.plan, "reason": body.reason},
-        )
-        await session.flush()
-        return AdminSubscription(
             user_id=user_id,
-            email=user.email,
-            plan=sub.plan,
-            effective_plan=effective_plan(sub, now),
-            status=sub.status,
-            trial_ends_at=None,
-            provider=sub.provider,
-            updated_at=now,
+            plan=plan,
+            actor=f"system:billing:{provider}",
+            source="provider",
+            reason="subscription active",
+            provider=provider,
         )
+    return True
 
 
 # ---- provider webhooks (charging switched off until the founder's go) ----
@@ -580,7 +646,7 @@ async def _apply_subscription(
     except ValueError:
         return
     plan = str(meta.get("guardhub_plan", ""))
-    if plan not in ("pro", "agency"):
+    if plan not in entitlements.PAID_PLANS:
         return
     status = str(obj.get("status", ""))
     sub = (

@@ -32,6 +32,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from guardhub_api.admin import approvals
 from guardhub_api.auth import rbac, sessions, stepup
 from guardhub_api.auth.security import SessionClaims, hash_password, password_problem
+from guardhub_api.billing import entitlements
 from guardhub_api.billing import service as billing
 from guardhub_api.common import audit, ratelimit
 from guardhub_api.common.crypto import keyed_hash, random_token
@@ -444,6 +445,17 @@ async def get_customer(user_id: uuid.UUID, claims: rbac.TenantsView) -> Customer
         usage=usage,
         invite=_invite_view(invite, now) if invite else None,
     )
+
+
+@router.put("/{user_id}/plan")
+async def assign_customer_plan(
+    user_id: uuid.UUID, body: billing.TenantPlanRequest, claims: rbac.PlansAssign
+) -> billing.AdminSubscription:
+    """Assign or change the customer's plan by hand (super admin only, audited from -> to). Works
+    with charging off; the plan decides the module tier and schedules, never a safety gate."""
+    async with db_session(_ctx(claims)) as session:
+        await _customer(session, user_id)  # customers only here; 404 otherwise
+    return await billing.assign_plan_to(claims, user_id, body.plan, body.reason)
 
 
 # ---- create (invite or direct) ----
@@ -864,12 +876,8 @@ async def _module_rows(session: AsyncSession, user_id: uuid.UUID, now: datetime)
             await session.execute(select(TenantModuleOverride).where(TenantModuleOverride.user_id == user_id))
         ).scalars()
     }
-    sub = (await session.execute(select(Subscription).where(Subscription.user_id == user_id))).scalar()
-    ranks = await billing.plan_rank_for_checks(session)
-    rank = ranks.get(billing.effective_plan(sub, now), 0)
-    selected = [
-        m.key for m in modules if m.enabled_global and not m.maintenance and ranks.get(m.min_plan, 0) <= rank
-    ]
+    ent = await entitlements.for_user(session, user_id)
+    selected = [m.key for m in modules if m.enabled_global and not m.maintenance and ent.covers(m.key)]
     usable = {m.key for m in modules if not m.maintenance}
     ordered = [*SITE_CHECK_IDS, *REPO_CHECK_IDS]
     effective = set(
