@@ -10,14 +10,16 @@
   public or sold.
 - **Plan → modules (entitlements, `billing/entitlements.py`).** A module runs for an account only
   when its `min_plan` ranks at or below the account's plan:
-  - `free`: the passive core (security headers, HTTP hardening, TLS certificate and
-    configuration, e-mail DNS, information leaks, exposed files);
+  - `free`: the passive core (exposed secrets, open admin/debug endpoints, security headers,
+    HTTP hardening, TLS certificate and configuration, e-mail DNS, information leaks, exposed
+    files);
   - `starter`: every passive and repository check;
   - `pro` and `internal_full`: every module, active tests included. Active checks never need
     less than `pro`, whatever their row says.
   A plan only decides which modules an account gets. It never opens a safety gate: ownership
   proof (§9.2), the active-testing locks, customer go-live and consent apply on every plan.
-- **Plan → schedules.** `free` allows weekly monitoring; the others weekly and daily. Choosing a
+- **Plan → schedules.** Every plan starts with weekly and daily (today's behaviour); an admin
+  can narrow a plan to weekly in Admin → Billing (audited). Choosing a
   schedule the plan lacks is refused (`plan_frequency_not_included`); a stored daily schedule on
   a weekly-only plan runs weekly, and runs daily again after an upgrade.
 - **Enforcement.**

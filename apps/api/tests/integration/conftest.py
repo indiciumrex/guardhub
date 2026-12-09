@@ -95,7 +95,7 @@ def raw_finding(
 
 @pytest.fixture(autouse=True)
 async def _every_module_on_the_free_tier() -> None:
-    """Migration 0046 seeds plan tiers (free = the passive core, weekly schedules). Test accounts
+    """Migration 0046 seeds plan tiers (free = the passive core). Test accounts
     have no plan, so tests run with every module on the free tier and both schedules allowed;
     entitlement tests set the tiers and schedules they check."""
     async with db_session(DbContext.system()) as session:

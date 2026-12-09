@@ -4,7 +4,7 @@
   'pro' becomes 'starter' and the former 'agency' becomes 'pro', in billing_plans, subscriptions,
   modules.min_plan and iyzico_catalog.guardhub_plan. 'internal_full' (rank 3, never public) is
   added for the founder's own accounts: every module, generous limits.
-- billing_plans.scan_frequencies: the monitoring schedules a plan allows (free: weekly only).
+- billing_plans.scan_frequencies: the monitoring schedules a plan allows (every plan starts with weekly and daily, today's behaviour; admins narrow it).
 - Module tiers (modules.min_plan): free keeps the passive core; every other passive and repository
   check needs starter; active checks need pro (also enforced in code, billing/entitlements.py, so a
   future active module can never fall to a lower plan). A plan only narrows what runs: it never
@@ -32,7 +32,9 @@ depends_on = None
 
 KEYS = "'free', 'starter', 'pro', 'internal_full', 'agency'"  # 'agency': retired (expand-only)
 OLD_KEYS = "'free', 'pro', 'agency'"
-FREE_CORE = (
+FREE_CORE = (  # the MVP passive set: exposed secrets are never a paid extra
+    "exposed_env",
+    "open_admin",
     "security_headers",
     "http_hardening",
     "tls_cert",
@@ -77,7 +79,6 @@ def upgrade() -> None:
         """ALTER TABLE billing_plans ADD COLUMN scan_frequencies text[] NOT NULL
            DEFAULT ARRAY['weekly', 'daily']::text[]
            CHECK (cardinality(scan_frequencies) >= 1 AND scan_frequencies <@ ARRAY['weekly', 'daily']::text[])""",
-        "UPDATE billing_plans SET scan_frequencies = ARRAY['weekly']::text[] WHERE key = 'free'",
         """INSERT INTO billing_plans
              (key, rank, max_sites, scans_per_day, concurrent_scans, trial_days, public, scan_frequencies)
            VALUES ('internal_full', 3, 1000, 10000, 25, 0, false, ARRAY['weekly', 'daily']::text[])
