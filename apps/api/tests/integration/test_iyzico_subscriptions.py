@@ -199,6 +199,36 @@ async def test_unknown_or_garbage_costs_nothing_and_answers_the_same(iyz: FakeIy
     assert await _iyzico_events() == before  # and nothing stored
 
 
+async def test_an_ignored_notification_logs_why_and_its_shape_never_its_values(
+    iyz: FakeIyzico, caplog: pytest.LogCaptureFixture
+) -> None:
+    import logging
+
+    caplog.set_level(logging.INFO, logger="guardhub_api.billing.iyzico_subscriptions")
+    unknown = str(uuid.uuid4())
+    cases = [
+        (b"not json", "not_json"),
+        (b"[1]", "not_object"),
+        (
+            json.dumps({**_event(unknown), "iyziEventType": "SUBSCRIPTION_ORDER_SUCCESS"}).encode(),
+            "event_type",
+        ),
+        (json.dumps({**_event(unknown), "orderReferenceCode": 12}).encode(), "refs"),
+        (json.dumps(_event(unknown)).encode(), "unknown_subscription"),
+        (b"x" * 5000, "too_large"),
+    ]
+    for body, _ in cases:
+        await _post_webhook(body)
+    records = [r for r in caplog.records if r.msg == "iyzico_webhook_ignored"]
+    assert [getattr(r, "reason", None) for r in records] == [reason for _, reason in cases]
+    by_reason = {r.reason: r for r in records}  # type: ignore[attr-defined]
+    assert by_reason["event_type"].event_type == "SUBSCRIPTION_ORDER_SUCCESS"  # type: ignore[attr-defined]
+    assert by_reason["refs"].bad_refs == ["orderReferenceCode"]  # type: ignore[attr-defined]
+    assert "subscriptionReferenceCode" in by_reason["unknown_subscription"].fields  # type: ignore[attr-defined]
+    assert unknown not in caplog.text  # a reference code is never logged
+    assert iyz.calls == []
+
+
 async def test_each_notification_once_and_refetch_rate_limited(iyz: FakeIyzico) -> None:
     ref = str(uuid.uuid4())
     row_id = await _row(await _user(), subscription_reference_code=ref)
