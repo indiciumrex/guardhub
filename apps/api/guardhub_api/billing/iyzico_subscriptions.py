@@ -26,6 +26,7 @@ import hashlib
 import hmac
 import json
 import logging
+import re
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -450,6 +451,29 @@ def signature_ok(event: dict[str, Any], header: str) -> bool | None:
     return hmac.compare_digest(expected, header.strip().lower())
 
 
+_SHAPE_KEY = re.compile(r"[A-Za-z0-9_.-]{1,40}")
+_EVENT_TYPE = re.compile(r"[A-Za-z0-9_.-]{1,64}")
+
+
+def _ignored(
+    reason: str, body: bytes, event: dict[str, Any] | None = None, bad: list[str] | None = None
+) -> str:
+    """Logs why a notification was set aside, with its shape only: field names, the event type
+    (when it looks like one), which reference fields failed and the size. Never a value that
+    identifies a customer or a payment."""
+    extra: dict[str, Any] = {"reason": reason, "size": len(body)}
+    if event is not None:
+        extra["fields"] = sorted(k for k in event if isinstance(k, str) and _SHAPE_KEY.fullmatch(k))[:16]
+        kind = event.get("iyziEventType")
+        extra["event_type"] = (
+            kind if isinstance(kind, str) and _EVENT_TYPE.fullmatch(kind) else type(kind).__name__
+        )
+    if bad:
+        extra["bad_refs"] = bad
+    log.info("iyzico_webhook_ignored", extra=extra)
+    return f"ignored:{reason}"
+
+
 async def handle_webhook(body: bytes, signature_header: str, caller: str) -> str:
     """Returns an internal outcome for logs and tests; the HTTP answer is always the same 200."""
     redis = get_redis()
@@ -457,19 +481,20 @@ async def handle_webhook(body: bytes, signature_header: str, caller: str) -> str
     if not allowed:
         return "rate_limited"
     if len(body) > 4096:
-        return "ignored"
+        return _ignored("too_large", body)
     try:
         event = json.loads(body)
     except ValueError:
-        return "ignored"
-    if not isinstance(event, dict) or event.get("iyziEventType") not in EVENT_TYPES:
-        return "ignored"
-    refs = [
-        str(event.get(k, ""))
-        for k in ("subscriptionReferenceCode", "orderReferenceCode", "customerReferenceCode")
-    ]
-    if not all(REF_RE.fullmatch(r) for r in refs):
-        return "ignored"
+        return _ignored("not_json", body)
+    if not isinstance(event, dict):
+        return _ignored("not_object", body)
+    if event.get("iyziEventType") not in EVENT_TYPES:
+        return _ignored("event_type", body, event)
+    names = ("subscriptionReferenceCode", "orderReferenceCode", "customerReferenceCode")
+    refs = [str(event.get(k, "")) for k in names]
+    bad = [k for k, r in zip(names, refs, strict=True) if not REF_RE.fullmatch(r)]
+    if bad:
+        return _ignored("refs", body, event, bad)
     async with db_session(DbContext.system()) as session:
         row_id = (
             await session.execute(
@@ -477,7 +502,7 @@ async def handle_webhook(body: bytes, signature_header: str, caller: str) -> str
             )
         ).scalar()
     if row_id is None:
-        return "ignored"  # not ours: no re-fetch, no write
+        return _ignored("unknown_subscription", body, event)  # not ours: no re-fetch, no write
     verdict = signature_ok(event, signature_header)
     if verdict is False:
         log.warning("iyzico_webhook_signature_invalid")
