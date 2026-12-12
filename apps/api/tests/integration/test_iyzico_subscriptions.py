@@ -15,7 +15,7 @@ import httpx
 import pytest
 from pydantic import SecretStr
 from redis.asyncio import Redis
-from sqlalchemy import delete, select, update
+from sqlalchemy import select, update
 from sqlalchemy.exc import DBAPIError
 
 from guardhub_api.billing import iyzico_subscriptions as subs
@@ -331,14 +331,21 @@ async def test_catalog_is_created_once_and_admin_sees_it(client: httpx.AsyncClie
 async def test_catalog_adopts_what_iyzico_already_holds(iyz: FakeIyzico) -> None:
     """A product (and a plan) created in iyzico by an earlier run that did not store the reference
     codes is adopted by name and price, never created twice."""
-    async with db_session(DbContext.system()) as session:
-        await session.execute(delete(IyzicoCatalog))
+    # the app role cannot delete catalogue rows, so this runs in the (still empty) live scope;
+    # the mock transport answers, nothing leaves the test
+    live = IyzicoClient(
+        SecretStr("test-key"),
+        SecretStr(SECRET),
+        "https://api.iyzipay.com",
+        transport=httpx.MockTransport(iyz.handler),
+    )
+    assert not live.is_sandbox
     product = {"referenceCode": f"prod-{uuid.uuid4()}", "name": subs.PRODUCT_NAME, "status": "ACTIVE",
                "pricingPlans": [{"referenceCode": f"plan-{uuid.uuid4()}", "name": "Başlangıç",
                                  "status": "ACTIVE", "price": 499.0, "currencyCode": "TRY",
                                  "paymentInterval": "MONTHLY"}]}  # fmt: skip
     iyz.products.append(product)
-    rows = {(r.kind, r.key): r for r in await subs.ensure_catalog(IyzicoClient.from_settings())}
+    rows = {(r.kind, r.key): r for r in await subs.ensure_catalog(live)}
     assert rows[("product", "guardhub")].reference_code == product["referenceCode"]
     assert rows[("plan", "starter")].reference_code == product["pricingPlans"][0]["referenceCode"]
     posts = [p for m, p in iyz.calls if m == "POST"]
