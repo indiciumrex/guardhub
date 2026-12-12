@@ -264,30 +264,155 @@
     }
   },
   "landing": {
-    "eyebrow": "Website security for founders",
-    "title": "Know what's exposed on your site, in plain language.",
-    "subtitle": "Enter your site's address and GuardHub checks the gaps attackers actually use: leaked secrets, open admin pages, weak HTTPS. You get clear answers and step-by-step fixes, not jargon.",
-    "cta": "Start a free scan",
-    "secondaryCta": "Create an account",
-    "ctaNote": "No sign-up needed. You'll only need to prove the site is yours.",
+    "eyebrow": "Website security for small teams",
+    "title": "See what your site exposes, before an attacker does.",
+    "subtitle": "GuardHub checks for the weaknesses attackers really use: leaked secrets, open admin panels, weak HTTPS and e-mail spoofing. You get plain answers and step-by-step fixes, and GuardHub keeps watching after the first scan.",
+    "cta": "Scan for free",
+    "plansCta": "See plans and buy",
+    "ctaNote": "No sign-up needed. You only show that the site is yours.",
+    "stats": {
+      "label": "GuardHub at a glance",
+      "checks": {
+        "value": "{count}",
+        "label": "checks running today"
+      },
+      "monitoring": {
+        "value": "Weekly / daily",
+        "label": "continuous monitoring of your sites"
+      },
+      "precision": {
+        "value": "≥95%",
+        "label": "precision and 0 false positives on our test sites before any check ships"
+      },
+      "oracles": {
+        "value": "Independent",
+        "label": "every check is measured against independent oracles"
+      }
+    },
+    "scan": {
+      "title": "What we scan for",
+      "intro": "Passive checks only read what your site already shows the world. Active tests go further: only with your consent, only on a site you have proven is yours.",
+      "passiveTitle": "Passive checks",
+      "activeTitle": "Active tests (Pro plan, with your consent)",
+      "consent": "With consent",
+      "soon": "Coming soon",
+      "items": {
+        "tls": {
+          "title": "TLS & certificates",
+          "body": "Expired or mismatched certificates, missing HTTPS redirects and old TLS versions."
+        },
+        "headers": {
+          "title": "Security headers",
+          "body": "Missing or weak CSP, HSTS, clickjacking protection and cookie flags."
+        },
+        "secrets": {
+          "title": "Exposed secrets (.env)",
+          "body": "Public .env files, Git folders and cloud keys, masked in every report."
+        },
+        "panels": {
+          "title": "Open admin panels",
+          "body": "Admin, debug and database consoles reachable from the internet."
+        },
+        "email": {
+          "title": "E-mail & DNS",
+          "body": "SPF, DMARC, MTA-STS and CAA, so nobody can send mail as your domain."
+        },
+        "files": {
+          "title": "Exposed files",
+          "body": "Database dumps, source backups, archives and source maps left public."
+        },
+        "leaks": {
+          "title": "Information leaks",
+          "body": "Software versions, error details, debug mode and directory listings."
+        },
+        "xss": {
+          "title": "Cross-site scripting (XSS)",
+          "body": "Input your pages reflect back without escaping it."
+        },
+        "sqli": {
+          "title": "SQL injection",
+          "body": "Parameters that reach your database query unchecked."
+        },
+        "redirect": {
+          "title": "Open redirect",
+          "body": "Links that can send your visitors to any other site."
+        },
+        "traversal": {
+          "title": "Path traversal",
+          "body": "Requests that can read files outside the web folder."
+        },
+        "ssrf": {
+          "title": "SSRF",
+          "body": "Features that make your server fetch addresses an attacker picks."
+        },
+        "graphql": {
+          "title": "GraphQL introspection",
+          "body": "A GraphQL API that hands its whole schema to anyone who asks."
+        }
+      }
+    },
+    "preview": {
+      "intro": "Every finding comes with its severity, the evidence (secrets masked) and the steps to fix it.",
+      "label": "Sample report",
+      "note": "Illustration with made-up numbers, not a real customer's report.",
+      "total": "findings",
+      "chart": "Sample findings by severity: {summary}",
+      "host": "example.com",
+      "findings": {
+        "env": ".env file is public",
+        "panel": "Admin panel reachable from the internet",
+        "dmarc": "No DMARC record"
+      }
+    },
     "how": {
       "title": "How it works",
-      "enter": {
-        "title": "Enter",
-        "body": "Type your website's address and prove it's yours with a small file, a meta tag or a DNS record. It takes about two minutes."
+      "verify": {
+        "title": "Verify",
+        "body": "Prove the site is yours with a small file, a meta tag or a DNS record. It takes about two minutes."
       },
-      "see": {
-        "title": "See",
-        "body": "Watch each check run live. Your report shows what's exposed and why it matters, with no stack traces and no jargon."
+      "scan": {
+        "title": "Scan",
+        "body": "Watch each check run live. Scans are rate-limited and never change your data."
+      },
+      "report": {
+        "title": "Report",
+        "body": "A plain-language report: what is exposed, why it matters and how serious it is."
       },
       "fix": {
         "title": "Fix",
-        "body": "Every finding comes with clear, step-by-step fix instructions. Rescan any time to confirm the gap is closed."
+        "body": "Follow the step-by-step fix for each finding, then scan again to confirm it is closed."
       }
     },
-    "checks": {
-      "title": "What we check",
-      "intro": "Six focused checks that cover the problems behind most real-world break-ins of small web apps."
+    "pricing": {
+      "title": "Plans and pricing",
+      "intro": "Start free. Upgrade when you want more sites, more scans and active tests.",
+      "perMonth": "/ month",
+      "free": "Free forever",
+      "sites": "{count, plural, one {# site} other {# sites}}",
+      "scans": "{count, plural, one {# manual scan a day} other {# manual scans a day}}",
+      "schedules": "Weekly and daily monitoring",
+      "modules": "{count} checks",
+      "active": "{count, plural, one {# active test, with consent} other {# active tests, with consent}}",
+      "noActive": "No active tests",
+      "buy": "Buy",
+      "buyNamed": "Buy {plan}",
+      "soon": "Coming soon",
+      "soonNote": "Online payment is not switched on yet, so nothing can be bought or charged here.",
+      "liveNote": "You pay on the payment provider's secure page; GuardHub never sees your card.",
+      "unavailable": "Plans could not be loaded right now. Please try again later.",
+      "matrixTitle": "Compare plans",
+      "feature": "Feature",
+      "price": "Price",
+      "yes": "Included",
+      "no": "Not included",
+      "priceNote": "Monthly list prices in Turkish lira. The payment page shows the exact amount, including taxes, before you confirm.",
+      "matrix": {
+        "sites": "Sites",
+        "scans": "Manual scans a day",
+        "concurrent": "Scans at the same time",
+        "modules": "Checks included",
+        "active": "Active tests (with consent)"
+      }
     },
     "promise": {
       "title": "Do no harm, with your permission",
@@ -297,8 +422,8 @@
         "body": "We only scan a website after you've proved you control it. Nobody can use GuardHub to probe someone else's site."
       },
       "passive": {
-        "title": "Passive and gentle",
-        "body": "Our checks only read what's already public. We never change data, try passwords or put load on your servers, and we keep every scan rate-limited."
+        "title": "Passive by default",
+        "body": "Passive checks only read what's already public: we never change data, guess passwords or put load on your servers, and every scan is rate-limited. Active tests run only when you switch them on for a site you have proven is yours."
       },
       "privacy": {
         "title": "Your data stays private",

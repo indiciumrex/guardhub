@@ -266,6 +266,79 @@ async def view(claims: SessionClaims) -> BillingView:
     )
 
 
+# ---- the public price list (landing page, no session) ----
+
+
+class PublicPlan(BaseModel):
+    key: str
+    max_sites: int
+    scans_per_day: int
+    concurrent_scans: int
+    trial_days: int
+    scan_frequencies: list[str]
+    price: str | None  # monthly list price in `currency`; None = free
+    modules: int  # switched-on modules this plan covers
+    active_modules: int  # of those, active tests (consent + ownership proof still required)
+
+
+class PublicPlans(BaseModel):
+    currency: str
+    charging_live: bool
+    purchasable: list[str]  # plans a checkout can start for today (empty while charging is off)
+    enabled_checks: list[str]  # modules switched on today (the rest are not offered yet)
+    plans: list[PublicPlan]
+
+
+async def public_plans(prices: dict[str, str]) -> PublicPlans:
+    """What the landing page shows: the free plan and the plans a provider may sell, their
+    limits, list prices (`prices`: plan -> monthly TRY price) and coverage of the modules that
+    are switched on. Nothing about any account; `purchasable` is the checkout's own test, so a
+    plan is shown as buyable only when a checkout for it would really open."""
+    async with db_session(DbContext.system()) as session:
+        plans = (await session.execute(select(BillingPlan).order_by(BillingPlan.rank))).scalars().all()
+        tiers = {
+            str(k): str(t)
+            for k, t in (
+                await session.execute(
+                    select(Module.key, Module.min_plan).where(
+                        Module.enabled_global.is_(True), Module.maintenance.is_(False)
+                    )
+                )
+            ).all()
+        }
+    ranks = {p.key: p.rank for p in plans}
+    sellable = checkout_prices()
+    out: list[PublicPlan] = []
+    buyable: list[str] = []
+    for p in plans:
+        if p.key not in ("free", *entitlements.PAID_PLANS):
+            continue
+        if p.public and p.key in sellable:  # the checkout refuses a plan that is not public
+            buyable.append(p.key)
+        ent = entitlements.Entitlement(p.key, p.rank, (), ranks, tiers)
+        covered = [k for k in tiers if ent.covers(k)]
+        out.append(
+            PublicPlan(
+                key=p.key,
+                max_sites=p.max_sites,
+                scans_per_day=p.scans_per_day,
+                concurrent_scans=p.concurrent_scans,
+                trial_days=p.trial_days,
+                scan_frequencies=list(p.scan_frequencies or ["weekly", "daily"]),
+                price=prices.get(p.key),
+                modules=len(covered),
+                active_modules=sum(1 for k in covered if k in ACTIVE_CHECK_IDS),
+            )
+        )
+    return PublicPlans(
+        currency="TRY",
+        charging_live=charging_live(),
+        purchasable=buyable,
+        enabled_checks=sorted(tiers),
+        plans=out,
+    )
+
+
 # ---- the checkout (final prompt item 7): inert until the founder switches charging on ----
 
 CHECKOUT_HOST = "checkout.stripe.com"

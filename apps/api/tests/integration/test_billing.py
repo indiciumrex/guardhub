@@ -237,3 +237,63 @@ async def test_checkout_is_inert_while_charging_is_off_and_opens_the_provider_pa
     finally:
         async with db_session(DbContext.system()) as session:
             await session.execute(update(BillingPlan).where(BillingPlan.key == "pro").values(public=False))
+
+
+async def test_public_price_list_needs_no_session_and_says_nothing_can_be_bought_while_off(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from pydantic import SecretStr
+
+    from guardhub_api.findings.contract_gen import ACTIVE_CHECK_IDS
+
+    async with db_session(DbContext.system()) as session:
+        was_on = (
+            await session.execute(select(Module.enabled_global).where(Module.key == "info_leak"))
+        ).scalar_one()
+        await session.execute(update(Module).where(Module.key == "dns_email").values(min_plan="starter"))
+        await session.execute(update(Module).where(Module.key == "info_leak").values(enabled_global=False))
+        on = {
+            str(k)
+            for (k,) in (
+                await session.execute(
+                    select(Module.key).where(Module.enabled_global.is_(True), Module.maintenance.is_(False))
+                )
+            ).all()
+        }
+    try:
+        async with new_client("198.51.100.96") as anon:  # no cookie: a visitor of the landing page
+            body = (await anon.get("/api/v1/public/plans")).json()
+        assert body["currency"] == "TRY" and body["charging_live"] is False and body["purchasable"] == []
+        assert set(body["enabled_checks"]) == on and "info_leak" not in body["enabled_checks"]
+        plans = {p["key"]: p for p in body["plans"]}
+        assert list(plans) == ["free", "starter", "pro"]  # never internal_full
+        assert plans["free"]["price"] is None
+        assert (plans["starter"]["price"], plans["pro"]["price"]) == ("499.00", "1499.00")
+        active_on = len(on & set(ACTIVE_CHECK_IDS))
+        assert plans["free"]["active_modules"] == 0 and plans["starter"]["active_modules"] == 0
+        assert plans["free"]["modules"] == len(on) - active_on - 1  # dns_email needs starter
+        assert plans["starter"]["modules"] == len(on) - active_on
+        assert plans["pro"]["modules"] == len(on) and plans["pro"]["active_modules"] == active_on
+        assert "user_id" not in json.dumps(body) and "@" not in json.dumps(body)
+
+        s = get_settings()
+        for key, value in (
+            ("billing_charging_enabled", True),
+            ("billing_provider", "stripe"),
+            ("billing_webhook_secret", SecretStr("whsec_test")),
+            ("billing_api_key", SecretStr("sk_test_only")),
+            ("billing_price_ids", "starter=price_test_s,pro=price_test_pro"),
+        ):
+            monkeypatch.setattr(s, key, value)
+        async with db_session(DbContext.system()) as session:
+            await session.execute(update(BillingPlan).where(BillingPlan.key == "pro").values(public=True))
+        async with new_client("198.51.100.96") as anon:
+            body = (await anon.get("/api/v1/public/plans")).json()
+        # starter has a price but is not public: the checkout would refuse it, so it is not buyable
+        assert body["charging_live"] is True and body["purchasable"] == ["pro"]
+    finally:
+        async with db_session(DbContext.system()) as session:
+            await session.execute(update(BillingPlan).where(BillingPlan.key == "pro").values(public=False))
+            await session.execute(
+                update(Module).where(Module.key == "info_leak").values(enabled_global=was_on)
+            )
