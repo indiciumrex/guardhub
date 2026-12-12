@@ -101,7 +101,8 @@ class IyzicoResult:
 
     @property
     def ok(self) -> bool:
-        return self.http_status == 200 and self.data.get("status") == "success"
+        # iyzico answers a create (product, pricing plan) with 201 Created, the rest with 200
+        return 200 <= self.http_status < 300 and self.data.get("status") == "success"
 
     @property
     def error_code(self) -> str | None:
@@ -208,6 +209,10 @@ class IyzicoClient:
         )
 
     # ---- subscriptions (v2) ----
+
+    async def list_products(self) -> IyzicoResult:
+        """The merchant's subscription products with their pricing plans (iyzico's first page)."""
+        return await self.get(PRODUCTS_PATH)
 
     async def create_product(self, name: str, description: str) -> IyzicoResult:
         return await self.post(

@@ -15,7 +15,7 @@ import httpx
 import pytest
 from pydantic import SecretStr
 from redis.asyncio import Redis
-from sqlalchemy import select, update
+from sqlalchemy import delete, select, update
 from sqlalchemy.exc import DBAPIError
 
 from guardhub_api.billing import iyzico_subscriptions as subs
@@ -38,15 +38,27 @@ class FakeIyzico:
         self.subscription_status: dict[str, str] = {}
         self.checkout: dict[str, dict[str, Any]] = {}
         self.counter = 0
+        self.products: list[dict[str, Any]] = []  # what iyzico holds, as its product list shows it
 
     def handler(self, request: httpx.Request) -> httpx.Response:
         path = request.url.path
         self.calls.append((request.method, path))
         assert request.headers["authorization"].startswith("IYZWSv2 ")
-        if path == "/v2/subscription/products":
-            return self._ok({"referenceCode": self._ref("prod")})
+        if path == "/v2/subscription/products" and request.method == "GET":
+            return self._ok({"totalCount": len(self.products), "items": self.products})
+        if path == "/v2/subscription/products":  # creates answer 201 Created, like the sandbox
+            body = json.loads(request.content)
+            product = {"referenceCode": self._ref("prod"), "name": body["name"], "status": "ACTIVE",
+                       "pricingPlans": []}  # fmt: skip
+            self.products.append(product)
+            return self._ok(product, 201)
         if path.endswith("/pricing-plans"):
-            return self._ok({"referenceCode": self._ref("plan")})
+            body = json.loads(request.content)
+            plan = {"referenceCode": self._ref("plan"), "name": body["name"], "status": "ACTIVE",
+                    "price": float(body["price"]), "currencyCode": body["currencyCode"],
+                    "paymentInterval": body["paymentInterval"]}  # fmt: skip
+            next(p for p in self.products if p["referenceCode"] in path)["pricingPlans"].append(plan)
+            return self._ok(plan, 201)
         if path == "/v2/subscription/checkoutform/initialize":
             token = self._ref("tok")
             return httpx.Response(
@@ -71,11 +83,11 @@ class FakeIyzico:
         return f"{prefix}-{uuid.uuid4()}"
 
     @staticmethod
-    def _ok(data: dict[str, Any]) -> httpx.Response:
-        return httpx.Response(200, json={"status": "success", "data": data})
+    def _ok(data: dict[str, Any], status: int = 200) -> httpx.Response:
+        return httpx.Response(status, json={"status": "success", "data": data})
 
     def refetches(self) -> int:
-        return sum(1 for m, p in self.calls if m == "GET")
+        return sum(1 for m, p in self.calls if m == "GET" and p != "/v2/subscription/products")
 
 
 @pytest.fixture
@@ -314,3 +326,20 @@ async def test_catalog_is_created_once_and_admin_sees_it(client: httpx.AsyncClie
         await make_admin(admin)
         view = (await admin.get("/api/v1/admin/billing/iyzico")).json()
     assert {c["key"] for c in view["catalog"]} == {"guardhub", "starter", "pro"}
+
+
+async def test_catalog_adopts_what_iyzico_already_holds(iyz: FakeIyzico) -> None:
+    """A product (and a plan) created in iyzico by an earlier run that did not store the reference
+    codes is adopted by name and price, never created twice."""
+    async with db_session(DbContext.system()) as session:
+        await session.execute(delete(IyzicoCatalog))
+    product = {"referenceCode": f"prod-{uuid.uuid4()}", "name": subs.PRODUCT_NAME, "status": "ACTIVE",
+               "pricingPlans": [{"referenceCode": f"plan-{uuid.uuid4()}", "name": "Başlangıç",
+                                 "status": "ACTIVE", "price": 499.0, "currencyCode": "TRY",
+                                 "paymentInterval": "MONTHLY"}]}  # fmt: skip
+    iyz.products.append(product)
+    rows = {(r.kind, r.key): r for r in await subs.ensure_catalog(IyzicoClient.from_settings())}
+    assert rows[("product", "guardhub")].reference_code == product["referenceCode"]
+    assert rows[("plan", "starter")].reference_code == product["pricingPlans"][0]["referenceCode"]
+    posts = [p for m, p in iyz.calls if m == "POST"]
+    assert posts == [f"/v2/subscription/products/{product['referenceCode']}/pricing-plans"]  # pro only

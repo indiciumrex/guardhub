@@ -171,3 +171,19 @@ def test_status_mapping() -> None:
         "CANCELED": "canceled", "EXPIRED": "expired", "UPGRADED": "upgraded",
     }  # fmt: skip
     assert subs.map_status("SOMETHING") is None
+
+
+async def test_created_201_is_success() -> None:
+    """iyzico answers a create with 201 Created; that is a success, not a failure."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(201, json={"status": "success", "data": {"referenceCode": "ref-12345678"}})
+
+    client = IyzicoClient(
+        SecretStr(API),
+        SecretStr(SECRET),
+        "https://sandbox-api.iyzipay.com",
+        transport=httpx.MockTransport(handler),
+    )
+    res = await client.create_product("GuardHub", "test")
+    assert res.ok and res.error_code is None
