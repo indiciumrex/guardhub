@@ -34,6 +34,7 @@ from guardhub_api.anomaly.router import router as anomaly_router
 from guardhub_api.auth.router import router as auth_router
 from guardhub_api.billing import iyzico_subscriptions as iyzico_subs
 from guardhub_api.billing.router import admin_router as billing_admin_router
+from guardhub_api.billing.router import public_router as billing_public_router
 from guardhub_api.billing.router import router as billing_router
 from guardhub_api.common import audit
 from guardhub_api.common.crypto import keyed_hash
@@ -191,6 +192,7 @@ def create_app() -> FastAPI:
         customer_active_router,
         billing_router,
         billing_admin_router,
+        billing_public_router,
         platform_status_router,
         alerts_router,
         github_router,

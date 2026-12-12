@@ -459,3 +459,16 @@ async function shoot(page: Page, name: string): Promise<void> {
   }
   await page.emulateMedia({ colorScheme: "light" });
 }
+
+test("landing: real figures from the API, plans shown, nothing to buy while charging is off", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByText("checks running today")).toBeVisible();
+  await expect(page.getByText(/not a real customer's report/)).toBeVisible();
+  await page.getByRole("link", { name: "See plans and buy" }).click();
+  await expect(page.getByRole("heading", { name: "Plans and pricing" })).toBeVisible();
+  await expect(page.getByRole("listitem", { name: "Pro" })).toContainText("Coming soon");
+  await expect(page.getByRole("link", { name: /^Buy/ })).toHaveCount(0);
+});
