@@ -108,17 +108,49 @@ def map_status(iyzico_status: str) -> str | None:
 # ---- catalogue -----------------------------------------------------------------------------
 
 
+async def _existing_product(client: IyzicoClient) -> dict[str, Any] | None:
+    """iyzico's active product named PRODUCT_NAME, with its pricing plans, if there is one."""
+    res = await client.list_products()
+    if not res.ok:
+        raise IyzicoError("product list", res.error_code)
+    items = (res.data.get("data") or {}).get("items") or []
+    found = [p for p in items if p.get("name") == PRODUCT_NAME and p.get("status") == "ACTIVE"]
+    return found[0] if found else None
+
+
+def _existing_plan(product: dict[str, Any] | None, product_ref: str, spec: PlanSpec) -> dict[str, Any] | None:
+    """An active monthly TRY plan of that product with the spec's name and price."""
+    if not product or product.get("referenceCode") != product_ref:
+        return None
+    for plan in product.get("pricingPlans") or []:
+        if (
+            plan.get("name") == spec.name
+            and plan.get("status") == "ACTIVE"
+            and plan.get("currencyCode") == "TRY"
+            and plan.get("paymentInterval") == "MONTHLY"
+            and Decimal(str(plan.get("price"))) == Decimal(spec.price)
+        ):
+            return dict(plan)
+    return None
+
+
 async def ensure_catalog(client: IyzicoClient) -> list[IyzicoCatalog]:
     """Create the product and the two plans in iyzico once per environment, storing the
-    reference codes iyzico returns. Idempotent: existing rows are kept as they are."""
+    reference codes iyzico returns. Idempotent: existing rows are kept as they are, and a product
+    or plan already in iyzico under the same name (and price) is adopted, never duplicated."""
     env = environment(client)
     async with db_session(DbContext.system()) as session:
         product = await session.get(IyzicoCatalog, (env, "product", "guardhub"))
+        existing = await _existing_product(client)
         if product is None:
-            res = await client.create_product(PRODUCT_NAME, "GuardHub website security monitoring")
-            ref = str((res.data.get("data") or {}).get("referenceCode", ""))
-            if not res.ok or not REF_RE.fullmatch(ref):
-                raise IyzicoError("product create", res.error_code)
+            ref = str((existing or {}).get("referenceCode", ""))
+            if not existing:
+                res = await client.create_product(PRODUCT_NAME, "GuardHub website security monitoring")
+                ref = str((res.data.get("data") or {}).get("referenceCode", ""))
+                if not res.ok:
+                    raise IyzicoError("product create", res.error_code)
+            if not REF_RE.fullmatch(ref):
+                raise IyzicoError("product create", None)
             product = IyzicoCatalog(
                 environment=env, kind="product", key="guardhub", reference_code=ref, name=PRODUCT_NAME
             )
@@ -127,12 +159,17 @@ async def ensure_catalog(client: IyzicoClient) -> list[IyzicoCatalog]:
         for spec in PLANS:
             if await session.get(IyzicoCatalog, (env, "plan", spec.key)) is not None:
                 continue
-            res = await client.create_pricing_plan(
-                product.reference_code, name=spec.name, price=spec.price, currency="TRY"
-            )
-            ref = str((res.data.get("data") or {}).get("referenceCode", ""))
-            if not res.ok or not REF_RE.fullmatch(ref):
-                raise IyzicoError(f"plan create {spec.key}", res.error_code)
+            same = _existing_plan(existing, product.reference_code, spec)
+            ref = str((same or {}).get("referenceCode", ""))
+            if same is None:
+                res = await client.create_pricing_plan(
+                    product.reference_code, name=spec.name, price=spec.price, currency="TRY"
+                )
+                ref = str((res.data.get("data") or {}).get("referenceCode", ""))
+                if not res.ok:
+                    raise IyzicoError(f"plan create {spec.key}", res.error_code)
+            if not REF_RE.fullmatch(ref):
+                raise IyzicoError(f"plan create {spec.key}", None)
             session.add(
                 IyzicoCatalog(
                     environment=env,
