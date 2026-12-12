@@ -248,10 +248,12 @@ async def test_public_price_list_needs_no_session_and_says_nothing_can_be_bought
 
     async with db_session(DbContext.system()) as session:
         was_on = (
-            await session.execute(select(Module.enabled_global).where(Module.key == "info_leak"))
+            await session.execute(select(Module.enabled_global).where(Module.key == "open_admin"))
         ).scalar_one()
-        await session.execute(update(Module).where(Module.key == "dns_email").values(min_plan="starter"))
-        await session.execute(update(Module).where(Module.key == "info_leak").values(enabled_global=False))
+        await session.execute(
+            update(Module).where(Module.key == "security_headers").values(min_plan="starter")
+        )
+        await session.execute(update(Module).where(Module.key == "open_admin").values(enabled_global=False))
         on = {
             str(k)
             for (k,) in (
@@ -264,14 +266,14 @@ async def test_public_price_list_needs_no_session_and_says_nothing_can_be_bought
         async with new_client("198.51.100.96") as anon:  # no cookie: a visitor of the landing page
             body = (await anon.get("/api/v1/public/plans")).json()
         assert body["currency"] == "TRY" and body["charging_live"] is False and body["purchasable"] == []
-        assert set(body["enabled_checks"]) == on and "info_leak" not in body["enabled_checks"]
+        assert set(body["enabled_checks"]) == on and "open_admin" not in body["enabled_checks"]
         plans = {p["key"]: p for p in body["plans"]}
         assert list(plans) == ["free", "starter", "pro"]  # never internal_full
         assert plans["free"]["price"] is None
         assert (plans["starter"]["price"], plans["pro"]["price"]) == ("499.00", "1499.00")
         active_on = len(on & set(ACTIVE_CHECK_IDS))
         assert plans["free"]["active_modules"] == 0 and plans["starter"]["active_modules"] == 0
-        assert plans["free"]["modules"] == len(on) - active_on - 1  # dns_email needs starter
+        assert plans["free"]["modules"] == len(on) - active_on - 1  # security_headers needs starter
         assert plans["starter"]["modules"] == len(on) - active_on
         assert plans["pro"]["modules"] == len(on) and plans["pro"]["active_modules"] == active_on
         assert "user_id" not in json.dumps(body) and "@" not in json.dumps(body)
@@ -295,5 +297,5 @@ async def test_public_price_list_needs_no_session_and_says_nothing_can_be_bought
         async with db_session(DbContext.system()) as session:
             await session.execute(update(BillingPlan).where(BillingPlan.key == "pro").values(public=False))
             await session.execute(
-                update(Module).where(Module.key == "info_leak").values(enabled_global=was_on)
+                update(Module).where(Module.key == "open_admin").values(enabled_global=was_on)
             )
