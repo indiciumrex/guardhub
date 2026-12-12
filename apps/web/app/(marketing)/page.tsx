@@ -186,9 +186,10 @@ export default async function LandingPage() {
   );
 }
 
-/** `known`: whether "Coming soon" can be decided (false when the price list could not be read:
- * passive cards then carry no badge rather than a wrong one). Active cards always treat unknown
- * as not running, so an active test is never advertised while it is off. */
+/** Running categories first; those not switched on yet sit apart under "Coming soon", in a
+ * dashed, muted card. `known`: whether that can be decided (false when the price list could not
+ * be read: passive cards then all stay in the main grid rather than be wrongly set apart).
+ * Active cards always pass known, so an active test is never advertised while it is off. */
 async function CategoryGrid({
   title,
   headingId,
@@ -203,44 +204,73 @@ async function CategoryGrid({
   active?: boolean;
 }) {
   const t = await getTranslations("landing.scan");
+  const now = items.filter((i) => !known || i.running);
+  const later = items.filter((i) => known && !i.running);
   return (
     <section aria-labelledby={headingId} className="mt-10">
       <h3 id={headingId} className="text-lg font-semibold">
         {title}
       </h3>
       <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {items.map(({ key, running }) => {
-          const soon = known && !running;
-          return (
-            <li key={key} className="gh-card flex gap-4 p-5">
-              <span
-                aria-hidden="true"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-800 dark:bg-navy-800 dark:text-teal-300"
-              >
-                <LandingIcon name={key} />
-              </span>
-              <div>
-                <h4 className="font-semibold">{t(`items.${key}.title`)}</h4>
-                <p className="gh-muted mt-1 text-sm leading-relaxed">{t(`items.${key}.body`)}</p>
-                {active || soon ? (
-                  <p className="mt-2 flex flex-wrap gap-2 text-xs font-semibold">
-                    {active ? (
-                      <span className="rounded border border-teal-700 px-1.5 py-0.5 text-teal-800 dark:border-teal-300 dark:text-teal-200">
-                        {t("consent")}
-                      </span>
-                    ) : null}
-                    {soon ? (
-                      <span className="rounded border border-slate-400 px-1.5 py-0.5 text-slate-700 dark:border-slate-500 dark:text-slate-200">
-                        {t("soon")}
-                      </span>
-                    ) : null}
-                  </p>
-                ) : null}
-              </div>
-            </li>
-          );
-        })}
+        {now.map(({ key }) => (
+          <li key={key} className="gh-card flex gap-4 p-5">
+            <span
+              aria-hidden="true"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-800 dark:bg-navy-800 dark:text-teal-300"
+            >
+              <LandingIcon name={key} />
+            </span>
+            <div>
+              <h4 className="font-semibold">{t(`items.${key}.title`)}</h4>
+              <p className="gh-muted mt-1 text-sm leading-relaxed">{t(`items.${key}.body`)}</p>
+              {active ? (
+                <p className="mt-2 text-xs font-semibold">
+                  <span className="rounded border border-teal-700 px-1.5 py-0.5 text-teal-800 dark:border-teal-300 dark:text-teal-200">
+                    {t("consent")}
+                  </span>
+                </p>
+              ) : null}
+            </div>
+          </li>
+        ))}
       </ul>
+      {later.length > 0 ? (
+        <section aria-labelledby={`${headingId}-soon`} className="mt-6">
+          <h4
+            id={`${headingId}-soon`}
+            className="flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200"
+          >
+            <LandingIcon name="lock" className="h-4 w-4" />
+            {t("soonTitle")}
+          </h4>
+          <ul className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {later.map(({ key }) => (
+              <li
+                key={key}
+                className="flex gap-4 rounded-xl border border-dashed border-slate-400 p-5 dark:border-navy-600"
+              >
+                <span
+                  aria-hidden="true"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600 dark:bg-navy-900 dark:text-slate-300"
+                >
+                  <LandingIcon name={key} />
+                </span>
+                <div>
+                  <h5 className="font-semibold text-slate-800 dark:text-slate-200">
+                    {t(`items.${key}.title`)}
+                  </h5>
+                  <p className="gh-muted mt-1 text-sm leading-relaxed">{t(`items.${key}.body`)}</p>
+                  <p className="mt-2 text-xs font-semibold">
+                    <span className="rounded border border-slate-400 px-1.5 py-0.5 text-slate-700 dark:border-slate-500 dark:text-slate-200">
+                      {t("soon")}
+                    </span>
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </section>
   );
 }

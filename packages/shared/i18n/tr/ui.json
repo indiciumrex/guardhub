@@ -349,7 +349,8 @@
           "title": "GraphQL introspection",
           "body": "Tüm şemasını soran herkese veren bir GraphQL API'si."
         }
-      }
+      },
+      "soonTitle": "Yakında: henüz açık değil"
     },
     "preview": {
       "intro": "Her bulgu önem derecesi, kanıtı (sırlar maskeli) ve düzeltme adımlarıyla gelir.",

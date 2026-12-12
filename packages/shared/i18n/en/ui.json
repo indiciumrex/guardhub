@@ -349,7 +349,8 @@
           "title": "GraphQL introspection",
           "body": "A GraphQL API that hands its whole schema to anyone who asks."
         }
-      }
+      },
+      "soonTitle": "Coming soon: not switched on yet"
     },
     "preview": {
       "intro": "Every finding comes with its severity, the evidence (secrets masked) and the steps to fix it.",
