@@ -3,6 +3,7 @@ package checks
 import (
 	"context"
 	"errors"
+	"os"
 	"strings"
 	"testing"
 
@@ -165,6 +166,8 @@ func TestLabFixtureKindsAllMatchARule(t *testing.T) {
 			line = "DSN = 'postgres://svc:" + v + "@db.acme-prod.io/app'"
 		case "generic":
 			line = "client_secret = '" + v + "'"
+		case "cohere_key":
+			line = "COHERE_KEY = '" + v + "'"
 		case "aws_secret_access_key":
 			line = "aws_secret_access_key = " + v
 		default:
@@ -174,5 +177,18 @@ func TestLabFixtureKindsAllMatchARule(t *testing.T) {
 		if len(got) != 1 {
 			t.Errorf("%s: %d findings for %q", kind, len(got), line[:min(len(line), 40)])
 		}
+	}
+}
+
+func TestNewKindsLookAlikesAreNotReported(t *testing.T) {
+	// The lab's ks-kindsfake page, line by line: placeholders, wrong lengths,
+	// prefixes named in text. None may be reported (the lab checks the same
+	// page end to end).
+	page, err := os.ReadFile("../../../../test_corpus/ks/kindsfake/static/app.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := secretFindings(t, map[string]string{"src/app.js": string(page)}); len(got) != 0 {
+		t.Fatalf("look-alikes reported: %v", got)
 	}
 }

@@ -59,12 +59,35 @@ var generators = map[string]func(seed string) string{
 	"openai_key": func(s string) string {
 		return "sk-proj-" + Chars(s+"a", alnum, 24) + "T3Blbk" + "FJ" + Chars(s+"b", alnum, 24)
 	},
-	"digitalocean_token": func(s string) string { return "dop_" + "v1_" + Chars(s, hexLower, 64) },
-	"huggingface_token":  func(s string) string { return "hf_" + Chars(s, letters, 34) },
-	"telegram_bot_token": func(s string) string { return Chars(s+"n", "123456789", 9) + ":AA" + Chars(s, alnum, 33) },
-	"password":           func(s string) string { return Chars(s, alnum, 20) },
-	"generic":            func(s string) string { return Chars(s+"g", alnum, 32) },
-	"private_key":        privateKey,
+	"digitalocean_token":    func(s string) string { return "dop_" + "v1_" + Chars(s, hexLower, 64) },
+	"huggingface_token":     func(s string) string { return "hf_" + Chars(s, letters, 34) },
+	"telegram_bot_token":    func(s string) string { return Chars(s+"n", "123456789", 9) + ":AA" + Chars(s, alnum, 33) },
+	"huggingface_org_token": func(s string) string { return "api_" + "org_" + Chars(s, letters, 34) },
+	"cohere_key":            func(s string) string { return Chars(s, alnum, 40) }, // no prefix: planted next to "cohere"
+	"onepassword_service_token": func(s string) string {
+		return "ops_" + "eyJ" + Chars(s, b64[:62], 300)
+	},
+	"age_secret_key": func(s string) string {
+		return "AGE-SECRET-" + "KEY-1" + Chars(s, "QPZRY9X8GF2TVDW0S3JN54KHCE6MUA7L", 58)
+	},
+	"doppler_token":     func(s string) string { return "dp.pt." + Chars(s, alnum, 43) },
+	"postman_key":       func(s string) string { return "PMAK-" + Chars(s+"a", hexLower, 24) + "-" + Chars(s+"b", hexLower, 34) },
+	"pulumi_token":      func(s string) string { return "pul-" + Chars(s, hexLower, 40) },
+	"linear_key":        func(s string) string { return "lin_" + "api_" + Chars(s, alnum, 40) },
+	"square_token":      func(s string) string { return "sq0" + "atp-" + Chars(s, alnum, 22) },
+	"databricks_token":  func(s string) string { return "dapi" + Chars(s, hexLower, 32) },
+	"planetscale_token": func(s string) string { return "pscale_" + "tkn_" + Chars(s, alnum, 43) },
+	"grafana_token":     func(s string) string { return "glsa_" + Chars(s+"a", alnum, 32) + "_" + Chars(s+"b", hexLower, 8) },
+	"prefect_key":       func(s string) string { return "pnu_" + Chars(s, alnum, 36) },
+	"rubygems_key":      func(s string) string { return "rubygems_" + Chars(s, hexLower, 48) },
+	"dynatrace_token":   func(s string) string { return "dt0c01." + Chars(s+"a", upperNum, 24) + "." + Chars(s+"b", alnum, 64) },
+	"terraform_cloud_token": func(s string) string {
+		return Chars(s+"a", alnum, 14) + ".atlas" + "v1." + Chars(s+"b", alnum, 67)
+	},
+	"vault_token": func(s string) string { return "hvs." + Chars(s, alnum, 95) },
+	"password":    func(s string) string { return Chars(s, alnum, 20) },
+	"generic":     func(s string) string { return Chars(s+"g", alnum, 32) },
+	"private_key": privateKey,
 }
 
 // privateKey is a PEM-shaped block of random base64 (not a parseable key:

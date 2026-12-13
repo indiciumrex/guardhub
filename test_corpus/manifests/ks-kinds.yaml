@@ -1,0 +1,25 @@
+target: ks-kinds
+origin: https://ks-kinds.lab.test
+description: >
+  clean.lab.test's headers and TLS; one planted credential of each kind js_secrets added in 2026-12
+  (AI providers: Hugging Face organization tokens, Cohere; developer platforms) in a same-origin
+  script (positives: secret_in_javascript) (test_corpus/ks/kinds; values generated at lab start).
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps]
+expect:
+  - {check: js_secrets, key: secret_in_javascript, location: "https://ks-kinds.lab.test/static/app.js#huggingface_org_token", why: "gitleaks v8.21.2 default rule huggingface-organization-api-token in /static/app.js line 2 (the planted, generated value)."}
+  - {check: js_secrets, key: secret_in_javascript, location: "https://ks-kinds.lab.test/static/app.js#cohere_key", why: "gitleaks v8.21.2 default rule cohere-api-token in /static/app.js line 3 (the planted, generated value)."}
+  - {check: js_secrets, key: secret_in_javascript, location: "https://ks-kinds.lab.test/static/app.js#onepassword_service_token", why: "gitleaks v8.21.2 default rule 1password-service-account-token in /static/app.js line 4 (the planted, generated value)."}
+  - {check: js_secrets, key: secret_in_javascript, location: "https://ks-kinds.lab.test/static/app.js#age_secret_key", why: "gitleaks v8.21.2 default rule age-secret-key in /static/app.js line 5 (the planted, generated value)."}
+  - {check: js_secrets, key: secret_in_javascript, location: "https://ks-kinds.lab.test/static/app.js#doppler_token", why: "gitleaks v8.21.2 default rule doppler-api-token in /static/app.js line 6 (the planted, generated value)."}
+  - {check: js_secrets, key: secret_in_javascript, location: "https://ks-kinds.lab.test/static/app.js#postman_key", why: "gitleaks v8.21.2 default rule postman-api-token in /static/app.js line 7 (the planted, generated value)."}
+  - {check: js_secrets, key: secret_in_javascript, location: "https://ks-kinds.lab.test/static/app.js#pulumi_token", why: "gitleaks v8.21.2 default rule pulumi-api-token in /static/app.js line 8 (the planted, generated value)."}
+  - {check: js_secrets, key: secret_in_javascript, location: "https://ks-kinds.lab.test/static/app.js#linear_key", why: "gitleaks v8.21.2 default rule linear-api-key in /static/app.js line 9 (the planted, generated value)."}
+  - {check: js_secrets, key: secret_in_javascript, location: "https://ks-kinds.lab.test/static/app.js#square_token", why: "gitleaks v8.21.2 default rule square-access-token in /static/app.js line 10 (the planted, generated value)."}
+  - {check: js_secrets, key: secret_in_javascript, location: "https://ks-kinds.lab.test/static/app.js#databricks_token", why: "gitleaks v8.21.2 default rule databricks-api-token in /static/app.js line 11 (the planted, generated value)."}
+  - {check: js_secrets, key: secret_in_javascript, location: "https://ks-kinds.lab.test/static/app.js#planetscale_token", why: "gitleaks v8.21.2 default rule planetscale-api-token in /static/app.js line 12 (the planted, generated value)."}
+  - {check: js_secrets, key: secret_in_javascript, location: "https://ks-kinds.lab.test/static/app.js#grafana_token", why: "gitleaks v8.21.2 default rule grafana-service-account-token in /static/app.js line 13 (the planted, generated value)."}
+  - {check: js_secrets, key: secret_in_javascript, location: "https://ks-kinds.lab.test/static/app.js#prefect_key", why: "gitleaks v8.21.2 default rule prefect-api-token in /static/app.js line 14 (the planted, generated value)."}
+  - {check: js_secrets, key: secret_in_javascript, location: "https://ks-kinds.lab.test/static/app.js#rubygems_key", why: "gitleaks v8.21.2 default rule rubygems-api-token in /static/app.js line 15 (the planted, generated value)."}
+  - {check: js_secrets, key: secret_in_javascript, location: "https://ks-kinds.lab.test/static/app.js#dynatrace_token", why: "gitleaks v8.21.2 default rule dynatrace-api-token in /static/app.js line 16 (the planted, generated value)."}
+  - {check: js_secrets, key: secret_in_javascript, location: "https://ks-kinds.lab.test/static/app.js#terraform_cloud_token", why: "gitleaks v8.21.2 default rule hashicorp-tf-api-token in /static/app.js line 17 (the planted, generated value)."}
+  - {check: js_secrets, key: secret_in_javascript, location: "https://ks-kinds.lab.test/static/app.js#vault_token", why: "gitleaks v8.21.2 default rule vault-service-token in /static/app.js line 18 (the planted, generated value)."}

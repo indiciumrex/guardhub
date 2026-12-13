@@ -133,6 +133,98 @@ var secretRules = []secretRule{
 		re: regexp.MustCompile(`\b(hf_[A-Za-z]{34})\b`), group: 1,
 		keywords: []string{"hf_"}, minEntropy: 3.5,
 	},
+	// AI providers and developer platforms (2026-12): each mirrors a gitleaks
+	// v8.21.2 default rule, the lab oracle's (test_corpus/oracles/secrets).
+	{
+		id: "huggingface_org_token", secretType: "Hugging Face organization API token", key: "hardcoded_secret",
+		re: regexp.MustCompile(`\b(api_org_[A-Za-z]{34})\b`), group: 1,
+		keywords: []string{"api_org_"}, minEntropy: 3.5,
+	},
+	{
+		// Cohere keys have no prefix: only next to the provider's name, as gitleaks
+		// does (cohere-api-token).
+		id: "cohere_key", secretType: "Cohere API key", key: "hardcoded_secret",
+		re:       regexp.MustCompile(`(?i)(?:cohere|co_api_key)[\w.\-]{0,20}["']?\s*(?:=|:|:=|=>)\s*["'\x60]?([A-Za-z0-9]{40})(?:["'\x60\s,;]|$)`),
+		group:    1,
+		keywords: []string{"cohere", "Cohere", "COHERE", "co_api_key", "CO_API_KEY"}, minEntropy: 4.0,
+	},
+	{
+		id: "onepassword_service_token", secretType: "1Password service account token", key: "hardcoded_secret",
+		re: regexp.MustCompile(`\b(ops_eyJ[A-Za-z0-9+/]{250,}={0,3})`), group: 1,
+		keywords: []string{"ops_eyJ"}, minEntropy: 4.0,
+	},
+	{
+		id: "age_secret_key", secretType: "age encryption secret key", key: "hardcoded_secret",
+		re: regexp.MustCompile(`\b(AGE-SECRET-KEY-1[QPZRY9X8GF2TVDW0S3JN54KHCE6MUA7L]{58})\b`), group: 1,
+		keywords: []string{"AGE-SECRET-KEY-1"}, minEntropy: 3.5,
+	},
+	{
+		id: "doppler_token", secretType: "Doppler API token", key: "hardcoded_secret",
+		re: regexp.MustCompile(`\b(dp\.pt\.[A-Za-z0-9]{43})\b`), group: 1,
+		keywords: []string{"dp.pt."}, minEntropy: 3.5,
+	},
+	{
+		id: "postman_key", secretType: "Postman API key", key: "hardcoded_secret",
+		re: regexp.MustCompile(`\b(PMAK-[A-Fa-f0-9]{24}-[A-Fa-f0-9]{34})\b`), group: 1,
+		keywords: []string{"PMAK-"}, minEntropy: 3.0,
+	},
+	{
+		id: "pulumi_token", secretType: "Pulumi access token", key: "hardcoded_secret",
+		re: regexp.MustCompile(`\b(pul-[a-f0-9]{40})\b`), group: 1,
+		keywords: []string{"pul-"}, minEntropy: 3.0,
+	},
+	{
+		id: "linear_key", secretType: "Linear API key", key: "hardcoded_secret",
+		re: regexp.MustCompile(`\b(lin_api_[A-Za-z0-9]{40})\b`), group: 1,
+		keywords: []string{"lin_api_"}, minEntropy: 3.5,
+	},
+	{
+		// Only the sq0atp- form: gitleaks' EAAA alternative also matches
+		// unrelated base64.
+		id: "square_token", secretType: "Square access token", key: "hardcoded_secret",
+		re: regexp.MustCompile(`\b(sq0atp-[A-Za-z0-9_\-]{22,60})(?:[^A-Za-z0-9_\-]|$)`), group: 1,
+		keywords: []string{"sq0atp-"}, minEntropy: 3.5,
+	},
+	{
+		id: "databricks_token", secretType: "Databricks personal access token", key: "hardcoded_secret",
+		re: regexp.MustCompile(`\b(dapi[a-f0-9]{32}(?:-\d)?)\b`), group: 1,
+		keywords: []string{"dapi"}, minEntropy: 3.0,
+	},
+	{
+		id: "planetscale_token", secretType: "PlanetScale token or password", key: "hardcoded_secret",
+		re: regexp.MustCompile(`\b(pscale_(?:tkn|oauth|pw)_[A-Za-z0-9_=.\-]{32,64})(?:[^A-Za-z0-9_=.\-]|$)`), group: 1,
+		keywords: []string{"pscale_"}, minEntropy: 3.5,
+	},
+	{
+		id: "grafana_token", secretType: "Grafana Cloud or service account token", key: "hardcoded_secret",
+		re: regexp.MustCompile(`\b(glc_[A-Za-z0-9+/]{32,400}={0,3}|glsa_[A-Za-z0-9]{32}_[A-Fa-f0-9]{8})(?:[^A-Za-z0-9+/=_]|$)`), group: 1,
+		keywords: []string{"glc_", "glsa_"}, minEntropy: 3.5,
+	},
+	{
+		id: "prefect_key", secretType: "Prefect API key", key: "hardcoded_secret",
+		re: regexp.MustCompile(`\b(pnu_[A-Za-z0-9]{36})\b`), group: 1,
+		keywords: []string{"pnu_"}, minEntropy: 3.5,
+	},
+	{
+		id: "rubygems_key", secretType: "RubyGems API key", key: "hardcoded_secret",
+		re: regexp.MustCompile(`\b(rubygems_[a-f0-9]{48})\b`), group: 1,
+		keywords: []string{"rubygems_"}, minEntropy: 3.0,
+	},
+	{
+		id: "dynatrace_token", secretType: "Dynatrace API token", key: "hardcoded_secret",
+		re: regexp.MustCompile(`\b(dt0c01\.[A-Za-z0-9]{24}\.[A-Za-z0-9]{64})\b`), group: 1,
+		keywords: []string{"dt0c01."}, minEntropy: 4.0,
+	},
+	{
+		id: "terraform_cloud_token", secretType: "Terraform Cloud API token", key: "hardcoded_secret",
+		re: regexp.MustCompile(`\b([A-Za-z0-9]{14}\.atlasv1\.[A-Za-z0-9_=\-]{60,70})(?:[^A-Za-z0-9_=\-]|$)`), group: 1,
+		keywords: []string{".atlasv1."}, minEntropy: 3.5,
+	},
+	{
+		id: "vault_token", secretType: "HashiCorp Vault service token", key: "hardcoded_secret",
+		re: regexp.MustCompile(`\b(hvs\.[A-Za-z0-9_\-]{90,120})(?:[^A-Za-z0-9_\-]|$)`), group: 1,
+		keywords: []string{"hvs."}, minEntropy: 4.0,
+	},
 }
 
 // genericSecretRe: an assignment to a secret-sounding name of a quoted
