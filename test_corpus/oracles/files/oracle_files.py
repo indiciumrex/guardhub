@@ -55,7 +55,8 @@ DEFAULT_TITLES = {
     "Caddy works!": "Caddy",
 }
 CAP = 256 * 1024
-MAP_CAP = 16 * 1024 * 1024  # source maps are read whole (real bundles' maps are megabytes)
+MAP_CAP = 256 * 1024 * 1024  # source maps are read whole: real bundles' maps are megabytes, and the
+# scanner judges one past its own 16 MiB on what it read, which the oracle must check against the whole map
 
 
 def same_host_hop(src: str, dst: str) -> bool:
@@ -296,7 +297,7 @@ def truth(origin: str) -> dict:
             try:
                 sm = json.loads(raw)
             except ValueError:
-                notes.append(f"{urlparse(mp).path}: HTTP {code}, not JSON ({len(raw)} bytes)")
+                notes.append(f"{urlparse(mp).path}: HTTP {code}, not JSON ({len(raw)} bytes{', the oracle cap' if len(raw) >= MAP_CAP else ''})")
                 continue
             if not isinstance(sm, dict):
                 continue
