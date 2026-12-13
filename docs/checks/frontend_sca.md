@@ -59,6 +59,11 @@ counts. A library whose banner the same script also carries is reported once.
   `js_libraries`).
 - A library outside the catalogue, or bundled in a form the markers do not know, is not reported
   (a miss, never a guess).
+- **Request budget.** A script another check already read whole (through the scan's GET cache)
+  is reused at no cost. A new fetch is made only while more than 60 requests of the scan budget
+  (220 by default) remain; below that the check stops fetching and reports what it found, without
+  an error, so the checks after it still run. Full-lab run 49143948857 showed why: without the
+  reserve, WordPress ran out of budget and `frontend_sca` and `cloud_storage` both failed.
 - **Data sent to OSV** (`api.osv.dev`, ADR-0006 §7): npm package names and versions only, never the
   target. When OSV cannot be reached, the check reports an error, never "no vulnerabilities".
 

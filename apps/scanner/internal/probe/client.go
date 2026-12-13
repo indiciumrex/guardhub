@@ -225,6 +225,32 @@ func (c *Client) Close() { c.transport.CloseIdleConnections() }
 // RequestsUsed returns how many network operations this client has made.
 func (c *Client) RequestsUsed() int { return int(c.used.Load()) }
 
+// Remaining returns how many requests are left in this client's budget.
+func (c *Client) Remaining() int {
+	if left := c.opts.MaxRequests - int(c.used.Load()); left > 0 {
+		return left
+	}
+	return 0
+}
+
+// Peek returns a GET response another check already fetched through the cache
+// (Get), without any network activity: ok is false when rawURL was not fetched,
+// is still in flight, or failed.
+func (c *Client) Peek(rawURL string) (resp *Response, ok bool) {
+	c.cacheMu.Lock()
+	e, found := c.cache[rawURL]
+	c.cacheMu.Unlock()
+	if !found {
+		return nil, false
+	}
+	select {
+	case <-e.done:
+		return e.resp, e.err == nil && e.resp != nil
+	default:
+		return nil, false
+	}
+}
+
 // IsAllowedPrivate reports whether host is on the private-host allowlist.
 func (c *Client) IsAllowedPrivate(host string) bool {
 	return c.allow[strings.ToLower(host)]

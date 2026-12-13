@@ -473,3 +473,31 @@ func TestLookupTXT(t *testing.T) {
 		t.Fatalf("DNS lookups are budgeted, got %v", err)
 	}
 }
+
+func TestPeekAndRemaining(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte("ok")) }))
+	defer srv.Close()
+	opts := testOptions()
+	opts.MaxRequests = 3
+	c := New(opts)
+	defer c.Close()
+	if _, ok := c.Peek(srv.URL + "/a"); ok {
+		t.Fatal("peek before any fetch")
+	}
+	if _, err := c.Get(context.Background(), srv.URL+"/a"); err != nil {
+		t.Fatal(err)
+	}
+	resp, ok := c.Peek(srv.URL + "/a")
+	if !ok || string(resp.Body) != "ok" {
+		t.Fatalf("peek after Get: %v %v", resp, ok)
+	}
+	if c.RequestsUsed() != 1 || c.Remaining() != 2 {
+		t.Fatalf("peek must not spend budget: used %d, remaining %d", c.RequestsUsed(), c.Remaining())
+	}
+	if _, err := c.GetLarge(context.Background(), srv.URL+"/b", 1<<20); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := c.Peek(srv.URL + "/b"); ok {
+		t.Fatal("GetLarge is uncached: nothing to peek")
+	}
+}

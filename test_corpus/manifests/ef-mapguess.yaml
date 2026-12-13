@@ -5,3 +5,4 @@ description: >
 checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, frontend_sca, content_signals, js_secrets, compute_console, cloud_storage, source_maps]
 expect:
   - {check: source_maps, key: source_map_exposed, location: "https://ef-mapguess.lab.test/static/app.js.map", why: "Files oracle: /static/app.js has no sourceMappingURL; /static/app.js.map: HTTP 200, version 3, 1 source, 1 embedded."}
+  - {check: exposed_files, key: source_map_exposed, location: "https://ef-mapguess.lab.test/static/app.js.map", why: "Files oracle: /static/app.js has no sourceMappingURL; /static/app.js.map: HTTP 200, version 3, 1 source, 1 embedded. Scored for exposed_files too: the lab scores each check before ownership de-duplication (source_maps owns it in production scans)."}

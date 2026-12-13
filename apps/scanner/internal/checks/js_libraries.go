@@ -107,6 +107,13 @@ type libraryScan struct {
 	// perLibrary: the location is "<script>#<npm name>", one finding per library
 	// even when one bundle holds several
 	perLibrary bool
+	// reserve (with bodyCap > 0): requests of the scan budget left for the other
+	// checks. A script another check already read whole through the GET cache is
+	// reused at no cost; a new fetch is made only while more than reserve
+	// requests remain. Below that, or once the budget is spent, the scan stops
+	// fetching and reports what it found (never an error: a budget is not a
+	// fault of the site, and other checks must still run).
+	reserve int
 }
 
 func (ls libraryScan) run(ctx context.Context, t Target) ([]evidence.Finding, error) {
@@ -129,6 +136,7 @@ func (ls libraryScan) run(ctx context.Context, t Target) ([]evidence.Finding, er
 	}
 	fetched := 0
 	var read int64
+	budgetLow := false
 	for i, m := range scriptSrcRe.FindAllSubmatch(root.Body, -1) {
 		if i == ls.maxScripts {
 			break
@@ -145,14 +153,26 @@ func (ls libraryScan) run(ctx context.Context, t Target) ([]evidence.Finding, er
 			}
 			continue
 		}
-		if fetched == ls.maxFetches || (ls.maxBytes > 0 && read >= ls.maxBytes) {
+		if budgetLow || fetched == ls.maxFetches || (ls.maxBytes > 0 && read >= ls.maxBytes) {
 			continue
 		}
-		fetched++
 		var resp *probe.Response
 		if ls.bodyCap > 0 {
-			resp, err = f.getLarge(ctx, src.String(), ls.bodyCap)
+			if r, ok := t.Probe.Peek(src.String()); ok && !r.Truncated {
+				resp = r // already read whole by another check: no request
+			} else if t.Probe.Remaining() <= ls.reserve {
+				budgetLow = true
+				continue
+			} else {
+				fetched++
+				resp, err = f.getLarge(ctx, src.String(), ls.bodyCap)
+				if errors.Is(err, probe.ErrBudgetExceeded) {
+					budgetLow, err = true, nil
+					continue
+				}
+			}
 		} else {
+			fetched++
 			resp, err = f.getURL(ctx, src.String())
 		}
 		if err != nil {

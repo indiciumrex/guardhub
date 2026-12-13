@@ -30,6 +30,16 @@ expect:
       this file: HTTP 200, version 3, 21 sources, 21 embedded (sourcesContent), served without
       authentication as Grafana ships. Missing from this manifest at first; CI's accuracy run
       45116314006 surfaced it as a false positive.
+  - check: exposed_files
+    key: source_map_exposed
+    location: "http://grafana.lab.test:3000/public/build/runtime.a83631aa5c22ce7c0887.js.map"
+    why: >-
+      Files oracle (curl + Python html.parser, local run of the pinned image, 2026-11-23): / ->
+      same-host redirect -> /login (200), whose script runtime.a83631aa5c22ce7c0887.js maps to
+      this file: HTTP 200, version 3, 21 sources, 21 embedded (sourcesContent), served without
+      authentication as Grafana ships. Missing from this manifest at first; CI's accuracy run
+      45116314006 surfaced it as a false positive.
+      Scored for exposed_files too: the lab scores each check before ownership de-duplication (source_maps owns it in production scans).
   - check: source_maps
     key: source_map_exposed
     location: "http://grafana.lab.test:3000/public/build/6029.0549a3fcb50e73c4b256.js.map"
@@ -38,6 +48,15 @@ expect:
       script of /login maps to this file: HTTP 200, version 3, 138 sources, 138 embedded (sourcesContent),
       served without authentication. Missed while the scanner read maps only to 256 KiB (webpack writes
       "mappings" before "sources"); found once maps are read to 16 MiB.
+  - check: exposed_files
+    key: source_map_exposed
+    location: "http://grafana.lab.test:3000/public/build/6029.0549a3fcb50e73c4b256.js.map"
+    why: >-
+      Files oracle (CI header-truth, full-lab run 49061164407, 2026-12-13, map read up to 16 MiB): a
+      script of /login maps to this file: HTTP 200, version 3, 138 sources, 138 embedded (sourcesContent),
+      served without authentication. Missed while the scanner read maps only to 256 KiB (webpack writes
+      "mappings" before "sources"); found once maps are read to 16 MiB.
+      Scored for exposed_files too: the lab scores each check before ownership de-duplication (source_maps owns it in production scans).
   - check: source_maps
     key: source_map_exposed
     location: "http://grafana.lab.test:3000/public/build/4315.04038860e30ccfb6f1fb.js.map"
@@ -46,6 +65,15 @@ expect:
       script of /login maps to this file: HTTP 200, version 3, 382 sources, 382 embedded (sourcesContent),
       served without authentication. Missed while the scanner read maps only to 256 KiB; found once maps
       are read to 16 MiB.
+  - check: exposed_files
+    key: source_map_exposed
+    location: "http://grafana.lab.test:3000/public/build/4315.04038860e30ccfb6f1fb.js.map"
+    why: >-
+      Files oracle (CI header-truth, full-lab run 49061164407, 2026-12-13, map read up to 16 MiB): a
+      script of /login maps to this file: HTTP 200, version 3, 382 sources, 382 embedded (sourcesContent),
+      served without authentication. Missed while the scanner read maps only to 256 KiB; found once maps
+      are read to 16 MiB.
+      Scored for exposed_files too: the lab scores each check before ownership de-duplication (source_maps owns it in production scans).
   - check: js_libraries
     key: vulnerable_js_library
     location: "http://grafana.lab.test:3000/public/build/6029.0549a3fcb50e73c4b256.js"

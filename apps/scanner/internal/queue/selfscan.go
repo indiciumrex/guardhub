@@ -69,6 +69,11 @@ var ErrNotALabTarget = errors.New("lab scans are limited to *" + LabDomain + " h
 // Redis. It needs no ownership proof because it can only reach lab containers:
 // the host must be under LabDomain AND on the SCANNER_ALLOW_PRIVATE_HOSTS
 // allowlist (allowed is that list). Used by `scanner lab` only (§9.2).
+//
+// The findings are returned BEFORE ownership de-duplication (ApplyOwnership):
+// the lab scores each check on its own output, so a legacy check whose surface
+// a newer module owns is still measured as production runs it while that owner
+// is switched off. De-duplication itself is covered by ownership unit tests.
 func (s *Service) ScanLabOrigin(ctx context.Context, origin string, allowed []string) ([]evidence.Finding, []CheckResult, map[string]int, error) {
 	u, err := checks.ParseOrigin(origin)
 	if err != nil {
@@ -103,7 +108,7 @@ func (s *Service) ScanLabOrigin(ctx context.Context, origin string, allowed []st
 		findings = append(findings, found...)
 		results = append(results, res)
 	}
-	return owned(findings, results), results, cost, nil
+	return findings, results, cost, nil
 }
 
 // RunChecks runs the given checks one after another against target, outside

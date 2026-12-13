@@ -85,6 +85,7 @@ func summary(sc Scorecard) string {
 	fmt.Fprintf(&b, "Lab source revision: `%s`.\n\n", sc.Source)
 	fmt.Fprintf(&b, "Gate for switching a check on: precision >= %.0f%%, recall >= %.0f%%, at least %d ground-truth findings, at least %d clean target, no check errors.\n\n",
 		sc.Gate.MinPrecision*100, sc.Gate.MinRecall*100, sc.Gate.MinPositives, sc.Gate.MinCleanRuns)
+	b.WriteString("Each check is scored on its own findings, before ownership de-duplication: a legacy check whose surface a newer module owns is measured as production runs it while that module is off.\n\n")
 	fmt.Fprintf(&b, "Targets: %s\n\n", strings.Join(sc.Targets, ", "))
 	b.WriteString("| Check | Targets | TP | FP | FN | FN outside | Precision | Recall | Recall (all) | Max requests | Gate |\n|---|---|---|---|---|---|---|---|---|---|---|\n")
 	for _, c := range sc.Checks {

@@ -1,14 +1,17 @@
 package checks
 
 import (
+	"context"
 	"fmt"
 	"net/http"
 	"os"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/hksolutions/guardhub/apps/scanner/internal/deps"
 	"github.com/hksolutions/guardhub/apps/scanner/internal/evidence"
+	"github.com/hksolutions/guardhub/apps/scanner/internal/probe"
 )
 
 func fscaOSV(t *testing.T) *deps.OSV {
@@ -162,5 +165,79 @@ func TestBundleVersionsRealBundles(t *testing.T) {
 		if strings.Join(got, " ") != strings.Join(parts[1:], " ") {
 			t.Errorf("%s: got %v, want %v", parts[0], got, parts[1:])
 		}
+	}
+}
+
+// fscaBudgetSite: a home page with n small same-origin scripts, jquery 1.12.4 last.
+func fscaBudgetSite(t *testing.T, n int) string {
+	t.Helper()
+	var tags strings.Builder
+	routes := map[string]http.HandlerFunc{}
+	for i := 0; i < n; i++ {
+		p := fmt.Sprintf("/static/part%d.js", i)
+		fmt.Fprintf(&tags, `<script src="%s"></script>`, p)
+		routes[p] = js("console.log(1)")
+	}
+	tags.WriteString(`<script src="/static/jquery.min.js"></script>`)
+	routes["/static/jquery.min.js"] = js("/*! jQuery v1.12.4 | (c) jQuery Foundation | jquery.org/license */\n!function(a,b){}")
+	routes["/"] = html(`<!doctype html><title>App</title>` + tags.String())
+	return site(t, false, routes).URL
+}
+
+// Scripts another check already read whole through the GET cache cost nothing.
+func TestFrontendSCAReusesCachedScripts(t *testing.T) {
+	tg := targetFor(t, fscaBudgetSite(t, 5))
+	ctx := context.Background()
+	if _, err := tg.Probe.Get(ctx, tg.URL("/")); err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 5; i++ {
+		if _, err := tg.Probe.Get(ctx, tg.URL(fmt.Sprintf("/static/part%d.js", i))); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := tg.Probe.Get(ctx, tg.URL("/static/jquery.min.js")); err != nil {
+		t.Fatal(err)
+	}
+	before := tg.Probe.RequestsUsed()
+	fs, err := FrontendSCA{OSV: fscaOSV(t)}.Run(ctx, tg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if used := tg.Probe.RequestsUsed() - before; used != 0 {
+		t.Fatalf("frontend_sca made %d requests for scripts already in the cache", used)
+	}
+	requireKeys(t, fs, "vulnerable_js_library")
+}
+
+// With little budget left the check stops fetching without an error, leaves
+// its reserve to the other checks, and still reports what it reached.
+func TestFrontendSCAStopsCleanlyOnLowBudget(t *testing.T) {
+	srv := fscaBudgetSite(t, 20)
+	client := probe.New(probe.Options{
+		AllowPrivateHosts: []string{"127.0.0.1"}, HostRPS: 1000, HostBurst: 100,
+		BackoffBase: time.Millisecond, Timeout: 3 * time.Second, MaxRequests: fscaReserve + 6,
+	})
+	t.Cleanup(client.Close)
+	tg, err := NewTarget(srv, client)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fs, err := FrontendSCA{OSV: fscaOSV(t)}.Run(context.Background(), tg)
+	if err != nil {
+		t.Fatalf("low budget must not fail the check: %v", err)
+	}
+	if len(fs) != 0 {
+		t.Fatalf("jquery is past the budget, got %v", fs)
+	}
+	if left := client.Remaining(); left != fscaReserve {
+		t.Fatalf("remaining %d, want the reserve %d", left, fscaReserve)
+	}
+	// once the budget is fully spent elsewhere, still no error
+	for client.Remaining() > 0 {
+		_, _ = client.Head(context.Background(), srv+"/")
+	}
+	if _, err := (FrontendSCA{OSV: fscaOSV(t)}).Run(context.Background(), tg); err != nil {
+		t.Fatalf("spent budget must not fail the check: %v", err)
 	}
 }

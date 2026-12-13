@@ -29,8 +29,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MANIFESTS = os.path.join(HERE, "..", "..", "manifests")
 # check -> the oracle output field holding its keys
 CHECKS = {"header_quality": "keys", "cookie_depth": "cookie_keys", "exposed_files": "file_keys", "source_maps": "map_keys", "js_libraries": "js_keys", "frontend_sca": "fsca_keys", "content_signals": "content_keys", "js_secrets": "secret_keys"}
-# source_maps owns source_map_exposed (apps/scanner/internal/checks/ownership.go): the files
-# oracle's source-map keys are its truth, the rest stays exposed_files' truth
+# source_maps owns source_map_exposed in production scans (apps/scanner/internal/checks/ownership.go),
+# but the lab scores every check before that de-duplication (cmd/scanner/lab.go): exposed_files still
+# reports source maps through the shared code, so its truth is every files-oracle key; source_maps'
+# truth is the source-map keys alone
 MAP_KEY = "source_map_exposed:"
 COOKIE_KEYS = {
     "cookie_response_cacheable",
@@ -61,7 +63,7 @@ def load_truth(out: str) -> dict[str, dict]:
         with open(path, encoding="utf-8") as f:
             for origin, t in json.load(f).items():
                 entry = truth.setdefault(origin, {"keys": [], "notes": []})
-                entry["file_keys"] = [k for k in t["file_keys"] if not k.startswith(MAP_KEY)]
+                entry["file_keys"] = list(t["file_keys"])
                 entry["map_keys"] = [k for k in t["file_keys"] if k.startswith(MAP_KEY)]
                 entry["notes"] = entry.get("notes", []) + t["notes"]
     # js_libraries truth (oracles/js, retire.js): merged the same way

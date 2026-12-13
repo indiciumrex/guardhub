@@ -38,16 +38,21 @@ func (FrontendSCA) ID() string { return evidence.CheckFrontendSca }
 
 const (
 	fscaMaxScripts = 40       // <script src> tags read from the home page
-	fscaMaxFetches = 30       // same-origin scripts fetched
+	fscaMaxFetches = 30       // same-origin scripts fetched (scripts reused from the GET cache are free)
 	fscaBodyCap    = 16 << 20 // one script, read whole up to this
 	fscaMaxBytes   = 64 << 20 // all scripts of one scan together
+	// fscaReserve: requests of the scan budget (220 by default) this check
+	// never spends, so the checks after it still run on a site with many
+	// scripts. Full-lab run 49143948857: without it, WordPress ran out of budget
+	// and frontend_sca and cloud_storage failed.
+	fscaReserve = 60
 )
 
 // Run implements Check.
 func (c FrontendSCA) Run(ctx context.Context, t Target) ([]evidence.Finding, error) {
 	return libraryScan{check: evidence.CheckFrontendSca, key: "vulnerable_js_library", osv: c.OSV,
 		maxScripts: fscaMaxScripts, maxFetches: fscaMaxFetches, bodyCap: fscaBodyCap, maxBytes: fscaMaxBytes,
-		bundles: true, perLibrary: true}.run(ctx, t)
+		bundles: true, perLibrary: true, reserve: fscaReserve}.run(ctx, t)
 }
 
 // bundleHit is one library version read from bundled code.

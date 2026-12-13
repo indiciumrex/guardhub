@@ -20,6 +20,14 @@ expect:
       Files oracle (CI header-truth, 2026-12): /runtime.50ce8deb4b101ed5ed67.js.map -> HTTP 200, version 3, 18
       sources, 18 embedded (sourcesContent), served without authentication as Portainer ships it (the 2.45.4
       release tarball contains public/runtime.50ce8deb4b101ed5ed67.js.map, 20651 bytes).
+  - check: exposed_files
+    key: source_map_exposed
+    location: "http://portainer.lab.test:9000/runtime.50ce8deb4b101ed5ed67.js.map"
+    why: >-
+      Files oracle (CI header-truth, 2026-12): /runtime.50ce8deb4b101ed5ed67.js.map -> HTTP 200, version 3, 18
+      sources, 18 embedded (sourcesContent), served without authentication as Portainer ships it (the 2.45.4
+      release tarball contains public/runtime.50ce8deb4b101ed5ed67.js.map, 20651 bytes).
+      Scored for exposed_files too: the lab scores each check before ownership de-duplication (source_maps owns it in production scans).
   - check: source_maps
     key: source_map_exposed
     location: "http://portainer.lab.test:9000/vendor.21cefab7228e04e3f0a8.js.map"
@@ -29,6 +37,16 @@ expect:
       49067328318 (2026-12-13) surfaced it as a false positive because the files oracle then stopped at
       16 MiB too ("not JSON"); the oracle now reads maps whole (up to 256 MiB) and header-truth checks
       this expectation against it.
+  - check: exposed_files
+    key: source_map_exposed
+    location: "http://portainer.lab.test:9000/vendor.21cefab7228e04e3f0a8.js.map"
+    why: >-
+      Larger than the scanner's 16 MiB map read: the scanner reports it from what it read (version 3,
+      sources, an embedded source within the first 16 MiB; source_count ends in "+"). Full-lab run
+      49067328318 (2026-12-13) surfaced it as a false positive because the files oracle then stopped at
+      16 MiB too ("not JSON"); the oracle now reads maps whole (up to 256 MiB) and header-truth checks
+      this expectation against it.
+      Scored for exposed_files too: the lab scores each check before ownership de-duplication (source_maps owns it in production scans).
   - check: source_maps
     key: source_map_exposed
     location: "http://portainer.lab.test:9000/main.8723740b28f9085709b1.js.map"
@@ -37,6 +55,15 @@ expect:
       /main.8723740b28f9085709b1.js.map -> HTTP 200, version 3, 3001 sources, 3001 embedded (sourcesContent),
       served without authentication as Portainer ships it. Missed while the scanner read maps only to
       256 KiB (webpack writes "mappings" before "sources"); found once maps are read to 16 MiB.
+  - check: exposed_files
+    key: source_map_exposed
+    location: "http://portainer.lab.test:9000/main.8723740b28f9085709b1.js.map"
+    why: >-
+      Files oracle (CI header-truth, full-lab run 49061164407, 2026-12-13, map read up to 16 MiB):
+      /main.8723740b28f9085709b1.js.map -> HTTP 200, version 3, 3001 sources, 3001 embedded (sourcesContent),
+      served without authentication as Portainer ships it. Missed while the scanner read maps only to
+      256 KiB (webpack writes "mappings" before "sources"); found once maps are read to 16 MiB.
+      Scored for exposed_files too: the lab scores each check before ownership de-duplication (source_maps owns it in production scans).
   - check: js_libraries
     key: vulnerable_js_library
     location: "http://portainer.lab.test:9000/vendor.21cefab7228e04e3f0a8.js"
