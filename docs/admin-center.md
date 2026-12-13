@@ -19,6 +19,7 @@ Customer (tenant) management is in [admin/tenants.md](admin/tenants.md). The ris
 |---|---|---|
 | Overview | `/admin` | `GET /admin/overview`, `GET /admin/ai` |
 | Module Center | `/admin/modules` | `GET /admin/modules`, `GET /admin/modules/stats`, `PATCH /admin/modules/{key}`, `PATCH /admin/modules/{key}/config`, `GET /admin/modules/{key}/changelog` |
+| Modules & status | `/admin/modules/status` | `GET /admin/modules/status` (read-only, every admin) |
 | Scan orchestration | `/admin/scans`, `/admin/scans/{id}` | `GET /admin/orchestration`, `GET /admin/scans/detailed?stage=`, `GET /admin/scans/{id}`, `POST /admin/scans/{id}/cancel`, `POST /admin/scans/{id}/rerun`, `GET /admin/scans/{id}/risk`, `GET`/`POST /admin/active/kill` |
 | Findings & risk | `/admin/findings` | `GET /admin/findings?severity=&triage=&check_id=`, `PUT /admin/findings/{fingerprint}/triage` |
 | Risk, policy & SLA | `/admin/risk` | `GET /admin/risk/findings`, `/risk/summary`, `/risk/settings`, `/risk/assets`, `PUT /admin/risk/policy`, `/risk/sla`, `/admin/projects/{id}/criticality` ([admin/risk-policy-sla.md](admin/risk-policy-sla.md)) |
@@ -36,6 +37,22 @@ Customer (tenant) management is in [admin/tenants.md](admin/tenants.md). The ris
   could run it to the end.
 - **Health:** database, Redis and scanner liveness, plus the queue.
 - **Recent admin actions** (audit log) and **recent errors.**
+
+## Modules & status (read-only)
+
+`/admin/modules/status`, for every admin (`console.view`). Nothing on it is typed in by hand:
+
+- **Table:** each module's state (live, live in maintenance, off = gate met but switched off,
+  planned = gate not met yet), plan tier (`modules.min_plan`), scope (passive, active, repository,
+  feature), last lab gate (precision, recall, FP, measured revision) and the findings it alone
+  reports. The single-owner rule comes from check-ids.json (`"owner"` on a finding key, generated
+  into `FINDING_OWNERS` / `evidence.FindingOwners`, which the scanner's `ApplyOwnership` uses too).
+- **Changelog:** the migrations that write the `modules` table (added, plan tier, changed; shipped
+  in the API image) and the audit trail's `module.*` actions. A deepening without a migration
+  shows up in its module's lab gate, not here.
+- **Summary strip:** `iyzico_subscriptions.public_price_list`, the function behind
+  `GET /public/plans`, so the live-check count equals the landing page's.
+- **Roadmap:** a short note only; the roadmap itself stays in the strategy document.
 
 ## Module Center
 

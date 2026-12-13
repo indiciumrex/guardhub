@@ -234,6 +234,52 @@ async def test_admin_requires_role_and_toggles_are_audited(redis: Redis, scanner
         assert (await client.get("/api/v1/admin/modules")).status_code == 404  # demotion is immediate
 
 
+async def test_module_status_reads_the_registry_scorecards_and_the_landing_count(redis: Redis) -> None:
+    async with new_client("198.51.100.51") as client:
+        email, _ = await signed_in(client)
+        assert (await client.get("/api/v1/admin/modules/status")).status_code == 404  # admins only
+        assert await _set_role(email, "admin") == 0
+        try:
+            r = await client.patch("/api/v1/admin/modules/info_leak", json={"enabled_global": False})
+            assert r.status_code == 200
+            view = (await client.get("/api/v1/admin/modules/status")).json()
+            async with new_client("198.51.100.52") as anon:
+                public = (await anon.get("/api/v1/public/plans")).json()
+        finally:
+            await client.patch("/api/v1/admin/modules/info_leak", json={"enabled_global": True})
+
+        # the summary strip is the landing page's own numbers (one function, no drift)
+        assert view["summary"]["live_checks"] == len(public["enabled_checks"])
+        assert [(p["key"], p["modules"], p["active_modules"]) for p in view["summary"]["plans"]] == [
+            (p["key"], p["modules"], p["active_modules"]) for p in public["plans"]
+        ]
+        rows = {m["key"]: m for m in view["modules"]}
+        assert {k for k, m in rows.items() if m["status"] in ("live", "maintenance")} == set(
+            public["enabled_checks"]
+        )
+        assert rows["info_leak"]["status"] == "off" and rows["info_leak"]["scope"] == "passive"
+        assert rows["source_maps"]["status"] in ("off", "planned", "live")
+        # single owner (check-ids.json "owner"): source_maps owns source_map_exposed, exposed_files hands it over
+        assert "source_map_exposed" in rows["source_maps"]["owns"]
+        assert rows["source_maps"]["takes_over"] == [{"key": "source_map_exposed", "check": "exposed_files"}]
+        assert "source_map_exposed" not in rows["exposed_files"]["owns"]
+        assert rows["exposed_files"]["hands_over"] == [{"key": "source_map_exposed", "check": "source_maps"}]
+        assert rows["active_xss"]["scope"] == "active" and rows["repo_secrets"]["scope"] == "repo"
+        # changelog: the migration that added source_maps, and the switch just made (newest first)
+        log = view["changelog"]
+        assert any(
+            c["source"] == "migration"
+            and c["ref"] == "0047"
+            and c["kind"] == "added"
+            and c["modules"] == ["source_maps"]
+            for c in log
+        )
+        toggles = [c for c in log if c["source"] == "admin" and c["modules"] == ["info_leak"]]
+        assert toggles and toggles[0]["kind"] == "module.toggle"
+        assert [c["at"] for c in log] == sorted((c["at"] for c in log), reverse=True)
+        assert rows["source_maps"]["last_change"] is not None
+
+
 async def test_login_failures_are_rate_limited_and_audited(redis: Redis) -> None:
     async with new_client("198.51.100.99") as client:
         email, _ = await signed_in(client)

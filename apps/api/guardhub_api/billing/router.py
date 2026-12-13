@@ -30,7 +30,7 @@ public_router = APIRouter(prefix="/public", tags=["public"])
 @public_router.get("/plans")
 async def public_plans() -> service.PublicPlans:
     """The public price list for the landing page (no session, nothing about any account)."""
-    return await service.public_plans({p.key: p.price for p in iyzico_subs.PLANS})
+    return await iyzico_subs.public_price_list()
 
 
 class TrialRequest(BaseModel):

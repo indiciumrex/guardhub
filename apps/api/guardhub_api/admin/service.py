@@ -28,7 +28,7 @@ from guardhub_api.db.models import Module, User
 from guardhub_api.db.session import DbContext, db_session
 from guardhub_api.findings.contract_gen import ACTIVE_CHECK_IDS
 from guardhub_api.health import service as health
-from guardhub_api.modules import registry
+from guardhub_api.modules import registry, status
 from guardhub_api.scans import repository as scan_repo
 from guardhub_api.scans import service as scan_service
 from guardhub_api.scans.schemas import ScanSummary
@@ -79,6 +79,11 @@ async def list_scans(claims: SessionClaims, limit: int, offset: int) -> list[Sca
 async def list_modules(claims: SessionClaims) -> list[registry.ModuleView]:
     async with db_session(_ctx(claims)) as session:
         return await registry.list_modules(session)
+
+
+async def module_status(claims: SessionClaims) -> status.ModuleStatusView:
+    async with db_session(_ctx(claims)) as session:
+        return await status.module_status(session)
 
 
 async def toggle_module(claims: SessionClaims, key: str, enabled: bool) -> registry.ModuleView:

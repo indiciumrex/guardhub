@@ -10,9 +10,19 @@ type Handover struct {
 	Check, Key, Owner string
 }
 
-// Handovers lists every finding whose surface a newer module owns.
-var Handovers = []Handover{
-	{Check: evidence.CheckExposedFiles, Key: "source_map_exposed", Owner: evidence.CheckSourceMaps},
+// Handovers lists every finding whose surface a newer module owns, from
+// check-ids.json ("owner" on a finding key, generated into evidence.FindingOwners):
+// the admin console reads the same catalogue, so the two never disagree.
+var Handovers = handovers()
+
+func handovers() []Handover {
+	var out []Handover
+	for check, keys := range evidence.FindingOwners {
+		for key, owner := range keys {
+			out = append(out, Handover{Check: check, Key: key, Owner: owner})
+		}
+	}
+	return out
 }
 
 // ApplyOwnership drops a legacy finding when its owner completed in the same

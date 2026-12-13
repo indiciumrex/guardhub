@@ -298,6 +298,12 @@ var ActiveChecks = map[string]bool{
 	"active_forms":          true,
 }
 
+// FindingOwners: check id -> finding key -> the newer check that owns it (check-ids.json "owner",
+// the single-owner rule; applied by checks.ApplyOwnership).
+var FindingOwners = map[string]map[string]string{
+	"exposed_files": {"source_map_exposed": "source_maps"},
+}
+
 // ObserveChecks holds the observe-only site checks (check-ids.json "observe": true).
 var ObserveChecks = map[string]bool{
 	"security_headers": true,

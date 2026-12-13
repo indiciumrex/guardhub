@@ -963,7 +963,8 @@
       "customers": "Customers",
       "risk": "Risk, policy & SLA",
       "support": "Support access",
-      "cost": "Cost & resources"
+      "cost": "Cost & resources",
+      "moduleStatus": "Modules & status"
     },
     "common": {
       "lifecycle": {
@@ -2486,6 +2487,62 @@
       "signal": "Signal",
       "spike": "{day}: {rate} of scans failed, against a baseline of {baseline}.",
       "realTrafficNote": "Real traffic means scans by customers and public scans; scans started by admin accounts never count. Detectors run only when the setting is on and both numbers are met."
+    },
+    "moduleStatus": {
+      "title": "Modules & status",
+      "intro": "Every module as it is right now: on or off, plan tier, scope, its last lab gate and the findings it alone reports. Read from the module registry, the lab scorecards and the migrations, never typed in by hand.",
+      "summaryHeading": "Summary",
+      "summaryIntro": "The same source as the landing page's price list (GET /public/plans), so the two always agree.",
+      "liveChecks": "Live checks",
+      "liveChecksHint": "Shown on the landing page",
+      "planHint": "live modules covered · {active} active",
+      "tableHeading": "Modules",
+      "tableIntro": "Planned: not switched on and its gate is not met yet. Off: the gate is met but the module is switched off.",
+      "search": "Search modules",
+      "searchPlaceholder": "Name, id or finding key",
+      "colModule": "Module",
+      "colStatus": "Status",
+      "colPlan": "Plan",
+      "colScope": "Scope",
+      "colGate": "Last gate",
+      "colOwns": "Findings it owns",
+      "colUpdated": "Last change",
+      "status": {
+        "live": "Live",
+        "maintenance": "Live (maintenance)",
+        "off": "Off",
+        "planned": "Planned"
+      },
+      "scope": {
+        "passive": "Passive",
+        "active": "Active",
+        "repo": "Repository",
+        "feature": "Feature"
+      },
+      "noGate": "Not a check",
+      "gateNumbers": "Precision {precision} · recall {recall} · {fp} FP ({tp} TP)",
+      "measuredAt": "Measured at",
+      "ownsNone": "None",
+      "takesOver": "Took over {key} from {from}, which reports it until this module runs",
+      "handsOver": "{key} belongs to {to}: reported here only while that module is off",
+      "emptyTitle": "No modules registered",
+      "emptyBody": "Modules appear here when a migration registers them.",
+      "changelogHeading": "Changelog",
+      "changelogIntro": "Modules added or moved between plans (from the migrations) and admin switches and settings (from the audit trail). A deepening without a migration shows up in its module's lab gate.",
+      "changelogEmpty": "Nothing recorded yet.",
+      "fromMigration": "migration {ref}",
+      "fromAdmin": "admin action",
+      "kind": {
+        "added": "Added",
+        "plan": "Plan tier",
+        "changed": "Changed",
+        "module_toggle": "Switched",
+        "module_config": "Settings",
+        "module_active_enabled": "Active test switched on"
+      },
+      "roadmapHeading": "Roadmap",
+      "roadmapBody": "The roadmap lives in the strategy document, not here, so it cannot drift. Each new or deepened module lands switched off, passes its own lab gate (precision ≥ 95%, recall ≥ 80%, no false positives) and only then appears above as live.",
+      "toModuleCenter": "Switches and settings: Module Center"
     }
   },
   "platformBanner": {

@@ -138,6 +138,46 @@ export interface CenterModule {
   enable_blocked: string | null;
 }
 
+export interface ModuleHandover {
+  key: string;
+  check: string;
+}
+
+export type ModuleLifecycle = "live" | "maintenance" | "off" | "planned";
+
+export interface ModuleStatusRow {
+  key: string;
+  name: string;
+  category: string;
+  status: ModuleLifecycle;
+  plan: Plan;
+  scope: "passive" | "active" | "repo" | "feature";
+  gate: GateView | null;
+  owns: string[];
+  takes_over: ModuleHandover[];
+  hands_over: ModuleHandover[];
+  last_change: string | null;
+}
+
+export interface ModuleChangelogEntry {
+  at: string;
+  source: "migration" | "admin";
+  kind: string;
+  ref: string;
+  title: string;
+  modules: string[];
+  changes: Record<string, string>;
+}
+
+export interface ModuleStatusView {
+  summary: {
+    live_checks: number;
+    plans: { key: string; modules: number; active_modules: number }[];
+  };
+  modules: ModuleStatusRow[];
+  changelog: ModuleChangelogEntry[];
+}
+
 export interface TriageStats {
   groups: number;
   verified: number;

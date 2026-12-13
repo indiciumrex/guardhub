@@ -143,7 +143,14 @@ export function AppNav({
     { href: "/admin/audit", label: tn("audit") },
   ];
   const platform: Item[] = [
-    { href: "/admin/modules", label: tn("modules") },
+    {
+      href: "/admin/modules",
+      label: tn("modules"),
+      match: (p) =>
+        p === "/admin/modules" ||
+        (p.startsWith("/admin/modules/") && p !== "/admin/modules/status"),
+    },
+    { href: "/admin/modules/status", label: tn("moduleStatus") },
     { href: "/admin/config", label: tn("config") },
     { href: "/admin/integrations", label: tn("integrations") },
     { href: "/admin/billing", label: tn("billing") },

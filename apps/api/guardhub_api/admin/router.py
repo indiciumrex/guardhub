@@ -18,6 +18,7 @@ from guardhub_api.auth import rbac, stepup
 from guardhub_api.common.redis import get_redis
 from guardhub_api.health.service import HealthRow
 from guardhub_api.intel import service as intel
+from guardhub_api.modules import status as module_status
 from guardhub_api.modules.registry import ModuleView
 from guardhub_api.risk import engine as risk_engine
 from guardhub_api.risk import policy as risk_policy
@@ -163,6 +164,13 @@ async def overview(claims: rbac.ConsoleView) -> center.OverviewView:
 @router.get("/modules/stats")
 async def module_stats(claims: rbac.ConsoleView) -> list[center.ModuleStats]:
     return await center.module_stats(claims)
+
+
+@router.get("/modules/status")
+async def modules_status(claims: rbac.ConsoleView) -> module_status.ModuleStatusView:
+    """Modules & status (read-only, every admin): registry + lab scorecards, the changelog from
+    migrations and the audit trail, and the same summary as GET /public/plans."""
+    return await service.module_status(claims)
 
 
 @router.patch("/modules/{key}/config")
