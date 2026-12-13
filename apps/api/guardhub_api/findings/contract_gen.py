@@ -172,6 +172,9 @@ CHECK_FINDING_KEYS: dict[str, dict[str, Severity]] = {
     'source_maps': {
         'source_map_exposed': 'low',
     },
+    'frontend_sca': {
+        'vulnerable_js_library': 'medium',
+    },
     'cloud_storage': {
         'bucket_listing_public': 'high',
         'bucket_listing_public_empty': 'medium',
@@ -238,6 +241,7 @@ SITE_CHECK_IDS: tuple[str, ...] = tuple(c for c in CHECK_IDS if c not in REPO_CH
 # Single-owner rule (check-ids.json "owner"): check id -> finding key -> the newer check that owns it.
 FINDING_OWNERS: dict[str, dict[str, str]] = {
     'exposed_files': {'source_map_exposed': 'source_maps'},
+    'js_libraries': {'vulnerable_js_library': 'frontend_sca'},
 }
 # Observe-only site checks (check-ids.json "observe": true): the only ones without an ownership proof.
-OBSERVE_CHECK_IDS: tuple[str, ...] = ('security_headers', 'tls_cert', 'tls_config', 'http_hardening', 'tls_depth', 'header_quality', 'dns_depth', 'cookie_depth', 'js_libraries', 'content_signals')
+OBSERVE_CHECK_IDS: tuple[str, ...] = ('security_headers', 'tls_cert', 'tls_config', 'http_hardening', 'tls_depth', 'header_quality', 'dns_depth', 'cookie_depth', 'js_libraries', 'content_signals', 'frontend_sca')

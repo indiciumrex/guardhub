@@ -192,7 +192,7 @@
       "category": "hardening",
       "observe": true,
       "finding_keys": [
-        { "key": "vulnerable_js_library", "severity": "medium", "params": ["library", "version", "advisories", "fixed_version", "script"] }
+        { "key": "vulnerable_js_library", "severity": "medium", "params": ["library", "version", "advisories", "fixed_version", "script"], "owner": "frontend_sca" }
       ]
     },
     {
@@ -226,6 +226,14 @@
       "category": "exposure",
       "finding_keys": [
         { "key": "source_map_exposed", "severity": "low", "params": ["path", "source_count"] }
+      ]
+    },
+    {
+      "id": "frontend_sca",
+      "category": "hardening",
+      "observe": true,
+      "finding_keys": [
+        { "key": "vulnerable_js_library", "severity": "medium", "params": ["library", "version", "advisories", "fixed_version", "script"] }
       ]
     },
     {

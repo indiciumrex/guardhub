@@ -1,0 +1,7 @@
+target: js-bundleclean
+origin: https://js-bundleclean.lab.test
+description: >
+  clean.lab.test's headers and TLS; jQuery 3.7.1 and dayjs 1.11.13 bundled by esbuild without banners, plus application code that only looks like moment's, DOMPurify's and lodash's version assignments (negative) (test_corpus/jslab/bundles.sh).
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, frontend_sca, content_signals, js_secrets, compute_console, cloud_storage, source_maps]
+# JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704; local run of the same bundles.sh output, 2026-12-13): the bundle is jquery 3.7.1 by file content, 0 vulnerabilities; nothing else.
+expect: []

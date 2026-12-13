@@ -2,7 +2,7 @@ target: mongo-express
 origin: http://mongo-express.lab.test:8081
 description: >
   mongo-express 1.0.2 (official image, pinned) with basic auth switched off, connected to a lab MongoDB: the whole database admin UI answers without a login.
-checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps]
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, frontend_sca, content_signals, js_secrets, compute_console, cloud_storage, source_maps]
 expect:
   - {check: open_admin, key: db_admin_exposed, why: "The mongo-express home page (Home - Mongo Express, window.ME_SETTINGS) answers at / without a login."}
   - {check: tls_cert, key: https_unavailable, why: "Nothing listens on 443: mongo-express serves plain HTTP on :8081 only."}
@@ -33,3 +33,8 @@ expect:
       JS oracle (retire.js, CI header-truth, 2026-12): the bundle (131153 bytes, read from the pinned image's
       /app/build) contains bootstrap 3.4.1 (CVE-2024-6485, CVE-2025-1647) and jquery 3.6.3 (none), by file content.
       OSV (recorded, test_corpus/osv): npm bootstrap@3.4.1 has 2 advisories.
+  - check: frontend_sca
+    key: vulnerable_js_library
+    location: "http://mongo-express.lab.test:8081/public/vendor-93f5fc3ae20e0dfd68cb.min.js#bootstrap"
+    why: >-
+      JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704; CI header-truth full-lab run 49085888579, 2026-12-13): bootstrap 3.4.1 inside the 131153-byte webpack bundle (its banner moved to vendor-*.min.js.LICENSE.txt), CVE-2024-6485 and CVE-2025-1647. OSV: npm bootstrap@3.4.1 has 2 advisories.

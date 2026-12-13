@@ -1,0 +1,33 @@
+target: js-bundle
+origin: https://js-bundle.lab.test
+description: >
+  clean.lab.test's headers and TLS; moment 2.18.1 and lodash 4.17.15 bundled by esbuild 0.24 after 300 KB of application code, and Bootstrap 3.3.7 minified, all without their banner comments (positive: frontend_sca; outside js_libraries' banner-only scope) (test_corpus/jslab/bundles.sh).
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, frontend_sca, content_signals, js_secrets, compute_console, cloud_storage, source_maps]
+expect:
+  - check: js_libraries
+    key: vulnerable_js_library
+    location: "https://js-bundle.lab.test/static/vendor.5d07aa.js"
+    outside: true # no library banner in the file: the only version evidence js_libraries declares
+    why: >-
+      JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704; local run of the same bundles.sh output, 2026-12-13): bootstrap 3.3.7 by file content, 8 vulnerabilities. OSV (recorded, test_corpus/osv): npm bootstrap@3.3.7 has 7 advisories.
+  - check: js_libraries
+    key: vulnerable_js_library
+    location: "https://js-bundle.lab.test/static/app.8c41e2.js"
+    outside: true # no library banner, and the libraries sit past the 256 KiB read
+    why: >-
+      JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704; local run of the same bundles.sh output, 2026-12-13): moment.js 2.18.1 (3 vulnerabilities) and lodash 4.17.15 (5 vulnerabilities) by file content. OSV: npm moment@2.18.1 has 3 advisories, npm lodash@4.17.15 has advisories.
+  - check: frontend_sca
+    key: vulnerable_js_library
+    location: "https://js-bundle.lab.test/static/vendor.5d07aa.js#bootstrap"
+    why: >-
+      JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704; local run of the same bundles.sh output, 2026-12-13): bootstrap 3.3.7 by file content, 8 vulnerabilities. OSV: npm bootstrap@3.3.7 has 7 advisories.
+  - check: frontend_sca
+    key: vulnerable_js_library
+    location: "https://js-bundle.lab.test/static/app.8c41e2.js#moment"
+    why: >-
+      JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704; local run of the same bundles.sh output, 2026-12-13): moment.js 2.18.1 by file content, 3 vulnerabilities. OSV: npm moment@2.18.1 has 3 advisories.
+  - check: frontend_sca
+    key: vulnerable_js_library
+    location: "https://js-bundle.lab.test/static/app.8c41e2.js#lodash"
+    why: >-
+      JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704; local run of the same bundles.sh output, 2026-12-13): lodash 4.17.15 by file content, 5 vulnerabilities. OSV: npm lodash@4.17.15 has advisories.

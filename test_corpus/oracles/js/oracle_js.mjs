@@ -10,7 +10,9 @@
 //   - a cross-origin script is never fetched: retire.js's scanUri judges its URL;
 //   - "vulnerable" is retire.js's verdict from its pinned repository (Dockerfile).
 // A library counts once per (component, version), at the first script that shows it.
-// Key: "vulnerable_js_library:<script URL>".
+// Keys: js_keys "vulnerable_js_library:<script URL>" (js_libraries: one per script);
+// fsca_keys "vulnerable_js_library:<script URL>#<npm name>" (frontend_sca: one per library;
+// retire.js's component name mapped to its npm package, NPM below).
 import { createRequire } from 'node:module';
 import crypto from 'node:crypto';
 import { Parser } from 'htmlparser2';
@@ -20,6 +22,9 @@ const retire = require('retire/lib/retire.js');
 const repoLoader = require('retire/lib/repo.js');
 const repo = await repoLoader.loadrepositoryFromFile('/o/jsrepository.json', { log: { debug() {}, info() {}, warn: console.error, error: console.error } });
 const hasher = { sha1: (d) => crypto.createHash('sha1').update(d).digest('hex') };
+
+// retire.js component -> npm package (only the names differ; anything else keeps its name)
+const NPM = { 'moment.js': 'moment', DOMPurify: 'dompurify', angularjs: 'angular', 'jquery-ui-dialog': 'jquery-ui', 'jquery-ui-autocomplete': 'jquery-ui', 'jquery-ui-tooltip': 'jquery-ui' };
 
 function sameHostHop(from, to) {
   const a = new URL(from), b = new URL(to);
@@ -56,11 +61,11 @@ function scripts(html) {
 }
 
 async function truth(origin) {
-  const notes = [], keys = [], seen = new Set();
+  const notes = [], keys = [], fsca = [], seen = new Set();
   const root = await get(origin + '/');
-  if (root.status === 0) return { js_keys: [], notes: [`fetch failed: ${origin}/ (${root.error})`] };
+  if (root.status === 0) return { js_keys: [], fsca_keys: [], notes: [`fetch failed: ${origin}/ (${root.error})`] };
   notes.push(`GET / -> ${root.status}` + (root.url !== origin + '/' ? ` (after same-host redirects: ${new URL(root.url).pathname})` : ''));
-  if (root.status !== 200) return { js_keys: [], notes };
+  if (root.status !== 200) return { js_keys: [], fsca_keys: [], notes };
   const base = new URL(root.url);
   for (const src of scripts(root.body)) {
     let u;
@@ -82,10 +87,11 @@ async function truth(origin) {
       if (vulns.length && !seen.has(k)) {
         seen.add(k);
         keys.push(`vulnerable_js_library:${u.href}`);
+        fsca.push(`vulnerable_js_library:${u.href}#${NPM[c.component] || c.component}`);
       }
     }
   }
-  return { js_keys: [...new Set(keys)].sort(), notes };
+  return { js_keys: [...new Set(keys)].sort(), fsca_keys: [...new Set(fsca)].sort(), notes };
 }
 
 const out = {};

@@ -64,6 +64,7 @@ const (
 	CheckJsSecrets           = "js_secrets"
 	CheckComputeConsole      = "compute_console"
 	CheckSourceMaps          = "source_maps"
+	CheckFrontendSca         = "frontend_sca"
 	CheckCloudStorage        = "cloud_storage"
 	CheckActiveXss           = "active_xss"
 	CheckActiveSqli          = "active_sqli"
@@ -219,6 +220,9 @@ var FindingKeys = map[string]map[string]Severity{
 	"source_maps": {
 		"source_map_exposed": SeverityLow,
 	},
+	"frontend_sca": {
+		"vulnerable_js_library": SeverityMedium,
+	},
 	"cloud_storage": {
 		"bucket_listing_public":       SeverityHigh,
 		"bucket_listing_public_empty": SeverityMedium,
@@ -302,6 +306,7 @@ var ActiveChecks = map[string]bool{
 // the single-owner rule; applied by checks.ApplyOwnership).
 var FindingOwners = map[string]map[string]string{
 	"exposed_files": {"source_map_exposed": "source_maps"},
+	"js_libraries":  {"vulnerable_js_library": "frontend_sca"},
 }
 
 // ObserveChecks holds the observe-only site checks (check-ids.json "observe": true).
@@ -316,4 +321,5 @@ var ObserveChecks = map[string]bool{
 	"cookie_depth":     true,
 	"js_libraries":     true,
 	"content_signals":  true,
+	"frontend_sca":     true,
 }

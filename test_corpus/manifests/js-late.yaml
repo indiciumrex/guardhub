@@ -1,0 +1,17 @@
+target: js-late
+origin: https://js-late.lab.test
+description: >
+  clean.lab.test's headers and TLS; jQuery 1.12.4 (npm dist file, banner kept) as the ninth script of the page, after eight small application scripts (positive: frontend_sca reads every script; js_libraries fetches the first six) (test_corpus/jslab/bundles.sh).
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, frontend_sca, content_signals, js_secrets, compute_console, cloud_storage, source_maps]
+expect:
+  - check: js_libraries
+    key: vulnerable_js_library
+    location: "https://js-late.lab.test/static/jquery.min.js"
+    outside: true # the ninth script tag: js_libraries fetches the first six same-origin scripts
+    why: >-
+      JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704; local run of the same bundles.sh output, 2026-12-13): jquery 1.12.4 by its content, 6 vulnerabilities. OSV (recorded, test_corpus/osv): npm jquery@1.12.4 has 4 advisories.
+  - check: frontend_sca
+    key: vulnerable_js_library
+    location: "https://js-late.lab.test/static/jquery.min.js#jquery"
+    why: >-
+      JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704; local run of the same bundles.sh output, 2026-12-13): jquery 1.12.4 by its content, 6 vulnerabilities. OSV: npm jquery@1.12.4 has 4 advisories.

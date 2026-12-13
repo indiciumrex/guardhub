@@ -91,6 +91,7 @@ func DefaultWith(o Options) *Registry {
 		JSSecrets{},
 		ComputeConsole{},
 		SourceMaps{},
+		FrontendSCA{OSV: deps.NewOSV(o.OSVURL, transport, 20*time.Second, siteMaxVulns)},
 		CloudStorage{Endpoints: o.StorageEndpoints},
 	)
 }

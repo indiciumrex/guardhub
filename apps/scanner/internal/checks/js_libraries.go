@@ -31,6 +31,7 @@ import (
 
 	"github.com/hksolutions/guardhub/apps/scanner/internal/deps"
 	"github.com/hksolutions/guardhub/apps/scanner/internal/evidence"
+	"github.com/hksolutions/guardhub/apps/scanner/internal/probe"
 )
 
 // JSLibraries implements the js_libraries check.
@@ -86,6 +87,29 @@ type jsHit struct {
 
 // Run implements Check.
 func (c JSLibraries) Run(ctx context.Context, t Target) ([]evidence.Finding, error) {
+	return libraryScan{check: evidence.CheckJsLibraries, key: "vulnerable_js_library", osv: c.OSV,
+		maxScripts: jsMaxScripts, maxFetches: jsMaxFetches}.run(ctx, t)
+}
+
+// libraryScan is the shared engine of js_libraries and frontend_sca: the home
+// page's scripts, a version only when it is certain, OSV for that exact version.
+// js_libraries reads the first scripts up to the page cap by their banner;
+// frontend_sca (bodyCap > 0) reads every same-origin script whole and also knows
+// libraries a bundler stripped of their banner (bundleMarkers).
+type libraryScan struct {
+	check, key string
+	osv        *deps.OSV
+	maxScripts int   // <script src> tags read
+	maxFetches int   // same-origin scripts fetched
+	bodyCap    int64 // 0: the probe's page cap (cached GET); >0: getLarge with this cap
+	maxBytes   int64 // total script bytes read (0: no limit beyond maxFetches)
+	bundles    bool  // also match bundleMarkers
+	// perLibrary: the location is "<script>#<npm name>", one finding per library
+	// even when one bundle holds several
+	perLibrary bool
+}
+
+func (ls libraryScan) run(ctx context.Context, t Target) ([]evidence.Finding, error) {
 	f := newFetcher(t)
 	root, err := f.get(ctx, "/")
 	if err != nil {
@@ -104,8 +128,9 @@ func (c JSLibraries) Run(ctx context.Context, t Target) ([]evidence.Finding, err
 		}
 	}
 	fetched := 0
+	var read int64
 	for i, m := range scriptSrcRe.FindAllSubmatch(root.Body, -1) {
-		if i == jsMaxScripts {
+		if i == ls.maxScripts {
 			break
 		}
 		src, err := root.URL.Parse(strings.TrimSpace(string(m[1])))
@@ -120,22 +145,40 @@ func (c JSLibraries) Run(ctx context.Context, t Target) ([]evidence.Finding, err
 			}
 			continue
 		}
-		if fetched == jsMaxFetches {
+		if fetched == ls.maxFetches || (ls.maxBytes > 0 && read >= ls.maxBytes) {
 			continue
 		}
 		fetched++
-		resp, err := f.getURL(ctx, src.String())
+		var resp *probe.Response
+		if ls.bodyCap > 0 {
+			resp, err = f.getLarge(ctx, src.String(), ls.bodyCap)
+		} else {
+			resp, err = f.getURL(ctx, src.String())
+		}
 		if err != nil {
 			return nil, err
 		}
 		if resp == nil || resp.StatusCode != 200 || resp.RedirectRefused {
 			continue
 		}
+		read += int64(len(resp.Body))
+		found := map[string]bool{}
 		for _, lib := range jsLibraries {
 			if mm := lib.banner.FindSubmatch(resp.Body); mm != nil {
 				ver := string(mm[1])
+				found[lib.npm] = true
 				add(jsHit{pkg: deps.Package{Ecosystem: "npm", Name: lib.npm, Version: ver}, script: src.String(),
 					how: fmt.Sprintf("GET %s -> HTTP 200, banner %q", src.Path, evidence.Truncate(strings.TrimSpace(string(mm[0])), 80))})
+			}
+		}
+		if ls.bundles {
+			for _, b := range bundleVersions(resp.Body) {
+				if found[b.npm] {
+					continue // the library's own banner already said it
+				}
+				found[b.npm] = true
+				add(jsHit{pkg: deps.Package{Ecosystem: "npm", Name: b.npm, Version: b.version}, script: src.String(),
+					how: fmt.Sprintf("GET %s -> HTTP 200 (%d bytes), %s %s bundled: %q", src.Path, len(resp.Body), b.npm, b.version, evidence.Truncate(b.evidence, 120))})
 			}
 		}
 	}
@@ -145,14 +188,14 @@ func (c JSLibraries) Run(ctx context.Context, t Target) ([]evidence.Finding, err
 	if len(hits) == 0 {
 		return nil, nil
 	}
-	if c.OSV == nil {
-		return nil, errors.New("js_libraries: no OSV client configured")
+	if ls.osv == nil {
+		return nil, fmt.Errorf("%s: no OSV client configured", ls.check)
 	}
 	pkgs := make([]deps.Package, len(hits))
 	for i, h := range hits {
 		pkgs[i] = h.pkg
 	}
-	matches, err := c.OSV.Matches(ctx, pkgs)
+	matches, err := ls.osv.Matches(ctx, pkgs)
 	if err != nil {
 		return nil, err
 	}
@@ -160,7 +203,7 @@ func (c JSLibraries) Run(ctx context.Context, t Target) ([]evidence.Finding, err
 	for _, m := range matches {
 		ids = append(ids, m...)
 	}
-	records, err := c.OSV.Vulns(ctx, ids)
+	records, err := ls.osv.Vulns(ctx, ids)
 	if err != nil && !errors.Is(err, deps.ErrTooManyAdvisories) {
 		return nil, err
 	}
@@ -184,13 +227,13 @@ func (c JSLibraries) Run(ctx context.Context, t Target) ([]evidence.Finding, err
 		if !ok {
 			continue // every advisory was withdrawn
 		}
-		out = append(out, c.finding(h, verdict))
+		out = append(out, ls.finding(h, verdict))
 	}
 	sort.SliceStable(out, func(a, b int) bool { return out[a].Params["library"] < out[b].Params["library"] })
 	return out, runErr
 }
 
-func (c JSLibraries) finding(h jsHit, v deps.Verdict) evidence.Finding {
+func (ls libraryScan) finding(h jsHit, v deps.Verdict) evidence.Finding {
 	ids := v.IDs()
 	shown := ids
 	if len(shown) > maxAdvisoryIDs {
@@ -199,6 +242,10 @@ func (c JSLibraries) finding(h jsHit, v deps.Verdict) evidence.Finding {
 	fixed := v.Fixed
 	if fixed == "" {
 		fixed = "-"
+	}
+	loc := h.script
+	if ls.perLibrary {
+		loc += "#" + h.pkg.Name
 	}
 	var b strings.Builder
 	b.WriteString(h.how + "\n")
@@ -210,13 +257,13 @@ func (c JSLibraries) finding(h jsHit, v deps.Verdict) evidence.Finding {
 		}
 		fmt.Fprintf(&b, "%s: %s, fixed in %s\n", is.ID, ratingLabel(is.Rating), fix)
 	}
-	return evidence.New(evidence.CheckJsLibraries, "vulnerable_js_library", map[string]string{
+	return evidence.New(ls.check, ls.key, map[string]string{
 		"library":       h.pkg.Name,
 		"version":       h.pkg.Version,
 		"advisories":    strings.Join(shown, ", "),
 		"fixed_version": fixed,
 		"script":        evidence.Truncate(h.script, 200),
-	}, evidence.KindHttpResponse, h.script, strings.TrimRight(b.String(), "\n"))
+	}, evidence.KindHttpResponse, loc, strings.TrimRight(b.String(), "\n"))
 }
 
 // fromCDN reads (npm name, version) from the path of a well-known CDN URL.

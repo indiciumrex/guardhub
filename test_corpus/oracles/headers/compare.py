@@ -1,4 +1,4 @@
-"""Compare the oracles' output with the manifests' header_quality, cookie_depth, exposed_files, source_maps, js_libraries, content_signals and js_secrets expectations.
+"""Compare the oracles' output with the manifests' header_quality, cookie_depth, exposed_files, source_maps, js_libraries, frontend_sca, content_signals and js_secrets expectations.
 
     python3 compare.py OUT_DIR
 
@@ -28,7 +28,7 @@ import yaml
 HERE = os.path.dirname(os.path.abspath(__file__))
 MANIFESTS = os.path.join(HERE, "..", "..", "manifests")
 # check -> the oracle output field holding its keys
-CHECKS = {"header_quality": "keys", "cookie_depth": "cookie_keys", "exposed_files": "file_keys", "source_maps": "map_keys", "js_libraries": "js_keys", "content_signals": "content_keys", "js_secrets": "secret_keys"}
+CHECKS = {"header_quality": "keys", "cookie_depth": "cookie_keys", "exposed_files": "file_keys", "source_maps": "map_keys", "js_libraries": "js_keys", "frontend_sca": "fsca_keys", "content_signals": "content_keys", "js_secrets": "secret_keys"}
 # source_maps owns source_map_exposed (apps/scanner/internal/checks/ownership.go): the files
 # oracle's source-map keys are its truth, the rest stays exposed_files' truth
 MAP_KEY = "source_map_exposed:"
@@ -70,6 +70,7 @@ def load_truth(out: str) -> dict[str, dict]:
             for origin, t in json.load(f).items():
                 entry = truth.setdefault(origin, {"keys": [], "notes": []})
                 entry["js_keys"] = t["js_keys"]
+                entry["fsca_keys"] = t.get("fsca_keys", [])
                 entry["notes"] = entry.get("notes", []) + [n for n in t["notes"] if not n.startswith("GET / ->")]
                 if any(n.startswith("fetch failed") for n in t["notes"]):
                     entry["notes"].append("fetch failed (js oracle)")
@@ -102,6 +103,7 @@ def load_truth(out: str) -> dict[str, dict]:
                     t["notes"] += [n for n in before.get("notes", []) if not n.startswith("fetch failed")]
                 if "js_keys" in before:  # nor does the js oracle (it reads with TLS relaxed)
                     t["js_keys"] = before["js_keys"]
+                    t["fsca_keys"] = before.get("fsca_keys", [])
                 if "secret_keys" in before:  # nor the secrets oracle (curl -k)
                     t["secret_keys"] = before["secret_keys"]
                 # Chromium's mixed-content keys survive; Observatory's sri_missing is re-read relaxed
@@ -118,7 +120,7 @@ def expected_keys(manifest: dict, check: str) -> set[str]:
         loc = e.get("location") or ""
         if check in ("exposed_files", "source_maps") and loc:
             keys.add(f"{e['key']}:{urlparse(loc).path or '/'}")
-        elif check in ("js_libraries", "js_secrets") and loc:
+        elif check in ("js_libraries", "frontend_sca", "js_secrets") and loc:
             keys.add(f"{e['key']}:{loc}")
         elif e["key"] in COOKIE_KEYS and "#set-cookie=" in loc:
             keys.add(f"{e['key']}:{loc.split('#set-cookie=', 1)[1]}")

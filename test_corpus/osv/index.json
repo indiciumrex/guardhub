@@ -1,5 +1,5 @@
 {
-  "source": "https://api.osv.dev recorded 2026-11-21; new queries https://api.osv.dev recorded 2026-11-23; new queries https://api.osv.dev recorded 2026-12-05",
+  "source": "https://api.osv.dev recorded 2026-11-21; new queries https://api.osv.dev recorded 2026-11-23; new queries https://api.osv.dev recorded 2026-12-05; new queries https://api.osv.dev recorded 2026-12-13",
   "queries": {
     "PyPI|anyio|4.4.0": [
       "GHSA-5p39-cfhj-2xmp",
@@ -311,6 +311,10 @@
       "GHSA-29mw-wpgm-hmr9",
       "GHSA-35jh-r3h4-6jhm",
       "GHSA-p6mc-m468-83gw",
+      "GHSA-r5fr-rjxr-66jc",
+      "GHSA-xxjr-mmjv-4gpg"
+    ],
+    "npm|lodash|4.17.21": [
       "GHSA-r5fr-rjxr-66jc",
       "GHSA-xxjr-mmjv-4gpg"
     ],

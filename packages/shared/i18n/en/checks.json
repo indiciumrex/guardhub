@@ -755,6 +755,18 @@
       }
     }
   },
+  "frontend_sca": {
+    "name": "Vulnerable libraries in your JavaScript bundles",
+    "description": "Reads every script your home page loads from your own site, whole, and finds well-known open-source libraries inside them, also when a build tool (webpack, Vite, esbuild) merged them into your own bundle and removed their header. Each version is checked against public vulnerability advisories (OSV). A library is reported only when its version is certain: from the library's own header, from the version its own code declares next to code only that library has, or from a public CDN address that contains the version.",
+    "findings": {
+      "vulnerable_js_library": {
+        "title": "{library} {version} in your JavaScript has known vulnerabilities",
+        "summary": "Your home page loads {script}, which contains {library} {version}. Public advisories list vulnerabilities in this version: {advisories}.",
+        "why": "Every visitor's browser runs this library, even when it is hidden inside your own bundle. The listed advisories describe how attackers can abuse it, most often cross-site scripting (running their own code in your visitors' browsers) or prototype pollution when your code passes untrusted input to the affected functions. GuardHub cannot see from outside whether your code uses those functions, so this is rated medium: the risk is real, but it depends on how the library is used.",
+        "fix": "1. Upgrade {library} to its latest release in your package.json (or lock file). The lowest version that fixes every listed advisory is {fixed_version} (a dash means no fixed release exists yet: replace the library or stop using the affected feature).\n2. If another package pulls it in, update that package, or pin the fixed version with your package manager's overrides/resolutions.\n3. Rebuild and redeploy your front end, then check with `npm ls {library}` that only the fixed version is left.\n4. Run the scan again."
+      }
+    }
+  },
   "cloud_storage": {
     "name": "Cloud storage buckets anyone can list",
     "description": "Looks at the names under your verified domain that your own site's home page uses and whose DNS points (CNAME) at a storage bucket (Amazon S3, Azure Blob Storage), and asks each such bucket, once and anonymously, for a single entry of its file list. Buckets of other parties that your page merely links to are never asked. Nothing is downloaded, written or guessed; file names are not kept.",

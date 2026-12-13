@@ -4,7 +4,7 @@ description: >
   OWASP Juice Shop v17.1.0 (pinned by digest). A single-page app that answers 200 with
   its shell for ANY path (/.env, /.git/HEAD, /admin ...), so status-code-only detection
   produces false positives here. Facts below were verified with curl inside the lab.
-checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps]
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, frontend_sca, content_signals, js_secrets, compute_console, cloud_storage, source_maps]
 expect:
   - check: security_headers
     key: csp_missing
@@ -47,3 +47,8 @@ expect:
       scanner both confirm juice-shop serves the Swagger-UI API documentation at /api-docs
       (SwaggerUIBundle marker), content-confirmed and distinct from the SPA shell: a real,
       documented exposed API-docs UI.
+  - check: frontend_sca
+    key: vulnerable_js_library
+    location: "http://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.4/jquery.min.js#jquery"
+    why: >-
+      JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704; CI header-truth full-lab run 49085888579, 2026-12-13): jquery 2.2.4 by its URL, 6 vulnerabilities. OSV: npm jquery@2.2.4 has 4 advisories.

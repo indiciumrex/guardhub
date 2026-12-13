@@ -755,6 +755,18 @@
       }
     }
   },
+  "frontend_sca": {
+    "name": "JavaScript paketlerinizdeki açıklı kütüphaneler",
+    "description": "Ana sayfanızın kendi sitenizden yüklediği her betiği baştan sona okur ve içindeki bilinen açık kaynak kütüphaneleri bulur; bir derleme aracı (webpack, Vite, esbuild) onları kendi paketinize katıp başlık yorumlarını silmiş olsa bile. Her sürüm, herkese açık güvenlik bildirimleriyle (OSV) karşılaştırılır. Bir kütüphane yalnızca sürümü kesinse raporlanır: kütüphanenin kendi başlığından, yalnızca o kütüphanede bulunan kodun yanında kendi kodunun bildirdiği sürümden ya da sürümü içeren herkese açık bir CDN adresinden.",
+    "findings": {
+      "vulnerable_js_library": {
+        "title": "JavaScript kodunuzdaki {library} {version} sürümünde bilinen açıklar var",
+        "summary": "Ana sayfanız {script} dosyasını yüklüyor ve bu dosyada {library} {version} var. Herkese açık güvenlik bildirimleri bu sürümde açıklar listeliyor: {advisories}.",
+        "why": "Bu kütüphane, kendi paketinizin içine gizlenmiş olsa bile her ziyaretçinin tarayıcısında çalışır. Listelenen bildirimler saldırganların onu nasıl kötüye kullanabileceğini anlatır; çoğunlukla kodunuz güvenilmeyen girdiyi etkilenen fonksiyonlara verdiğinde siteler arası betik çalıştırma (ziyaretçilerinizin tarayıcısında kendi kodlarını çalıştırma) ya da prototip kirletme. GuardHub kodunuzun bu fonksiyonları kullanıp kullanmadığını dışarıdan göremez; bu yüzden orta düzey verilir: risk gerçektir ama kütüphanenin nasıl kullanıldığına bağlıdır.",
+        "fix": "1. {library} kütüphanesini package.json (ya da kilit dosyası) içinde en son sürümüne yükseltin. Listelenen tüm açıkları kapatan en düşük sürüm {fixed_version} (tire, henüz düzeltilmiş sürüm olmadığı anlamına gelir: kütüphaneyi değiştirin ya da etkilenen özelliği kullanmayı bırakın).\n2. Onu başka bir paket getiriyorsa o paketi güncelleyin ya da paket yöneticinizin overrides/resolutions ayarıyla düzeltilmiş sürümü sabitleyin.\n3. Ön yüzünüzü yeniden derleyip yayınlayın, ardından `npm ls {library}` ile yalnızca düzeltilmiş sürümün kaldığını kontrol edin.\n4. Taramayı yeniden çalıştırın."
+      }
+    }
+  },
   "cloud_storage": {
     "name": "Herkesin listeleyebildiği bulut depolama kovaları",
     "description": "Doğrulanmış alan adınız altındaki, sitenizin ana sayfasının kullandığı ve DNS kaydı (CNAME) bir depolama kovasını (Amazon S3, Azure Blob Storage) gösteren adlara bakar; bu kovaların her birine bir kez, anonim olarak, dosya listesinden tek bir kayıt sorar. Sayfanızın yalnızca bağlantı verdiği başka tarafların kovalarına hiç sorulmaz. Hiçbir şey indirilmez, yazılmaz ya da tahmin edilmez; dosya adları saklanmaz.",

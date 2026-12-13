@@ -3,6 +3,7 @@
 - **Code:** `apps/scanner/internal/checks/js_libraries.go` · tests: `js_libraries_test.go`
 - **i18n:** `checks.json` → `js_libraries` (en, tr; the other locales are in the translation queue, §7.5)
 - **Module:** ships disabled (migration 0013)
+- **Owner:** [`frontend_sca`](frontend_sca.md) owns `vulnerable_js_library` (check-ids.json `owner`): while it is off, this check keeps reporting; once both run in one scan, each library is reported once, by `frontend_sca`, which reads everything this check reads and more (whole bundles, every script, bundled libraries without banners).
 - **Accuracy:** [`docs/accuracy/js_libraries.md`](../accuracy/js_libraries.md) · **Decision record:** [ADR-0007](../adr/0007-phase4a-depth-methodology.md) ("technology + known CVEs")
 
 ## What it detects

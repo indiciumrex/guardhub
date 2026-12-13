@@ -4,7 +4,7 @@ description: >
   Grafana OSS 11.6.0 (pinned), default configuration: / redirects to /login, whose
   documented default account is admin/admin. Sends X-Frame-Options and nosniff, no CSP
   (Grafana's content_security_policy is off by default).
-checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps]
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, frontend_sca, content_signals, js_secrets, compute_console, cloud_storage, source_maps]
 expect:
   - {check: default_creds, key: default_login_product, why: "Grafana login with the documented default admin/admin account, never changed."}
   - {check: security_headers, key: csp_missing, why: "/login sends no Content-Security-Policy."}
@@ -61,3 +61,18 @@ expect:
       JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local lab run 2026-11-23): the bundle (909850 bytes) contains DOMPurify 3.2.4 (22 vulnerabilities) and
       lodash 4.17.21 (2 vulnerabilities: CVE-2025-13465, CVE-2026-4800). OSV (recorded 2026-11-23, test_corpus/osv): npm
       dompurify@3.2.4 has 22 advisories.
+  - check: frontend_sca
+    key: vulnerable_js_library
+    location: "http://grafana.lab.test:3000/public/build/6029.0549a3fcb50e73c4b256.js#moment"
+    why: >-
+      JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704; CI header-truth full-lab run 49085888579, 2026-12-13): moment.js 2.30.1 inside the 409895-byte bundle (at byte 348922), CVE-2026-17495. OSV: npm moment@2.30.1 has 1 advisory.
+  - check: frontend_sca
+    key: vulnerable_js_library
+    location: "http://grafana.lab.test:3000/public/build/4315.04038860e30ccfb6f1fb.js#dompurify"
+    why: >-
+      JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704; CI header-truth full-lab run 49085888579, 2026-12-13): DOMPurify 3.2.4 inside the 909850-byte bundle (at byte 684198), 22 vulnerabilities. OSV: npm dompurify@3.2.4 has advisories.
+  - check: frontend_sca
+    key: vulnerable_js_library
+    location: "http://grafana.lab.test:3000/public/build/4315.04038860e30ccfb6f1fb.js#lodash"
+    why: >-
+      JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704; CI header-truth full-lab run 49085888579, 2026-12-13): lodash 4.17.21 inside the same bundle, 2 vulnerabilities (CVE-2025-13465, CVE-2026-4800). OSV (recorded 2026-12-13, test_corpus/osv): npm lodash@4.17.21 has 2 advisories.

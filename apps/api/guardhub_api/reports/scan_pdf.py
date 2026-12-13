@@ -115,6 +115,7 @@ CHECK_GROUP: dict[str, str] = {
     "js_secrets": "webcontent",
     "compute_console": "exposure",
     "source_maps": "exposure",
+    "frontend_sca": "webcontent",
     "cloud_storage": "exposure",
     "active_xss": "active",
     "active_sqli": "active",

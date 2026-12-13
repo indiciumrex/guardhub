@@ -21,3 +21,5 @@ npm|jquery|3.6.3
 npm|jquery|3.5.1
 npm|bootstrap|3.4.1
 npm|bootstrap|5.3.8
+# frontend_sca: libraries bundled inside the third-party apps' scripts (versions as the JS oracle read them, CI header-truth 2026-12)
+npm|lodash|4.17.21
