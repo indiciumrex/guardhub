@@ -13,7 +13,7 @@
 | `source_backup_exposed` | high | `path` | a backup copy of PHP source whose body starts with `<?php` (served as text, not run) |
 | `archive_backup_exposed` | high | `path` | ZIP or gzip magic bytes at a backup-archive path |
 | `ds_store_exposed` | low | `path` | the `.DS_Store` signature (`\x00\x00\x00\x01Bud1`) |
-| `source_map_exposed` | low | `path`, `source_count` | **owned by [`source_maps`](source_maps.md)**: reported here only while that module does not run in the same scan (`ownership.go`). A same-origin version 3 source map of one of the home page's first 3 same-origin scripts, embedding original source (`sourcesContent`). The map is found by its reference (`SourceMap` / `X-SourceMap` header or `sourceMappingURL` comment) or, when the script has none, at the script's address + `.map`. A map larger than the 256 KiB read is judged on what was read: `source_count` then ends in `+` (at least that many) |
+| `source_map_exposed` | low | `path`, `source_count` | **owned by [`source_maps`](source_maps.md)**: reported here only while that module does not run in the same scan (`ownership.go`). A same-origin version 3 source map of one of the home page's first 3 same-origin scripts, embedding original source (`sourcesContent`). The map is found by its reference (`SourceMap` / `X-SourceMap` header or `sourceMappingURL` comment) or, when the script has none, at the script's address + `.map`. A map is read up to 16 MiB; a larger one is judged on what was read: `source_count` then ends in `+` (at least that many) |
 | `default_page_exposed` | info | `server` | the home page is the stock welcome page of nginx, Apache (Ubuntu, Debian, RHEL family, plain httpd), IIS or Caddy |
 | `vcs_metadata_exposed` | high | `path`, `system` | a Subversion working copy (`/.svn/wc.db`, the SQLite signature) or a Mercurial repository (`/.hg/requires`, its format keywords). Git stays with `exposed_env` |
 | `api_docs_exposed` | low | `path` | an OpenAPI/Swagger specification (its `openapi`/`swagger` JSON version key) or a Swagger-UI / ReDoc HTML page (its bundle marker) |
@@ -81,8 +81,7 @@ Evidence never holds file contents:
 - **A `.php.bak` that the server runs.** Its output is not source.
 - **Source maps without `sourcesContent`.** File names alone are not reported. Neither are maps on
   another host and inline `data:` maps.
-- **A large map whose `sourcesContent` lies beyond the first 256 KiB** (after a long `names` or
-  `mappings`), and an embedded source cut off by the read after fewer than 16 characters: what was
+- **A map over 16 MiB whose `sourcesContent` lies beyond the first 16 MiB**, and an embedded source cut off by the read after fewer than 16 characters: what was
   read does not prove embedded source, so nothing is claimed. A known gap, not a false positive:
   common bundlers (webpack, esbuild, Vite) write `sourcesContent` before `names`.
 - **A `<script>.map` guess that returns the site's catch-all page** (single-page app): it equals the

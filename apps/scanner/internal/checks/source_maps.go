@@ -12,7 +12,9 @@ package checks
 //     least one embedded source (sourcesContent): file names alone never count;
 //   - never a map on another origin, an inline data: map, a redirect we refuse, or
 //     the site's soft-404 answer (a single-page app's shell);
-//   - a map larger than the read cap is judged on what was read (parseSourceMap).
+//   - a map is read up to sourceMapCap (16 MiB, the oracle's cap too: bundlers put
+//     the large "mappings" string before "sources", so a page-sized cap sees none of
+//     a big map); a map larger than that is judged on what was read (parseSourceMap).
 //
 // Evidence holds the source file names only, never the source.
 
@@ -28,6 +30,10 @@ import (
 	"github.com/hksolutions/guardhub/apps/scanner/internal/evidence"
 	"github.com/hksolutions/guardhub/apps/scanner/internal/probe"
 )
+
+// sourceMapCap is how much of one source map is read. Maps are fetched one at a
+// time and dropped after parsing, so this bounds memory per check run.
+const sourceMapCap = 16 << 20
 
 // SourceMaps implements the source_maps check.
 type SourceMaps struct{}
@@ -107,7 +113,7 @@ func sourceMapFindings(ctx context.Context, f *fetcher, root, base *probe.Respon
 		} else if mapURL, ok = sameOrigin(js, ref); !ok {
 			continue
 		}
-		mresp, err := f.getURL(ctx, mapURL.String())
+		mresp, err := f.getLarge(ctx, mapURL.String(), sourceMapCap)
 		if err != nil {
 			return out, err
 		}

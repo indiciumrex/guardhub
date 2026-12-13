@@ -71,7 +71,7 @@ cat > "$d/mapnames/static/app.js.map" <<'MAP'
 {"version":3,"file":"app.js","sources":["../src/app.ts"],"names":["a"],"mappings":"AAAA"}
 MAP
 
-# source maps, deeper (docs/checks/exposed_files.md): a map larger than the scanner's 256 KiB read
+# source maps, deeper (docs/checks/source_maps.md): a map larger than a page (the 256 KiB read)
 # whose first embedded source alone exceeds it; maps found without a reference (script + ".map");
 # a single-page app answering every path, *.map included, with its home page
 for t in mapbig mapguess mapguessnames mapspa; do

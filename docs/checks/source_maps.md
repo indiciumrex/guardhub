@@ -26,8 +26,10 @@ feature flags, and sometimes credentials that were never meant to ship (`js_secr
   site's soft-404 answer.
 - The map must decode as a **version 3** source map with at least one source and at least one
   **embedded** source.
-- **Maps larger than the 256 KiB read.** Real bundles' maps are megabytes. The capped body is read
-  token by token, and it counts only when all of the following hold:
+- **Maps are read up to 16 MiB**, not the 256 KiB a page gets. Real bundles' maps are megabytes,
+  and webpack writes the long `mappings` string before `sources`, so a page-sized read sees no
+  source at all. A map larger than 16 MiB is judged on what was read, token by token, and it
+  counts only when all of the following hold:
   - `version: 3` was read in full;
   - a non-empty `sources` was read in full;
   - a `sourcesContent` entry holds text (complete, or cut off by the read after at least 16 bytes).
@@ -41,8 +43,8 @@ Evidence holds the source file names only, never the source.
 - Maps with file names only (no `sourcesContent`), maps on another origin, and inline `data:` maps.
 - A `<script>.map` guess answered by a single-page app's catch-all page: it equals the soft-404
   baseline and is not JSON.
-- **A large map whose `sourcesContent` lies beyond the first 256 KiB.** This happens after a long
-  `names` or `mappings`, or when an embedded source is cut off by the read after fewer than 16
+- **A map over 16 MiB whose `sourcesContent` lies beyond the first 16 MiB**, or a map over 16 MiB
+  that is not JSON within it (Portainer's `vendor` map), or when an embedded source is cut off by the read after fewer than 16
   characters. What was read does not prove embedded source, so nothing is claimed. This is a known
   gap, not a false positive: webpack, esbuild and Vite write `sourcesContent` before `names`.
 

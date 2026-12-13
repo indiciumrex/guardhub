@@ -181,8 +181,8 @@ func TestExposedFilesUnreferencedMapLookAlikesIgnored(t *testing.T) {
 	requireKeys(t, run(t, ExposedFiles{}, spa.URL))
 }
 
-// bigMap is a valid version 3 map whose first embedded source alone is larger
-// than the read cap, the shape of real bundles' maps.
+// bigMap is a valid version 3 map larger than a page (the client's read cap),
+// the shape of real bundles' maps.
 func bigMap(sourcesFirst bool) []byte {
 	big := strings.Repeat("export const x = 1;\\n", 20000) // ~400 KiB of source text
 	if sourcesFirst {
@@ -193,23 +193,26 @@ func bigMap(sourcesFirst bool) []byte {
 	return []byte(`{"version":3,"file":"app.js","sources":["src/app.ts"],"names":[` + names + `"n"],"mappings":"AAAA","sourcesContent":["export const a = 1"]}`)
 }
 
-func TestExposedFilesMapLargerThanTheReadCap(t *testing.T) {
-	srv := site(t, false, map[string]http.HandlerFunc{
-		"/":           html(`<!doctype html><title>x</title><script src="/app.js"></script>`),
-		"/app.js":     text("x()\n//# sourceMappingURL=app.js.map\n"),
-		"/app.js.map": bin("application/json", bigMap(true)),
-	})
-	fs := run(t, ExposedFiles{}, srv.URL)
-	requireKeys(t, fs, "source_map_exposed")
-	if c := findKey(t, fs, "source_map_exposed").Params["source_count"]; c != "1+" {
-		t.Fatalf("source_count %q", c)
+// A map larger than a page (the client's read cap) is read whole, up to
+// sourceMapCap: big maps put "mappings" or "names" before "sourcesContent", so
+// a page-sized read would miss them. What a map beyond sourceMapCap yields is
+// TestParseSourceMapCapped.
+func TestExposedFilesMapLargerThanAPage(t *testing.T) {
+	for _, tc := range []struct {
+		sourcesFirst bool
+		count        string
+	}{{true, "2"}, {false, "1"}} {
+		srv := site(t, false, map[string]http.HandlerFunc{
+			"/":           html(`<!doctype html><title>x</title><script src="/app.js"></script>`),
+			"/app.js":     text("x()\n//# sourceMappingURL=app.js.map\n"),
+			"/app.js.map": bin("application/json", bigMap(tc.sourcesFirst)),
+		})
+		fs := run(t, ExposedFiles{}, srv.URL)
+		requireKeys(t, fs, "source_map_exposed")
+		if c := findKey(t, fs, "source_map_exposed").Params["source_count"]; c != tc.count {
+			t.Fatalf("sourcesFirst=%v: source_count %q, want %q", tc.sourcesFirst, c, tc.count)
+		}
 	}
-	late := site(t, false, map[string]http.HandlerFunc{
-		"/":           html(`<!doctype html><title>x</title><script src="/app.js"></script>`),
-		"/app.js":     text("x()\n//# sourceMappingURL=app.js.map\n"),
-		"/app.js.map": bin("application/json", bigMap(false)),
-	})
-	requireKeys(t, run(t, ExposedFiles{}, late.URL)) // sourcesContent beyond the cap: not claimed
 }
 
 func TestParseSourceMapCapped(t *testing.T) {
