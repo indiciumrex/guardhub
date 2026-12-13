@@ -4,7 +4,7 @@ description: >
   Grafana OSS 11.6.0 (pinned), default configuration: / redirects to /login, whose
   documented default account is admin/admin. Sends X-Frame-Options and nosniff, no CSP
   (Grafana's content_security_policy is off by default).
-checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage]
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps]
 expect:
   - {check: default_creds, key: default_login_product, why: "Grafana login with the documented default admin/admin account, never changed."}
   - {check: security_headers, key: csp_missing, why: "/login sends no Content-Security-Policy."}
@@ -21,7 +21,7 @@ expect:
   - check: header_quality
     key: coop_missing
     why: "Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://grafana.lab.test:3000/login without a Cross-Origin-Opener-Policy header, as the app ships."
-  - check: exposed_files
+  - check: source_maps
     key: source_map_exposed
     location: "http://grafana.lab.test:3000/public/build/runtime.a83631aa5c22ce7c0887.js.map"
     why: >-

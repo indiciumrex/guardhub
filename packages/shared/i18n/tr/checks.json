@@ -743,6 +743,18 @@
       }
     }
   },
+  "source_maps": {
+    "name": "Açıkta JavaScript source map dosyaları",
+    "description": "Sitenizin sunduğu ve özgün ön yüz kodunuzu içeren JavaScript source map dosyalarını arar: ana sayfanızın yüklediği script'lerden, gösterdikleri map dosyasıyla ya da hiçbirini göstermiyorlarsa yanlarındaki .map dosyasıyla. Büyük map dosyaları gerektiği kadar okunur. Bir map yalnızca gerçekten kaynak kod içeriyorsa bildirilir; yalnızca dosya adları bildirilmez.",
+    "findings": {
+      "source_map_exposed": {
+        "title": "JavaScript source map dosyanız {source_count} dosyanın özgün kodunu açığa çıkarıyor",
+        "summary": "{path} source map dosyası herkese açık ve {source_count} dosyanın küçültülmemiş özgün kaynak kodunu içeriyor.",
+        "why": "Source map dosyaları geliştiricilerin küçültülmüş JavaScript'te hata ayıklamasına yardım eder. Özgün kodu (sourcesContent) içerdiklerinde herkes ön yüz kodunuzu yorumları, iç API yolları, özellik bayrakları ve bazen hiç yayınlanmaması gereken anahtarlarla birlikte okuyabilir. Bu tek başına bir zafiyet değildir, ama bir zafiyet bulmayı çok kolaylaştırır.",
+        "fix": "1. Üretim derlemelerinde source map yayımlamayı durdurun (örneğin Vite: `build.sourcemap: false`; webpack: `devtool: false`; Next.js: varsayılan olan `productionBrowserSourceMaps: false`).\n2. Hata takibi için gerekiyorsa, onları sunmak yerine hata takip aracınıza (örneğin Sentry) yükleyin ya da sourcesContent olmadan derleyin.\n3. .map dosyalarını sunucudan kaldırın ve taramayı tekrar çalıştırın."
+      }
+    }
+  },
   "cloud_storage": {
     "name": "Herkesin listeleyebildiği bulut depolama kovaları",
     "description": "Doğrulanmış alan adınız altındaki, sitenizin ana sayfasının kullandığı ve DNS kaydı (CNAME) bir depolama kovasını (Amazon S3, Azure Blob Storage) gösteren adlara bakar; bu kovaların her birine bir kez, anonim olarak, dosya listesinden tek bir kayıt sorar. Sayfanızın yalnızca bağlantı verdiği başka tarafların kovalarına hiç sorulmaz. Hiçbir şey indirilmez, yazılmaz ya da tahmin edilmez; dosya adları saklanmaz.",

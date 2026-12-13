@@ -1,0 +1,39 @@
+package checks
+
+import "github.com/hksolutions/guardhub/apps/scanner/internal/evidence"
+
+// Handover is a finding that moved to a new module: the legacy check keeps
+// reporting it until the owner runs in the same scan, so a surface is never
+// unscanned while the new module is switched off, and never reported twice
+// while both run.
+type Handover struct {
+	Check, Key, Owner string
+}
+
+// Handovers lists every finding whose surface a newer module owns.
+var Handovers = []Handover{
+	{Check: evidence.CheckExposedFiles, Key: "source_map_exposed", Owner: evidence.CheckSourceMaps},
+}
+
+// ApplyOwnership drops a legacy finding when its owner completed in the same
+// scan (completed: the check ids that finished without error). A failed or
+// absent owner leaves the legacy finding in place.
+func ApplyOwnership(findings []evidence.Finding, completed map[string]bool) []evidence.Finding {
+	out := findings[:0:0]
+	for _, f := range findings {
+		if ownedElsewhere(f, completed) {
+			continue
+		}
+		out = append(out, f)
+	}
+	return out
+}
+
+func ownedElsewhere(f evidence.Finding, completed map[string]bool) bool {
+	for _, h := range Handovers {
+		if f.CheckID == h.Check && f.FindingKey == h.Key && completed[h.Owner] {
+			return true
+		}
+	}
+	return false
+}

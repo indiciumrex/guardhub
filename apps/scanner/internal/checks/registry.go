@@ -90,6 +90,7 @@ func DefaultWith(o Options) *Registry {
 		ContentSignals{},
 		JSSecrets{},
 		ComputeConsole{},
+		SourceMaps{},
 		CloudStorage{Endpoints: o.StorageEndpoints},
 	)
 }

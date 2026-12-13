@@ -222,6 +222,13 @@
       ]
     },
     {
+      "id": "source_maps",
+      "category": "exposure",
+      "finding_keys": [
+        { "key": "source_map_exposed", "severity": "low", "params": ["path", "source_count"] }
+      ]
+    },
+    {
       "id": "cloud_storage",
       "category": "exposure",
       "finding_keys": [

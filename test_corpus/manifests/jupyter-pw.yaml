@@ -2,7 +2,7 @@ target: jupyter-pw
 origin: http://jupyter-pw.lab.test:8888
 description: >
   JupyterLab 4.6.6 (quay.io/jupyter/base-notebook, pinned) protected by a password (no token): the API needs a login; the login page is reachable.
-checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console]
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, source_maps]
 expect:
   - {check: compute_console, key: jupyter_login_exposed, why: "Password set, token off (docker-compose.lab.yml): /api/kernelspecs answers 403 without a login, and the Jupyter login page answers at /login."}
   - {check: tls_cert, key: https_unavailable, why: "Nothing listens on 443: the container serves plain HTTP on :8888 only (docker-compose.lab.yml)."}

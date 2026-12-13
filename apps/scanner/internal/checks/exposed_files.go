@@ -14,10 +14,9 @@ package checks
 //   - archive_backup_exposed: a site archive (zip or gzip/tar.gz magic bytes)
 //     at a backup path.
 //   - ds_store_exposed: a macOS .DS_Store file (lists the folder's files).
-//   - source_map_exposed: a same-origin JavaScript source map (from the home
-//     page's first scripts, by its reference or, without one, at the script's
-//     address + ".map") that embeds the original source (sourcesContent); a map
-//     larger than the read cap is judged on what was read.
+//   - source_map_exposed: an exposed source map (source_maps.go, shared with
+//     the source_maps module). Reported here only until source_maps runs in the
+//     same scan: then that module owns it (ownership.go), never both.
 //   - default_page_exposed: the home page is a web server's stock welcome page.
 //   - vcs_metadata_exposed: a Subversion working-copy database (.svn/wc.db, the
 //     SQLite signature) or a Mercurial repository requirements file
@@ -249,7 +248,7 @@ func (c ExposedFiles) Run(ctx context.Context, t Target) ([]evidence.Finding, er
 				break
 			}
 		}
-		found, err := c.sourceMaps(ctx, f, root, base)
+		found, err := sourceMapFindings(ctx, f, root, base, c.ID()) // until source_maps owns them (ownership.go)
 		if err != nil {
 			return out, err
 		}
@@ -391,179 +390,6 @@ func sizeText(resp *probe.Response) string {
 		s += "+ (read capped)"
 	}
 	return s
-}
-
-// sourceMaps follows the home page's first same-origin scripts to their source
-// maps and reports maps that embed the original source. A script without a
-// reference (no SourceMap header, no sourceMappingURL comment) is tried at its
-// own address plus ".map", the name every bundler writes, judged by the same
-// content rules and the soft-404 baseline.
-func (c ExposedFiles) sourceMaps(ctx context.Context, f *fetcher, root, base *probe.Response) ([]evidence.Finding, error) {
-	var out []evidence.Finding
-	seen := 0
-	for _, m := range scriptSrcRe.FindAllSubmatch(root.Body, -1) {
-		if seen == maxScripts {
-			break
-		}
-		js, ok := sameOrigin(root.URL, string(m[1]))
-		if !ok {
-			continue
-		}
-		seen++
-		resp, err := f.getURL(ctx, js.String())
-		if err != nil {
-			return out, err
-		}
-		if resp == nil || resp.StatusCode != 200 || sameAsBaseline(resp, base) {
-			continue
-		}
-		ref := resp.Header.Get("SourceMap")
-		if ref == "" {
-			ref = resp.Header.Get("X-SourceMap")
-		}
-		if ref == "" {
-			tail := resp.Body
-			if len(tail) > 4096 {
-				tail = tail[len(tail)-4096:]
-			}
-			if mm := sourceMapRe.FindAllSubmatch(tail, -1); len(mm) > 0 {
-				ref = string(mm[len(mm)-1][1])
-			}
-		}
-		if strings.HasPrefix(ref, "data:") {
-			continue
-		}
-		guessed := ref == ""
-		var mapURL *url.URL
-		if guessed {
-			if !strings.HasSuffix(strings.ToLower(js.Path), ".js") {
-				continue
-			}
-			u := *js
-			u.RawQuery, u.Path, u.RawPath = "", js.Path+".map", ""
-			mapURL = &u
-		} else if mapURL, ok = sameOrigin(js, ref); !ok {
-			continue
-		}
-		mresp, err := f.getURL(ctx, mapURL.String())
-		if err != nil {
-			return out, err
-		}
-		if mresp == nil || mresp.StatusCode != 200 || mresp.RedirectRefused || sameAsBaseline(mresp, base) {
-			continue
-		}
-		sm, ok := parseSourceMap(mresp.Body, mresp.Truncated)
-		if !ok {
-			continue
-		}
-		count := strconv.Itoa(sm.embedded)
-		if sm.partial {
-			count += "+"
-		}
-		how := fmt.Sprintf("Script %s points to %s", js.Path, mapURL.Path)
-		if guessed {
-			how = fmt.Sprintf("Script %s has no source map reference, but %s", js.Path, mapURL.Path)
-		}
-		read := ""
-		if sm.partial {
-			read = " (read capped: at least this many)"
-		}
-		out = append(out, evidence.New(c.ID(), "source_map_exposed",
-			map[string]string{"path": evidence.Truncate(mapURL.Path, 200), "source_count": count},
-			evidence.KindHttpResponse, mapURL.String(),
-			fmt.Sprintf("%s (HTTP 200), a version 3 source map embedding the original source of %s file(s)%s: %s",
-				how, count, read, evidence.Truncate(strings.Join(sm.sources, ", "), 300))))
-	}
-	return out, nil
-}
-
-type sourceMapInfo struct {
-	sources  []string
-	embedded int  // sourcesContent entries holding source
-	partial  bool // the body was capped: embedded is a lower bound
-}
-
-// parseSourceMap accepts a version 3 source map with at least one source and at
-// least one embedded source. A complete body is decoded whole. A capped body
-// (large maps routinely exceed the read cap) is walked token by token: it counts
-// only when "version": 3 and a non-empty "sources" were read in full and the
-// "sourcesContent" array was reached with an entry that holds source (complete,
-// or cut off by the cap after at least 16 bytes of text). Anything else, such
-// as a map whose sourcesContent lies beyond the cap, is not reported.
-func parseSourceMap(body []byte, truncated bool) (sourceMapInfo, bool) {
-	var info sourceMapInfo
-	if !truncated {
-		var sm struct {
-			Version        int       `json:"version"`
-			Sources        []string  `json:"sources"`
-			SourcesContent []*string `json:"sourcesContent"`
-		}
-		if json.Unmarshal(body, &sm) != nil || sm.Version != 3 || len(sm.Sources) == 0 {
-			return info, false
-		}
-		for _, s := range sm.SourcesContent {
-			if s != nil && strings.TrimSpace(*s) != "" {
-				info.embedded++
-			}
-		}
-		info.sources = sm.Sources
-		return info, info.embedded > 0
-	}
-	info.partial = true
-	dec := json.NewDecoder(bytes.NewReader(body))
-	if t, err := dec.Token(); err != nil || t != json.Delim('{') {
-		return info, false
-	}
-	version := false
-	for dec.More() {
-		kt, err := dec.Token()
-		if err != nil {
-			break
-		}
-		key, _ := kt.(string)
-		switch key {
-		case "version":
-			var v json.Number
-			if dec.Decode(&v) != nil {
-				return info, false
-			}
-			version = v.String() == "3"
-		case "sources":
-			if dec.Decode(&info.sources) != nil {
-				return info, false
-			}
-		case "sourcesContent":
-			if !version || len(info.sources) == 0 {
-				return info, false
-			}
-			if t, err := dec.Token(); err != nil || t != json.Delim('[') {
-				return info, false
-			}
-			for dec.More() {
-				off := dec.InputOffset()
-				var s *string
-				if dec.Decode(&s) != nil {
-					// cut off inside this entry: count it only if it is a string
-					// that already holds text
-					rest := bytes.TrimLeft(body[off:], " \t\r\n,")
-					if len(rest) > 16 && rest[0] == '"' && len(bytes.TrimSpace(rest[1:])) >= 16 {
-						info.embedded++
-					}
-					return info, info.embedded > 0
-				}
-				if s != nil && strings.TrimSpace(*s) != "" {
-					info.embedded++
-				}
-			}
-			return info, info.embedded > 0
-		default:
-			var skip json.RawMessage
-			if dec.Decode(&skip) != nil {
-				return info, false
-			}
-		}
-	}
-	return info, false
 }
 
 // sameOrigin resolves ref against base and keeps it only on the same origin.

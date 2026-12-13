@@ -103,7 +103,7 @@ func (s *Service) ScanLabOrigin(ctx context.Context, origin string, allowed []st
 		findings = append(findings, found...)
 		results = append(results, res)
 	}
-	return findings, results, cost, nil
+	return owned(findings, results), results, cost, nil
 }
 
 // RunChecks runs the given checks one after another against target, outside
@@ -117,7 +117,7 @@ func (s *Service) RunChecks(ctx context.Context, target checks.Target, ids []str
 		findings = append(findings, found...)
 		results = append(results, res)
 	}
-	return findings, results
+	return owned(findings, results), results
 }
 
 // isolatedCheck runs one check; a panic is contained and reported as failed.

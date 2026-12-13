@@ -2,7 +2,7 @@ target: portainer
 origin: http://portainer.lab.test:9000
 description: >
   Portainer CE 2.45.4 (official image, pinned), freshly started without a Docker socket: the UI shell and its public status document answer.
-checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage]
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps]
 expect:
   - {check: open_admin, key: infra_console_exposed, why: "Portainer's public status document (Version + InstanceID) answers at /api/system/status."}
   - {check: tls_cert, key: https_unavailable, why: "Nothing listens on 443: Portainer serves HTTP :9000 and its own HTTPS on :9443 (and the tunnel on :8000), never 443."}
@@ -13,7 +13,7 @@ expect:
       Cross-Origin-Opener-Policy header (it does send Permissions-Policy). Once the 5-minute admin-initialisation
       window passes, / redirects to /timeout.html (api/http/handler/file/handler.go), served by the same handler
       with the same headers; the scanner reads that page.
-  - check: exposed_files
+  - check: source_maps
     key: source_map_exposed
     location: "http://portainer.lab.test:9000/runtime.50ce8deb4b101ed5ed67.js.map"
     why: >-
