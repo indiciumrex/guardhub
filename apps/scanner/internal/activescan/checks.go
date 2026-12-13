@@ -242,25 +242,35 @@ func (c SQLi) point(ctx context.Context, env Env, pt Point) (string, string, err
 			return "", "", err
 		}
 		strip := []string{tr.Sent(), fr.Sent()}
-		// "the same answer" = same status AND the same words: a page that says 200 "found" for
-		// the true condition and 404 "missing" for the false one differs even when both bodies
-		// are nearly identical (DVWA sqli_blind). The true condition must answer like the
-		// original request, so a page that merely varies with any input is not reported.
-		same := func(a, b *active.Response) bool { return a.Status == b.Status && similar(a.Body, b.Body, strip) }
-		if t1.Status != 200 || same(t1, f) || !same(t1, base) {
+		// round 1: no difference at all, or a true condition that breaks the page, ends it cheaply
+		if t1.Status != 200 || (t1.Status == f.Status && similar(t1.Body, f.Body, strip)) {
 			continue
 		}
-		t2, err := env.send(ctx, tr)
-		if err != nil || t2 == nil {
-			return "", "", err
+		rounds := []boolRound{{base: base, t: t1, f: f}}
+		// rounds 2 and 3, each with a FRESH baseline taken right before its pair: a page whose
+		// content changes on its own (news, rotating blocks) shows that change between
+		// baselines and between equal conditions, never only between true and false
+		for len(rounds) < boolRounds {
+			b, err := env.send(ctx, active.Baseline(c.ID(), pt.URL))
+			if err != nil || b == nil {
+				return "", "", err
+			}
+			t, err := env.send(ctx, tr)
+			if err != nil || t == nil {
+				return "", "", err
+			}
+			ff, err := env.send(ctx, fr)
+			if err != nil || ff == nil {
+				return "", "", err
+			}
+			rounds = append(rounds, boolRound{base: b, t: t, f: ff})
+			if !booleanHolds(rounds, strip) {
+				break // the cheap exit: round 2 already shows noise, round 3 is not sent
+			}
 		}
-		f2, err := env.send(ctx, fr)
-		if err != nil || f2 == nil {
-			return "", "", err
-		}
-		if same(t1, t2) && same(f, f2) && !same(t2, f2) {
-			return "boolean", fmt.Sprintf("GET %s: %s=%s (true: HTTP %d, %d bytes, like the original) and %s (false: HTTP %d, %d bytes) answer differently, each the same when repeated",
-				pt.URL.Path, pt.Param, tr.Sent(), t1.Status, len(t1.Body), fr.Sent(), f.Status, len(f.Body)), nil
+		if len(rounds) == boolRounds && booleanHolds(rounds, strip) {
+			return "boolean", fmt.Sprintf("GET %s: %s=%s (true: HTTP %d, %d bytes, like the original) and %s (false: HTTP %d, %d bytes) answer differently in %d rounds, each after a fresh baseline; the difference is the same content every time and far larger than the page's own change",
+				pt.URL.Path, pt.Param, tr.Sent(), t1.Status, len(t1.Body), fr.Sent(), f.Status, len(f.Body), boolRounds), nil
 		}
 	}
 	return "", "", nil
@@ -286,36 +296,135 @@ func (c SQLi) errorBased(ctx context.Context, env Env, pt Point, base *active.Re
 
 var wordRe = regexp.MustCompile(`[A-Za-z0-9]+`)
 
-// similar compares two bodies as word sets, after removing the given
-// strings (and their HTML- and URL-encoded forms): Jaccard >= 0.95.
-func similar(a, b []byte, strip []string) bool {
-	clean := func(x []byte) map[string]bool {
-		s := string(x)
-		for _, v := range strip {
-			for _, form := range []string{v, html.EscapeString(v), url.QueryEscape(v), strings.ReplaceAll(html.EscapeString(v), "&#39;", "&#x27;")} {
-				if form != "" {
-					s = strings.ReplaceAll(s, form, " ")
-				}
+// wordSet is a body's set of words after removing the given strings (and their HTML- and
+// URL-encoded forms): what a page echoes back of the probe never counts as a difference.
+func wordSet(x []byte, strip []string) map[string]bool {
+	s := string(x)
+	for _, v := range strip {
+		for _, form := range []string{v, html.EscapeString(v), url.QueryEscape(v), strings.ReplaceAll(html.EscapeString(v), "&#39;", "&#x27;")} {
+			if form != "" {
+				s = strings.ReplaceAll(s, form, " ")
 			}
 		}
-		set := map[string]bool{}
-		for _, w := range wordRe.FindAllString(s, -1) {
-			set[w] = true
-		}
-		return set
 	}
-	sa, sb := clean(a), clean(b)
-	if len(sa) == 0 && len(sb) == 0 {
-		return true
+	set := map[string]bool{}
+	for _, w := range wordRe.FindAllString(s, -1) {
+		set[w] = true
+	}
+	return set
+}
+
+// similar compares two bodies as word sets (wordSet): Jaccard >= 0.95.
+func similar(a, b []byte, strip []string) bool {
+	return distance(wordSet(a, strip), wordSet(b, strip)) <= boolMinDistance
+}
+
+// boolRounds: a boolean finding needs this many (fresh baseline, true, false) rounds that agree.
+const boolRounds = 3
+
+// boolRound is one fresh baseline (the page's own value) and the true and false answers sent
+// right after it.
+type boolRound struct{ base, t, f *active.Response }
+
+// booleanHolds: across every round, the true condition answers like the fresh baseline and the
+// false one answers otherwise, and that difference is a row, not the page's own change:
+//   - status: baselines and true answers share one status, false answers all another (a page that
+//     says 200 "found" and 404 "missing");
+//   - content (same status): the true/false distance is at least boolNoiseFactor times the
+//     largest distance between answers that should be equal (baseline/baseline, true/true,
+//     false/false, true/its baseline), and most of the difference is the same words every time:
+//     words every baseline and true answer show and no false answer does, or the reverse.
+func booleanHolds(rounds []boolRound, strip []string) bool {
+	ts, fs, bs := rounds[0].t.Status, rounds[0].f.Status, rounds[0].base.Status
+	if ts != bs {
+		return false
+	}
+	for _, r := range rounds {
+		if r.base.Status != bs || r.t.Status != ts || r.f.Status != fs {
+			return false
+		}
+	}
+	var trueLike, falses []map[string]bool
+	for _, r := range rounds {
+		trueLike = append(trueLike, wordSet(r.base.Body, strip), wordSet(r.t.Body, strip))
+		falses = append(falses, wordSet(r.f.Body, strip))
+	}
+	noise := 0.0
+	for _, group := range [][]map[string]bool{trueLike, falses} {
+		for i := range group {
+			for j := i + 1; j < len(group); j++ {
+				noise = max(noise, distance(group[i], group[j]))
+			}
+		}
+	}
+	signal := 1.0
+	diff := map[string]bool{}
+	for i := range rounds {
+		t, f := trueLike[2*i+1], falses[i]
+		signal = min(signal, distance(t, f))
+		for w := range t {
+			if !f[w] {
+				diff[w] = true
+			}
+		}
+		for w := range f {
+			if !t[w] {
+				diff[w] = true
+			}
+		}
+	}
+	if fs != ts {
+		return true // the false condition changes the status, every round, and nothing else does
+	}
+	if signal < boolMinDistance || signal < boolNoiseFactor*noise {
+		return false
+	}
+	rows := 0
+	for w := range diff {
+		if inAll(trueLike, w) && inNone(falses, w) || inAll(falses, w) && inNone(trueLike, w) {
+			rows++
+		}
+	}
+	return rows >= boolMinRowWords && float64(rows) >= boolRowShare*float64(len(diff))
+}
+
+const (
+	boolMinDistance = 0.05 // the old 95% word-overlap line: smaller is not a different answer
+	boolNoiseFactor = 3.0  // the true/false difference must dwarf the page's own change
+	boolMinRowWords = 2    // a row is more than one changed word
+	boolRowShare    = 0.5  // most of the difference must be that row
+)
+
+func inAll(sets []map[string]bool, w string) bool {
+	for _, s := range sets {
+		if !s[w] {
+			return false
+		}
+	}
+	return true
+}
+
+func inNone(sets []map[string]bool, w string) bool {
+	for _, s := range sets {
+		if s[w] {
+			return false
+		}
+	}
+	return true
+}
+
+// distance is 1 - the Jaccard overlap of two word sets (0: the same words).
+func distance(a, b map[string]bool) float64 {
+	if len(a) == 0 && len(b) == 0 {
+		return 0
 	}
 	inter := 0
-	for w := range sa {
-		if sb[w] {
+	for w := range a {
+		if b[w] {
 			inter++
 		}
 	}
-	union := len(sa) + len(sb) - inter
-	return float64(inter)/float64(union) >= 0.95
+	return 1 - float64(inter)/float64(len(a)+len(b)-inter)
 }
 
 // ---- open redirect ----
