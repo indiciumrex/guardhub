@@ -14,8 +14,9 @@ package checks
 //   - archive_backup_exposed: a site archive (zip or gzip/tar.gz magic bytes)
 //     at a backup path.
 //   - ds_store_exposed: a macOS .DS_Store file (lists the folder's files).
-//   - source_map_exposed: a same-origin JavaScript source map (from the home
-//     page's first scripts) that embeds the original source (sourcesContent).
+//   - source_map_exposed: an exposed source map (source_maps.go, shared with
+//     the source_maps module). Reported here only until source_maps runs in the
+//     same scan: then that module owns it (ownership.go), never both.
 //   - default_page_exposed: the home page is a web server's stock welcome page.
 //   - vcs_metadata_exposed: a Subversion working-copy database (.svn/wc.db, the
 //     SQLite signature) or a Mercurial repository requirements file
@@ -247,7 +248,7 @@ func (c ExposedFiles) Run(ctx context.Context, t Target) ([]evidence.Finding, er
 				break
 			}
 		}
-		found, err := c.sourceMaps(ctx, f, root, base)
+		found, err := sourceMapFindings(ctx, f, root, base, c.ID()) // until source_maps owns them (ownership.go)
 		if err != nil {
 			return out, err
 		}
@@ -389,80 +390,6 @@ func sizeText(resp *probe.Response) string {
 		s += "+ (read capped)"
 	}
 	return s
-}
-
-// sourceMaps follows the home page's first same-origin scripts to their source
-// maps and reports maps that embed the original source.
-func (c ExposedFiles) sourceMaps(ctx context.Context, f *fetcher, root, base *probe.Response) ([]evidence.Finding, error) {
-	var out []evidence.Finding
-	seen := 0
-	for _, m := range scriptSrcRe.FindAllSubmatch(root.Body, -1) {
-		if seen == maxScripts {
-			break
-		}
-		js, ok := sameOrigin(root.URL, string(m[1]))
-		if !ok {
-			continue
-		}
-		seen++
-		resp, err := f.getURL(ctx, js.String())
-		if err != nil {
-			return out, err
-		}
-		if resp == nil || resp.StatusCode != 200 || sameAsBaseline(resp, base) {
-			continue
-		}
-		ref := resp.Header.Get("SourceMap")
-		if ref == "" {
-			ref = resp.Header.Get("X-SourceMap")
-		}
-		if ref == "" {
-			tail := resp.Body
-			if len(tail) > 4096 {
-				tail = tail[len(tail)-4096:]
-			}
-			if mm := sourceMapRe.FindAllSubmatch(tail, -1); len(mm) > 0 {
-				ref = string(mm[len(mm)-1][1])
-			}
-		}
-		if ref == "" || strings.HasPrefix(ref, "data:") {
-			continue
-		}
-		mapURL, ok := sameOrigin(js, ref)
-		if !ok {
-			continue
-		}
-		mresp, err := f.getURL(ctx, mapURL.String())
-		if err != nil {
-			return out, err
-		}
-		if mresp == nil || mresp.StatusCode != 200 || sameAsBaseline(mresp, base) {
-			continue
-		}
-		var sm struct {
-			Version        int       `json:"version"`
-			Sources        []string  `json:"sources"`
-			SourcesContent []*string `json:"sourcesContent"`
-		}
-		if json.Unmarshal(mresp.Body, &sm) != nil || sm.Version != 3 || len(sm.Sources) == 0 {
-			continue
-		}
-		embedded := 0
-		for _, s := range sm.SourcesContent {
-			if s != nil && strings.TrimSpace(*s) != "" {
-				embedded++
-			}
-		}
-		if embedded == 0 {
-			continue
-		}
-		out = append(out, evidence.New(c.ID(), "source_map_exposed",
-			map[string]string{"path": evidence.Truncate(mapURL.Path, 200), "source_count": strconv.Itoa(embedded)},
-			evidence.KindHttpResponse, mapURL.String(),
-			fmt.Sprintf("Script %s points to %s (HTTP 200), a version 3 source map embedding the original source of %d file(s): %s",
-				js.Path, mapURL.Path, embedded, evidence.Truncate(strings.Join(sm.Sources, ", "), 300))))
-	}
-	return out, nil
 }
 
 // sameOrigin resolves ref against base and keeps it only on the same origin.

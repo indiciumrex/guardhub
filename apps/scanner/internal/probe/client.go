@@ -273,7 +273,7 @@ func (c *Client) reserve(ctx context.Context, host string) error {
 // page (e.g. the origin root) cost one request.
 func (c *Client) Get(ctx context.Context, rawURL string) (*Response, error) {
 	return c.cached(ctx, rawURL, func() (*Response, error) {
-		return c.do(ctx, http.MethodGet, rawURL, true, "")
+		return c.do(ctx, http.MethodGet, rawURL, true, reqOpts{})
 	})
 }
 
@@ -282,17 +282,32 @@ func (c *Client) Get(ctx context.Context, rawURL string) (*Response, error) {
 // same URL asked from another origin is a different question (CORS). Only the
 // Origin header can be set this way.
 func (c *Client) GetWithOrigin(ctx context.Context, rawURL, origin string) (*Response, error) {
-	return c.do(ctx, http.MethodGet, rawURL, true, origin)
+	return c.do(ctx, http.MethodGet, rawURL, true, reqOpts{origin: origin})
+}
+
+// GetLarge fetches rawURL with GET like Get, but reads up to bodyCap bytes
+// (never less than the client's cap). Uncached, so a large body is held only
+// by its caller. For the few files that are routinely bigger than a page and
+// are only useful whole, such as source maps.
+func (c *Client) GetLarge(ctx context.Context, rawURL string, bodyCap int64) (*Response, error) {
+	return c.do(ctx, http.MethodGet, rawURL, true, reqOpts{bodyCap: bodyCap})
+}
+
+// reqOpts are per-request settings: an Origin header to send, and a body cap
+// above the client's own.
+type reqOpts struct {
+	origin  string
+	bodyCap int64
 }
 
 // GetNoFollow fetches rawURL with GET and does not follow redirects.
 func (c *Client) GetNoFollow(ctx context.Context, rawURL string) (*Response, error) {
-	return c.do(ctx, http.MethodGet, rawURL, false, "")
+	return c.do(ctx, http.MethodGet, rawURL, false, reqOpts{})
 }
 
 // Head sends a HEAD request, following same-host redirects.
 func (c *Client) Head(ctx context.Context, rawURL string) (*Response, error) {
-	return c.do(ctx, http.MethodHead, rawURL, true, "")
+	return c.do(ctx, http.MethodHead, rawURL, true, reqOpts{})
 }
 
 // Do sends a request with the given method. Only GET and HEAD are accepted;
@@ -301,7 +316,7 @@ func (c *Client) Do(ctx context.Context, method, rawURL string) (*Response, erro
 	if method == http.MethodGet {
 		return c.Get(ctx, rawURL)
 	}
-	return c.do(ctx, method, rawURL, true, "")
+	return c.do(ctx, method, rawURL, true, reqOpts{})
 }
 
 func (c *Client) cached(ctx context.Context, key string, fetch func() (*Response, error)) (*Response, error) {
@@ -347,7 +362,7 @@ func validateURL(rawURL string) (*url.URL, error) {
 	return u, nil
 }
 
-func (c *Client) do(ctx context.Context, method, rawURL string, follow bool, origin string) (*Response, error) {
+func (c *Client) do(ctx context.Context, method, rawURL string, follow bool, ro reqOpts) (*Response, error) {
 	if method != http.MethodGet && method != http.MethodHead {
 		return nil, ErrMethodNotAllowed
 	}
@@ -357,7 +372,7 @@ func (c *Client) do(ctx context.Context, method, rawURL string, follow bool, ori
 	}
 	var hops []string
 	for redirects := 0; ; redirects++ {
-		resp, err := c.roundTrip(ctx, method, u, origin)
+		resp, err := c.roundTrip(ctx, method, u, ro)
 		if err != nil {
 			return nil, err
 		}
@@ -421,13 +436,13 @@ func effectivePort(u *url.URL) string {
 }
 
 // roundTrip sends one hop, retrying on network errors, 429 and 503.
-func (c *Client) roundTrip(ctx context.Context, method string, u *url.URL, origin string) (*Response, error) {
+func (c *Client) roundTrip(ctx context.Context, method string, u *url.URL, ro reqOpts) (*Response, error) {
 	host := strings.ToLower(u.Hostname())
 	for attempt := 0; ; attempt++ {
 		if err := c.reserve(ctx, host); err != nil {
 			return nil, err
 		}
-		resp, err := c.once(ctx, method, u, origin)
+		resp, err := c.once(ctx, method, u, ro)
 		retryable := err != nil || resp.StatusCode == http.StatusTooManyRequests || resp.StatusCode == http.StatusServiceUnavailable
 		if !retryable || attempt >= c.opts.MaxRetries || ctx.Err() != nil ||
 			errors.Is(err, ErrBlockedAddress) || errors.Is(err, ErrMethodNotAllowed) {
@@ -470,28 +485,32 @@ func parseRetryAfter(v string, now time.Time) (time.Duration, bool) {
 	return 0, false
 }
 
-func (c *Client) once(ctx context.Context, method string, u *url.URL, origin string) (*Response, error) {
+func (c *Client) once(ctx context.Context, method string, u *url.URL, ro reqOpts) (*Response, error) {
 	req, err := http.NewRequestWithContext(ctx, method, u.String(), nil)
 	if err != nil {
 		return nil, err
 	}
 	req.Header.Set("User-Agent", UserAgent)
 	req.Header.Set("Accept", "*/*")
-	if origin != "" {
-		req.Header.Set("Origin", origin)
+	if ro.origin != "" {
+		req.Header.Set("Origin", ro.origin)
 	}
 	res, err := c.hc.Do(req)
 	if err != nil {
 		return nil, err
 	}
 	defer res.Body.Close()
-	body, err := io.ReadAll(io.LimitReader(res.Body, c.opts.BodyCap+1))
+	bodyCap := c.opts.BodyCap
+	if ro.bodyCap > bodyCap {
+		bodyCap = ro.bodyCap
+	}
+	body, err := io.ReadAll(io.LimitReader(res.Body, bodyCap+1))
 	if err != nil && len(body) == 0 {
 		return nil, err
 	}
-	truncated := int64(len(body)) > c.opts.BodyCap
+	truncated := int64(len(body)) > bodyCap
 	if truncated {
-		body = body[:c.opts.BodyCap]
+		body = body[:bodyCap]
 	}
 	final := *u
 	return &Response{

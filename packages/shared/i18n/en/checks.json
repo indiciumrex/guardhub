@@ -743,6 +743,18 @@
       }
     }
   },
+  "source_maps": {
+    "name": "Exposed JavaScript source maps",
+    "description": "Looks for JavaScript source maps your site serves that contain your original front-end code: from the scripts your home page loads, by the map they point to or, when they point to none, the .map file next to them. Large maps are read as far as needed. A map is reported only when it really embeds source code; file names alone are not.",
+    "findings": {
+      "source_map_exposed": {
+        "title": "Your JavaScript source map exposes the original code of {source_count} file(s)",
+        "summary": "The source map {path} is public and contains the original, unminified source code of {source_count} file(s).",
+        "why": "Source maps help developers debug minified JavaScript. When they include the original code (sourcesContent), anyone can read your front-end code with its comments, internal API routes, feature flags and sometimes keys that were never meant to be shipped. This is not a vulnerability by itself, but it makes finding one much easier.",
+        "fix": "1. Stop publishing source maps in production builds (for example Vite: `build.sourcemap: false`; webpack: `devtool: false`; Next.js: `productionBrowserSourceMaps: false`, the default).\n2. If you need them for error tracking, upload them to your error tracker (for example Sentry) instead of serving them, or build them without sourcesContent.\n3. Remove the .map files from the server and run the scan again."
+      }
+    }
+  },
   "cloud_storage": {
     "name": "Cloud storage buckets anyone can list",
     "description": "Looks at the names under your verified domain that your own site's home page uses and whose DNS points (CNAME) at a storage bucket (Amazon S3, Azure Blob Storage), and asks each such bucket, once and anonymously, for a single entry of its file list. Buckets of other parties that your page merely links to are never asked. Nothing is downloaded, written or guessed; file names are not kept.",

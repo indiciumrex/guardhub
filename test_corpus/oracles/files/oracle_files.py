@@ -9,7 +9,9 @@ Nothing here shares code with the scanner:
   - file types come from libmagic (`file`): "PHP script", "gzip compressed data", "Zip archive
     data", "Apple Desktop Services Store", "SQLite 3.x database";
   - a dump counts only with data rows (INSERT INTO / COPY ... FROM stdin), after zcat for .gz;
-  - source maps are found with Python's HTML parser on the home page, then the map's JSON;
+  - source maps are found with Python's HTML parser on the home page, then the map's JSON read
+    whole (up to 16 MiB, never capped like the scanner's read); a script without a reference is
+    tried at its own address + ".map";
   - default pages: the stock welcome page titles of the web servers;
   - version control: a Subversion working-copy db (.svn/wc.db, SQLite by libmagic) or a Mercurial
     requirements file (.hg/requires, its format keywords);
@@ -53,6 +55,8 @@ DEFAULT_TITLES = {
     "Caddy works!": "Caddy",
 }
 CAP = 256 * 1024
+MAP_CAP = 256 * 1024 * 1024  # source maps are read whole: real bundles' maps are megabytes, and the
+# scanner judges one past its own 16 MiB on what it read, which the oracle must check against the whole map
 
 
 def same_host_hop(src: str, dst: str) -> bool:
@@ -69,8 +73,8 @@ def same_host_hop(src: str, dst: str) -> bool:
     return b.port in (None, 443) or b.port == a.port
 
 
-def fetch(url: str) -> tuple[int, str, bytes, str]:
-    """(status, content type, body up to CAP, final URL), following at most 3 same-host
+def fetch(url: str, cap: int = CAP) -> tuple[int, str, bytes, str]:
+    """(status, content type, body up to `cap`, final URL), following at most 3 same-host
     redirects; a cross-host redirect is returned as is. Status 0 on failure."""
     for _ in range(4):
         out = subprocess.run(["curl", "-sS", "-k", "--max-time", "15", "-o", "/tmp/body",
@@ -81,7 +85,7 @@ def fetch(url: str) -> tuple[int, str, bytes, str]:
         code, _, rest = out.stdout.partition(" ")
         loc, _, ctype = rest.partition(" ")
         with open("/tmp/body", "rb") as f:
-            body = f.read(CAP)
+            body = f.read(cap)
         st = int(code or 0)
         if st in (301, 302, 303, 307, 308) and loc and same_host_hop(url, loc):
             url = loc
@@ -278,15 +282,24 @@ def truth(origin: str) -> dict:
             if code != 200:
                 continue
             refs = re.findall(r"(?m)^[ \t]*//[#@] sourceMappingURL=(\S+)\s*$", js[-4096:].decode("utf-8", "replace"))
-            if not refs or refs[-1].startswith("data:"):
+            if refs and refs[-1].startswith("data:"):
                 continue
-            mp = same_origin(src, refs[-1])
+            if refs:
+                mp = same_origin(src, refs[-1])
+            else:  # no reference: the documented fallback, the script's own address + ".map"
+                u = urlparse(src)
+                mp = u._replace(query="", fragment="", path=u.path + ".map").geturl() if u.path.lower().endswith(".js") else None
             if not mp:
                 continue
-            code, _, raw, _ = fetch(mp)
+            code, _, raw, _ = fetch(mp, MAP_CAP)  # the whole map: the oracle is not capped like the scanner
+            if not raw or (code, hashlib.sha256(raw).hexdigest()) == base_sig:
+                continue
             try:
                 sm = json.loads(raw)
             except ValueError:
+                notes.append(f"{urlparse(mp).path}: HTTP {code}, not JSON ({len(raw)} bytes{', the oracle cap' if len(raw) >= MAP_CAP else ''})")
+                continue
+            if not isinstance(sm, dict):
                 continue
             embedded = [c for c in (sm.get("sourcesContent") or []) if isinstance(c, str) and c.strip()]
             notes.append(f"{urlparse(mp).path}: HTTP {code}, version {sm.get('version')}, {len(sm.get('sources') or [])} sources, {len(embedded)} embedded")

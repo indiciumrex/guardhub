@@ -17,7 +17,7 @@
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
-      "targets": 146
+      "targets": 150
     },
     "compute_console": {
       "meets_gate": true,
@@ -28,7 +28,7 @@
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
-      "targets": 147
+      "targets": 151
     },
     "content_signals": {
       "meets_gate": true,
@@ -39,7 +39,7 @@
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
-      "targets": 147
+      "targets": 151
     },
     "cookie_depth": {
       "meets_gate": true,
@@ -50,7 +50,7 @@
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
-      "targets": 147
+      "targets": 151
     },
     "default_creds": {
       "meets_gate": true,
@@ -61,7 +61,7 @@
       "fp": 0,
       "fn": 0,
       "fn_outside": 2,
-      "targets": 147
+      "targets": 151
     },
     "dependency_vulns": {
       "meets_gate": true,
@@ -83,7 +83,7 @@
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
-      "targets": 147
+      "targets": 151
     },
     "dns_email": {
       "meets_gate": true,
@@ -94,7 +94,7 @@
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
-      "targets": 147
+      "targets": 151
     },
     "exposed_env": {
       "meets_gate": true,
@@ -105,18 +105,18 @@
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
-      "targets": 147
+      "targets": 151
     },
     "exposed_files": {
       "meets_gate": true,
       "precision": 1,
       "recall": 1,
       "recall_all": 1,
-      "tp": 21,
+      "tp": 14,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
-      "targets": 147
+      "targets": 151
     },
     "header_quality": {
       "meets_gate": true,
@@ -127,7 +127,7 @@
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
-      "targets": 147
+      "targets": 151
     },
     "http_hardening": {
       "meets_gate": true,
@@ -138,7 +138,7 @@
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
-      "targets": 147
+      "targets": 151
     },
     "info_leak": {
       "meets_gate": true,
@@ -149,7 +149,7 @@
       "fp": 0,
       "fn": 0,
       "fn_outside": 2,
-      "targets": 147
+      "targets": 151
     },
     "js_libraries": {
       "meets_gate": true,
@@ -160,7 +160,7 @@
       "fp": 0,
       "fn": 0,
       "fn_outside": 5,
-      "targets": 147
+      "targets": 151
     },
     "js_secrets": {
       "meets_gate": true,
@@ -171,7 +171,7 @@
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
-      "targets": 147
+      "targets": 151
     },
     "open_admin": {
       "meets_gate": true,
@@ -182,7 +182,7 @@
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
-      "targets": 147
+      "targets": 151
     },
     "repo_secrets": {
       "meets_gate": true,
@@ -204,7 +204,18 @@
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
-      "targets": 147
+      "targets": 151
+    },
+    "source_maps": {
+      "meets_gate": true,
+      "precision": 1,
+      "recall": 1,
+      "recall_all": 1,
+      "tp": 13,
+      "fp": 0,
+      "fn": 0,
+      "fn_outside": 0,
+      "targets": 151
     },
     "subdomain_takeover": {
       "meets_gate": true,
@@ -215,7 +226,7 @@
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
-      "targets": 147
+      "targets": 151
     },
     "tls_cert": {
       "meets_gate": true,
@@ -226,7 +237,7 @@
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
-      "targets": 147
+      "targets": 151
     },
     "tls_config": {
       "meets_gate": true,
@@ -237,7 +248,7 @@
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
-      "targets": 147
+      "targets": 151
     },
     "tls_depth": {
       "meets_gate": true,
@@ -248,7 +259,7 @@
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
-      "targets": 147
+      "targets": 151
     }
   }
 }

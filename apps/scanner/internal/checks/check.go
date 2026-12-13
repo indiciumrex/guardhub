@@ -96,8 +96,17 @@ func (f *fetcher) get(ctx context.Context, path string) (*probe.Response, error)
 }
 
 func (f *fetcher) getURL(ctx context.Context, rawURL string) (*probe.Response, error) {
+	return f.answer(ctx, func() (*probe.Response, error) { return f.t.Probe.Get(ctx, rawURL) })
+}
+
+// getLarge is getURL with a body cap above the client's (probe.GetLarge).
+func (f *fetcher) getLarge(ctx context.Context, rawURL string, bodyCap int64) (*probe.Response, error) {
+	return f.answer(ctx, func() (*probe.Response, error) { return f.t.Probe.GetLarge(ctx, rawURL, bodyCap) })
+}
+
+func (f *fetcher) answer(ctx context.Context, get func() (*probe.Response, error)) (*probe.Response, error) {
 	f.attempts++
-	resp, err := f.t.Probe.Get(ctx, rawURL)
+	resp, err := get()
 	if err == nil {
 		f.answered++
 		return resp, nil

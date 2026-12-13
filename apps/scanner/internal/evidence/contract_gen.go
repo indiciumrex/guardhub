@@ -63,6 +63,7 @@ const (
 	CheckContentSignals      = "content_signals"
 	CheckJsSecrets           = "js_secrets"
 	CheckComputeConsole      = "compute_console"
+	CheckSourceMaps          = "source_maps"
 	CheckCloudStorage        = "cloud_storage"
 	CheckActiveXss           = "active_xss"
 	CheckActiveSqli          = "active_sqli"
@@ -214,6 +215,9 @@ var FindingKeys = map[string]map[string]Severity{
 	"compute_console": {
 		"jupyter_open":          SeverityCritical,
 		"jupyter_login_exposed": SeverityMedium,
+	},
+	"source_maps": {
+		"source_map_exposed": SeverityLow,
 	},
 	"cloud_storage": {
 		"bucket_listing_public":       SeverityHigh,

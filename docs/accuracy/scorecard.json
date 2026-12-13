@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "bd0eb6cf1fa5",
+  "source": "4cc69de488cd",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -70,7 +70,11 @@
     "ef-gitlabci",
     "ef-hg",
     "ef-jenkins",
+    "ef-mapbig",
+    "ef-mapguess",
+    "ef-mapguessnames",
     "ef-mapnames",
+    "ef-mapspa",
     "ef-phpbak",
     "ef-phpinfo",
     "ef-phprun",
@@ -170,8 +174,8 @@
   "checks": [
     {
       "check_id": "cloud_storage",
-      "targets": 146,
-      "clean_runs": 145,
+      "targets": 150,
+      "clean_runs": 149,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -220,8 +224,8 @@
     },
     {
       "check_id": "compute_console",
-      "targets": 147,
-      "clean_runs": 144,
+      "targets": 151,
+      "clean_runs": 148,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -270,8 +274,8 @@
     },
     {
       "check_id": "content_signals",
-      "targets": 147,
-      "clean_runs": 142,
+      "targets": 151,
+      "clean_runs": 146,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -337,8 +341,8 @@
     },
     {
       "check_id": "cookie_depth",
-      "targets": 147,
-      "clean_runs": 140,
+      "targets": 151,
+      "clean_runs": 144,
       "tp": 7,
       "fp": 0,
       "fn": 0,
@@ -421,8 +425,8 @@
     },
     {
       "check_id": "default_creds",
-      "targets": 147,
-      "clean_runs": 142,
+      "targets": 151,
+      "clean_runs": 146,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -702,8 +706,8 @@
     },
     {
       "check_id": "dns_depth",
-      "targets": 147,
-      "clean_runs": 127,
+      "targets": 151,
+      "clean_runs": 131,
       "tp": 20,
       "fp": 0,
       "fn": 0,
@@ -894,8 +898,8 @@
     },
     {
       "check_id": "dns_email",
-      "targets": 147,
-      "clean_runs": 138,
+      "targets": 151,
+      "clean_runs": 142,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -1005,8 +1009,8 @@
     },
     {
       "check_id": "exposed_env",
-      "targets": 147,
-      "clean_runs": 145,
+      "targets": 151,
+      "clean_runs": 149,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -1066,15 +1070,15 @@
     },
     {
       "check_id": "exposed_files",
-      "targets": 147,
-      "clean_runs": 126,
-      "tp": 21,
+      "targets": 151,
+      "clean_runs": 137,
+      "tp": 14,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
       "tolerated": 0,
       "errors": 0,
-      "max_requests": 65,
+      "max_requests": 71,
       "precision": 1,
       "recall": 1,
       "recall_all": 1,
@@ -1117,11 +1121,6 @@
         },
         "source_backup_exposed": {
           "tp": 1,
-          "fp": 0,
-          "fn": 0
-        },
-        "source_map_exposed": {
-          "tp": 7,
           "fp": 0,
           "fn": 0
         },
@@ -1193,12 +1192,6 @@
           "why": "Files oracle (curl): /phpinfo.php: phpinfo() output signature (\u003ctitle\u003ephpinfo(), 'PHP Version' and 'Zend Engine')."
         },
         {
-          "target": "ef-sourcemap",
-          "key": "source_map_exposed",
-          "location": "https://ef-sourcemap.lab.test/static/app.js.map",
-          "why": "Files oracle (curl + Python html.parser, lab run 2026-11-23): home page script /static/app.js -\u003e /static/app.js.map: HTTP 200, version 3, 2 sources, 2 embedded (sourcesContent)."
-        },
-        {
           "target": "ef-svn",
           "key": "vcs_metadata_exposed",
           "location": "https://ef-svn.lab.test/.svn/wc.db",
@@ -1217,46 +1210,10 @@
           "why": "Files oracle (curl): /swagger-ui.html: a Swagger UI HTML page (SwaggerUIBundle bundle marker)."
         },
         {
-          "target": "grafana",
-          "key": "source_map_exposed",
-          "location": "http://grafana.lab.test:3000/public/build/runtime.a83631aa5c22ce7c0887.js.map",
-          "why": "Files oracle (curl + Python html.parser, local run of the pinned image, 2026-11-23): / -\u003e same-host redirect -\u003e /login (200), whose script runtime.a83631aa5c22ce7c0887.js maps to this file: HTTP 200, version 3, 21 sources, 21 embedded (sourcesContent), served without authentication as Grafana ships. Missing from this manifest at first; CI's accuracy run 45116314006 surfaced it as a false positive."
-        },
-        {
           "target": "juice-shop",
           "key": "api_docs_exposed",
           "location": "http://juice-shop.lab.test:3000/api-docs",
           "why": "Files oracle (CI header-truth, curl: /api-docs -\u003e api-doc kind=Swagger UI) and the scanner both confirm juice-shop serves the Swagger-UI API documentation at /api-docs (SwaggerUIBundle marker), content-confirmed and distinct from the SPA shell: a real, documented exposed API-docs UI."
-        },
-        {
-          "target": "ks-smap-clean",
-          "key": "source_map_exposed",
-          "location": "https://ks-smap-clean.lab.test/static/app.min.js.map",
-          "why": "Files oracle (curl + Python html.parser, lab run 2026-12-03): /static/app.min.js -\u003e /static/app.min.js.map, HTTP 200, version 3, 2 embedded sources (sourcesContent); gitleaks finds no credential in the reconstructed source."
-        },
-        {
-          "target": "ks-smap-gh",
-          "key": "source_map_exposed",
-          "location": "https://ks-smap-gh.lab.test/static/app.min.js.map",
-          "why": "Files oracle (curl + Python html.parser, lab run 2026-12-03): /static/app.min.js -\u003e /static/app.min.js.map, HTTP 200, version 3, 2 embedded sources (sourcesContent)."
-        },
-        {
-          "target": "ks-smap-live",
-          "key": "source_map_exposed",
-          "location": "https://ks-smap-live.lab.test/static/app.min.js.map",
-          "why": "Files oracle (curl + Python html.parser, lab run 2026-12-03): /static/app.min.js -\u003e /static/app.min.js.map, HTTP 200, version 3, 2 embedded sources (sourcesContent)."
-        },
-        {
-          "target": "ks-smap-test",
-          "key": "source_map_exposed",
-          "location": "https://ks-smap-test.lab.test/static/app.min.js.map",
-          "why": "Files oracle (curl + Python html.parser, lab run 2026-12-03): /static/app.min.js -\u003e /static/app.min.js.map, HTTP 200, version 3, 1 embedded source (sourcesContent)."
-        },
-        {
-          "target": "portainer",
-          "key": "source_map_exposed",
-          "location": "http://portainer.lab.test:9000/runtime.50ce8deb4b101ed5ed67.js.map",
-          "why": "Files oracle (CI header-truth, 2026-12): /runtime.50ce8deb4b101ed5ed67.js.map -\u003e HTTP 200, version 3, 18 sources, 18 embedded (sourcesContent), served without authentication as Portainer ships it (the 2.45.4 release tarball contains public/runtime.50ce8deb4b101ed5ed67.js.map, 20651 bytes). vendor.*.js.map and main.*.js.map are over 256 KiB (not reconstructed, outside the scanner's read cap)."
         }
       ],
       "false_positives": null,
@@ -1264,8 +1221,8 @@
     },
     {
       "check_id": "header_quality",
-      "targets": 147,
-      "clean_runs": 123,
+      "targets": 151,
+      "clean_runs": 127,
       "tp": 45,
       "fp": 0,
       "fn": 0,
@@ -1591,8 +1548,8 @@
     },
     {
       "check_id": "http_hardening",
-      "targets": 147,
-      "clean_runs": 138,
+      "targets": 151,
+      "clean_runs": 142,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -1692,8 +1649,8 @@
     },
     {
       "check_id": "info_leak",
-      "targets": 147,
-      "clean_runs": 138,
+      "targets": 151,
+      "clean_runs": 142,
       "tp": 13,
       "fp": 0,
       "fn": 0,
@@ -1825,8 +1782,8 @@
     },
     {
       "check_id": "js_libraries",
-      "targets": 147,
-      "clean_runs": 138,
+      "targets": 151,
+      "clean_runs": 142,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -1924,15 +1881,15 @@
     },
     {
       "check_id": "js_secrets",
-      "targets": 147,
-      "clean_runs": 140,
+      "targets": 151,
+      "clean_runs": 144,
       "tp": 7,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
       "tolerated": 0,
       "errors": 0,
-      "max_requests": 2,
+      "max_requests": 3,
       "precision": 1,
       "recall": 1,
       "recall_all": 1,
@@ -1998,8 +1955,8 @@
     },
     {
       "check_id": "open_admin",
-      "targets": 147,
-      "clean_runs": 137,
+      "targets": 151,
+      "clean_runs": 141,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -2245,8 +2202,8 @@
     },
     {
       "check_id": "security_headers",
-      "targets": 147,
-      "clean_runs": 132,
+      "targets": 151,
+      "clean_runs": 136,
       "tp": 31,
       "fp": 0,
       "fn": 0,
@@ -2472,9 +2429,114 @@
       "false_negatives": null
     },
     {
+      "check_id": "source_maps",
+      "targets": 151,
+      "clean_runs": 142,
+      "tp": 13,
+      "fp": 0,
+      "fn": 0,
+      "fn_outside": 0,
+      "tolerated": 0,
+      "errors": 0,
+      "max_requests": 6,
+      "precision": 1,
+      "recall": 1,
+      "recall_all": 1,
+      "meets_gate": true,
+      "by_key": {
+        "source_map_exposed": {
+          "tp": 13,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "true_positives": [
+        {
+          "target": "ef-mapbig",
+          "key": "source_map_exposed",
+          "location": "https://ef-mapbig.lab.test/static/app.js.map",
+          "why": "Files oracle (curl + Python json, whole map read): /static/app.js -\u003e /static/app.js.map: HTTP 200, version 3, 2 sources, 2 embedded; the map (~400 KiB) is larger than a page (256 KiB) and is read whole (up to 16 MiB)."
+        },
+        {
+          "target": "ef-mapguess",
+          "key": "source_map_exposed",
+          "location": "https://ef-mapguess.lab.test/static/app.js.map",
+          "why": "Files oracle: /static/app.js has no sourceMappingURL; /static/app.js.map: HTTP 200, version 3, 1 source, 1 embedded."
+        },
+        {
+          "target": "ef-sourcemap",
+          "key": "source_map_exposed",
+          "location": "https://ef-sourcemap.lab.test/static/app.js.map",
+          "why": "Files oracle (curl + Python html.parser, lab run 2026-11-23): home page script /static/app.js -\u003e /static/app.js.map: HTTP 200, version 3, 2 sources, 2 embedded (sourcesContent)."
+        },
+        {
+          "target": "grafana",
+          "key": "source_map_exposed",
+          "location": "http://grafana.lab.test:3000/public/build/4315.04038860e30ccfb6f1fb.js.map",
+          "why": "Files oracle (CI header-truth, full-lab run 49061164407, 2026-12-13, map read up to 16 MiB): a script of /login maps to this file: HTTP 200, version 3, 382 sources, 382 embedded (sourcesContent), served without authentication. Missed while the scanner read maps only to 256 KiB; found once maps are read to 16 MiB."
+        },
+        {
+          "target": "grafana",
+          "key": "source_map_exposed",
+          "location": "http://grafana.lab.test:3000/public/build/6029.0549a3fcb50e73c4b256.js.map",
+          "why": "Files oracle (CI header-truth, full-lab run 49061164407, 2026-12-13, map read up to 16 MiB): a script of /login maps to this file: HTTP 200, version 3, 138 sources, 138 embedded (sourcesContent), served without authentication. Missed while the scanner read maps only to 256 KiB (webpack writes \"mappings\" before \"sources\"); found once maps are read to 16 MiB."
+        },
+        {
+          "target": "grafana",
+          "key": "source_map_exposed",
+          "location": "http://grafana.lab.test:3000/public/build/runtime.a83631aa5c22ce7c0887.js.map",
+          "why": "Files oracle (curl + Python html.parser, local run of the pinned image, 2026-11-23): / -\u003e same-host redirect -\u003e /login (200), whose script runtime.a83631aa5c22ce7c0887.js maps to this file: HTTP 200, version 3, 21 sources, 21 embedded (sourcesContent), served without authentication as Grafana ships. Missing from this manifest at first; CI's accuracy run 45116314006 surfaced it as a false positive."
+        },
+        {
+          "target": "ks-smap-clean",
+          "key": "source_map_exposed",
+          "location": "https://ks-smap-clean.lab.test/static/app.min.js.map",
+          "why": "Files oracle (curl + Python html.parser, lab run 2026-12-03): /static/app.min.js -\u003e /static/app.min.js.map, HTTP 200, version 3, 2 embedded sources (sourcesContent); gitleaks finds no credential in the reconstructed source."
+        },
+        {
+          "target": "ks-smap-gh",
+          "key": "source_map_exposed",
+          "location": "https://ks-smap-gh.lab.test/static/app.min.js.map",
+          "why": "Files oracle (curl + Python html.parser, lab run 2026-12-03): /static/app.min.js -\u003e /static/app.min.js.map, HTTP 200, version 3, 2 embedded sources (sourcesContent)."
+        },
+        {
+          "target": "ks-smap-live",
+          "key": "source_map_exposed",
+          "location": "https://ks-smap-live.lab.test/static/app.min.js.map",
+          "why": "Files oracle (curl + Python html.parser, lab run 2026-12-03): /static/app.min.js -\u003e /static/app.min.js.map, HTTP 200, version 3, 2 embedded sources (sourcesContent)."
+        },
+        {
+          "target": "ks-smap-test",
+          "key": "source_map_exposed",
+          "location": "https://ks-smap-test.lab.test/static/app.min.js.map",
+          "why": "Files oracle (curl + Python html.parser, lab run 2026-12-03): /static/app.min.js -\u003e /static/app.min.js.map, HTTP 200, version 3, 1 embedded source (sourcesContent)."
+        },
+        {
+          "target": "portainer",
+          "key": "source_map_exposed",
+          "location": "http://portainer.lab.test:9000/main.8723740b28f9085709b1.js.map",
+          "why": "Files oracle (CI header-truth, full-lab run 49061164407, 2026-12-13, map read up to 16 MiB): /main.8723740b28f9085709b1.js.map -\u003e HTTP 200, version 3, 3001 sources, 3001 embedded (sourcesContent), served without authentication as Portainer ships it. Missed while the scanner read maps only to 256 KiB (webpack writes \"mappings\" before \"sources\"); found once maps are read to 16 MiB."
+        },
+        {
+          "target": "portainer",
+          "key": "source_map_exposed",
+          "location": "http://portainer.lab.test:9000/runtime.50ce8deb4b101ed5ed67.js.map",
+          "why": "Files oracle (CI header-truth, 2026-12): /runtime.50ce8deb4b101ed5ed67.js.map -\u003e HTTP 200, version 3, 18 sources, 18 embedded (sourcesContent), served without authentication as Portainer ships it (the 2.45.4 release tarball contains public/runtime.50ce8deb4b101ed5ed67.js.map, 20651 bytes)."
+        },
+        {
+          "target": "portainer",
+          "key": "source_map_exposed",
+          "location": "http://portainer.lab.test:9000/vendor.21cefab7228e04e3f0a8.js.map",
+          "why": "Larger than the scanner's 16 MiB map read: the scanner reports it from what it read (version 3, sources, an embedded source within the first 16 MiB; source_count ends in \"+\"). Full-lab run 49067328318 (2026-12-13) surfaced it as a false positive because the files oracle then stopped at 16 MiB too (\"not JSON\"); the oracle now reads maps whole (up to 256 MiB) and header-truth checks this expectation against it."
+        }
+      ],
+      "false_positives": null,
+      "false_negatives": null
+    },
+    {
       "check_id": "subdomain_takeover",
-      "targets": 147,
-      "clean_runs": 141,
+      "targets": 151,
+      "clean_runs": 145,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -2541,8 +2603,8 @@
     },
     {
       "check_id": "tls_cert",
-      "targets": 147,
-      "clean_runs": 77,
+      "targets": 151,
+      "clean_runs": 81,
       "tp": 70,
       "fp": 0,
       "fn": 0,
@@ -3013,8 +3075,8 @@
     },
     {
       "check_id": "tls_config",
-      "targets": 147,
-      "clean_runs": 141,
+      "targets": 151,
+      "clean_runs": 145,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -3119,8 +3181,8 @@
     },
     {
       "check_id": "tls_depth",
-      "targets": 147,
-      "clean_runs": 142,
+      "targets": 151,
+      "clean_runs": 146,
       "tp": 5,
       "fp": 0,
       "fn": 0,

@@ -7,7 +7,9 @@ import (
 
 	"github.com/redis/go-redis/v9"
 
+	"github.com/hksolutions/guardhub/apps/scanner/internal/checks"
 	"github.com/hksolutions/guardhub/apps/scanner/internal/evidence"
+	"github.com/hksolutions/guardhub/apps/scanner/internal/progress"
 )
 
 // Event types on gh:events (docs/architecture.md §2.3).
@@ -52,6 +54,17 @@ type CheckResult struct {
 	CheckID string  `json:"check_id"`
 	Status  string  `json:"status"`
 	Error   *string `json:"error"`
+}
+
+// owned applies checks.ApplyOwnership with the checks that completed.
+func owned(findings []evidence.Finding, results []CheckResult) []evidence.Finding {
+	done := map[string]bool{}
+	for _, r := range results {
+		if r.Status == string(progress.Done) && r.Error == nil {
+			done[r.CheckID] = true
+		}
+	}
+	return checks.ApplyOwnership(findings, done)
 }
 
 // ScanCompleted is the scan.completed event.

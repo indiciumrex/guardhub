@@ -76,6 +76,7 @@ func (s *Service) runScan(jobCtx context.Context, job Job) error {
 			s.setProgress(jobCtx, tracker, job.ScanID, job.Checks[i], progress.Failed, log)
 		}
 	}
+	findings = owned(findings, results)
 	ev := ScanCompleted{V: ProtocolVersion, Type: EventScanCompleted, ScanID: job.ScanID, At: rfc3339(s.now()),
 		Findings: findings, CheckResults: results}
 	if err := publishEvent(jobCtx, s.RDB, ev); err != nil {

@@ -415,6 +415,30 @@ func TestBodyCap(t *testing.T) {
 	}
 }
 
+func TestGetLargeReadsPastThePageCapUpToItsOwn(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(strings.Repeat("a", 600<<10)))
+	}))
+	defer srv.Close()
+	c := New(testOptions())
+	for _, tc := range []struct {
+		cap       int64
+		want      int
+		truncated bool
+	}{{1 << 20, 600 << 10, false}, {512 << 10, 512 << 10, true}, {1, DefaultBodyCap, true}} {
+		resp, err := c.GetLarge(context.Background(), srv.URL+"/", tc.cap)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(resp.Body) != tc.want || resp.Truncated != tc.truncated {
+			t.Fatalf("cap %d: body len %d truncated %v", tc.cap, len(resp.Body), resp.Truncated)
+		}
+	}
+	if resp, _ := c.Get(context.Background(), srv.URL+"/"); len(resp.Body) != DefaultBodyCap {
+		t.Fatalf("GetLarge leaked its cap into Get: %d", len(resp.Body)) // nothing cached either way
+	}
+}
+
 func TestPerRequestTimeout(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		select {

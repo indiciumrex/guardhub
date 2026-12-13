@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"compress/gzip"
 	"net/http"
+	"strings"
 	"testing"
 )
 
@@ -144,4 +145,96 @@ func TestExposedFilesCrossOriginMapIgnored(t *testing.T) {
 		"/a.js.m": text(""),
 	})
 	requireKeys(t, run(t, ExposedFiles{}, srv.URL))
+}
+
+const mapWithSource = `{"version":3,"sources":["src/app.ts"],"sourcesContent":["export const a = 1"],"mappings":"AAAA"}`
+
+func TestExposedFilesUnreferencedMapAtScriptAddress(t *testing.T) {
+	srv := site(t, false, map[string]http.HandlerFunc{
+		"/":                   html(`<!doctype html><title>x</title><script src="/static/main.js?v=3"></script>`),
+		"/static/main.js":     text("console.log(1)\n"), // the build dropped the comment, not the file
+		"/static/main.js.map": bin("application/json", []byte(mapWithSource)),
+	})
+	fs := run(t, ExposedFiles{}, srv.URL)
+	requireKeys(t, fs, "source_map_exposed")
+	f := findKey(t, fs, "source_map_exposed")
+	if f.Params["path"] != "/static/main.js.map" || f.Params["source_count"] != "1" {
+		t.Fatalf("params %v", f.Params)
+	}
+	if !bytes.Contains([]byte(f.Evidence.RedactedPayload), []byte("no source map reference")) {
+		t.Fatalf("payload %q", f.Evidence.RedactedPayload)
+	}
+}
+
+func TestExposedFilesUnreferencedMapLookAlikesIgnored(t *testing.T) {
+	// names only, and a single-page app answering every path with its shell
+	names := site(t, false, map[string]http.HandlerFunc{
+		"/":            html(`<!doctype html><title>x</title><script src="/main.js"></script>`),
+		"/main.js":     text("console.log(1)\n"),
+		"/main.js.map": bin("application/json", []byte(`{"version":3,"sources":["src/app.ts"],"mappings":"AAAA"}`)),
+	})
+	requireKeys(t, run(t, ExposedFiles{}, names.URL))
+	spa := site(t, true, map[string]http.HandlerFunc{
+		"/":        html(spaShell),
+		"/main.js": text("console.log(1)\n"),
+	})
+	requireKeys(t, run(t, ExposedFiles{}, spa.URL))
+}
+
+// bigMap is a valid version 3 map larger than a page (the client's read cap),
+// the shape of real bundles' maps.
+func bigMap(sourcesFirst bool) []byte {
+	big := strings.Repeat("export const x = 1;\\n", 20000) // ~400 KiB of source text
+	if sourcesFirst {
+		return []byte(`{"version":3,"file":"app.js","sources":["src/app.ts","src/b.ts"],"sourcesContent":["` + big + `","b"],"names":[],"mappings":"AAAA"}`)
+	}
+	// sourcesContent only after a names list larger than the cap: never reached
+	names := strings.Repeat(`"n",`, 80000)
+	return []byte(`{"version":3,"file":"app.js","sources":["src/app.ts"],"names":[` + names + `"n"],"mappings":"AAAA","sourcesContent":["export const a = 1"]}`)
+}
+
+// A map larger than a page (the client's read cap) is read whole, up to
+// sourceMapCap: big maps put "mappings" or "names" before "sourcesContent", so
+// a page-sized read would miss them. What a map beyond sourceMapCap yields is
+// TestParseSourceMapCapped.
+func TestExposedFilesMapLargerThanAPage(t *testing.T) {
+	for _, tc := range []struct {
+		sourcesFirst bool
+		count        string
+	}{{true, "2"}, {false, "1"}} {
+		srv := site(t, false, map[string]http.HandlerFunc{
+			"/":           html(`<!doctype html><title>x</title><script src="/app.js"></script>`),
+			"/app.js":     text("x()\n//# sourceMappingURL=app.js.map\n"),
+			"/app.js.map": bin("application/json", bigMap(tc.sourcesFirst)),
+		})
+		fs := run(t, ExposedFiles{}, srv.URL)
+		requireKeys(t, fs, "source_map_exposed")
+		if c := findKey(t, fs, "source_map_exposed").Params["source_count"]; c != tc.count {
+			t.Fatalf("sourcesFirst=%v: source_count %q, want %q", tc.sourcesFirst, c, tc.count)
+		}
+	}
+}
+
+func TestParseSourceMapCapped(t *testing.T) {
+	cases := []struct {
+		name string
+		body string
+		ok   bool
+		n    int
+	}{
+		{"complete entries before the cut", `{"version":3,"sources":["a","b"],"sourcesContent":["one","two","thr`, true, 2},
+		{"cut inside a long first entry", `{"version":3,"sources":["a"],"sourcesContent":["export function main() { return`, true, 1},
+		{"cut inside a short first entry", `{"version":3,"sources":["a"],"sourcesContent":["exp`, false, 0},
+		{"null entries only", `{"version":3,"sources":["a"],"sourcesContent":[null,nu`, false, 0},
+		{"version 2", `{"version":2,"sources":["a"],"sourcesContent":["export function main() { return`, false, 0},
+		{"no sources", `{"version":3,"sources":[],"sourcesContent":["export function main() { return`, false, 0},
+		{"version after content", `{"sources":["a"],"sourcesContent":["export function main() { return`, false, 0},
+		{"not json", `<!doctype html><html><body>app shell`, false, 0},
+	}
+	for _, c := range cases {
+		info, ok := parseSourceMap([]byte(c.body), true)
+		if ok != c.ok || (ok && info.embedded != c.n) || (ok && !info.partial) {
+			t.Errorf("%s: ok=%v n=%d partial=%v", c.name, ok, info.embedded, info.partial)
+		}
+	}
 }
