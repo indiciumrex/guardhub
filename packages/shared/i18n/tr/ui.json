@@ -963,7 +963,8 @@
       "customers": "Müşteriler",
       "risk": "Risk, politika ve SLA",
       "support": "Destek erişimi",
-      "cost": "Maliyet ve kaynaklar"
+      "cost": "Maliyet ve kaynaklar",
+      "moduleStatus": "Modüller ve durum"
     },
     "common": {
       "lifecycle": {
@@ -2486,6 +2487,62 @@
       "signal": "Sinyal",
       "spike": "{day}: taramaların {rate} kadarı başarısız oldu; olağan düzey {baseline}.",
       "realTrafficNote": "Gerçek trafik, müşterilerin taramaları ve hesapsız taramalardır; yönetici hesaplarının başlattığı taramalar hiçbir zaman sayılmaz. Dedektörler yalnızca ayar açıkken ve iki koşul da karşılandığında çalışır."
+    },
+    "moduleStatus": {
+      "title": "Modüller ve durum",
+      "intro": "Her modülün şu anki hâli: açık mı kapalı mı, plan kademesi, kapsamı, son lab kapısı ve yalnızca onun raporladığı bulgular. Modül kaydından, lab puan kartlarından ve migration'lardan okunur; elle yazılmaz.",
+      "summaryHeading": "Özet",
+      "summaryIntro": "Landing sayfasındaki fiyat listesiyle (GET /public/plans) aynı kaynaktan gelir; ikisi hep aynı sayıyı gösterir.",
+      "liveChecks": "Canlı kontroller",
+      "liveChecksHint": "Landing sayfasında gösterilen sayı",
+      "planHint": "kapsanan canlı modül · {active} aktif",
+      "tableHeading": "Modüller",
+      "tableIntro": "Planlı: açılmadı ve kapısını henüz geçmedi. Kapalı: kapıyı geçti ama modül kapalı tutuluyor.",
+      "search": "Modül ara",
+      "searchPlaceholder": "Ad, kimlik veya bulgu anahtarı",
+      "colModule": "Modül",
+      "colStatus": "Durum",
+      "colPlan": "Plan",
+      "colScope": "Kapsam",
+      "colGate": "Son kapı",
+      "colOwns": "Sahip olduğu bulgular",
+      "colUpdated": "Son değişiklik",
+      "status": {
+        "live": "Canlı",
+        "maintenance": "Canlı (bakımda)",
+        "off": "Kapalı",
+        "planned": "Planlı"
+      },
+      "scope": {
+        "passive": "Pasif",
+        "active": "Aktif",
+        "repo": "Depo",
+        "feature": "Özellik"
+      },
+      "noGate": "Kontrol değil",
+      "gateNumbers": "Kesinlik {precision} · duyarlılık {recall} · {fp} yanlış pozitif ({tp} doğru pozitif)",
+      "measuredAt": "Ölçülen sürüm",
+      "ownsNone": "Yok",
+      "takesOver": "{key} bulgusunu {from} modülünden devraldı; bu modül çalışana kadar onu {from} raporlar",
+      "handsOver": "{key} artık {to} modülüne ait: burada yalnızca o modül kapalıyken raporlanır",
+      "emptyTitle": "Kayıtlı modül yok",
+      "emptyBody": "Bir migration modülü kaydettiğinde burada görünür.",
+      "changelogHeading": "Değişiklik kaydı",
+      "changelogIntro": "Eklenen ya da plan kademesi değişen modüller (migration'lardan) ve yöneticilerin açma-kapama ve ayar işlemleri (denetim kaydından). Migration gerektirmeyen bir derinleştirme, modülün lab kapısında görünür.",
+      "changelogEmpty": "Henüz kayıt yok.",
+      "fromMigration": "migration {ref}",
+      "fromAdmin": "yönetici işlemi",
+      "kind": {
+        "added": "Eklendi",
+        "plan": "Plan kademesi",
+        "changed": "Değişti",
+        "module_toggle": "Açıldı/kapandı",
+        "module_config": "Ayarlar",
+        "module_active_enabled": "Aktif test açıldı"
+      },
+      "roadmapHeading": "Yol haritası",
+      "roadmapBody": "Yol haritası burada değil, strateji belgesinde tutulur; böylece iki yer birbirinden kopmaz. Her yeni ya da derinleştirilen modül kapalı iner, kendi lab kapısını geçer (kesinlik ≥ %95, duyarlılık ≥ %80, sıfır yanlış pozitif) ve ancak ondan sonra yukarıda canlı olarak görünür.",
+      "toModuleCenter": "Açma-kapama ve ayarlar: Modül Merkezi"
     }
   },
   "platformBanner": {

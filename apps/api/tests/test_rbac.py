@@ -62,6 +62,7 @@ ROUTES: dict[tuple[str, str], str] = {
     ("GET", "/api/v1/admin/ai"): "console.view",
     ("GET", "/api/v1/admin/overview"): "console.view",
     ("GET", "/api/v1/admin/modules/stats"): "console.view",
+    ("GET", "/api/v1/admin/modules/status"): "console.view",
     ("PATCH", "/api/v1/admin/modules/{key}/config"): "modules.manage",
     ("GET", "/api/v1/admin/modules/{key}/changelog"): "console.view",
     ("GET", "/api/v1/admin/orchestration"): "scans.view",

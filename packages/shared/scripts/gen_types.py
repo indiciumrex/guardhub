@@ -57,6 +57,22 @@ def _observe_ids(catalog: dict) -> list[str]:
     return ids
 
 
+def _owners(catalog: dict) -> dict[str, dict[str, str]]:
+    """check id -> finding key -> owner check id ("owner" in check-ids.json: the single-owner rule).
+    The owner must be another check that declares the same finding key."""
+    keys = {c["id"]: {fk["key"] for fk in c["finding_keys"]} for c in catalog["checks"]}
+    out: dict[str, dict[str, str]] = {}
+    for c in catalog["checks"]:
+        for fk in c["finding_keys"]:
+            owner = fk.get("owner")
+            if owner is None:
+                continue
+            if owner == c["id"] or fk["key"] not in keys.get(owner, set()):
+                raise SystemExit(f"check-ids.json: {c['id']}.{fk['key']} names owner {owner!r}, which does not declare it")
+            out.setdefault(c["id"], {})[fk["key"]] = owner
+    return out
+
+
 def _camel(name: str) -> str:
     return "".join(part.capitalize() for part in name.split("_"))
 
@@ -157,6 +173,11 @@ def gen_python(schema: dict, catalog: dict) -> str:
     lines.append(
         "SITE_CHECK_IDS: tuple[str, ...] = tuple(c for c in CHECK_IDS if c not in REPO_CHECK_IDS and c not in ACTIVE_CHECK_IDS)"
     )
+    lines.append('# Single-owner rule (check-ids.json "owner"): check id -> finding key -> the newer check that owns it.')
+    lines.append("FINDING_OWNERS: dict[str, dict[str, str]] = {")
+    for cid, keys in _owners(catalog).items():
+        lines.append(f"    {cid!r}: {{" + ", ".join(f"{k!r}: {o!r}" for k, o in keys.items()) + "},")
+    lines.append("}")
     observe = _observe_ids(catalog)
     lines.append('# Observe-only site checks (check-ids.json "observe": true): the only ones without an ownership proof.')
     lines.append(
@@ -226,6 +247,12 @@ def gen_go(schema: dict, catalog: dict) -> str:
     lines.append("var ActiveChecks = map[string]bool{")
     for i in _active_ids(catalog):
         lines.append(f'\t"{i}": true,')
+    lines += ["}", ""]
+    lines.append('// FindingOwners: check id -> finding key -> the newer check that owns it (check-ids.json "owner",')
+    lines.append("// the single-owner rule; applied by checks.ApplyOwnership).")
+    lines.append("var FindingOwners = map[string]map[string]string{")
+    for cid, keys in _owners(catalog).items():
+        lines.append(f'\t"{cid}": {{' + ", ".join(f'"{k}": "{o}"' for k, o in keys.items()) + "},")
     lines += ["}", ""]
     lines.append('// ObserveChecks holds the observe-only site checks (check-ids.json "observe": true).')
     lines.append("var ObserveChecks = map[string]bool{")

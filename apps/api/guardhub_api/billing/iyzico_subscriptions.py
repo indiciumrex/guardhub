@@ -83,6 +83,14 @@ PLANS = (
     PlanSpec("starter", "Başlangıç", "499.00", "starter"),  # noqa: RUF001 (Turkish name)
     PlanSpec("pro", "Pro", "1499.00", "pro"),
 )
+
+
+async def public_price_list() -> billing_service.PublicPlans:
+    """GET /public/plans' answer: the price list with these list prices. The admin console's
+    module summary (modules/status.py) reads this same function, so the two never drift."""
+    return await billing_service.public_plans({p.key: p.price for p in PLANS})
+
+
 # a form not completed within this time is over (iyzico tokens live ~30 minutes)
 CHECKOUT_STALE_AFTER = timedelta(minutes=45)
 REFETCH_COOLDOWN_SECONDS = 30

@@ -1,5 +1,5 @@
 {
-  "$comment": "Single catalog of check ids (GUARDHUB_STANDARDS §7.4). ids and finding_keys are permanent: never rename or reuse one. i18n keys: checks.<id>.<finding_key>.{title,summary,why,fix}. \"target\": \"repo\" marks checks that scan a connected repository (ADR-0006); every other check scans a site. \"observe\": true marks the observe-only site checks (TLS, headers, cookies, DNS records, page content, library versions: no payloads, no path probing, no credential attempts), the only ones a super-admin may run on a target without an ownership proof (profile prompt item 3).",
+  "$comment": "Single catalog of check ids (GUARDHUB_STANDARDS §7.4). ids and finding_keys are permanent: never rename or reuse one. i18n keys: checks.<id>.<finding_key>.{title,summary,why,fix}. \"target\": \"repo\" marks checks that scan a connected repository (ADR-0006); every other check scans a site. \"owner\": \"<check id>\" on a finding key marks a surface that moved to a newer module (the single-owner rule): the legacy check keeps reporting it until the owner runs in the same scan, then the owner alone reports it. \"observe\": true marks the observe-only site checks (TLS, headers, cookies, DNS records, page content, library versions: no payloads, no path probing, no credential attempts), the only ones a super-admin may run on a target without an ownership proof (profile prompt item 3).",
   "version": 1,
   "checks": [
     {
@@ -179,7 +179,7 @@
         { "key": "source_backup_exposed", "severity": "high", "params": ["path"] },
         { "key": "archive_backup_exposed", "severity": "high", "params": ["path"] },
         { "key": "ds_store_exposed", "severity": "low", "params": ["path"] },
-        { "key": "source_map_exposed", "severity": "low", "params": ["path", "source_count"] },
+        { "key": "source_map_exposed", "severity": "low", "params": ["path", "source_count"], "owner": "source_maps" },
         { "key": "default_page_exposed", "severity": "info", "params": ["server"] },
         { "key": "vcs_metadata_exposed", "severity": "high", "params": ["path", "system"] },
         { "key": "api_docs_exposed", "severity": "low", "params": ["path"] },
