@@ -1,0 +1,7 @@
+target: ef-mapbig
+origin: https://ef-mapbig.lab.test
+description: >
+  clean.lab.test's headers and TLS; source map larger than the scanner's read cap whose first embedded source alone exceeds it (positive: source_map_exposed) (test_corpus/ef-init.sh).
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage]
+expect:
+  - {check: exposed_files, key: source_map_exposed, location: "https://ef-mapbig.lab.test/static/app.js.map", why: "Files oracle (curl + Python json, whole map read): /static/app.js -> /static/app.js.map: HTTP 200, version 3, 2 sources, 2 embedded; the map (~400 KiB) exceeds the scanner's 256 KiB read."}

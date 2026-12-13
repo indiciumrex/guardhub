@@ -7,6 +7,7 @@ set -eu
 d=/srv/ef
 [ -f "$d/.done" ] && exit 0
 for t in dump dumpgz phpbak archive dsstore sourcemap default schema phprun mapnames \
+         mapbig mapguess mapguessnames mapspa \
          svn hg swaggerjson swaggerui gitlabci jenkins phpinfo gitindex serverinfo apishell; do
   mkdir -p "$d/$t"
   cp /site/index.html "$d/$t/index.html"
@@ -67,6 +68,29 @@ cat > "$d/sourcemap/static/app.js.map" <<'MAP'
 {"version":3,"file":"app.js","sources":["../src/app.ts","../src/api.ts"],"sourcesContent":["export function a(): number { return 1 }\n","export const API = \"/api\"\n"],"names":["a"],"mappings":"AAAA"}
 MAP
 cat > "$d/mapnames/static/app.js.map" <<'MAP'
+{"version":3,"file":"app.js","sources":["../src/app.ts"],"names":["a"],"mappings":"AAAA"}
+MAP
+
+# source maps, deeper (docs/checks/exposed_files.md): a map larger than the scanner's 256 KiB read
+# whose first embedded source alone exceeds it; maps found without a reference (script + ".map");
+# a single-page app answering every path, *.map included, with its home page
+for t in mapbig mapguess mapguessnames mapspa; do
+  cat > "$d/$t/index.html" <<'HTML'
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>GuardHub lab</title></head><body><h1>Lab</h1><script src="/static/app.js"></script></body></html>
+HTML
+  mkdir -p "$d/$t/static"
+  printf 'function a(){return 1}a();\n' > "$d/$t/static/app.js"
+done
+printf '//# sourceMappingURL=app.js.map\n' >> "$d/mapbig/static/app.js"
+{
+  printf '{"version":3,"file":"app.js","sources":["../src/app.ts","../src/util.ts"],"sourcesContent":["'
+  i=0; while [ $i -lt 20000 ]; do printf 'export const x = 1;\\n'; i=$((i+1)); done
+  printf '","export const u = 2\\n"],"names":["a"],"mappings":"AAAA"}\n'
+} > "$d/mapbig/static/app.js.map"
+cat > "$d/mapguess/static/app.js.map" <<'MAP'
+{"version":3,"file":"app.js","sources":["../src/app.ts"],"sourcesContent":["export function a(): number { return 1 }\n"],"names":["a"],"mappings":"AAAA"}
+MAP
+cat > "$d/mapguessnames/static/app.js.map" <<'MAP'
 {"version":3,"file":"app.js","sources":["../src/app.ts"],"names":["a"],"mappings":"AAAA"}
 MAP
 
