@@ -1,10 +1,10 @@
 # `default_creds` accuracy
 
-Lab source revision `4cc69de488cd`. Verdict: **meets the gate**.
+Lab source revision `0594edb0a592`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 66.7% | 4 | 0 | 0 | 2 | 0 | 151 | 146 | 0 |
+| 100.0% | 100.0% | 66.7% | 4 | 0 | 0 | 2 | 0 | 153 | 148 | 0 |
 
 ## By finding
 

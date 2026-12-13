@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "4cc69de488cd",
+  "source": "0594edb0a592",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -116,6 +116,8 @@
     "jupyter-token",
     "ks-github",
     "ks-inline",
+    "ks-kinds",
+    "ks-kindsfake",
     "ks-privkey",
     "ks-public",
     "ks-smap-clean",
@@ -174,8 +176,8 @@
   "checks": [
     {
       "check_id": "cloud_storage",
-      "targets": 150,
-      "clean_runs": 149,
+      "targets": 152,
+      "clean_runs": 151,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -224,8 +226,8 @@
     },
     {
       "check_id": "compute_console",
-      "targets": 151,
-      "clean_runs": 148,
+      "targets": 153,
+      "clean_runs": 150,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -274,8 +276,8 @@
     },
     {
       "check_id": "content_signals",
-      "targets": 151,
-      "clean_runs": 146,
+      "targets": 153,
+      "clean_runs": 148,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -341,8 +343,8 @@
     },
     {
       "check_id": "cookie_depth",
-      "targets": 151,
-      "clean_runs": 144,
+      "targets": 153,
+      "clean_runs": 146,
       "tp": 7,
       "fp": 0,
       "fn": 0,
@@ -425,8 +427,8 @@
     },
     {
       "check_id": "default_creds",
-      "targets": 151,
-      "clean_runs": 146,
+      "targets": 153,
+      "clean_runs": 148,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -706,8 +708,8 @@
     },
     {
       "check_id": "dns_depth",
-      "targets": 151,
-      "clean_runs": 131,
+      "targets": 153,
+      "clean_runs": 133,
       "tp": 20,
       "fp": 0,
       "fn": 0,
@@ -898,8 +900,8 @@
     },
     {
       "check_id": "dns_email",
-      "targets": 151,
-      "clean_runs": 142,
+      "targets": 153,
+      "clean_runs": 144,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -1009,8 +1011,8 @@
     },
     {
       "check_id": "exposed_env",
-      "targets": 151,
-      "clean_runs": 149,
+      "targets": 153,
+      "clean_runs": 151,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -1070,8 +1072,8 @@
     },
     {
       "check_id": "exposed_files",
-      "targets": 151,
-      "clean_runs": 137,
+      "targets": 153,
+      "clean_runs": 139,
       "tp": 14,
       "fp": 0,
       "fn": 0,
@@ -1221,8 +1223,8 @@
     },
     {
       "check_id": "header_quality",
-      "targets": 151,
-      "clean_runs": 127,
+      "targets": 153,
+      "clean_runs": 129,
       "tp": 45,
       "fp": 0,
       "fn": 0,
@@ -1548,8 +1550,8 @@
     },
     {
       "check_id": "http_hardening",
-      "targets": 151,
-      "clean_runs": 142,
+      "targets": 153,
+      "clean_runs": 144,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -1649,8 +1651,8 @@
     },
     {
       "check_id": "info_leak",
-      "targets": 151,
-      "clean_runs": 142,
+      "targets": 153,
+      "clean_runs": 144,
       "tp": 13,
       "fp": 0,
       "fn": 0,
@@ -1782,8 +1784,8 @@
     },
     {
       "check_id": "js_libraries",
-      "targets": 151,
-      "clean_runs": 142,
+      "targets": 153,
+      "clean_runs": 144,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -1881,9 +1883,9 @@
     },
     {
       "check_id": "js_secrets",
-      "targets": 151,
-      "clean_runs": 144,
-      "tp": 7,
+      "targets": 153,
+      "clean_runs": 145,
+      "tp": 24,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
@@ -1896,7 +1898,7 @@
       "meets_gate": true,
       "by_key": {
         "secret_in_javascript": {
-          "tp": 5,
+          "tp": 22,
           "fp": 0,
           "fn": 0
         },
@@ -1918,6 +1920,108 @@
           "key": "secret_in_javascript",
           "location": "https://ks-inline.lab.test/#stripe_live_secret",
           "why": "gitleaks v8.21.2 default rules (local lab run 2026-11-23): stripe-access-token, sk_live_ prefix, in the home page's inline script (line 2)."
+        },
+        {
+          "target": "ks-kinds",
+          "key": "secret_in_javascript",
+          "location": "https://ks-kinds.lab.test/static/app.js#age_secret_key",
+          "why": "gitleaks v8.21.2 default rule age-secret-key in /static/app.js line 5 (the planted, generated value)."
+        },
+        {
+          "target": "ks-kinds",
+          "key": "secret_in_javascript",
+          "location": "https://ks-kinds.lab.test/static/app.js#cohere_key",
+          "why": "gitleaks v8.21.2 default rule cohere-api-token in /static/app.js line 3 (the planted, generated value)."
+        },
+        {
+          "target": "ks-kinds",
+          "key": "secret_in_javascript",
+          "location": "https://ks-kinds.lab.test/static/app.js#databricks_token",
+          "why": "gitleaks v8.21.2 default rule databricks-api-token in /static/app.js line 11 (the planted, generated value)."
+        },
+        {
+          "target": "ks-kinds",
+          "key": "secret_in_javascript",
+          "location": "https://ks-kinds.lab.test/static/app.js#doppler_token",
+          "why": "gitleaks v8.21.2 default rule doppler-api-token in /static/app.js line 6 (the planted, generated value)."
+        },
+        {
+          "target": "ks-kinds",
+          "key": "secret_in_javascript",
+          "location": "https://ks-kinds.lab.test/static/app.js#dynatrace_token",
+          "why": "gitleaks v8.21.2 default rule dynatrace-api-token in /static/app.js line 16 (the planted, generated value)."
+        },
+        {
+          "target": "ks-kinds",
+          "key": "secret_in_javascript",
+          "location": "https://ks-kinds.lab.test/static/app.js#grafana_token",
+          "why": "gitleaks v8.21.2 default rule grafana-service-account-token in /static/app.js line 13 (the planted, generated value)."
+        },
+        {
+          "target": "ks-kinds",
+          "key": "secret_in_javascript",
+          "location": "https://ks-kinds.lab.test/static/app.js#huggingface_org_token",
+          "why": "gitleaks v8.21.2 default rule huggingface-organization-api-token in /static/app.js line 2 (the planted, generated value)."
+        },
+        {
+          "target": "ks-kinds",
+          "key": "secret_in_javascript",
+          "location": "https://ks-kinds.lab.test/static/app.js#linear_key",
+          "why": "gitleaks v8.21.2 default rule linear-api-key in /static/app.js line 9 (the planted, generated value)."
+        },
+        {
+          "target": "ks-kinds",
+          "key": "secret_in_javascript",
+          "location": "https://ks-kinds.lab.test/static/app.js#onepassword_service_token",
+          "why": "gitleaks v8.21.2 default rule 1password-service-account-token in /static/app.js line 4 (the planted, generated value)."
+        },
+        {
+          "target": "ks-kinds",
+          "key": "secret_in_javascript",
+          "location": "https://ks-kinds.lab.test/static/app.js#planetscale_token",
+          "why": "gitleaks v8.21.2 default rule planetscale-api-token in /static/app.js line 12 (the planted, generated value)."
+        },
+        {
+          "target": "ks-kinds",
+          "key": "secret_in_javascript",
+          "location": "https://ks-kinds.lab.test/static/app.js#postman_key",
+          "why": "gitleaks v8.21.2 default rule postman-api-token in /static/app.js line 7 (the planted, generated value)."
+        },
+        {
+          "target": "ks-kinds",
+          "key": "secret_in_javascript",
+          "location": "https://ks-kinds.lab.test/static/app.js#prefect_key",
+          "why": "gitleaks v8.21.2 default rule prefect-api-token in /static/app.js line 14 (the planted, generated value)."
+        },
+        {
+          "target": "ks-kinds",
+          "key": "secret_in_javascript",
+          "location": "https://ks-kinds.lab.test/static/app.js#pulumi_token",
+          "why": "gitleaks v8.21.2 default rule pulumi-api-token in /static/app.js line 8 (the planted, generated value)."
+        },
+        {
+          "target": "ks-kinds",
+          "key": "secret_in_javascript",
+          "location": "https://ks-kinds.lab.test/static/app.js#rubygems_key",
+          "why": "gitleaks v8.21.2 default rule rubygems-api-token in /static/app.js line 15 (the planted, generated value)."
+        },
+        {
+          "target": "ks-kinds",
+          "key": "secret_in_javascript",
+          "location": "https://ks-kinds.lab.test/static/app.js#square_token",
+          "why": "gitleaks v8.21.2 default rule square-access-token in /static/app.js line 10 (the planted, generated value)."
+        },
+        {
+          "target": "ks-kinds",
+          "key": "secret_in_javascript",
+          "location": "https://ks-kinds.lab.test/static/app.js#terraform_cloud_token",
+          "why": "gitleaks v8.21.2 default rule hashicorp-tf-api-token in /static/app.js line 17 (the planted, generated value)."
+        },
+        {
+          "target": "ks-kinds",
+          "key": "secret_in_javascript",
+          "location": "https://ks-kinds.lab.test/static/app.js#vault_token",
+          "why": "gitleaks v8.21.2 default rule vault-service-token in /static/app.js line 18 (the planted, generated value)."
         },
         {
           "target": "ks-privkey",
@@ -1955,8 +2059,8 @@
     },
     {
       "check_id": "open_admin",
-      "targets": 151,
-      "clean_runs": 141,
+      "targets": 153,
+      "clean_runs": 143,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -2202,8 +2306,8 @@
     },
     {
       "check_id": "security_headers",
-      "targets": 151,
-      "clean_runs": 136,
+      "targets": 153,
+      "clean_runs": 138,
       "tp": 31,
       "fp": 0,
       "fn": 0,
@@ -2430,8 +2534,8 @@
     },
     {
       "check_id": "source_maps",
-      "targets": 151,
-      "clean_runs": 142,
+      "targets": 153,
+      "clean_runs": 144,
       "tp": 13,
       "fp": 0,
       "fn": 0,
@@ -2535,8 +2639,8 @@
     },
     {
       "check_id": "subdomain_takeover",
-      "targets": 151,
-      "clean_runs": 145,
+      "targets": 153,
+      "clean_runs": 147,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -2603,8 +2707,8 @@
     },
     {
       "check_id": "tls_cert",
-      "targets": 151,
-      "clean_runs": 81,
+      "targets": 153,
+      "clean_runs": 83,
       "tp": 70,
       "fp": 0,
       "fn": 0,
@@ -3075,8 +3179,8 @@
     },
     {
       "check_id": "tls_config",
-      "targets": 151,
-      "clean_runs": 145,
+      "targets": 153,
+      "clean_runs": 147,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -3181,8 +3285,8 @@
     },
     {
       "check_id": "tls_depth",
-      "targets": 151,
-      "clean_runs": 146,
+      "targets": 153,
+      "clean_runs": 148,
       "tp": 5,
       "fp": 0,
       "fn": 0,
