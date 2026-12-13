@@ -1,10 +1,10 @@
 # `dns_depth` accuracy
 
-Lab source revision `bd0eb6cf1fa5`. Verdict: **meets the gate**.
+Lab source revision `4cc69de488cd`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 20 | 0 | 0 | 0 | 0 | 147 | 127 | 0 |
+| 100.0% | 100.0% | 100.0% | 20 | 0 | 0 | 0 | 0 | 151 | 131 | 0 |
 
 ## By finding
 
