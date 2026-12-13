@@ -167,7 +167,7 @@ func (ls libraryScan) run(ctx context.Context, t Target) ([]evidence.Finding, er
 				fetched++
 				resp, err = f.getLarge(ctx, src.String(), ls.bodyCap)
 				if errors.Is(err, probe.ErrBudgetExceeded) {
-					budgetLow, err = true, nil
+					budgetLow = true
 					continue
 				}
 			}
