@@ -3,7 +3,7 @@
 - **Code:** `apps/scanner/internal/checks/js_secrets.go` · tests: `js_secrets_test.go`
 - **Rules:** `secret_rules.go`, shared with [`repo_secrets`](repo_secrets.md)
 - **i18n:** `checks.json` → `js_secrets` (en, tr; the other locales are in the translation queue, §7.5)
-- **Module:** ships disabled (migration 0015)
+- **Module:** ships disabled (migration 0015); free plan since migration 0048 (exposed secrets are never a paid extra)
 - **Accuracy:** [`docs/accuracy/js_secrets.md`](../accuracy/js_secrets.md) · **Decision record:** [ADR-0007](../adr/0007-phase4a-depth-methodology.md) ("content signals: keys in JS bundles")
 
 ## What it detects
@@ -30,13 +30,22 @@ rule) regardless of which source file holds it.
 `repo_secrets`' provider rules apply: a fixed prefix or structure only that provider's credentials
 have, with its placeholder and entropy filters. The rules cover:
 
-- **Code hosts and package registries:** GitHub and GitLab tokens, npm and PyPI tokens.
+- **Code hosts and package registries:** GitHub and GitLab tokens, npm, PyPI and RubyGems tokens.
 - **Messaging:** Slack tokens and webhooks, Telegram bot tokens, SendGrid keys.
 - **Payments and commerce:** Stripe secret and restricted keys, Shopify access tokens.
 - **Cryptographic material:** private keys.
-- **AI providers:** OpenAI and Anthropic keys, Hugging Face tokens.
+- **AI providers:** OpenAI and Anthropic keys, Hugging Face user and organization tokens, Cohere
+  keys (no prefix: only next to the name `cohere` / `CO_API_KEY`).
 - **Infrastructure:** AWS secret keys, Azure storage account keys, DigitalOcean tokens and
-  database URLs with a password.
+  database URLs with a password; Databricks, PlanetScale, Grafana Cloud / service account,
+  Dynatrace, Terraform Cloud and HashiCorp Vault (`hvs.`) tokens.
+- **Developer platforms and secret stores:** 1Password service account tokens, age secret keys,
+  Doppler, Postman, Pulumi, Linear and Prefect keys, Square access tokens (`sq0atp-` only).
+
+Every rule added in 2026-12 mirrors a gitleaks v8.21.2 default rule, the oracle's, so each is
+measured (lab targets `ks-kinds`: one planted value per kind; `ks-kindsfake`: look-alikes that
+must not be reported). Kinds gitleaks v8.21.2 has no rule for (Groq, Replicate, xAI, Perplexity,
+OpenRouter keys) are not added: without an independent oracle they cannot be measured.
 
 **Not reported:**
 

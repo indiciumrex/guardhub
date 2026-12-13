@@ -24,8 +24,9 @@ floor.
 | Cloud | AWS secret access key (next to an `aws…secret` name), Azure storage account key, DigitalOcean token |
 | Messaging | Slack token, Slack incoming webhook, SendGrid key, Telegram bot token |
 | Payments and stores | Stripe live secret/restricted key, Shopify token |
-| Package registries | npm token, PyPI token |
-| AI | OpenAI key, Anthropic key, Hugging Face token |
+| Package registries | npm token, PyPI token, RubyGems key |
+| AI | OpenAI key, Anthropic key, Hugging Face user and organization tokens, Cohere key (next to its name) |
+| Platforms (2026-12) | 1Password service account token, age secret key, Doppler, Postman, Pulumi, Linear, Prefect, Databricks, PlanetScale, Grafana, Dynatrace, Terraform Cloud and Vault (`hvs.`) tokens, Square access token (`sq0atp-`) |
 | Keys and URLs | PEM private keys (also `\n`-escaped inside JSON, e.g. service-account files); database or broker URLs with a password (postgres, mysql, mongodb, redis, amqp, mssql) |
 
 **Deliberately absent:**
