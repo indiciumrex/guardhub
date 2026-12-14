@@ -88,7 +88,7 @@ test("monitoring: scheduled scan, diff, alerts in the user's language, no spam",
   await page.getByRole("button", { name: "Verify", exact: true }).click();
   await expect(page.getByText(/Ownership verified on/)).toBeVisible({ timeout: 60_000 });
   removeOwnershipToken(); // the proof stays valid for 30 days; scheduled scans don't need it now
-  await page.getByRole("button", { name: "Rescan" }).click();
+  await page.getByRole("button", { name: "Scan site" }).click();
   await page.waitForURL(/\/account\/scans\/[0-9a-f-]+$/);
   await expectFinishedReport(page);
 

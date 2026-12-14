@@ -132,14 +132,15 @@ test("account: duplicate refused; a second user adds, verifies and scans their o
   await other.getByRole("button", { name: "Add project" }).click();
   await other.waitForURL(/\/account\/projects\/[0-9a-f-]+$/);
 
-  const rescan = other.getByRole("button", { name: "Rescan" });
-  await expect(rescan).toBeDisabled(); // no scanning before ownership is proven
+  // no scans yet: the empty history offers "Scan site", disabled until ownership is proven
+  const scanSite = other.getByRole("button", { name: "Scan site" });
+  await expect(scanSite).toBeDisabled();
   removeOwnershipToken();
   await other.getByRole("button", { name: "Verify", exact: true }).click();
   await expect(
     other.getByText("We couldn't confirm that you control this website yet."),
   ).toBeVisible({ timeout: 60_000 });
-  await expect(rescan).toBeDisabled();
+  await expect(scanSite).toBeDisabled();
 
   publishOwnershipToken(await readField(other, "File content (verification code)"));
   await other.getByRole("button", { name: "Verify", exact: true }).click();
@@ -162,7 +163,7 @@ test("account: duplicate refused; a second user adds, verifies and scans their o
   await expectFinishedReport(other);
   await other.getByRole("link", { name: "← Back to project" }).click();
 
-  await rescan.click();
+  await other.getByRole("button", { name: "Rescan" }).click();
   await other.waitForURL(/\/account\/scans\/[0-9a-f-]+$/);
   await expectFinishedReport(other);
   await other.getByRole("link", { name: "← Back to project" }).click();

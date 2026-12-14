@@ -1,7 +1,7 @@
 /**
  * Project page: ownership verification (instructions + "Verify"), the automatic scan schedule
- * (§8.2), the score trend (§8.3), "Rescan", and the scan history (date, trigger, score, counts,
- * status, report and compare links).
+ * (§8.2), the score trend (§8.3), "Rescan", and the scan history (ScanHistory: local date and
+ * time, trigger, score, counts, status, duration, report and compare links).
  */
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -12,10 +12,9 @@ import {
   CustomerActiveTesting,
   type ActiveReadiness,
 } from "@/components/customer/CustomerActiveTesting";
+import { ScanHistory } from "@/components/account/ScanHistory";
 import { ScoreTrendChart } from "@/components/account/ScoreTrendChart";
-import { ScanStatusBadge } from "@/components/account/ScanStatusBadge";
 import { OwnershipInstructions } from "@/components/scan/OwnershipInstructions";
-import { SeverityCounts } from "@/components/scan/SeverityCounts";
 import { serverApiFetch } from "@/lib/api-server";
 import { loadProtected } from "@/lib/auth-server";
 import { isScanActive, type Project, type ScanSummary, type TrendPoint } from "@/lib/types";
@@ -43,14 +42,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   const tGitHub = await getTranslations("github");
   const tSchedule = await getTranslations("schedule");
   const tTrend = await getTranslations("trend");
-  const tCompare = await getTranslations("compare");
   const format = await getFormatter();
   const scanInProgress = scans.some((scan) => isScanActive(scan.status));
   const formatDate = (value: string) =>
     format.dateTime(new Date(value), { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" });
-  // The oldest finished scan has nothing before it, so it gets no "Compare" link.
-  const doneScans = scans.filter((scan) => scan.status === "done");
-  const oldestDoneId = doneScans.at(-1)?.id ?? null;
 
   return (
     <div className="space-y-6">
@@ -147,7 +142,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           <h2 id="history-heading" className="text-xl font-semibold">
             {t("historyHeading")}
           </h2>
-          <RescanButton projectId={project.id} disabled={!project.verified || scanInProgress} />
+          {scans.length > 0 ? (
+            <RescanButton projectId={project.id} disabled={!project.verified || scanInProgress} />
+          ) : null}
         </div>
         {!project.verified ? (
           <p className="gh-muted text-sm">
@@ -155,67 +152,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           </p>
         ) : null}
         {scanInProgress ? <p className="gh-muted text-sm">{t("scanInProgress")}</p> : null}
-        {scans.length === 0 ? (
-          <p className="gh-muted">{t("noScans")}</p>
-        ) : (
-          <div className="gh-card overflow-x-auto">
-            <table className="gh-table">
-              <caption className="sr-only">{t("historyCaption")}</caption>
-              <thead>
-                <tr>
-                  <th scope="col">{t("colDate")}</th>
-                  <th scope="col">{tTrend("colTrigger")}</th>
-                  <th scope="col">{t("colScore")}</th>
-                  <th scope="col">{t("colFindings")}</th>
-                  <th scope="col">{t("colStatus")}</th>
-                  <th scope="col">
-                    <span className="sr-only">{t("colReport")}</span>
-                  </th>
-                  <th scope="col">
-                    <span className="sr-only">{tCompare("colCompare")}</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {scans.map((scan) => (
-                  <tr key={scan.id}>
-                    <td className="whitespace-nowrap">{formatDate(scan.created_at)}</td>
-                    <td className="whitespace-nowrap">{tTrend(`trigger.${scan.trigger}`)}</td>
-                    <td className="tabular-nums">{scan.score ?? t("noScore")}</td>
-                    <td>
-                      <SeverityCounts counts={scan.finding_counts} compact />
-                    </td>
-                    <td>
-                      <ScanStatusBadge status={scan.status} />
-                    </td>
-                    <td>
-                      <Link
-                        href={`/account/scans/${scan.id}`}
-                        className="gh-link whitespace-nowrap"
-                      >
-                        {t("viewReport")}
-                        <span className="sr-only"> {formatDate(scan.created_at)}</span>
-                      </Link>
-                    </td>
-                    <td>
-                      {scan.status === "done" && scan.id !== oldestDoneId ? (
-                        <Link
-                          href={`/account/projects/${encodeURIComponent(project.id)}/compare/${encodeURIComponent(scan.id)}`}
-                          className="gh-link whitespace-nowrap"
-                          aria-label={tCompare("historyLinkLabel", {
-                            date: formatDate(scan.created_at),
-                          })}
-                        >
-                          {tCompare("historyLink")}
-                        </Link>
-                      ) : null}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+        <ScanHistory
+          projectId={project.id}
+          scans={scans}
+          canScan={project.verified && !scanInProgress}
+        />
       </section>
     </div>
   );

@@ -656,14 +656,21 @@
     "rescan": "Yeniden tara",
     "rescanNeedsVerification": "Bu siteyi taramaya başlamak için önce sahipliğini doğrulayın.",
     "scanInProgress": "Şu anda bir tarama sürüyor. Bittiğinde yenisini başlatabilirsiniz.",
-    "noScans": "Henüz tarama yok.",
     "colDate": "Tarih",
     "colScore": "Puan",
     "colFindings": "Sorunlar",
     "colStatus": "Durum",
     "colReport": "Rapor",
     "noScore": "–",
-    "viewReport": "Raporu gör"
+    "viewReport": "Raporu gör",
+    "noScansTitle": "Henüz tarama yok",
+    "noScansBody": "Puanını ve sorunlarını burada görmek için bu siteyi tarayın. Her tarama bu geçmişte saklanır.",
+    "scanSite": "Site tara",
+    "colDateZone": "Tarih ({zone})",
+    "colDuration": "Süre",
+    "noDuration": "–",
+    "durationSeconds": "{seconds} sn",
+    "durationMinutes": "{minutes} dk {seconds} sn"
   },
   "claim": {
     "title": "Taramanızı kaydedin",

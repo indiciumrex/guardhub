@@ -656,14 +656,21 @@
     "rescan": "Rescan",
     "rescanNeedsVerification": "Verify ownership to start scanning this website.",
     "scanInProgress": "A scan is running right now. You can start another one when it finishes.",
-    "noScans": "No scans yet.",
     "colDate": "Date",
     "colScore": "Score",
     "colFindings": "Issues",
     "colStatus": "Status",
     "colReport": "Report",
     "noScore": "–",
-    "viewReport": "View report"
+    "viewReport": "View report",
+    "noScansTitle": "No scans yet",
+    "noScansBody": "Scan this site to see its score and issues here. Every scan is kept in this history.",
+    "scanSite": "Scan site",
+    "colDateZone": "Date ({zone})",
+    "colDuration": "Duration",
+    "noDuration": "–",
+    "durationSeconds": "{seconds} s",
+    "durationMinutes": "{minutes} min {seconds} s"
   },
   "claim": {
     "title": "Save your scan",

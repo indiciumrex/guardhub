@@ -47,7 +47,16 @@ export function VerifyProjectButton({ projectId }: { projectId: string }) {
   );
 }
 
-export function RescanButton({ projectId, disabled }: { projectId: string; disabled?: boolean }) {
+export function RescanButton({
+  projectId,
+  disabled,
+  label,
+}: {
+  projectId: string;
+  disabled?: boolean;
+  /** The button text; "Rescan" by default ("Scan site" when there is no scan yet). */
+  label?: string;
+}) {
   const t = useTranslations("project");
   const tCommon = useTranslations("common");
   const router = useRouter();
@@ -72,7 +81,7 @@ export function RescanButton({ projectId, disabled }: { projectId: string; disab
   return (
     <div className="space-y-3">
       <button type="button" onClick={rescan} disabled={busy || disabled} className="gh-btn-primary">
-        {busy ? tCommon("working") : t("rescan")}
+        {busy ? tCommon("working") : (label ?? t("rescan"))}
       </button>
       {error ? (
         <Alert tone="error" label={tCommon("errorLabel")}>
