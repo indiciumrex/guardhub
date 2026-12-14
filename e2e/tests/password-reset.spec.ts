@@ -48,7 +48,9 @@ test("a customer resets a forgotten password from the e-mailed link", async ({ p
 
   // the link works once
   await anon.goto(`/account/reset-password?token=${token}`);
-  await expect(anon.getByRole("alert")).toContainText("unknown, used or expired");
+  await expect(
+    anon.getByRole("alert").filter({ hasText: "unknown, used or expired" }),
+  ).toBeVisible();
 
   // the new password, and two-factor as before
   await anon.goto("/account/login");
