@@ -17,7 +17,15 @@ doubled quote (control) does not, and the unmodified page does not show either. 
 a true condition after the parameter's own value (`3 AND 7=7` or `3' AND '7'='7` for a page
 linked with `id=3`; `1` when the value is not a plain number or word, ADR-0008 §5) and its false
 control (`7=8`, `'7'='8`) answer differently, the true one with HTTP 200 and like the original
-page, and each answers the same when sent a second time. Only quotes and read-only
+page, in **three rounds**, each one a fresh request for the original page followed right away by
+the true and the false condition. The difference must be the page's own row, not its own change:
+either the false condition changes the status every round (and nothing else does), or, at one
+status, the true/false difference is at least 3× the largest difference between answers that
+should be equal (baseline/baseline, true/true, false/false, true/its baseline) and most of it is
+the same words every round: words every baseline and true answer show and no false answer does,
+or the reverse. A page whose content rotates on its own (news lists, "most read" blocks) shows
+that change between its own baselines, so it is never reported; a round-2 failure ends the
+point after 3 more requests. Only quotes and read-only
 comparisons are sent: no UNION, no stacked statements, no writes, no delays.
 
 For a value that is not a plain number, a lone double quote (`sqli.dquote`, control `gh""`) is
@@ -30,7 +38,12 @@ rules as the others. These cost filters only skip requests that could not show a
 ## Not reported (false-positive discipline)
 
 - an error that the control triggers too, or that the page shows anyway;
-- true/false differences that do not repeat (each condition is sent twice);
+- true/false differences that do not repeat, or that are no larger than the page's own change
+  between fresh baselines (each condition is sent three times, each after a fresh baseline).
+  Owner-site scan 2026-12-13 (`sunizeka.net`, scan `34c8fc9e`): a paginated news list answered
+  33,050–33,952 bytes to the unmodified page and 33,969 / 33,960 bytes to `sayfa=2 AND 7=7` /
+  `7=8`; the earlier two-repeat rule reported it, this rule does not (test
+  `TestSQLiBooleanIgnoresContentThatRotatesPerRequest`);
 - time-based injection (never sent: it would slow the customer's database).
 
 ## Safety (every active check, ADR-0008)
