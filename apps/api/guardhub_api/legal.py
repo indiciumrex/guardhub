@@ -37,6 +37,7 @@ class PublishedTerms(BaseModel):
     sha256: str  # of the English (canonical) text
     locale: Literal["en", "tr"]  # the language of `text` (English when no translation is placed)
     text: str
+    text_sha256: str  # of `text` exactly as served: what a consent to this text records
 
 
 def _read(path: Path) -> bytes | None:
@@ -58,6 +59,15 @@ def _pin(kind: Kind) -> tuple[str, str]:
     return s.active_tos_version.strip(), s.active_tos_sha256.strip().lower()
 
 
+def _translation_pin(kind: Kind) -> str | None:
+    """The Turkish file's required SHA-256; "" = any Turkish file is shown; None = none is.
+    The KVKK notice is legal consent text: its translation must be pinned to be shown."""
+    if kind == "kvkk":
+        pin = get_settings().kvkk_notice_sha256_tr.strip().lower()
+        return pin if _SHA_RE.match(pin) else None
+    return ""
+
+
 def published_document(kind: Kind, locale: str = "en") -> PublishedTerms | None:
     s = get_settings()
     version, digest = _pin(kind)
@@ -73,16 +83,24 @@ def published_document(kind: Kind, locale: str = "en") -> PublishedTerms | None:
         text = canonical.decode("utf-8")
     except UnicodeDecodeError:
         return None
-    if locale == "tr":
+    pin = _translation_pin(kind)
+    if locale == "tr" and pin is not None:
         translated = _read(base / f"{kind}-{version}.tr.txt")
-        try:
-            if translated is not None:
+        tr_digest = hashlib.sha256(translated).hexdigest() if translated is not None else ""
+        if translated is not None and pin and tr_digest != pin:
+            log.warning("legal_translation_hash_mismatch", extra={"kind": kind, "version": version})
+        elif translated is not None:
+            try:
                 return PublishedTerms(
-                    version=version, sha256=digest, locale="tr", text=translated.decode("utf-8")
+                    version=version,
+                    sha256=digest,
+                    locale="tr",
+                    text=translated.decode("utf-8"),
+                    text_sha256=tr_digest,
                 )
-        except UnicodeDecodeError:
-            pass  # a broken translation falls back to the canonical English text
-    return PublishedTerms(version=version, sha256=digest, locale="en", text=text)
+            except UnicodeDecodeError:
+                pass  # a broken translation falls back to the canonical English text
+    return PublishedTerms(version=version, sha256=digest, locale="en", text=text, text_sha256=digest)
 
 
 def published_terms(locale: str = "en") -> PublishedTerms | None:

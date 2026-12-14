@@ -13,6 +13,7 @@ const NOTICE: KvkkNotice = {
   sha256: "a".repeat(64),
   locale: "en",
   text: "Test KVKK notice text",
+  text_sha256: "b".repeat(64),
 };
 const FORM =
   '<script type="text/javascript">window.__iyziTest = (window.__iyziTest || 0) + 1;</script>';
@@ -63,7 +64,11 @@ describe("CheckoutFlow", () => {
     const [, init] = fetchMock.mock.calls[0]!;
     const body = JSON.parse(String(init.body));
     expect(body.plan).toBe("pro");
-    expect(body.kvkk).toEqual({ version: NOTICE.version, sha256: NOTICE.sha256, locale: "en" });
+    expect(body.kvkk).toEqual({
+      version: NOTICE.version,
+      sha256: NOTICE.text_sha256,
+      locale: "en",
+    });
     expect(body.buyer.identity_number).toBe("10000000146");
     const injected = Array.from(document.body.querySelectorAll("script"));
     expect(injected).toHaveLength(1);
@@ -73,14 +78,12 @@ describe("CheckoutFlow", () => {
   it("shows the API's refusal and stays on the details step", async () => {
     vi.stubGlobal(
       "fetch",
-      vi
-        .fn()
-        .mockResolvedValue(
-          new Response(JSON.stringify({ error: { code: "kvkk_consent_required", message: "x" } }), {
-            status: 422,
-            headers: { "Content-Type": "application/json" },
-          }),
-        ),
+      vi.fn().mockResolvedValue(
+        new Response(JSON.stringify({ error: { code: "kvkk_consent_required", message: "x" } }), {
+          status: 422,
+          headers: { "Content-Type": "application/json" },
+        }),
+      ),
     );
     renderWithIntl(
       <CheckoutFlow

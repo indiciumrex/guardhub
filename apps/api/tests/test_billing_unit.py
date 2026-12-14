@@ -131,3 +131,23 @@ def test_buyer_details_are_sealed_per_tenant(monkeypatch: pytest.MonkeyPatch) ->
     assert customer["identityNumber"] == "10000000146" and customer["gsmNumber"] == "+905350000000"
     assert customer["billingAddress"] == customer["shippingAddress"]
     assert "zipCode" not in customer["billingAddress"]  # type: ignore[operator]
+
+
+def test_the_turkish_kvkk_text_is_shown_only_when_its_own_pin_matches(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from guardhub_api.legal import published_kvkk
+
+    _publish_kvkk(monkeypatch, tmp_path)
+    tr = b"KVKK test metni (gercek metin degil)\n"
+    (tmp_path / "kvkk-2026-12-14.tr.txt").write_bytes(tr)
+    en = published_kvkk("tr")
+    assert en is not None and en.locale == "en"  # no Turkish pin: the English text is shown
+    assert en.text_sha256 == hashlib.sha256(KVKK).hexdigest()
+    monkeypatch.setattr(get_settings(), "kvkk_notice_sha256_tr", hashlib.sha256(tr).hexdigest())
+    shown = published_kvkk("tr")
+    assert shown is not None and shown.locale == "tr" and shown.text_sha256 == hashlib.sha256(tr).hexdigest()
+    assert shown.sha256 == hashlib.sha256(KVKK).hexdigest()  # the canonical pin is still the English one
+    (tmp_path / "kvkk-2026-12-14.tr.txt").write_bytes(tr + b" ")  # changed after pinning
+    fallback = published_kvkk("tr")
+    assert fallback is not None and fallback.locale == "en"

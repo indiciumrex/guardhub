@@ -71,7 +71,8 @@ class CheckoutFake(FakeIyzico):
 
 
 def _kvkk() -> dict[str, str]:
-    return {"version": VERSION, "sha256": hashlib.sha256(KVKK_EN).hexdigest(), "locale": "tr"}
+    """What the page sends: the Turkish text it showed, by its own SHA-256."""
+    return {"version": VERSION, "sha256": hashlib.sha256(KVKK_TR).hexdigest(), "locale": "tr"}
 
 
 @pytest.fixture
@@ -97,6 +98,7 @@ async def iyz(monkeypatch: pytest.MonkeyPatch, redis: Redis) -> AsyncIterator[Ch
     monkeypatch.setattr(s, "legal_dir", str(legal))
     monkeypatch.setattr(s, "kvkk_notice_version", VERSION)
     monkeypatch.setattr(s, "kvkk_notice_sha256", hashlib.sha256(KVKK_EN).hexdigest())
+    monkeypatch.setattr(s, "kvkk_notice_sha256_tr", hashlib.sha256(KVKK_TR).hexdigest())
     fake.host = host  # type: ignore[attr-defined]
     async with db_session(DbContext.system()) as session:
         for env in ("sandbox", "live"):
@@ -173,9 +175,14 @@ async def test_sandbox_rehearsal_needs_kvkk_and_valid_details_and_never_changes_
 
     notice = (await client.get("/api/v1/legal/kvkk", params={"locale": "tr"})).json()
     assert notice["version"] == VERSION and notice["locale"] == "tr"
-    stale = {**_kvkk(), "sha256": "0" * 64}
-    r = await client.post("/api/v1/billing/checkout", json={"plan": "pro", "kvkk": stale, "buyer": BUYER})
-    assert r.status_code == 422 and r.json()["error"]["code"] == "kvkk_consent_required"
+    assert notice["text_sha256"] == hashlib.sha256(KVKK_TR).hexdigest()
+    for stale in (
+        {**_kvkk(), "sha256": "0" * 64},
+        {**_kvkk(), "sha256": hashlib.sha256(KVKK_EN).hexdigest()},  # not the text it was shown
+        {**_kvkk(), "version": "2026-01-01"},
+    ):
+        r = await client.post("/api/v1/billing/checkout", json={"plan": "pro", "kvkk": stale, "buyer": BUYER})
+        assert r.status_code == 422 and r.json()["error"]["code"] == "kvkk_consent_required"
     bad = {**BUYER, "identity_number": "11111111111"}
     r = await client.post("/api/v1/billing/checkout", json={"plan": "pro", "kvkk": _kvkk(), "buyer": bad})
     assert r.status_code == 422
@@ -198,6 +205,7 @@ async def test_sandbox_rehearsal_needs_kvkk_and_valid_details_and_never_changes_
         assert row is not None and row.test is True and row.kvkk_consent_id is not None
         consent = await session.get(KvkkConsent, row.kvkk_consent_id)
         assert consent is not None and consent.user_id == user_id and consent.consent_version == VERSION
+        assert (consent.consent_sha256, consent.locale) == (hashlib.sha256(KVKK_TR).hexdigest(), "tr")
         profile = await session.get(BillingProfile, user_id)
         assert profile is not None and TCKN not in profile.details_enc and "Deneme" not in profile.details_enc
         audits = (

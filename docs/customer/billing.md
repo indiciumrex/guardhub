@@ -80,11 +80,13 @@ Subscription Checkout Form** in the page. Code: `billing/checkout.py`,
     page offers no checkout and the page says payments are not switched on.
 - **KVKK gate.** The notice is published like the active-testing terms: the founder places
   `kvkk-<version>.txt` (+ `kvkk-<version>.tr.txt`) in `LEGAL_DIR` and sets
-  `KVKK_NOTICE_VERSION` and `KVKK_NOTICE_SHA256` (of the English file). A missing or changed file
-  means "not published" (`GET /api/v1/legal/kvkk` answers 404) and no checkout opens. The buyer
-  must tick the consent; the request carries the notice's version and SHA-256, which must match
-  the published one (`422 kvkk_consent_required`). Each acceptance is stored in `kvkk_consents`
-  (version, hash, language, time; insert-only) and tied to its checkout row
+  `KVKK_NOTICE_VERSION`, `KVKK_NOTICE_SHA256` (the English file) and `KVKK_NOTICE_SHA256_TR` (the
+  Turkish file). A missing or changed English file means "not published" (`GET
+  /api/v1/legal/kvkk` answers 404) and no checkout opens; the Turkish text is shown only when
+  its own pin matches, otherwise the English one is. The buyer must tick the consent; the
+  request carries the version and the SHA-256 of the text the buyer was shown, which must match
+  (`422 kvkk_consent_required`). Each acceptance is stored in `kvkk_consents` (user, version, the
+  shown text's SHA-256, language, time; insert-only) and tied to its checkout row
   (`iyzico_subscriptions.kvkk_consent_id`). Audited as `billing.kvkk_accepted`.
 - **Buyer details** (what iyzico requires in Turkey): first and last name, Turkish identity
   number (checksum-validated), Turkish mobile phone (stored as `+905…`), billing address, city,

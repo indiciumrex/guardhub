@@ -15,6 +15,8 @@ export interface KvkkNotice {
   sha256: string;
   locale: "en" | "tr";
   text: string;
+  /** SHA-256 of `text` exactly as shown: the consent records this text. */
+  text_sha256: string;
 }
 
 export interface SavedBuyer {
@@ -173,7 +175,7 @@ export function CheckoutFlow({
         method: "POST",
         body: {
           plan,
-          kvkk: { version: notice.version, sha256: notice.sha256, locale: notice.locale },
+          kvkk: { version: notice.version, sha256: notice.text_sha256, locale: notice.locale },
           buyer: {
             first_name: value("first_name"),
             last_name: value("last_name"),

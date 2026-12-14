@@ -76,6 +76,9 @@ class Settings(BaseSettings):
     # KVKK_NOTICE_SHA256, otherwise it is not published and no checkout opens.
     kvkk_notice_version: str = ""
     kvkk_notice_sha256: str = ""
+    # The Turkish file's own SHA-256. Set: the Turkish text is shown only when it matches (else the
+    # English one is); empty: the Turkish text is not shown for the KVKK notice at all.
+    kvkk_notice_sha256_tr: str = ""
     # iyzico (billing/iyzico.py): keys only from the server's .env, never in the repository; the
     # base URL defaults to the sandbox and must be an iyzico API host. Subscriptions:
     # billing/iyzico_subscriptions.py (state only from a server-to-server re-fetch). The merchant

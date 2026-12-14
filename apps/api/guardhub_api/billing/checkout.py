@@ -5,8 +5,10 @@ Gates, all on the server:
 - A checkout opens only where `billing.service.checkout_environment` says so: live (charging
   live, the founder's switch) or the sandbox rehearsal (listed test users, sandbox host only;
   those rows are test rows and never change a plan). Both need the published KVKK notice.
-- The buyer must accept exactly the published KVKK text: its version and SHA-256 are sent back
-  and must match; the acceptance is stored (kvkk_consents) and tied to the checkout row.
+- The buyer must accept exactly the published KVKK text they were shown: its version and that
+  text's own SHA-256 (English or the pinned Turkish file) are sent back and must match; the
+  acceptance (user, version, SHA-256, language) is stored (kvkk_consents) and tied to the
+  checkout row.
 - The buyer's details (name, Turkish identity number, phone, billing address) are what iyzico
   requires. They are validated here, sealed with the keyring (billing_profiles, RLS: the tenant's
   own row) and sent only to iyzico. They are never logged or written to the audit trail.
@@ -245,7 +247,8 @@ async def start(claims: SessionClaims, req: CheckoutRequest) -> CheckoutForm:
     if environment is None:
         raise ConflictError("billing_not_live", "Payments are not switched on.")
     notice = published_kvkk(req.kvkk.locale)
-    if notice is None or (req.kvkk.version, req.kvkk.sha256) != (notice.version, notice.sha256):
+    # the text the buyer was shown, byte for byte: its version and its own SHA-256
+    if notice is None or (req.kvkk.version, req.kvkk.sha256) != (notice.version, notice.text_sha256):
         raise UnprocessableError("kvkk_consent_required", "Accept the current KVKK notice to continue.")
     await ratelimit.enforce(
         get_redis(), "iyzico-checkout", str(claims.user_id), limit=CHECKOUT_PER_HOUR, window=3600
@@ -268,8 +271,8 @@ async def start(claims: SessionClaims, req: CheckoutRequest) -> CheckoutForm:
         consent = KvkkConsent(
             user_id=claims.user_id,
             consent_version=notice.version,
-            consent_sha256=notice.sha256,
-            locale=req.kvkk.locale,
+            consent_sha256=notice.text_sha256,
+            locale=notice.locale,
         )
         session.add(consent)
         await session.flush()
@@ -279,7 +282,7 @@ async def start(claims: SessionClaims, req: CheckoutRequest) -> CheckoutForm:
             actor=f"user:{claims.user_id}",
             action="billing.kvkk_accepted",
             target=str(claims.user_id),
-            metadata={"version": notice.version, "sha256": notice.sha256, "locale": req.kvkk.locale},
+            metadata={"version": notice.version, "sha256": notice.text_sha256, "locale": notice.locale},
         )
     try:
         started = await subs.initialize_checkout(
