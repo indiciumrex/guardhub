@@ -70,8 +70,9 @@ describe("CheckoutFlow", () => {
       locale: "en",
     });
     expect(body.buyer.identity_number).toBe("10000000146");
+    // the form's scripts are injected by an effect after the render: wait for it, not for luck
+    await waitFor(() => expect(document.body.querySelectorAll("script")).toHaveLength(1));
     const injected = Array.from(document.body.querySelectorAll("script"));
-    expect(injected).toHaveLength(1);
     expect(injected[0]!.nonce).toBe("n0nce");
   });
 
