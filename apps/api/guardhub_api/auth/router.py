@@ -152,15 +152,22 @@ async def update_me(body: UpdateMeRequest, claims: AnySession) -> UserView:
 
 
 @router.post("/password")
-async def change_password(body: ChangePasswordRequest, claims: FullSession) -> dict[str, int]:
+async def change_password(
+    body: ChangePasswordRequest, claims: FullSession, request: Request, response: Response
+) -> dict[str, int]:
     """Change one's own password with the current password and a current authenticator code.
-    Every other session of the account ends; this one stays signed in."""
+    Every other session of the account ends, and every token issued before now is refused (a
+    pre-2FA one too); this device stays signed in with a fresh session that replaces its old one."""
     redis = get_redis()
-    await service.change_password(
+    user = await service.change_password(
         redis,
         claims,
         current_password=body.current_password,
         new_password=body.new_password,
         code=body.code,
     )
-    return {"sessions_ended": await sessions.end_others(redis, claims.user_id, keep=claims.jti)}
+    await sessions.invalidate_before(redis, claims.user_id, ttl_seconds=get_settings().session_ttl_seconds)
+    ended = await sessions.end_others(redis, claims.user_id, keep=claims.jti)
+    await sessions.forget(redis, claims.user_id, claims.jti)
+    await _full_session(redis, claims, user, request, response)
+    return {"sessions_ended": ended}

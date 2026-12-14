@@ -155,6 +155,7 @@ ROUTES: dict[tuple[str, str], str] = {
     ("POST", "/api/v1/admin/customers/{user_id}/api-keys/{key_id}/revoke"): "tenants.manage",
     ("POST", "/api/v1/admin/customers/{user_id}/api-keys/revoke-all"): "tenants.manage",
     ("POST", "/api/v1/admin/customers/{user_id}/sessions/end"): "tenants.manage",
+    ("POST", "/api/v1/admin/customers/{user_id}/password-reset"): "tenants.manage",
     ("GET", "/api/v1/admin/customers/{user_id}/exports"): "tenants.view",
     ("POST", "/api/v1/admin/customers/{user_id}/exports"): "tenants.manage",
     ("GET", "/api/v1/admin/customers/{user_id}/activity"): "tenants.view",

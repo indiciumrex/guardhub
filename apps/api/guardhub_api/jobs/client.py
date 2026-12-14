@@ -112,6 +112,21 @@ async def enqueue_admin_invite(email: str, link: str, locale: str) -> None:
     await (await get_arq()).enqueue_job(SEND_ADMIN_INVITE, email, link, locale)
 
 
+SEND_PASSWORD_RESET = "send_password_reset"  # noqa: S105 - a job name, not a secret
+SEND_PASSWORD_CHANGED = "send_password_changed"  # noqa: S105 - a job name, not a secret
+
+
+async def enqueue_password_reset(email: str, link: str, locale: str) -> None:
+    """E-mail a password reset link. The link holds the one-time token, so the job keeps no
+    result in Redis once it ran (keep_result=0 in the worker)."""
+    await (await get_arq()).enqueue_job(SEND_PASSWORD_RESET, email, link, locale)
+
+
+async def enqueue_password_changed(email: str, forgot_link: str, locale: str) -> None:
+    """E-mail the "your password was changed" notice (no secret in it)."""
+    await (await get_arq()).enqueue_job(SEND_PASSWORD_CHANGED, email, forgot_link, locale)
+
+
 BUILD_CUSTOMER_EXPORT = "build_customer_export"
 
 

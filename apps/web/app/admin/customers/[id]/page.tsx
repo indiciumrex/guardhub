@@ -18,6 +18,7 @@ import {
   LimitsForm,
   ModuleOverride,
   NewSetPasswordLink,
+  SendPasswordReset,
 } from "@/components/admin/CustomerControls";
 import { CustomerPlan } from "@/components/admin/CustomerPlan";
 import { CustomerStatusBadge } from "@/components/admin/CustomerStatus";
@@ -210,6 +211,11 @@ export default async function CustomerPage({
             {!customer.password_set && canManage ? (
               <div className="mt-3">
                 <NewSetPasswordLink userId={customer.id} />
+              </div>
+            ) : null}
+            {customer.password_set && canManage && customer.status === "active" ? (
+              <div className="mt-3">
+                <SendPasswordReset userId={customer.id} email={customer.email} />
               </div>
             ) : null}
           </Panel>

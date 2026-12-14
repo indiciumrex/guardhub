@@ -52,15 +52,18 @@ class SessionClaims:
     mfa: bool
     jti: str
     exp: int
+    iat: int = 0  # issued at (epoch seconds): sessions issued before a password reset are refused
 
 
 def issue_session(*, user_id: uuid.UUID, role: str, mfa: bool, ttl_seconds: int) -> SessionClaims:
+    now = int(time.time())
     return SessionClaims(
         user_id=user_id,
         role="admin" if role == "admin" else "user",
         mfa=mfa,
         jti=secrets.token_urlsafe(16),
-        exp=int(time.time()) + ttl_seconds,
+        exp=now + ttl_seconds,
+        iat=now,
     )
 
 
@@ -70,7 +73,7 @@ def encode_session(secret: str, claims: SessionClaims) -> str:
         "role": claims.role,
         "mfa": claims.mfa,
         "jti": claims.jti,
-        "iat": int(time.time()),
+        "iat": claims.iat or int(time.time()),
         "exp": claims.exp,
         "iss": ISSUER,
     }
@@ -94,6 +97,7 @@ def decode_session(secret: str, token: str) -> SessionClaims | None:
             mfa=data.get("mfa") is True,
             jti=str(data["jti"]),
             exp=int(data["exp"]),
+            iat=int(data.get("iat") or 0),
         )
     except (jwt.PyJWTError, ValueError, KeyError):
         return None

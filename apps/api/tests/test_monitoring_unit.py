@@ -176,7 +176,10 @@ def test_worker_registration() -> None:
     names = {f.name for f in worker.FUNCTIONS}
     assert names == {client.NOTIFY_SCAN, client.NOTIFY_PAUSED, client.SEND_TEST_NOTIFICATION,
                      client.WEBHOOK_FANOUT, client.WEBHOOK_DELIVER, client.SEND_ADMIN_INVITE,
-                     client.BUILD_CUSTOMER_EXPORT}  # fmt: skip
+                     client.BUILD_CUSTOMER_EXPORT, client.SEND_PASSWORD_RESET,
+                     client.SEND_PASSWORD_CHANGED}  # fmt: skip
+    secret_links = {f.name: f.keep_result_s for f in worker.FUNCTIONS}
+    assert secret_links[client.SEND_ADMIN_INVITE] == secret_links[client.SEND_PASSWORD_RESET] == 0
     notify = next(f for f in worker.FUNCTIONS if f.name == client.NOTIFY_SCAN)
     assert notify.max_tries == 3
     trials, reports, alerts, tick, recheck, purge, exports, support = worker.CRON_JOBS

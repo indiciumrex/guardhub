@@ -673,6 +673,22 @@ class CustomerInvite(Base):
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
+class PasswordReset(Base):
+    """A one-time password reset link (migration 0050): keyed hash only, 30 minutes, single use.
+    requested_by NULL = self-service, else the admin who sent it. Admin/system only."""
+
+    __tablename__ = "password_resets"
+    id: Mapped[uuid.UUID] = _pk()
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
+    token_hash: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = _now()
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    requested_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    ip_hash: Mapped[str | None] = mapped_column(Text)
+
+
 class CustomerExport(Base):
     """A customer data export's metadata (migration 0032). Only the system context writes."""
 

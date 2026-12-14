@@ -204,6 +204,78 @@ export function NewSetPasswordLink({ userId }: { userId: string }) {
   );
 }
 
+/** E-mails the customer a one-time password reset link (30 minutes). The admin never sees the
+ * link; a reason is required (audit log) and the customer's sessions end at once. */
+export function SendPasswordReset({ userId, email }: { userId: string; email: string }) {
+  const t = useTranslations("adminCenter.customers.passwordReset");
+  const { busy, error, run } = useAction();
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState("");
+  const [note, setNote] = useState<string | null>(null);
+  const ready = reason.trim().length >= 3;
+  if (!open) {
+    return (
+      <div className="space-y-1">
+        <Button
+          size="sm"
+          aria-expanded={false}
+          aria-label={t("buttonNamed", { email })}
+          onClick={() => {
+            setNote(null);
+            setOpen(true);
+          }}
+        >
+          {t("button")}
+        </Button>
+        {note ? <Note>{note}</Note> : null}
+      </div>
+    );
+  }
+  return (
+    <form
+      className="space-y-2 text-xs"
+      aria-label={t("buttonNamed", { email })}
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const r = await run<{ sessions_ended: number }>(`${base(userId)}/password-reset`, "POST", {
+          reason: reason.trim(),
+        });
+        if (r) {
+          setNote(t("sent", { count: r.sessions_ended }));
+          setOpen(false);
+          setReason("");
+        }
+      }}
+    >
+      <p className="text-sm">{t("help")}</p>
+      <div className="flex flex-wrap items-end gap-2">
+        <div>
+          <label htmlFor={`reset-reason-${userId}`} className="gh-label">
+            {t("reason")}
+          </label>
+          <input
+            id={`reset-reason-${userId}`}
+            className="gh-input"
+            value={reason}
+            maxLength={200}
+            required
+            minLength={3}
+            disabled={busy}
+            onChange={(e) => setReason(e.target.value)}
+          />
+        </div>
+        <Button type="submit" size="sm" variant="primary" disabled={busy || !ready}>
+          {t("submit")}
+        </Button>
+        <Button size="sm" variant="ghost" onClick={() => setOpen(false)} disabled={busy}>
+          {t("cancel")}
+        </Button>
+      </div>
+      <ErrorText error={error} />
+    </form>
+  );
+}
+
 export function RevokeCustomerInvite({ inviteId, email }: { inviteId: string; email: string }) {
   const t = useTranslations("adminCenter.customers.invites");
   const { busy, error, run } = useAction();

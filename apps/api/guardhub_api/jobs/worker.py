@@ -12,6 +12,7 @@ Jobs are JSON-serialised (no pickle), retries are bounded, and every job is idem
 from __future__ import annotations
 
 import uuid
+from collections.abc import Awaitable, Callable
 from typing import Any  # Arq's job context is an untyped dict
 
 from arq import Retry, cron, func
@@ -24,6 +25,7 @@ from guardhub_api.admin import support as support_access
 from guardhub_api.admin.trusted_domains.jobs import recheck_trusted_domains
 from guardhub_api.alerts import notifier
 from guardhub_api.alerts.delivery import EmailNotConfiguredError
+from guardhub_api.auth import reset_mail
 from guardhub_api.billing import service as billing
 from guardhub_api.common.logging import configure_logging
 from guardhub_api.common.redis import close_redis, get_redis
@@ -120,6 +122,29 @@ async def send_admin_invite(ctx: JobContext, email: str, link: str, locale: str)
     return "sent"
 
 
+async def _send_once(ctx: JobContext, send: Callable[[], Awaitable[None]]) -> str:
+    """One e-mail: retried on SMTP errors, "email_not_configured" when there is no SMTP."""
+    try:
+        await send()
+    except EmailNotConfiguredError:
+        return "email_not_configured"
+    except Exception as exc:
+        if _final_try(ctx):
+            return f"failed:{type(exc).__name__}"
+        raise _retry(ctx) from exc
+    return "sent"
+
+
+async def send_password_reset(ctx: JobContext, email: str, link: str, locale: str) -> str:
+    """A password reset link (30 minutes, single use). Never kept as a job result."""
+    return await _send_once(ctx, lambda: reset_mail.send_reset(email, link, locale))
+
+
+async def send_password_changed(ctx: JobContext, email: str, forgot_link: str, locale: str) -> str:
+    """The "your password was changed" notice after a reset."""
+    return await _send_once(ctx, lambda: reset_mail.send_changed(email, forgot_link, locale))
+
+
 async def end_expired_trials(ctx: JobContext) -> int:
     """Phase 5C: trials past their end go back to the free plan (audited)."""
     return await billing.end_expired_trials()
@@ -156,6 +181,8 @@ FUNCTIONS: list[Function] = [
     func(notify_paused, max_tries=NOTIFY_MAX_TRIES, timeout=120),
     func(send_test_notification, max_tries=1, timeout=60),
     func(send_admin_invite, max_tries=3, timeout=60, keep_result=0),  # the link is a secret
+    func(send_password_reset, max_tries=3, timeout=60, keep_result=0),  # the link is a secret
+    func(send_password_changed, max_tries=3, timeout=60, keep_result=0),
     func(webhook_fanout, max_tries=3, timeout=60),
     func(deliver_webhook, max_tries=NOTIFY_MAX_TRIES, timeout=60),
     func(build_customer_export, max_tries=1, timeout=280, keep_result=0),
