@@ -37,6 +37,7 @@ from decimal import Decimal
 from typing import Any
 
 from pydantic import BaseModel
+from redis.exceptions import RedisError
 from sqlalchemy import or_, select
 from sqlalchemy.dialects.postgresql import insert
 
@@ -233,6 +234,10 @@ async def catalog_plan_ref(environment: str, plan_key: str) -> str | None:
 
 def callback_url() -> str:
     return get_settings().public_base_url.rstrip("/") + "/api/v1/billing/iyzico/callback"
+
+
+def webhook_url() -> str:
+    return get_settings().public_base_url.rstrip("/") + "/api/v1/billing/webhook/iyzico"
 
 
 async def initialize_checkout(
@@ -523,8 +528,58 @@ def _ignored(
     return f"ignored:{reason}"
 
 
+LAST_WEBHOOK_KEY = "gh:iyzico:webhook:last"
+LAST_WEBHOOK_TTL_SECONDS = 90 * 24 * 3600
+
+
+class WebhookSeen(BaseModel):
+    """The last notification that reached the webhook: when, its event type (only when it is one
+    we handle) and what GuardHub did with it. Never a reference code, an amount or a customer:
+    it is there so the founder can see that iyzico's panel points at the right URL."""
+
+    at: datetime
+    event_type: str | None
+    outcome: str
+
+
+async def last_webhook() -> WebhookSeen | None:
+    try:
+        raw = await get_redis().get(LAST_WEBHOOK_KEY)
+        return WebhookSeen.model_validate_json(raw) if raw else None
+    except (RedisError, OSError, ValueError):
+        return None
+
+
+async def _remember_webhook(body: bytes, outcome: str) -> None:
+    kind: str | None = None
+    if len(body) <= 4096:
+        try:
+            event = json.loads(body)
+        except ValueError:
+            event = None
+        if isinstance(event, dict) and event.get("iyziEventType") in EVENT_TYPES:
+            kind = str(event["iyziEventType"])
+    seen = WebhookSeen(at=datetime.now(UTC), event_type=kind, outcome=outcome)
+    try:
+        await get_redis().set(LAST_WEBHOOK_KEY, seen.model_dump_json(), ex=LAST_WEBHOOK_TTL_SECONDS)
+    except (RedisError, OSError):
+        log.warning("iyzico_webhook_status_not_saved")
+
+
 async def handle_webhook(body: bytes, signature_header: str, caller: str) -> str:
-    """Returns an internal outcome for logs and tests; the HTTP answer is always the same 200."""
+    """Returns an internal outcome for logs and tests; the HTTP answer is always the same 200.
+    The outcome of everything past the rate limit is kept as the last notification seen."""
+    try:
+        outcome = await _handle_webhook(body, signature_header, caller)
+    except Exception:
+        await _remember_webhook(body, "error")
+        raise
+    if outcome != "rate_limited":
+        await _remember_webhook(body, outcome)
+    return outcome
+
+
+async def _handle_webhook(body: bytes, signature_header: str, caller: str) -> str:
     redis = get_redis()
     allowed, _ = await ratelimit.hit(redis, "iyzico-webhook", caller, limit=120, window=60)
     if not allowed:
@@ -683,6 +738,8 @@ class IyzicoAdminView(BaseModel):
     merchant_id_configured: bool
     catalog: list[CatalogRow]
     subscriptions: list[SubscriptionRow]
+    webhook_url: str  # paste into iyzico's panel (subscription notifications)
+    last_webhook: WebhookSeen | None
 
 
 async def admin_view(claims: SessionClaims) -> IyzicoAdminView:
@@ -715,6 +772,8 @@ async def admin_view(claims: SessionClaims) -> IyzicoAdminView:
         configured=env is not None,
         environment=env,
         merchant_id_configured=bool(s.iyzico_merchant_id),
+        webhook_url=webhook_url(),
+        last_webhook=await last_webhook(),
         catalog=[
             CatalogRow(
                 environment=c.environment,

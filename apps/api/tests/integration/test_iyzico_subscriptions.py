@@ -268,6 +268,41 @@ async def test_signature_when_present_must_verify(iyz: FakeIyzico, monkeypatch: 
     assert good.status_code == 200 and (await _get(row_id)).billing_status == "active"
 
 
+async def test_admin_sees_the_last_notification_and_the_url_to_paste(
+    iyz: FakeIyzico, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The founder checks iyzico's panel slot by the last notification: when, its type and what
+    GuardHub did. Never a reference code. Garbage is recorded too (the slot is right, the body
+    is not ours)."""
+    monkeypatch.setattr(get_settings(), "iyzico_merchant_id", "3440030")
+    ref = str(uuid.uuid4())
+    await _row(await _user(), subscription_reference_code=ref)
+    iyz.subscription_status[ref] = "ACTIVE"
+    event = _event(ref)
+    sig = subscription_webhook_signature(
+        "3440030",
+        SECRET,
+        event["iyziEventType"],
+        ref,
+        event["orderReferenceCode"],
+        event["customerReferenceCode"],
+    )
+    await _post_webhook(json.dumps(event).encode(), {"X-IYZ-SIGNATURE-V3": sig})
+    async with new_client("198.51.100.124") as admin:
+        await make_admin(admin)
+        view = (await admin.get("/api/v1/admin/billing/iyzico")).json()
+        seen = view["last_webhook"]
+        assert (seen["event_type"], seen["outcome"]) == (event["iyziEventType"], "synced_signed")
+        assert view["webhook_url"].endswith("/api/v1/billing/webhook/iyzico")
+        assert ref not in json.dumps(view["last_webhook"])
+        await _post_webhook(json.dumps(event).encode(), {"X-IYZ-SIGNATURE-V3": sig})
+        seen = (await admin.get("/api/v1/admin/billing/iyzico")).json()["last_webhook"]
+        assert seen["outcome"] == "duplicate"  # iyzico's retry: once only
+        await _post_webhook(b"not json")
+        seen = (await admin.get("/api/v1/admin/billing/iyzico")).json()["last_webhook"]
+        assert (seen["event_type"], seen["outcome"]) == (None, "ignored:not_json")
+
+
 async def test_callback_refetches_and_never_trusts_the_post(iyz: FakeIyzico) -> None:
     async with _no_csrf(new_client("198.51.100.121")) as browser:  # a cross-site form POST
         r = await browser.post(

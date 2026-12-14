@@ -21,6 +21,13 @@ const STATUS_TONE: Record<BillingStatus, Tone> = {
   failed: "crit",
 };
 
+function webhookTone(outcome: string): Tone {
+  if (outcome.startsWith("synced")) return "ok";
+  if (outcome === "duplicate" || outcome === "deferred") return "info";
+  if (outcome === "signature_invalid" || outcome === "error") return "crit";
+  return "warn";
+}
+
 export async function IyzicoPanel({ view, result }: { view: IyzicoAdminView; result?: string }) {
   const t = await getTranslations("billing.admin.iyzico");
   const tp = await getTranslations("billing.plan");
@@ -34,6 +41,11 @@ export async function IyzicoPanel({ view, result }: { view: IyzicoAdminView; res
       {t.has(`status.${s}`) ? t(`status.${s}`) : s}
     </StatusBadge>
   );
+  // "ignored:<reason>" → the "ignored" label; reasons stay in the server log, not here.
+  const webhookOutcome = (o: string) => {
+    const key = o.split(":")[0];
+    return t.has(`webhook.${key}`) ? t(`webhook.${key}`) : key;
+  };
   const env = view.environment
     ? t(view.environment === "sandbox" ? "envSandbox" : "envLive")
     : t("envNone");
@@ -60,6 +72,30 @@ export async function IyzicoPanel({ view, result }: { view: IyzicoAdminView; res
               <StatusBadge tone={view.merchant_id_configured ? "ok" : "neutral"}>
                 {view.merchant_id_configured ? t("signatureOn") : t("signatureOff")}
               </StatusBadge>
+            </dd>
+          </div>
+          <div className="gh-kv sm:col-span-2">
+            <dt>{t("webhookUrl")}</dt>
+            <dd>
+              <code className="break-all text-xs">{view.webhook_url}</code>
+            </dd>
+          </div>
+          <div className="gh-kv sm:col-span-2">
+            <dt>{t("lastWebhook")}</dt>
+            <dd>
+              {view.last_webhook ? (
+                <span>
+                  <StatusBadge tone={webhookTone(view.last_webhook.outcome)}>
+                    {webhookOutcome(view.last_webhook.outcome)}
+                  </StatusBadge>{" "}
+                  <span className="tabular-nums">{when(view.last_webhook.at)}</span>
+                  {view.last_webhook.event_type ? (
+                    <span className="gh-muted"> · {view.last_webhook.event_type}</span>
+                  ) : null}
+                </span>
+              ) : (
+                t("lastWebhookNone")
+              )}
             </dd>
           </div>
           <div className="gh-kv">
