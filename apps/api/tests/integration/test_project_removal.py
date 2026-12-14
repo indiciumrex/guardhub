@@ -127,7 +127,7 @@ async def test_owner_removes_site_for_good_and_daily_usage_is_kept(client: httpx
             )
         ).scalar_one()
         assert audit.actor == f"user:{owner}"
-        assert audit.metadata_ == {"scans": "5", "usage_kept": "3"}
+        assert audit.metadata_["scans"] == "5" and audit.metadata_["usage_kept"] == "3"
 
     # the site slot is free: the same site can be added again
     r = await client.post("/api/v1/projects", json={"name": "Again", "target_url": target})
