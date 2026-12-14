@@ -5,10 +5,11 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 
+from sqlalchemy import delete as sql_delete
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from guardhub_api.db.models import Project, TargetVerification, User
+from guardhub_api.db.models import Project, Scan, ScanUsageDebit, TargetVerification, User
 
 
 async def list_for_user(session: AsyncSession, user_id: uuid.UUID) -> list[Project]:
@@ -61,8 +62,31 @@ async def add(session: AsyncSession, project: Project) -> Project:
 
 
 async def delete(session: AsyncSession, project: Project) -> None:
+    """Deletes the project; the database cascades its scans, findings, evidence, trust pages and
+    alerts (and clears active_consents.project_id)."""
     await session.delete(project)
     await session.flush()
+
+
+async def scans_for_removal(session: AsyncSession, project_id: uuid.UUID) -> list[Scan]:
+    stmt = select(Scan).where(Scan.project_id == project_id).with_for_update()
+    return list((await session.execute(stmt)).scalars().all())
+
+
+async def add_usage_debits(session: AsyncSession, user_id: uuid.UUID, scan_times: list[datetime]) -> None:
+    session.add_all(ScanUsageDebit(user_id=user_id, scan_created_at=at) for at in scan_times)
+    await session.flush()
+
+
+async def delete_challenges(session: AsyncSession, user_id: uuid.UUID, ids: set[uuid.UUID]) -> None:
+    """The removed site's verification challenges (anonymous scans it claimed), the caller's own only."""
+    if not ids:
+        return
+    await session.execute(
+        sql_delete(TargetVerification).where(
+            TargetVerification.id.in_(ids), TargetVerification.user_id == user_id
+        )
+    )
 
 
 async def add_challenge(session: AsyncSession, challenge: TargetVerification) -> TargetVerification:

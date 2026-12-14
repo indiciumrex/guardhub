@@ -170,6 +170,14 @@ test("account: duplicate refused; a second user adds, verifies and scans their o
   await expect(other.getByRole("table", { name: /Previous scans/ }).getByRole("row")).toHaveCount(
     3,
   );
+
+  // removing the site: an in-page confirmation says what is deleted; then it is gone
+  await other.getByRole("button", { name: "Remove site" }).click();
+  const confirm = other.getByRole("group", { name: "Confirm removing this site" });
+  await expect(confirm).toContainText("all of its past scans and reports");
+  await confirm.getByRole("button", { name: "Yes, remove this site" }).click();
+  await other.waitForURL(/\/account$/);
+  await expect(other.getByText("Demo site (direct)")).toHaveCount(0);
   await context.close();
 });
 

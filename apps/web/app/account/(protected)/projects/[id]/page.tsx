@@ -7,6 +7,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { RescanButton, VerifyProjectButton } from "@/components/account/ProjectActions";
+import { RemoveSite } from "@/components/account/RemoveSite";
 import { ScheduleControl } from "@/components/account/ScheduleControl";
 import {
   CustomerActiveTesting,
@@ -42,6 +43,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   const tGitHub = await getTranslations("github");
   const tSchedule = await getTranslations("schedule");
   const tTrend = await getTranslations("trend");
+  const tRemove = await getTranslations("removeSite");
   const format = await getFormatter();
   const scanInProgress = scans.some((scan) => isScanActive(scan.status));
   const formatDate = (value: string) =>
@@ -156,6 +158,17 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           projectId={project.id}
           scans={scans}
           canScan={project.verified && !scanInProgress}
+        />
+      </section>
+
+      <section aria-labelledby="remove-heading" className="space-y-4">
+        <h2 id="remove-heading" className="text-xl font-semibold">
+          {tRemove("heading")}
+        </h2>
+        <RemoveSite
+          projectId={project.id}
+          siteName={project.name}
+          scanInProgress={scanInProgress}
         />
       </section>
     </div>
