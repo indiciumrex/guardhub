@@ -2839,6 +2839,18 @@
           "expired": "Sona erdi",
           "failed": "Ödeme tamamlanmadı",
           "unknown": "Bilinmiyor"
+        },
+        "webhookUrl": "Abonelik bildirim adresi (iyzico paneline yapıştırın)",
+        "lastWebhook": "Son bildirim",
+        "lastWebhookNone": "Henüz bildirim gelmedi",
+        "webhook": {
+          "synced": "Yeniden sorgulandı",
+          "synced_signed": "İmzalı, yeniden sorgulandı",
+          "duplicate": "Tekrar (zaten işlendi)",
+          "deferred": "Mutabakata bırakıldı",
+          "ignored": "Yok sayıldı (bize ait değil)",
+          "signature_invalid": "Geçersiz imza",
+          "error": "Hata (mutabakat yakalar)"
         }
       },
       "schedules": "Sıklıklar: {list}",

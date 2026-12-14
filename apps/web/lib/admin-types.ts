@@ -1110,6 +1110,8 @@ export interface IyzicoAdminView {
   configured: boolean;
   environment: "sandbox" | "live" | null;
   merchant_id_configured: boolean;
+  webhook_url: string;
+  last_webhook: { at: string; event_type: string | null; outcome: string } | null;
   catalog: {
     environment: string;
     kind: "product" | "plan";

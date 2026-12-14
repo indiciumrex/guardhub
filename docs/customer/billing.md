@@ -159,3 +159,8 @@ the direct card API. Code: `apps/api/guardhub_api/billing/iyzico_subscriptions.p
 - **iyzico panel (founder):** for webhooks, set the subscription notification URL to
   `https://guardhub.dev/api/v1/billing/webhook/iyzico`. To receive `X-IYZ-SIGNATURE-V3`, ask
   iyzico to enable the webhook signature.
+  **Admin → Billing → iyzico** shows the URL to paste and the **last notification**: when it
+  arrived, its event type and what GuardHub did (re-fetched, signed + re-fetched, repeat, queued
+  for reconcile, set aside, bad signature). No reference code, amount or customer is kept there
+  (Redis, 90 days). A sandbox payment followed by "Re-fetched" or "Signed, re-fetched" means the
+  panel slot is right; nothing arriving means the URL is in the wrong slot.

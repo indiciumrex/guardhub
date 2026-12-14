@@ -2839,6 +2839,18 @@
           "expired": "Ended",
           "failed": "Payment not completed",
           "unknown": "Unknown"
+        },
+        "webhookUrl": "Subscription notification URL (paste into iyzico's panel)",
+        "lastWebhook": "Last notification",
+        "lastWebhookNone": "None received yet",
+        "webhook": {
+          "synced": "Re-fetched",
+          "synced_signed": "Signed, re-fetched",
+          "duplicate": "Repeat (already handled)",
+          "deferred": "Queued for reconcile",
+          "ignored": "Set aside (not ours)",
+          "signature_invalid": "Bad signature",
+          "error": "Error (reconcile catches up)"
         }
       },
       "schedules": "Schedules: {list}",
