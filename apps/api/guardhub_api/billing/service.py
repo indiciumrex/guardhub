@@ -41,7 +41,16 @@ from guardhub_api.common.errors import (
     UnprocessableError,
 )
 from guardhub_api.config import get_settings
-from guardhub_api.db.models import BillingEvent, BillingPlan, Module, Project, Scan, Subscription, User
+from guardhub_api.db.models import (
+    BillingEvent,
+    BillingPlan,
+    Module,
+    Project,
+    Scan,
+    ScanUsageDebit,
+    Subscription,
+    User,
+)
 from guardhub_api.db.session import DbContext, db_session
 from guardhub_api.findings.contract_gen import ACTIVE_CHECK_IDS
 from guardhub_api.tenants import policy as tenant_policy
@@ -97,19 +106,30 @@ async def check_new_site(user_id: uuid.UUID, current_sites: int) -> None:
         )
 
 
+async def manual_scans_since(session: AsyncSession, user_id: uuid.UUID, since: datetime) -> int:
+    """Manual scans started since `since`, including those of sites the user has removed since
+    (scan_usage_debits): removing a site never gives scans back."""
+    scans = (
+        await session.execute(
+            select(func.count())
+            .select_from(Scan)
+            .where(Scan.user_id == user_id, Scan.trigger == "manual", Scan.created_at >= since)
+        )
+    ).scalar_one()
+    debits = (
+        await session.execute(
+            select(func.count())
+            .select_from(ScanUsageDebit)
+            .where(ScanUsageDebit.user_id == user_id, ScanUsageDebit.scan_created_at >= since)
+        )
+    ).scalar_one()
+    return int(scans) + int(debits)
+
+
 async def check_manual_scan(session: AsyncSession, user_id: uuid.UUID) -> Limits:
     """Manual scans only (scheduled scans follow the schedule). Raises at a plan limit."""
     limits = await limits_for(user_id)
-    since = datetime.now(UTC) - timedelta(days=1)
-    today = int(
-        (
-            await session.execute(
-                select(func.count())
-                .select_from(Scan)
-                .where(Scan.user_id == user_id, Scan.trigger == "manual", Scan.created_at >= since)
-            )
-        ).scalar_one()
-    )
+    today = await manual_scans_since(session, user_id, datetime.now(UTC) - timedelta(days=1))
     if today >= limits.scans_per_day:
         raise UnprocessableError(
             "plan_limit_scans_per_day",
@@ -205,19 +225,7 @@ async def view(claims: SessionClaims) -> BillingView:
                 )
             ).scalar_one()
         )
-        scans = int(
-            (
-                await session.execute(
-                    select(func.count())
-                    .select_from(Scan)
-                    .where(
-                        Scan.user_id == claims.user_id,
-                        Scan.trigger == "manual",
-                        Scan.created_at >= now - timedelta(days=1),
-                    )
-                )
-            ).scalar_one()
-        )
+        scans = await manual_scans_since(session, claims.user_id, now - timedelta(days=1))
         ent = await entitlements.for_user(session, claims.user_id)
         modules = (
             (

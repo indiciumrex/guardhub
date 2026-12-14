@@ -672,6 +672,23 @@
     "durationSeconds": "{seconds} s",
     "durationMinutes": "{minutes} min {seconds} s"
   },
+  "removeSite": {
+    "heading": "Remove site",
+    "intro": "Removing this site deletes it from your account and frees a site on your plan.",
+    "waitForScan": "A scan is running. You can remove the site once it finishes.",
+    "remove": "Remove site",
+    "confirmLabel": "Confirm removing this site",
+    "confirmTitle": "Remove {name}?",
+    "confirmDeletes": "This permanently deletes:",
+    "deletesSite": "the site and its settings",
+    "deletesScans": "all of its past scans and reports",
+    "deletesVerification": "its ownership verification (to scan it again you'll need to verify again)",
+    "deletesSchedule": "its scheduled scans and alerts",
+    "confirmKept": "Manual scans from the last 24 hours still count toward your daily scan limit.",
+    "irreversible": "This can't be undone.",
+    "confirmYes": "Yes, remove this site",
+    "cancel": "Cancel"
+  },
   "claim": {
     "title": "Save your scan",
     "working": "Saving your scan to your account…",

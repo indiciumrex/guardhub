@@ -672,6 +672,23 @@
     "durationSeconds": "{seconds} sn",
     "durationMinutes": "{minutes} dk {seconds} sn"
   },
+  "removeSite": {
+    "heading": "Siteyi kaldır",
+    "intro": "Bu siteyi kaldırmak onu hesabınızdan siler ve planınızda bir site hakkı açar.",
+    "waitForScan": "Bir tarama sürüyor. Tarama bitince siteyi kaldırabilirsiniz.",
+    "remove": "Kaldır",
+    "confirmLabel": "Siteyi kaldırmayı onaylayın",
+    "confirmTitle": "{name} kaldırılsın mı?",
+    "confirmDeletes": "Şunlar kalıcı olarak silinir:",
+    "deletesSite": "site ve ayarları",
+    "deletesScans": "sitenin tüm geçmiş taramaları ve raporları",
+    "deletesVerification": "sahiplik doğrulaması (yeniden taramak için tekrar doğrulamanız gerekir)",
+    "deletesSchedule": "zamanlanmış taramaları ve uyarıları",
+    "confirmKept": "Son 24 saatteki manuel taramalar günlük tarama limitinize sayılmaya devam eder.",
+    "irreversible": "Bu işlem geri alınamaz.",
+    "confirmYes": "Evet, siteyi kaldır",
+    "cancel": "Vazgeç"
+  },
   "claim": {
     "title": "Taramanızı kaydedin",
     "working": "Taramanız hesabınıza kaydediliyor…",

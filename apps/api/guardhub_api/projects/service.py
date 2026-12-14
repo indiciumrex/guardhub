@@ -10,7 +10,7 @@ ownership transfer uses 'system', and only after the scan access token has been 
 from __future__ import annotations
 
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -87,8 +87,10 @@ async def list_projects(claims: SessionClaims) -> list[ProjectView]:
     return [await _current_trust(claims, v, p.ownership_method) for v, p in zip(views, projects, strict=True)]
 
 
-async def _get_owned(session: AsyncSession, project_id: uuid.UUID, user_id: uuid.UUID) -> Project:
-    project = await repository.get(session, project_id)
+async def _get_owned(
+    session: AsyncSession, project_id: uuid.UUID, user_id: uuid.UUID, *, for_update: bool = False
+) -> Project:
+    project = await repository.get(session, project_id, for_update=for_update)
     # RLS hides other users' projects from users, but the admin role can READ them: check the owner
     # too. "Not yours" looks the same as "missing".
     if project is None or project.user_id != user_id:
@@ -175,10 +177,32 @@ async def update_project(
 
 
 async def delete_project(claims: SessionClaims, project_id: uuid.UUID) -> None:
+    """Remove one of the caller's own sites, for good. The site's scans and reports (findings,
+    evidence, trust pages, alerts), its ownership proof and its schedule go with it; active-test
+    consents stay as the legal record (their project link is cleared). Refused while a scan of the
+    site is queued or running, so no scan (or its origin lock) is left behind. Manual scans of the
+    last 24 hours still count toward the daily limit (scan_usage_debits), and the site no longer
+    counts toward the plan's site limit."""
     async with db_session(_ctx(claims)) as session:
-        project = await _get_owned(session, project_id, claims.user_id)
+        project = await _get_owned(session, project_id, claims.user_id, for_update=True)
+        scans = await repository.scans_for_removal(session, project.id)
+        if any(scan.status in ("queued", "running") for scan in scans):
+            raise ConflictError(
+                "scan_in_progress", "Wait for the running scan to finish, then remove the site."
+            )
+        since = datetime.now(UTC) - timedelta(days=1)
+        debits = [s.created_at for s in scans if s.trigger == "manual" and s.created_at >= since]
+        await repository.add_usage_debits(session, claims.user_id, debits)
+        verification_ids = {s.verification_id for s in scans if s.verification_id}
         await repository.delete(session, project)
-        await audit.record(session, actor=_actor(claims), action="project.delete", target=str(project_id))
+        await repository.delete_challenges(session, claims.user_id, verification_ids)
+        await audit.record(
+            session,
+            actor=_actor(claims),
+            action="project.delete",
+            target=str(project_id),
+            metadata={"scans": str(len(scans)), "usage_kept": str(len(debits))},
+        )
 
 
 async def verify_project(redis: Redis, claims: SessionClaims, project_id: uuid.UUID) -> ProjectView:

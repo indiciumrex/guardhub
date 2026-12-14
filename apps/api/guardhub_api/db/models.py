@@ -519,6 +519,17 @@ class IyzicoSubscription(Base):
     updated_at: Mapped[datetime] = _now()
 
 
+class ScanUsageDebit(Base):
+    """A manual scan of a removed site that still counts toward the daily limit (migration 0049).
+    Only the owner and the scan's original time are kept."""
+
+    __tablename__ = "scan_usage_debits"
+    id: Mapped[uuid.UUID] = _pk()
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
+    scan_created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = _now()
+
+
 class FindingTriage(Base):
     """The admin's verdict on one finding group (fingerprint), migration 0017. Admin/system only."""
 

@@ -353,11 +353,7 @@ async def _usage(
         return int((await session.execute(stmt)).scalar_one())  # type: ignore[call-overload]
 
     used_sites = await count(select(func.count()).select_from(Project).where(Project.user_id == user_id))
-    used_today = await count(
-        select(func.count())
-        .select_from(Scan)
-        .where(Scan.user_id == user_id, Scan.trigger == "manual", Scan.created_at >= now - timedelta(days=1))
-    )
+    used_today = await billing.manual_scans_since(session, user_id, now - timedelta(days=1))
     running = await count(
         select(func.count())
         .select_from(Scan)
