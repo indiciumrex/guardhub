@@ -133,6 +133,13 @@ async def test_with_every_lock_open_one_scan_per_site_with_consent_and_a_stop(
     [job] = await _active_jobs(redis)
     assert job["scan_id"] == scan_id and job["checks"] == CHECKS and job["exclude"] == ["/admin"]
     assert job["token"]  # the scanner proves ownership again before the first request
+    # The invariant: a customer's active scan is proven with the customer's OWN project token
+    # (§9.2), never an admin trusted-domain token; the customer has none (none exists here).
+    async with db_session(DbContext.system()) as session:
+        project = await session.get(Project, uuid.UUID(project_id))
+    assert project is not None and project.ownership_method == "well_known"
+    assert job["token"] == project.verification_token
+    assert job["target"] == project.target_url
     async with db_session(DbContext.system()) as session:
         consent = (await session.execute(select(ActiveConsent).where(ActiveConsent.id == uuid.UUID(str(job["consent_id"]))))).scalar_one()  # fmt: skip
     assert consent.consent_version == f"customer-{TERMS[0]}" and consent.consent_sha256 == TERMS[1]
