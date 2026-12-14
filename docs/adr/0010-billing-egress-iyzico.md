@@ -72,9 +72,8 @@ then the gate fails any deploy whose allowlist differs from the sandbox host.
 ## Consequences
 
 - One more small container per colour (0.25 CPU, 64 MB in production).
-- `BILLING_EGRESS_PROXY` defaults to `http://billing-egress:8888`. The older Stripe checkout path
-  uses the same setting, so Stripe calls go to this proxy too. They are refused (`api.stripe.com`
-  is not allowed), which is correct while charging is off.
+- `BILLING_EGRESS_PROXY` defaults to `http://billing-egress:8888`. iyzico is the only payment
+  provider; the earlier Stripe checkout path was removed (2026-12-14), so nothing else uses it.
 - The air-gap exception is explicit and auditable in three places that must agree: the compose
   file, this ADR and the CD gate.
 

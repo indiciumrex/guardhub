@@ -1,13 +1,11 @@
 """Billing (Phase 5C) against real PostgreSQL + Redis: today's behaviour by default, plan limits
-enforced, one trial per account, a customer can never change their own subscription, and the
-provider webhook is refused while charging is off and verified when it is on."""
+enforced, one trial per account, a customer can never change their own subscription, and a
+webhook for any provider but iyzico is a quiet 404 (the customer checkout: test_customer_checkout)."""
 
 from __future__ import annotations
 
 import hashlib
-import hmac
 import json
-import time
 import uuid
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime, timedelta
@@ -20,7 +18,7 @@ from sqlalchemy.exc import DBAPIError
 
 from guardhub_api.billing import service
 from guardhub_api.config import get_settings
-from guardhub_api.db.models import AuditLog, BillingPlan, Module, Scan, Subscription, User
+from guardhub_api.db.models import AuditLog, BillingPlan, Module, Scan, User
 from guardhub_api.db.session import DbContext, db_session
 from guardhub_api.scans.service import _within_plan
 
@@ -58,12 +56,9 @@ async def test_defaults_change_nothing_and_charging_is_off(client: httpx.AsyncCl
     assert body["limits"]["max_sites"] == 25 and [p["key"] for p in body["plans"]] == ["free"]
     assert body["trial_available"] is False  # no public paid plan yet: the founder decides
     async with new_client("198.51.100.95") as provider:  # no CSRF header, no cookie
-        r = await provider.post("/api/v1/billing/webhook/stripe", content=b"{}")
-        assert r.status_code == 404  # quiet: never a 5xx, never an error report
-        r = await provider.post(
-            "/api/v1/billing/webhook/stripe", content=b"{}", headers={"Stripe-Signature": "t=1,v1=00"}
-        )
-        assert r.status_code == 404
+        for name in ("stripe", "paddle"):  # iyzico is the only provider
+            r = await provider.post(f"/api/v1/billing/webhook/{name}", content=b"{}")
+            assert r.status_code == 404  # quiet: never a 5xx, never an error report
 
 
 async def test_site_limit_and_one_trial_per_account(client: httpx.AsyncClient) -> None:
@@ -139,104 +134,8 @@ async def test_admin_assigns_a_plan_and_edits_limits(client: httpx.AsyncClient) 
         await client.put("/api/v1/admin/billing/plans/free", json={**body, "public": False})
     ).status_code == 422
     view = (await client.get("/api/v1/admin/billing")).json()
-    assert view["charging_live"] is False and view["webhook_secret_configured"] is False
-
-
-def _signed(secret: str, payload: dict[str, object]) -> tuple[bytes, str]:
-    body = json.dumps(payload).encode()
-    ts = int(time.time())
-    sig = hmac.new(secret.encode(), f"{ts}.".encode() + body, hashlib.sha256).hexdigest()
-    return body, f"t={ts},v1={sig}"
-
-
-async def test_webhook_verified_applied_once_when_charging_is_on(
-    client: httpx.AsyncClient, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    email, _ = await signed_in(client)
-    user_id = await _user_id(email)
-    s = get_settings()
-    monkeypatch.setattr(s, "billing_charging_enabled", True)
-    monkeypatch.setattr(s, "billing_provider", "stripe")
-    from pydantic import SecretStr
-
-    monkeypatch.setattr(s, "billing_webhook_secret", SecretStr("whsec_test"))
-    event = {"id": f"evt_{uuid.uuid4().hex}", "type": "customer.subscription.updated", "data": {"object": {
-        "id": "sub_1", "customer": "cus_1", "status": "active",
-        "metadata": {"guardhub_user_id": str(user_id), "guardhub_plan": "pro"}}}}  # fmt: skip
-    body, sig = _signed("whsec_test", event)
-    async with new_client("198.51.100.98") as provider:
-        bad = await provider.post(
-            "/api/v1/billing/webhook/stripe", content=body, headers={"Stripe-Signature": sig + "0"}
-        )
-        assert bad.status_code == 404  # a bad signature: quiet 404, nothing applied
-        unsigned = await provider.post("/api/v1/billing/webhook/stripe", content=body)
-        assert unsigned.status_code == 404
-        other = await provider.post(
-            "/api/v1/billing/webhook/paddle", content=body, headers={"Stripe-Signature": sig}
-        )
-        assert other.status_code == 404
-        r = await provider.post(
-            "/api/v1/billing/webhook/stripe", content=body, headers={"Stripe-Signature": sig}
-        )
-        assert r.status_code == 200 and r.json() == {"result": "ok"}
-        again = await provider.post(
-            "/api/v1/billing/webhook/stripe", content=body, headers={"Stripe-Signature": sig}
-        )
-        assert again.json() == {"result": "duplicate"}
-    async with db_session(DbContext.system()) as session:
-        sub = (
-            await session.execute(select(Subscription).where(Subscription.user_id == user_id))
-        ).scalar_one()
-    assert (sub.plan, sub.status, sub.provider, sub.provider_customer_id) == (
-        "pro",
-        "active",
-        "stripe",
-        "cus_1",
-    )
-
-
-async def test_checkout_is_inert_while_charging_is_off_and_opens_the_provider_page_when_on(
-    client: httpx.AsyncClient, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    from pydantic import SecretStr
-
-    from guardhub_api.billing import service as billing_service
-
-    await signed_in(client)
-    r = await client.post("/api/v1/billing/checkout", json={"plan": "pro"})
-    assert r.status_code == 409 and r.json()["error"]["code"] == "billing_not_live"
-    assert (await client.get("/api/v1/billing")).json()["checkout_plans"] == []
-
-    s = get_settings()
-    for key, value in (
-        ("billing_charging_enabled", True),
-        ("billing_provider", "stripe"),
-        ("billing_webhook_secret", SecretStr("whsec_test")),
-        ("billing_api_key", SecretStr("sk_test_only")),
-        ("billing_price_ids", "pro=price_test_pro"),
-    ):
-        monkeypatch.setattr(s, key, value)
-    sent: list[tuple[str, str]] = []
-
-    async def fake_session(price: str, user: object, plan: str) -> str:
-        sent.append((price, plan))
-        return "https://checkout.stripe.com/c/pay/cs_test_1"
-
-    monkeypatch.setattr(billing_service, "_stripe_session", fake_session)
-    async with db_session(DbContext.system()) as session:
-        await session.execute(update(BillingPlan).where(BillingPlan.key == "pro").values(public=True))
-    try:
-        assert (await client.get("/api/v1/billing")).json()["checkout_plans"] == ["pro"]
-        r = await client.post("/api/v1/billing/checkout", json={"plan": "starter"})
-        assert r.status_code == 422 and r.json()["error"]["code"] == "plan_not_available"  # no price
-        r = await client.post("/api/v1/billing/checkout", json={"plan": "free"})
-        assert r.status_code == 422  # not an upgrade
-        r = await client.post("/api/v1/billing/checkout", json={"plan": "pro"})
-        assert r.status_code == 200 and r.json() == {"url": "https://checkout.stripe.com/c/pay/cs_test_1"}
-        assert sent == [("price_test_pro", "pro")]
-    finally:
-        async with db_session(DbContext.system()) as session:
-            await session.execute(update(BillingPlan).where(BillingPlan.key == "pro").values(public=False))
+    assert view["charging_live"] is False and view["provider"] == "iyzico"
+    assert view["kvkk_published"] is False and view["iyzico_live_host"] is False
 
 
 async def test_public_price_list_needs_no_session_and_says_nothing_can_be_bought_while_off(
@@ -281,18 +180,17 @@ async def test_public_price_list_needs_no_session_and_says_nothing_can_be_bought
         s = get_settings()
         for key, value in (
             ("billing_charging_enabled", True),
-            ("billing_provider", "stripe"),
-            ("billing_webhook_secret", SecretStr("whsec_test")),
-            ("billing_api_key", SecretStr("sk_test_only")),
-            ("billing_price_ids", "starter=price_test_s,pro=price_test_pro"),
+            ("iyzico_api_key", SecretStr("live-api-key-test")),
+            ("iyzico_secret_key", SecretStr("live-secret-key-test")),
+            ("iyzico_base_url", "https://api.iyzipay.com"),
         ):
             monkeypatch.setattr(s, key, value)
         async with db_session(DbContext.system()) as session:
             await session.execute(update(BillingPlan).where(BillingPlan.key == "pro").values(public=True))
         async with new_client("198.51.100.96") as anon:
             body = (await anon.get("/api/v1/public/plans")).json()
-        # starter has a price but is not public: the checkout would refuse it, so it is not buyable
-        assert body["charging_live"] is True and body["purchasable"] == ["pro"]
+        # charging is live, but without the published KVKK notice no checkout opens: nothing buyable
+        assert body["charging_live"] is True and body["purchasable"] == []
     finally:
         async with db_session(DbContext.system()) as session:
             await session.execute(update(BillingPlan).where(BillingPlan.key == "pro").values(public=False))

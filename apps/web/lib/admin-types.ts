@@ -845,8 +845,10 @@ export interface BillingView {
   usage: { sites: number; scans_today: number };
   plans: PlanLimits[];
   charging_live: boolean;
-  /** Paid plans a checkout can start for; empty while charging is off. */
+  /** Paid plans a checkout can start for; empty while none can open. */
   checkout_plans: PlanLimits["key"][];
+  /** The checkout is the sandbox rehearsal: no real money, the plan does not change. */
+  checkout_test?: boolean;
   coverage: ModuleCoverage[];
 }
 
@@ -864,8 +866,10 @@ export interface AdminBillingView {
   }[];
   charging_enabled: boolean;
   provider: string;
-  webhook_secret_configured: boolean;
-  api_key_configured: boolean;
+  iyzico_configured: boolean;
+  iyzico_live_host: boolean;
+  kvkk_published: boolean;
+  sandbox_rehearsal_users: number;
   charging_live: boolean;
 }
 

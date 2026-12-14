@@ -64,15 +64,27 @@ export default async function AdminBillingPage({
           </div>
           <div className="gh-kv">
             <dt>{t("provider")}</dt>
-            <dd>{view.provider || t("notSet")}</dd>
+            <dd>{view.provider}</dd>
           </div>
           <div className="gh-kv">
-            <dt>{t("webhookSecret")}</dt>
-            <dd>{set(view.webhook_secret_configured)}</dd>
+            <dt>{t("iyzicoKeys")}</dt>
+            <dd>{set(view.iyzico_configured)}</dd>
           </div>
           <div className="gh-kv">
-            <dt>{t("apiKey")}</dt>
-            <dd>{set(view.api_key_configured)}</dd>
+            <dt>{t("iyzicoHost")}</dt>
+            <dd>
+              <StatusBadge tone={view.iyzico_live_host ? "warn" : "neutral"}>
+                {view.iyzico_live_host ? t("hostLive") : t("hostSandbox")}
+              </StatusBadge>
+            </dd>
+          </div>
+          <div className="gh-kv">
+            <dt>{t("kvkkNotice")}</dt>
+            <dd>{set(view.kvkk_published)}</dd>
+          </div>
+          <div className="gh-kv">
+            <dt>{t("rehearsalUsers")}</dt>
+            <dd className="tabular-nums">{view.sandbox_rehearsal_users}</dd>
           </div>
         </dl>
         <p className="gh-muted mt-3 text-xs">{t("chargingHelp")}</p>

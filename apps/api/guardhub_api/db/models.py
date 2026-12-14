@@ -515,8 +515,36 @@ class IyzicoSubscription(Base):
     sync_requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     last_synced_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     last_error_code: Mapped[str | None] = mapped_column(Text)
+    kvkk_consent_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("kvkk_consents.id"))
     created_at: Mapped[datetime] = _now()
     updated_at: Mapped[datetime] = _now()
+
+
+class BillingProfile(Base):
+    """A buyer's billing details for iyzico (migration 0050), sealed with the keyring (the tenant id
+    as associated data): only billing/checkout.py opens them, to build the checkout request.
+    Never logged."""
+
+    __tablename__ = "billing_profiles"
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    details_enc: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = _now()
+    updated_at: Mapped[datetime] = _now()
+
+
+class KvkkConsent(Base):
+    """What a buyer accepted before paying: the KVKK notice's version and hash (migration 0050).
+    Insert-only for tenants."""
+
+    __tablename__ = "kvkk_consents"
+    id: Mapped[uuid.UUID] = _pk()
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
+    )
+    consent_version: Mapped[str] = mapped_column(Text)
+    consent_sha256: Mapped[str] = mapped_column(Text)
+    locale: Mapped[str] = mapped_column(Text)
+    accepted_at: Mapped[datetime] = _now()
 
 
 class ScanUsageDebit(Base):

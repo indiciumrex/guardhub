@@ -14,9 +14,12 @@ Trust model:
 - The webhook endpoint always answers 200 with the same body (no enumeration). Unknown or
   malformed references are ignored without a re-fetch; each notification is processed once
   (billing_events); re-fetches are rate-limited per subscription and per caller.
-- A checkout starts only from the ops CLI (`python -m guardhub_api.billing.iyzico_ops`) against
-  the sandbox. There is no customer route: customer purchase stays off until go-live + consent.
-- Sandbox/test rows never change a tenant's plan. Applying a plan is a go-live step.
+- A checkout starts from the customer route (billing/checkout.py: published KVKK notice accepted,
+  buyer details, charging live or the sandbox rehearsal) or from the ops CLI against the sandbox
+  (`python -m guardhub_api.billing.iyzico_ops`, synthetic test tenant). Both use
+  `initialize_checkout`.
+- Sandbox/test rows never change a tenant's plan; only a live, non-test ACTIVE subscription does,
+  and only while charging is live.
 """
 
 from __future__ import annotations
@@ -221,22 +224,36 @@ class CheckoutStarted:
     token_expire_time: int | None
 
 
+async def catalog_plan_ref(environment: str, plan_key: str) -> str | None:
+    """The iyzico pricing plan's reference code for a GuardHub plan in this environment."""
+    async with db_session(DbContext.system()) as session:
+        row = await session.get(IyzicoCatalog, (environment, "plan", plan_key))
+        return row.reference_code if row is not None else None
+
+
 def callback_url() -> str:
     return get_settings().public_base_url.rstrip("/") + "/api/v1/billing/iyzico/callback"
 
 
-async def start_test_checkout(
-    client: IyzicoClient, user_id: uuid.UUID, plan_key: str, customer: dict[str, Any]
+async def initialize_checkout(
+    client: IyzicoClient,
+    user_id: uuid.UUID,
+    plan_key: str,
+    customer: dict[str, Any],
+    *,
+    test: bool,
+    kvkk_consent_id: uuid.UUID | None,
+    actor: str,
 ) -> CheckoutStarted:
-    """A sandbox checkout for an end-to-end test (ops CLI only). `customer` is synthetic test
-    data, never a real person's. The row is marked test: it never changes a plan."""
-    if not client.is_sandbox:
-        raise IyzicoConfigError("test checkouts run against the sandbox only")
+    """Ask iyzico for a Subscription Checkout Form and record the row (state: checkout). The
+    customer block (iyzico's buyer fields) goes to iyzico only; it is never stored here or
+    logged. A sandbox row is always a test row."""
     env = environment(client)
+    test = test or env == "sandbox"
+    plan_ref = await catalog_plan_ref(env, plan_key)
     async with db_session(DbContext.system()) as session:
-        plan = await session.get(IyzicoCatalog, (env, "plan", plan_key))
         user = await session.get(User, user_id)
-    if plan is None:
+    if plan_ref is None:
         raise IyzicoConfigError(f"no {env} plan {plan_key!r}: run the catalog step first")
     if user is None:
         raise IyzicoConfigError("no such tenant")
@@ -246,7 +263,7 @@ async def start_test_checkout(
             "locale": "tr",
             "conversationId": str(row_id),
             "callbackUrl": callback_url(),
-            "pricingPlanReferenceCode": plan.reference_code,
+            "pricingPlanReferenceCode": plan_ref,
             "subscriptionInitialStatus": "ACTIVE",
             "customer": customer,
         }
@@ -262,20 +279,33 @@ async def start_test_checkout(
                 user_id=user_id,
                 environment=env,
                 plan_key=plan_key,
-                pricing_plan_reference_code=plan.reference_code,
+                pricing_plan_reference_code=plan_ref,
                 checkout_token=token,
-                test=True,
+                test=test,
+                kvkk_consent_id=kvkk_consent_id,
             )
         )
         await audit.record(
             session,
-            actor="system:billing:iyzico",
+            actor=actor,
             action="billing.iyzico_checkout_started",
             target=str(user_id),
-            metadata={"plan": plan_key, "environment": env, "test": "true"},
+            metadata={"plan": plan_key, "environment": env, "test": str(test).lower()},
         )
     expire = res.data.get("tokenExpireTime")
     return CheckoutStarted(row_id, token, content, int(expire) if isinstance(expire, int) else None)
+
+
+async def start_test_checkout(
+    client: IyzicoClient, user_id: uuid.UUID, plan_key: str, customer: dict[str, Any]
+) -> CheckoutStarted:
+    """A sandbox checkout for an end-to-end test (ops CLI only). `customer` is synthetic test
+    data, never a real person's. The row is marked test: it never changes a plan."""
+    if not client.is_sandbox:
+        raise IyzicoConfigError("test checkouts run against the sandbox only")
+    return await initialize_checkout(
+        client, user_id, plan_key, customer, test=True, kvkk_consent_id=None, actor="system:billing:iyzico"
+    )
 
 
 # ---- re-fetch (the only writer of state) --------------------------------------------------
@@ -329,7 +359,10 @@ async def sync_checkout(
         await _record_change(session, row, before)
         await session.flush()  # persist before detaching (expunge drops unflushed changes)
         session.expunge(row)
-        return row
+    # the form's result may already say ACTIVE: connect the plan here too (a later
+    # sync_subscription then sees "already active" and would not)
+    await _connect_plan(row, before)
+    return row
 
 
 async def sync_subscription(client: IyzicoClient, row_id: uuid.UUID) -> IyzicoSubscription | None:
@@ -397,22 +430,30 @@ async def _record_change(session: Any, row: IyzicoSubscription, before: str) -> 
 # ---- callback (browser POST after the form) --------------------------------------------------
 
 
-async def handle_callback(token: str) -> tuple[str | None, bool]:
-    """(billing status, test row). The token must be one GuardHub issued; the outcome comes from
-    iyzico, never from the POST."""
+@dataclass(frozen=True, slots=True)
+class CallbackOutcome:
+    status: str | None  # the billing status iyzico's answer gave (None: unknown token)
+    operator_test: bool  # an ops CLI test row (back to the admin console)
+    test: bool  # a sandbox/test row (the customer's plan is not changed)
+
+
+async def handle_callback(token: str) -> CallbackOutcome:
+    """The token must be one GuardHub issued; the outcome comes from iyzico, never from the POST."""
+    unknown = CallbackOutcome(None, False, False)
     if not REF_RE.fullmatch(token):
-        return None, False
+        return unknown
     async with db_session(DbContext.system()) as session:
         found = (
             await session.execute(
-                select(IyzicoSubscription.id, IyzicoSubscription.test).where(
-                    IyzicoSubscription.checkout_token == token
-                )
+                select(
+                    IyzicoSubscription.id, IyzicoSubscription.test, IyzicoSubscription.kvkk_consent_id
+                ).where(IyzicoSubscription.checkout_token == token)
             )
         ).first()
     if found is None:
-        return None, False
-    row_id, test = found
+        return unknown
+    row_id, test, consent = found
+    operator = bool(test) and consent is None
     try:
         row = await sync_checkout(IyzicoClient.from_settings(), row_id, completed=True)
         if row is not None and row.subscription_reference_code:  # confirm on the subscription itself
@@ -420,8 +461,8 @@ async def handle_callback(token: str) -> tuple[str | None, bool]:
     except (IyzicoConfigError, OSError, ValueError):
         log.warning("iyzico_callback_sync_failed")
         await _request_sync(row_id)
-        return "checkout", bool(test)
-    return (row.billing_status if row else None), bool(test)
+        return CallbackOutcome("checkout", operator, bool(test))
+    return CallbackOutcome(row.billing_status if row else None, operator, bool(test))
 
 
 async def _request_sync(row_id: uuid.UUID) -> None:

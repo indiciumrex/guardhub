@@ -60,21 +60,25 @@ class Settings(BaseSettings):
     # recorded authorisation statement. Off until the founder approves the boundary.
     observe_scan_enabled: bool = False
     super_admin_ids: str = ""
-    # Phase 5C billing: the mechanism is built, charging stays OFF until the founder sets the
-    # provider and its keys on the server and switches BILLING_CHARGING_ENABLED on. Keys never
-    # live in the repository; the admin console shows them only as configured / not set.
+    # Billing (iyzico only; ADR-0010). Taking real money needs ALL of: BILLING_CHARGING_ENABLED,
+    # live iyzico keys with IYZICO_BASE_URL on the live host (the billing-egress allowlist admits
+    # the sandbox only until the go-live PR), and the published KVKK notice. Keys never live in
+    # the repository; the admin console shows them only as configured / not set. The API reaches
+    # iyzico only through `billing-egress` (compose default http://billing-egress:8888).
     billing_charging_enabled: bool = False
-    billing_provider: str = ""  # "" = none yet; "stripe" is the first supported webhook format
-    billing_webhook_secret: SecretStr = SecretStr("")
-    billing_api_key: SecretStr = SecretStr("")
-    # The checkout (final prompt item 7): which provider price each paid plan uses, set by the
-    # founder on the server ("starter=price_...,pro=price_..."); no price lives in the repository
-    # (the provider's own page shows it). The API reaches the provider only through the egress
-    # proxy `billing-egress` (ADR-0010; allowlist sandbox-api.iyzipay.com only, compose default
-    # http://billing-egress:8888). Empty = no checkout.
-    billing_price_ids: str = ""
     billing_egress_proxy: str = ""
-    billing_api_url: str = "https://api.stripe.com"
+    # Sandbox rehearsal of the customer checkout (iyzico sandbox only): these user ids
+    # (comma-separated; empty = nobody) may open the real checkout flow against the sandbox. Their
+    # rows are marked test and never change a plan. Ignored on the live host.
+    iyzico_sandbox_checkout_user_ids: str = ""
+    # The KVKK notice + consent a buyer accepts before paying (legal.py), same rules as the
+    # active-testing terms: the file kvkk-<version>.txt (+ .tr.txt) in LEGAL_DIR must hash to
+    # KVKK_NOTICE_SHA256, otherwise it is not published and no checkout opens.
+    kvkk_notice_version: str = ""
+    kvkk_notice_sha256: str = ""
+    # The Turkish file's own SHA-256. Set: the Turkish text is shown only when it matches (else the
+    # English one is); empty: the Turkish text is not shown for the KVKK notice at all.
+    kvkk_notice_sha256_tr: str = ""
     # iyzico (billing/iyzico.py): keys only from the server's .env, never in the repository; the
     # base URL defaults to the sandbox and must be an iyzico API host. Subscriptions:
     # billing/iyzico_subscriptions.py (state only from a server-to-server re-fetch). The merchant

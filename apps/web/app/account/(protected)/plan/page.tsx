@@ -20,9 +20,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function PlanPage({
   searchParams,
 }: {
-  searchParams: Promise<{ checkout?: string }>;
+  searchParams: Promise<{ checkout?: string; test?: string }>;
 }) {
-  const { checkout } = await searchParams;
+  const { checkout, test } = await searchParams;
   const billing = await loadProtected(() => serverApiFetch<BillingView>("/billing"));
   const t = await getTranslations("billing");
   const tp = await getTranslations("billing.plan");
@@ -47,6 +47,7 @@ export default async function PlanPage({
       {checkout === "done" || checkout === "cancelled" ? (
         <p role="status" className="gh-panel px-5 py-3 text-sm">
           {checkout === "done" ? t("checkoutDone") : t("checkoutCancelled")}
+          {test === "1" ? ` ${t("checkoutTest")}` : null}
         </p>
       ) : null}
       <Panel

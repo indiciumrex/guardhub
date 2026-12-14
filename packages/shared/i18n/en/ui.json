@@ -215,7 +215,9 @@
     "support_grant_mismatch": "The approval does not match this support access.",
     "no_approver_available": "No other admin can approve this request right now.",
     "plan_frequency_not_included": "Your plan does not include this schedule.",
-    "internal_plan_private": "The internal plan is never public."
+    "internal_plan_private": "The internal plan is never public.",
+    "kvkk_consent_required": "Please read and accept the current KVKK notice to continue.",
+    "subscription_exists": "This account already has a subscription."
   },
   "severity": {
     "critical": "Critical",
@@ -2767,11 +2769,9 @@
       "chargingOff": "Charging is off",
       "enabledFlag": "Charging switch (server)",
       "provider": "Provider",
-      "webhookSecret": "Webhook signing secret",
-      "apiKey": "Provider API key",
       "configured": "Configured",
       "notSet": "Not set",
-      "chargingHelp": "Switched on only on the server, with the provider's keys, by the founder. Keys are never shown or stored in the repository.",
+      "chargingHelp": "Real money is taken only when the founder switches charging on, with live iyzico keys on the live host and the KVKK notice published. Keys are never shown or stored in the repository.",
       "plansTitle": "Plan limits",
       "plansIntro": "Prices live with the payment provider. A non-public plan can still be assigned here.",
       "field": {
@@ -2841,7 +2841,13 @@
           "unknown": "Unknown"
         }
       },
-      "schedules": "Schedules: {list}"
+      "schedules": "Schedules: {list}",
+      "iyzicoKeys": "iyzico keys",
+      "iyzicoHost": "iyzico host",
+      "hostLive": "Live",
+      "hostSandbox": "Sandbox",
+      "kvkkNotice": "KVKK notice published",
+      "rehearsalUsers": "Sandbox rehearsal users"
     },
     "upgrade": "Upgrade",
     "upgradeNamed": "Upgrade to {plan}",
@@ -2862,7 +2868,8 @@
       "everything": "Your plan covers every check that is switched on.",
       "needs": "Needs {plan}",
       "gatesNote": "A plan decides which checks you get. It never skips a safety step: ownership proof, the active-testing rules and your consent always apply."
-    }
+    },
+    "checkoutTest": "This was a sandbox test: no money was taken and your plan is unchanged."
   },
   "profile": {
     "title": "Profile",
@@ -3075,17 +3082,46 @@
   },
   "checkout": {
     "title": "Upgrade",
-    "intro": "You pay on our payment provider's secure page; GuardHub never sees your card.",
+    "intro": "You pay on iyzico's secure payment form; GuardHub never sees your card.",
     "planTitle": "Plan: {plan}",
     "planIntro": "The limits you get with this plan.",
     "payTitle": "Payment",
-    "payIntro": "How to complete payment for this plan.",
-    "providerNote": "The next step opens the provider's page, which shows the price, taxes and the billing period before you confirm. Your plan changes once the provider confirms the payment.",
-    "continue": "Continue to payment",
+    "payIntro": "Accept the KVKK notice, enter your billing details, then pay on iyzico's form.",
+    "providerNote": "iyzico's form below shows the price, taxes and the billing period before you confirm. Your plan changes once iyzico confirms the payment.",
     "continueNamed": "Continue to payment for {plan}",
     "off": "Payments are not switched on",
     "offHelp": "Paid plans cannot be bought online yet. Nothing is charged here. Contact us to upgrade.",
-    "back": "Back to your plan"
+    "back": "Back to your plan",
+    "sandboxNote": "Sandbox test: this runs against iyzico's test environment. No real money is taken and your plan does not change.",
+    "stepsLabel": "Checkout steps",
+    "step": {
+      "consent": "KVKK notice",
+      "details": "Billing details",
+      "pay": "Payment"
+    },
+    "kvkkTitle": "KVKK information notice and consent",
+    "kvkkVersion": "Version {version}",
+    "kvkkAccept": "I have read the KVKK information notice and consent to the processing of my personal data as described.",
+    "next": "Continue",
+    "previous": "Back",
+    "detailsTitle": "Billing details",
+    "detailsIntro": "iyzico requires these for every purchase in Turkey. They are used only for this payment and your invoice.",
+    "detailsPrivacy": "Your details are stored encrypted and sent only to iyzico. Your card is entered on iyzico's form, never here.",
+    "opening": "Opening the payment form…",
+    "formLabel": "iyzico payment form",
+    "formBroken": "The payment form could not be shown. Nothing was charged. Please try again later.",
+    "field": {
+      "firstName": "First name",
+      "lastName": "Last name",
+      "identityNumber": "Turkish identity number (T.C. kimlik no)",
+      "identityNumberHint": "11 digits.",
+      "identityNumberSaved": "Enter it again (the saved one ends in {last2}).",
+      "phone": "Mobile phone",
+      "phoneHint": "A Turkish mobile number, e.g. 0532 123 45 67.",
+      "address": "Billing address",
+      "city": "City",
+      "zipCode": "Postal code (optional)"
+    }
   },
   "legalTerms": {
     "title": "Active testing terms",

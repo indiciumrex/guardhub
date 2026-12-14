@@ -1,14 +1,16 @@
 /**
- * Checkout (final prompt item 7), inert until the founder switches charging on: the plan's limits
- * and a button that opens the payment provider's own page. No price is shown or stored here; the
- * provider's page shows it. While charging is off (or the plan has no provider price) the page
- * only explains that payments are not switched on: there is no button, and the API refuses too.
+ * Checkout: the plan's limits, then the checkout flow (KVKK notice -> buyer details -> iyzico's
+ * Subscription Checkout Form). It is offered only when the API offers a checkout for this plan
+ * (charging live, or the sandbox rehearsal for listed test users) and the KVKK notice is
+ * published; otherwise the page explains that payments are not switched on. The API refuses
+ * anyway. This page alone has a CSP that admits iyzico's hosts (lib/csp.ts).
  */
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { headers } from "next/headers";
+import { getLocale, getTranslations } from "next-intl/server";
 import { PageHeader, Panel, Stat, StatusBadge } from "@/components/admin/Stat";
-import { StartCheckout } from "@/components/customer/BillingControls";
+import { CheckoutFlow, type KvkkNotice, type SavedBuyer } from "@/components/customer/CheckoutFlow";
 import { serverApiFetch } from "@/lib/api-server";
 import { loadProtected } from "@/lib/auth-server";
 import type { BillingView } from "@/lib/admin-types";
@@ -24,12 +26,20 @@ export default async function CheckoutPage({
   searchParams: Promise<{ plan?: string }>;
 }) {
   const { plan: wanted } = await searchParams;
-  const billing = await loadProtected(() => serverApiFetch<BillingView>("/billing"));
+  const locale = (await getLocale()) === "tr" ? "tr" : "en";
+  const [billing, notice, saved] = await loadProtected(() =>
+    Promise.all([
+      serverApiFetch<BillingView>("/billing"),
+      serverApiFetch<KvkkNotice>("/legal/kvkk", { query: { locale } }).catch(() => null),
+      serverApiFetch<SavedBuyer | null>("/billing/buyer").catch(() => null),
+    ]),
+  );
+  const nonce = (await headers()).get("x-nonce") ?? "";
   const t = await getTranslations("checkout");
   const tb = await getTranslations("billing");
   const tp = await getTranslations("billing.plan");
   const plan = billing.plans.find((p) => p.key === wanted);
-  const open = plan !== undefined && billing.checkout_plans.includes(plan.key);
+  const open = plan !== undefined && notice !== null && billing.checkout_plans.includes(plan.key);
   return (
     <>
       <PageHeader eyebrow={tb("title")} title={t("title")} intro={t("intro")} />
@@ -48,11 +58,15 @@ export default async function CheckoutPage({
         intro={t("payIntro")}
         emphasis={open ? undefined : "warn"}
       >
-        {open && plan ? (
-          <div className="space-y-3 text-sm">
-            <p>{t("providerNote")}</p>
-            <StartCheckout plan={plan.key} label={tp(plan.key)} />
-          </div>
+        {open && plan && notice ? (
+          <CheckoutFlow
+            plan={plan.key}
+            planLabel={tp(plan.key)}
+            notice={notice}
+            saved={saved}
+            test={billing.checkout_test ?? false}
+            nonce={nonce}
+          />
         ) : (
           <div className="space-y-3 text-sm">
             <StatusBadge tone="locked">{t("off")}</StatusBadge>

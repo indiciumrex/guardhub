@@ -1,4 +1,4 @@
-# Subscriptions and plan limits (Phase 5C): mechanism built, charging OFF
+# Subscriptions and plan limits: iyzico checkout built, charging OFF
 
 ## What exists
 
@@ -42,62 +42,74 @@
   which does nothing while charging is off. A provider can only set `starter` or `pro`.
 - **Guard.** `subscriptions` changes only in an admin or system context (DB trigger). A customer
   can never upgrade themselves.
-- **Provider webhooks.** `POST /api/v1/billing/webhook/{provider}`:
-  - It is exempt from the CSRF header (server-to-server) and authenticated by the provider's
-    signature instead. Stripe's scheme is implemented, with a 5-minute window.
-  - Each event is stored once per id (`billing_events`, body hash only).
-  - `customer.subscription.*` events tagged with `metadata.guardhub_user_id` and
-    `metadata.guardhub_plan` update the subscription.
-  - While charging is off, for another provider, or with a missing or invalid signature it
-    answers a quiet `404` and logs at info (charging off, unknown provider) or warning (bad
-    signature), below the Sentry event level: no 5xx, no error report, no `api_errors` count.
-    Signed events from the configured provider are processed as before.
+- **One payment provider: iyzico.** The earlier Stripe scaffolding (checkout session, Stripe
+  webhook format, `BILLING_PROVIDER`, `BILLING_API_KEY`, `BILLING_WEBHOOK_SECRET`,
+  `BILLING_PRICE_IDS`, `BILLING_API_URL`) is removed. `POST /api/v1/billing/webhook/{provider}`
+  serves `iyzico` only; any other provider is a quiet `404`.
 
 ## Taking money (the founder's gate)
 
-Charging is live only when all of these are set **on the server** (never in the repository):
+Real money is taken only when **all** of these hold, set **on the server** (never in the
+repository):
 
 | Setting | Meaning |
 |---|---|
 | `BILLING_CHARGING_ENABLED=true` | the founder's switch |
-| `BILLING_PROVIDER` | e.g. `stripe` (the first supported webhook format) |
-| `BILLING_WEBHOOK_SECRET` | the provider's webhook signing secret |
-| `BILLING_API_KEY` | the provider's secret API key, used by the checkout |
-| `BILLING_PRICE_IDS` | `starter=price_...,pro=price_...`: the provider price for each paid plan |
-| `BILLING_EGRESS_PROXY` | the CONNECT egress proxy the API reaches the provider through (default `http://billing-egress:8888`, ADR-0010) |
-| `IYZICO_API_KEY`, `IYZICO_SECRET_KEY`, `IYZICO_BASE_URL` | iyzico sandbox keys and base URL (server `.env` only; base URL defaults to the sandbox) |
+| `IYZICO_API_KEY`, `IYZICO_SECRET_KEY` | live iyzico keys (server `.env` only) |
+| `IYZICO_BASE_URL=https://api.iyzipay.com` | the live host (default: the sandbox) |
+| `KVKK_NOTICE_VERSION`, `KVKK_NOTICE_SHA256` + the file in `LEGAL_DIR` | the published KVKK notice (below) |
+| `BILLING_EGRESS_PROXY` | the CONNECT egress proxy the API reaches iyzico through (default `http://billing-egress:8888`, ADR-0010) |
 
-Prices and the plan line-up are the founder's decision and live with the provider: no price is
-in the repository or shown by GuardHub; the provider's page shows it.
+`billing-egress` admits only `sandbox-api.iyzipay.com` today. Admitting the live host is the
+separate go-live PR (compose file, ADR-0010 and gate E-billing together), never a server
+setting. Until then live charging cannot work even with every setting above.
 
-## The checkout (built, inert)
+## The customer checkout (built; closed)
 
-- `POST /api/v1/billing/checkout {plan}` answers `409 billing_not_live` unless charging is live,
-  the provider is `stripe`, the API key is set and the plan has a price in `BILLING_PRICE_IDS`.
-  The plan must be public and above the customer's current plan (`422 plan_not_available`).
-- When it is live, the API creates a Stripe Checkout Session (subscription mode, one line item,
-  `subscription_data.metadata.guardhub_user_id` / `guardhub_plan`, the signed-in e-mail), and
-  returns only Stripe's URL. The browser follows it only if it is `https://checkout.stripe.com/…`.
-- The plan changes only when the signed webhook `customer.subscription.*` arrives; the return
-  page (`/account/plan?checkout=done|cancelled`) never changes anything by itself.
-- `/account/plan/checkout?plan=…` shows the plan's limits and, while charging is off, only
-  "Payments are not switched on" with no button. The plan page links to it only for the plans in
-  `checkout_plans` (empty while off).
+`/account/plan/checkout?plan=…` → **1. KVKK notice** → **2. billing details** → **3. iyzico's
+Subscription Checkout Form** in the page. Code: `billing/checkout.py`,
+`components/customer/CheckoutFlow.tsx`.
 
-### Switching it on (the founder, on the server)
+- **Where it opens** (`billing.service.checkout_environment`, one source for the plan page, the
+  checkout and the landing page's `purchasable`):
+  - **live**: charging is live (above) and the KVKK notice is published;
+  - **sandbox rehearsal**: the sandbox host, the KVKK notice published, and the user listed in
+    `IYZICO_SANDBOX_CHECKOUT_USER_IDS` (comma-separated ids; empty = nobody). Its rows are test
+    rows: no real money, the plan never changes, the return page says so;
+  - otherwise nowhere: `POST /api/v1/billing/checkout` answers `409 billing_not_live`, the plan
+    page offers no checkout and the page says payments are not switched on.
+- **KVKK gate.** The notice is published like the active-testing terms: the founder places
+  `kvkk-<version>.txt` (+ `kvkk-<version>.tr.txt`) in `LEGAL_DIR` and sets
+  `KVKK_NOTICE_VERSION`, `KVKK_NOTICE_SHA256` (the English file) and `KVKK_NOTICE_SHA256_TR` (the
+  Turkish file). A missing or changed English file means "not published" (`GET
+  /api/v1/legal/kvkk` answers 404) and no checkout opens; the Turkish text is shown only when
+  its own pin matches, otherwise the English one is. The buyer must tick the consent; the
+  request carries the version and the SHA-256 of the text the buyer was shown, which must match
+  (`422 kvkk_consent_required`). Each acceptance is stored in `kvkk_consents` (user, version, the
+  shown text's SHA-256, language, time; insert-only) and tied to its checkout row
+  (`iyzico_subscriptions.kvkk_consent_id`). Audited as `billing.kvkk_accepted`.
+- **Buyer details** (what iyzico requires in Turkey): first and last name, Turkish identity
+  number (checksum-validated), Turkish mobile phone (stored as `+905…`), billing address, city,
+  optional 5-digit postal code. Stored in `billing_profiles`, sealed with the application keyring
+  (AES-GCM, the tenant id as associated data; listed for key rotation and the restore drill),
+  RLS: the tenant's own row. They go only to iyzico's checkout request; they are never logged or
+  written to the audit trail. `GET /api/v1/billing/buyer` prefills the form for the owner, with
+  the identity number masked to its last two digits (it must be entered again).
+- **Checks** (`422 plan_not_available`, `409 subscription_exists`): the plan is public, paid,
+  above the current plan and in the iyzico catalogue of that environment; the account has no
+  active, pending or past-due subscription there. At most 5 checkouts per account per hour.
+- **The form.** The API returns iyzico's `checkoutFormContent`. The page accepts only inline
+  scripts and `https://*.iyzipay.com` scripts from it, runs them with the page's CSP nonce, and
+  only this page's CSP admits iyzico's hosts (scripts, styles, images, fonts, API calls, frames,
+  3-D Secure form posts). Card data goes from the buyer to iyzico only.
+- **The outcome** comes from iyzico: the callback re-fetches the form result and the
+  subscription; the webhook and the reconcile keep it in sync (below). A live, non-test row that
+  becomes ACTIVE sets the plan (`apply_provider_plan`, only while charging is live). The return
+  page (`/account/plan?checkout=done|cancelled[&test=1]`) never changes anything by itself.
 
-1. Create the products and prices in the provider; set `BILLING_PRICE_IDS`.
-2. Set `BILLING_PROVIDER=stripe`, `BILLING_API_KEY`, `BILLING_WEBHOOK_SECRET` (webhook URL
-   `https://guardhub.dev/api/v1/billing/webhook/stripe`, events `customer.subscription.*`).
-3. Add the provider's API host to the `billing-egress` allowlist. Today it allows only
-   `sandbox-api.iyzipay.com`. Adding a host, e.g. the live `api.iyzipay.com`, is a reviewed
-   change to `docker-compose.yml`, ADR-0010 and gate E-billing together, never a server setting.
-4. Make the paid plans public (Admin → Billing), set `BILLING_CHARGING_ENABLED=true`, recreate
-   the serving colour's api and re-run gates A–K.
+Until it opens, customers upgrade by contacting GuardHub and an admin assigns the plan.
 
-Until then customers upgrade by contacting GuardHub and an admin assigns the plan.
-
-## iyzico subscriptions (sandbox; built, customer purchase off)
+## iyzico subscriptions
 
 Payment model: iyzico's hosted **Subscription Checkout Form**
 (`/v2/subscription/checkoutform/initialize`). GuardHub never receives card data and does not use
@@ -132,10 +144,10 @@ the direct card API. Code: `apps/api/guardhub_api/billing/iyzico_subscriptions.p
   failed or was left open for 45 minutes → failed.
 - **Tenant isolation.** `iyzico_subscriptions` rows belong to a tenant (`user_id`). With RLS, a
   tenant reads only its own rows and only an admin or system context writes.
-- **Customer purchase is off.** There is no customer route: a checkout starts only from the
-  operator CLI, against the sandbox, for the synthetic test tenant
-  `iyzico-sandbox-e2e@guardhub.invalid` (disabled, no login). Test rows are marked `test` and
-  never change a plan. The customer flow opens with go-live + consent.
+- **Who starts a checkout.** The customer checkout above, or the operator CLI against the
+  sandbox for the synthetic test tenant `iyzico-sandbox-e2e@guardhub.invalid` (disabled, no
+  login; its buyer goes through the customer checkout's own validation and mapping). Test rows
+  are marked `test` and never change a plan; operator test rows return to Admin → Billing.
 - **Operator CLI**, run in the serving api container. It is sandbox-only and prints no keys:
 
   ```
