@@ -224,6 +224,13 @@ class CheckoutStarted:
     token_expire_time: int | None
 
 
+async def catalog_plan_ref(environment: str, plan_key: str) -> str | None:
+    """The iyzico pricing plan's reference code for a GuardHub plan in this environment."""
+    async with db_session(DbContext.system()) as session:
+        row = await session.get(IyzicoCatalog, (environment, "plan", plan_key))
+        return row.reference_code if row is not None else None
+
+
 def callback_url() -> str:
     return get_settings().public_base_url.rstrip("/") + "/api/v1/billing/iyzico/callback"
 
@@ -243,10 +250,10 @@ async def initialize_checkout(
     logged. A sandbox row is always a test row."""
     env = environment(client)
     test = test or env == "sandbox"
+    plan_ref = await catalog_plan_ref(env, plan_key)
     async with db_session(DbContext.system()) as session:
-        plan = await session.get(IyzicoCatalog, (env, "plan", plan_key))
         user = await session.get(User, user_id)
-    if plan is None:
+    if plan_ref is None:
         raise IyzicoConfigError(f"no {env} plan {plan_key!r}: run the catalog step first")
     if user is None:
         raise IyzicoConfigError("no such tenant")
@@ -256,7 +263,7 @@ async def initialize_checkout(
             "locale": "tr",
             "conversationId": str(row_id),
             "callbackUrl": callback_url(),
-            "pricingPlanReferenceCode": plan.reference_code,
+            "pricingPlanReferenceCode": plan_ref,
             "subscriptionInitialStatus": "ACTIVE",
             "customer": customer,
         }
@@ -272,7 +279,7 @@ async def initialize_checkout(
                 user_id=user_id,
                 environment=env,
                 plan_key=plan_key,
-                pricing_plan_reference_code=plan.reference_code,
+                pricing_plan_reference_code=plan_ref,
                 checkout_token=token,
                 test=test,
                 kvkk_consent_id=kvkk_consent_id,

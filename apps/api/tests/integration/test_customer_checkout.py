@@ -22,16 +22,16 @@ import httpx
 import pytest
 from pydantic import SecretStr
 from redis.asyncio import Redis
-from sqlalchemy import delete, select, update
-from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy import select, update
 
+from guardhub_api.billing import iyzico_subscriptions as subs
+from guardhub_api.billing import service as billing_service
 from guardhub_api.billing.iyzico import IyzicoClient
 from guardhub_api.config import get_settings
 from guardhub_api.db.models import (
     AuditLog,
     BillingPlan,
     BillingProfile,
-    IyzicoCatalog,
     IyzicoSubscription,
     KvkkConsent,
     Subscription,
@@ -100,32 +100,25 @@ async def iyz(monkeypatch: pytest.MonkeyPatch, redis: Redis) -> AsyncIterator[Ch
     monkeypatch.setattr(s, "kvkk_notice_sha256", hashlib.sha256(KVKK_EN).hexdigest())
     monkeypatch.setattr(s, "kvkk_notice_sha256_tr", hashlib.sha256(KVKK_TR).hexdigest())
     fake.host = host  # type: ignore[attr-defined]
-    added: list[
-        str
-    ] = []  # catalogue rows this test adds (removed after: the catalogue tests create their own)
+    # the catalogue is stubbed, not written: the app role cannot delete catalogue rows, and the
+    # catalogue tests (test_iyzico_subscriptions) need it empty
+    refs = {(env, key): f"plan-{uuid.uuid4()}" for env in ("sandbox", "live") for key in ("starter", "pro")}
+
+    async def plan_ref(environment: str, plan_key: str) -> str | None:
+        return refs.get((environment, plan_key))
+
+    async def plans(_session: object, environment: str) -> frozenset[str]:
+        return frozenset(k for e, k in refs if e == environment)
+
+    monkeypatch.setattr(subs, "catalog_plan_ref", plan_ref)
+    monkeypatch.setattr(billing_service, "catalog_plans", plans)
     async with db_session(DbContext.system()) as session:
-        for env in ("sandbox", "live"):
-            for key in ("starter", "pro"):
-                ref = (
-                    await session.execute(
-                        insert(IyzicoCatalog)
-                        .values(
-                            environment=env, kind="plan", key=key, name=key,
-                            reference_code=f"plan-{uuid.uuid4()}", guardhub_plan=key,
-                        )
-                        .on_conflict_do_nothing()
-                        .returning(IyzicoCatalog.reference_code)
-                    )
-                ).scalar()  # fmt: skip
-                if ref:
-                    added.append(ref)
         await session.execute(update(BillingPlan).where(BillingPlan.key == "pro").values(public=True))
     await redis.flushdb()
     yield fake
     await redis.flushdb()
     async with db_session(DbContext.system()) as session:
         await session.execute(update(BillingPlan).where(BillingPlan.key == "pro").values(public=False))
-        await session.execute(delete(IyzicoCatalog).where(IyzicoCatalog.reference_code.in_(added)))
 
 
 async def _user_id(email: str) -> uuid.UUID:
