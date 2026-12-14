@@ -50,6 +50,7 @@ ENCRYPTED_COLUMNS: tuple[EncryptedColumn, ...] = (
     EncryptedColumn("evidence", "id", "redacted_payload", "id"),
     EncryptedColumn("notification_settings", "user_id", "slack_webhook_enc", "user_id"),
     EncryptedColumn("webhooks", "id", "secret_enc", "id"),  # signing secrets (Prompt 2 section 4)
+    EncryptedColumn("billing_profiles", "user_id", "details_enc", "user_id"),  # buyer details (0050)
 )
 
 

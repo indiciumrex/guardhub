@@ -1,10 +1,14 @@
-"""The published active-testing terms (final prompt item 6): the exact text customers consent to.
+"""Published legal texts customers consent to, versioned and pinned by SHA-256.
 
-The text is never in the repository. The founder places the approved file on the server
-(LEGAL_DIR, mounted read-only) as `active-testing-<version>.txt` (+ `.tr.txt` for the Turkish
-translation) and sets ACTIVE_TOS_VERSION and ACTIVE_TOS_SHA256. The terms count as published
-only when the English file's SHA-256 equals ACTIVE_TOS_SHA256: a missing, changed or unreadable
-file means "not published", the page answers 404, and every customer active scan stays refused.
+- `active-testing`: the active-testing terms (final prompt item 6); ACTIVE_TOS_VERSION and
+  ACTIVE_TOS_SHA256. Unpublished: every customer active scan stays refused.
+- `kvkk`: the KVKK information notice and consent a buyer accepts before paying;
+  KVKK_NOTICE_VERSION and KVKK_NOTICE_SHA256. Unpublished: no checkout opens.
+
+The texts are never in the repository. The founder places each approved file on the server
+(LEGAL_DIR, mounted read-only) as `<kind>-<version>.txt` (+ `.tr.txt` for the Turkish
+translation). A text counts as published only when the English file's SHA-256 equals the pinned
+hash: a missing, changed or unreadable file means "not published" and its page answers 404.
 """
 
 from __future__ import annotations
@@ -44,24 +48,33 @@ def _read(path: Path) -> bytes | None:
         return None
 
 
-def published_terms(locale: str = "en") -> PublishedTerms | None:
+Kind = Literal["active-testing", "kvkk"]
+
+
+def _pin(kind: Kind) -> tuple[str, str]:
     s = get_settings()
-    version = s.active_tos_version.strip()
-    digest = s.active_tos_sha256.strip().lower()
+    if kind == "kvkk":
+        return s.kvkk_notice_version.strip(), s.kvkk_notice_sha256.strip().lower()
+    return s.active_tos_version.strip(), s.active_tos_sha256.strip().lower()
+
+
+def published_document(kind: Kind, locale: str = "en") -> PublishedTerms | None:
+    s = get_settings()
+    version, digest = _pin(kind)
     if not s.legal_dir or not _VERSION_RE.match(version) or ".." in version or not _SHA_RE.match(digest):
         return None
     base = Path(s.legal_dir)
-    canonical = _read(base / f"active-testing-{version}.txt")
+    canonical = _read(base / f"{kind}-{version}.txt")
     if canonical is None or hashlib.sha256(canonical).hexdigest() != digest:
         if canonical is not None:
-            log.warning("active_terms_hash_mismatch", extra={"version": version})
+            log.warning("legal_text_hash_mismatch", extra={"kind": kind, "version": version})
         return None
     try:
         text = canonical.decode("utf-8")
     except UnicodeDecodeError:
         return None
     if locale == "tr":
-        translated = _read(base / f"active-testing-{version}.tr.txt")
+        translated = _read(base / f"{kind}-{version}.tr.txt")
         try:
             if translated is not None:
                 return PublishedTerms(
@@ -70,6 +83,15 @@ def published_terms(locale: str = "en") -> PublishedTerms | None:
         except UnicodeDecodeError:
             pass  # a broken translation falls back to the canonical English text
     return PublishedTerms(version=version, sha256=digest, locale="en", text=text)
+
+
+def published_terms(locale: str = "en") -> PublishedTerms | None:
+    """The active-testing terms (kept for its callers)."""
+    return published_document("active-testing", locale)
+
+
+def published_kvkk(locale: str = "en") -> PublishedTerms | None:
+    return published_document("kvkk", locale)
 
 
 router = APIRouter(prefix="/legal", tags=["legal"])
@@ -82,3 +104,13 @@ async def active_testing_terms(locale: Literal["en", "tr"] = Query("en")) -> Pub
     if terms is None:
         raise NotFoundError("terms_not_published", "The active-testing terms are not published yet.")
     return terms
+
+
+@router.get("/kvkk")
+async def kvkk_notice(locale: Literal["en", "tr"] = Query("en")) -> PublishedTerms:
+    """Public: the exact KVKK notice and consent text a buyer accepts, or 404 while none is
+    published (then no checkout opens)."""
+    notice = published_kvkk(locale)
+    if notice is None:
+        raise NotFoundError("kvkk_not_published", "The KVKK notice is not published yet.")
+    return notice

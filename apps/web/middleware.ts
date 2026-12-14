@@ -4,17 +4,22 @@
  *    set it (HttpOnly, SameSite=Lax, 1 year). The request cookie is also updated so this very
  *    render already uses it.
  * 2. CSP: generates a nonce and sets the Content-Security-Policy header. Next.js reads the
- *    nonce from the request's CSP header and applies it to its own scripts.
+ *    nonce from the request's CSP header and applies it to its own scripts. The checkout page
+ *    alone also admits iyzico's hosts (lib/csp.ts).
  * 3. Exposes the pathname to Server Components (post-login redirect targets).
  */
 import { NextResponse, type NextRequest } from "next/server";
-import { buildCsp, generateNonce } from "@/lib/csp";
+import { buildCsp, generateNonce, isPaymentPage } from "@/lib/csp";
 import { isLocale, LOCALE_COOKIE, localeCookieOptions } from "@/lib/i18n/config";
 import { negotiateLocale } from "@/lib/i18n/negotiate";
 
 export function middleware(request: NextRequest) {
   const nonce = generateNonce();
-  const csp = buildCsp(nonce, process.env.NODE_ENV === "development");
+  const csp = buildCsp(
+    nonce,
+    process.env.NODE_ENV === "development",
+    isPaymentPage(request.nextUrl.pathname),
+  );
 
   const existing = request.cookies.get(LOCALE_COOKIE)?.value;
   const needsLocale = !isLocale(existing);

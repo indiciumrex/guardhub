@@ -215,7 +215,9 @@
     "support_grant_mismatch": "Onay bu destek erişimiyle eşleşmiyor.",
     "no_approver_available": "Şu anda bu isteği onaylayabilecek başka bir yönetici yok.",
     "plan_frequency_not_included": "Planınız bu tarama sıklığını kapsamıyor.",
-    "internal_plan_private": "Dahili plan hiçbir zaman herkese açık olmaz."
+    "internal_plan_private": "Dahili plan hiçbir zaman herkese açık olmaz.",
+    "kvkk_consent_required": "Devam etmek için lütfen güncel KVKK metnini okuyup onaylayın.",
+    "subscription_exists": "Bu hesabın zaten bir aboneliği var."
   },
   "severity": {
     "critical": "Kritik",
@@ -2767,11 +2769,9 @@
       "chargingOff": "Ücretlendirme kapalı",
       "enabledFlag": "Ücretlendirme anahtarı (sunucu)",
       "provider": "Sağlayıcı",
-      "webhookSecret": "Webhook imza anahtarı",
-      "apiKey": "Sağlayıcı API anahtarı",
       "configured": "Ayarlı",
       "notSet": "Ayarlı değil",
-      "chargingHelp": "Yalnızca sunucuda, sağlayıcının anahtarlarıyla, kurucu tarafından açılır. Anahtarlar asla gösterilmez ve depoda saklanmaz.",
+      "chargingHelp": "Gerçek tahsilat yalnızca kurucu ücretlendirmeyi açtığında, canlı sunucuda canlı iyzico anahtarlarıyla ve KVKK metni yayındayken yapılır. Anahtarlar asla gösterilmez ve depoda saklanmaz.",
       "plansTitle": "Plan sınırları",
       "plansIntro": "Fiyatlar ödeme sağlayıcısında tutulur. Herkese açık olmayan bir plan yine de buradan atanabilir.",
       "field": {
@@ -2841,7 +2841,13 @@
           "unknown": "Bilinmiyor"
         }
       },
-      "schedules": "Sıklıklar: {list}"
+      "schedules": "Sıklıklar: {list}",
+      "iyzicoKeys": "iyzico anahtarları",
+      "iyzicoHost": "iyzico sunucusu",
+      "hostLive": "Canlı",
+      "hostSandbox": "Sandbox",
+      "kvkkNotice": "KVKK metni yayında",
+      "rehearsalUsers": "Sandbox prova kullanıcıları"
     },
     "upgrade": "Yükselt",
     "upgradeNamed": "{plan} planına yükselt",
@@ -2862,7 +2868,8 @@
       "everything": "Planınız açık olan tüm kontrolleri kapsıyor.",
       "needs": "{plan} gerekir",
       "gatesNote": "Plan yalnızca hangi kontrolleri alacağınızı belirler. Hiçbir güvenlik adımını atlamaz: sahiplik kanıtı, aktif test kuralları ve onayınız her zaman geçerlidir."
-    }
+    },
+    "checkoutTest": "Bu bir sandbox testiydi: para alınmadı ve planınız değişmedi."
   },
   "profile": {
     "title": "Profil",
@@ -3075,17 +3082,46 @@
   },
   "checkout": {
     "title": "Yükselt",
-    "intro": "Ödemeyi ödeme sağlayıcımızın güvenli sayfasında yaparsınız; GuardHub kartınızı hiç görmez.",
+    "intro": "Ödemeyi iyzico'nun güvenli ödeme formunda yaparsınız; GuardHub kartınızı hiç görmez.",
     "planTitle": "Plan: {plan}",
     "planIntro": "Bu planla elde edeceğiniz sınırlar.",
     "payTitle": "Ödeme",
-    "payIntro": "Bu planın ödemesini nasıl tamamlayacağınız.",
-    "providerNote": "Sonraki adım, onaylamadan önce fiyatı, vergileri ve fatura dönemini gösteren sağlayıcı sayfasını açar. Planınız, sağlayıcı ödemeyi onayladığında değişir.",
-    "continue": "Ödemeye devam et",
+    "payIntro": "KVKK metnini onaylayın, fatura bilgilerinizi girin, ardından iyzico formunda ödeyin.",
+    "providerNote": "Aşağıdaki iyzico formu, onaylamadan önce fiyatı, vergileri ve fatura dönemini gösterir. Planınız, iyzico ödemeyi onayladığında değişir.",
     "continueNamed": "{plan} için ödemeye devam et",
     "off": "Ödemeler açık değil",
     "offHelp": "Ücretli planlar henüz çevrim içi satın alınamıyor. Burada hiçbir ücret alınmaz. Yükseltmek için bizimle iletişime geçin.",
-    "back": "Planınıza dönün"
+    "back": "Planınıza dönün",
+    "sandboxNote": "Sandbox testi: bu işlem iyzico'nun test ortamında çalışır. Gerçek para alınmaz ve planınız değişmez.",
+    "stepsLabel": "Ödeme adımları",
+    "step": {
+      "consent": "KVKK metni",
+      "details": "Fatura bilgileri",
+      "pay": "Ödeme"
+    },
+    "kvkkTitle": "KVKK aydınlatma metni ve açık rıza",
+    "kvkkVersion": "Sürüm {version}",
+    "kvkkAccept": "KVKK aydınlatma metnini okudum; kişisel verilerimin metinde açıklandığı şekilde işlenmesine rıza veriyorum.",
+    "next": "Devam et",
+    "previous": "Geri",
+    "detailsTitle": "Fatura bilgileri",
+    "detailsIntro": "iyzico, Türkiye'deki her satın alma için bunları ister. Yalnızca bu ödeme ve faturanız için kullanılır.",
+    "detailsPrivacy": "Bilgileriniz şifreli saklanır ve yalnızca iyzico'ya gönderilir. Kartınızı burada değil, iyzico formunda girersiniz.",
+    "opening": "Ödeme formu açılıyor…",
+    "formLabel": "iyzico ödeme formu",
+    "formBroken": "Ödeme formu gösterilemedi. Hiçbir ücret alınmadı. Lütfen daha sonra tekrar deneyin.",
+    "field": {
+      "firstName": "Ad",
+      "lastName": "Soyad",
+      "identityNumber": "T.C. kimlik numarası",
+      "identityNumberHint": "11 haneli.",
+      "identityNumberSaved": "Lütfen tekrar girin (kayıtlı olan {last2} ile bitiyor).",
+      "phone": "Cep telefonu",
+      "phoneHint": "Türkiye cep numarası, örn. 0532 123 45 67.",
+      "address": "Fatura adresi",
+      "city": "İl",
+      "zipCode": "Posta kodu (isteğe bağlı)"
+    }
   },
   "legalTerms": {
     "title": "Aktif test koşulları",

@@ -1,10 +1,9 @@
-"""Billing routes: the customer's plan and trial, the admin's plans and assignments, and the
-provider webhook (signature-verified, no session, refused while charging is off)."""
+"""Billing routes: the customer's plan, trial and iyzico checkout, the admin's plans and
+assignments, and iyzico's callback and webhook (triggers only: state comes from a re-fetch)."""
 
 from __future__ import annotations
 
 import logging
-import time
 from urllib.parse import parse_qs
 
 from fastapi import APIRouter, Request
@@ -13,11 +12,13 @@ from pydantic import BaseModel
 
 from guardhub_api.auth import rbac
 from guardhub_api.auth.deps import FullSession
+from guardhub_api.billing import checkout as customer_checkout
 from guardhub_api.billing import iyzico_subscriptions as iyzico_subs
 from guardhub_api.billing import service
 from guardhub_api.billing.entitlements import PlanKey
 from guardhub_api.common import ratelimit
 from guardhub_api.common.crypto import keyed_hash
+from guardhub_api.common.errors import NotFoundError
 from guardhub_api.common.redis import get_redis
 from guardhub_api.common.request_meta import client_ip
 from guardhub_api.config import get_settings
@@ -47,14 +48,20 @@ async def start_trial(body: TrialRequest, claims: FullSession) -> service.Billin
     return await service.start_trial(claims, body.plan)
 
 
-class CheckoutRequest(BaseModel):
-    plan: PlanKey
-
-
 @router.post("/checkout")
-async def start_checkout(body: CheckoutRequest, claims: FullSession) -> service.CheckoutStarted:
-    """Refused (409 billing_not_live) unless charging is live and the plan has a provider price."""
-    return await service.start_checkout(claims, body.plan)
+async def start_checkout(
+    body: customer_checkout.CheckoutRequest, claims: FullSession
+) -> customer_checkout.CheckoutForm:
+    """iyzico's Subscription Checkout Form for a plan. Refused (409 billing_not_live) unless a
+    checkout can open for this account (charging live, or the sandbox rehearsal), and (422
+    kvkk_consent_required) unless the buyer accepted exactly the published KVKK notice."""
+    return await customer_checkout.start(claims, body)
+
+
+@router.get("/buyer")
+async def saved_buyer(claims: FullSession) -> customer_checkout.SavedBuyer | None:
+    """The buyer details saved at the last checkout (identity number masked), to prefill the form."""
+    return await customer_checkout.saved_buyer(claims)
 
 
 log = logging.getLogger(__name__)
@@ -74,30 +81,33 @@ async def iyzico_callback(request: Request) -> RedirectResponse:
     if allowed:
         body = (await request.body())[:4096]
         token = (parse_qs(body.decode(errors="replace")).get("token") or [""])[0]
-    status, test = await iyzico_subs.handle_callback(token) if token else (None, False)
-    if test:  # a sandbox end-to-end checkout: back to the admin console
-        return RedirectResponse(f"{base}/admin/billing?iyzico={status or 'unknown'}", status_code=303)
-    done = status in ("active", "pending")
+    outcome = (
+        await iyzico_subs.handle_callback(token) if token else iyzico_subs.CallbackOutcome(None, False, False)
+    )
+    if outcome.operator_test:  # an ops CLI sandbox checkout: back to the admin console
+        return RedirectResponse(f"{base}/admin/billing?iyzico={outcome.status or 'unknown'}", status_code=303)
+    done = outcome.status in ("active", "pending")
+    test = "&test=1" if outcome.test else ""
     return RedirectResponse(
-        f"{base}/account/plan?checkout={'done' if done else 'cancelled'}", status_code=303
+        f"{base}/account/plan?checkout={'done' if done else 'cancelled'}{test}", status_code=303
     )
 
 
 @router.post("/webhook/{provider}")
 async def webhook(provider: str, request: Request) -> dict[str, str]:
+    """iyzico only (the one payment provider); any other provider is a quiet 404."""
+    if provider != "iyzico":
+        raise NotFoundError("not_found", "Not found.")
     body = await request.body()
-    if provider == "iyzico":  # a trigger only; always the same 200 (no enumeration)
-        try:
-            outcome = await iyzico_subs.handle_webhook(
-                body[:8192], request.headers.get(iyzico_subs.SIGNATURE_HEADER, ""), _caller(request)
-            )
-        except Exception:  # never a 5xx to iyzico; reconcile catches up
-            log.exception("iyzico_webhook_failed")
-            outcome = "error"
-        log.info("iyzico_webhook", extra={"outcome": outcome})
-        return {"result": "ok"}
-    signature = request.headers.get("stripe-signature", "")
-    return {"result": await service.handle_webhook(provider, body, signature, int(time.time()))}
+    try:  # a trigger only; always the same 200 (no enumeration)
+        outcome = await iyzico_subs.handle_webhook(
+            body[:8192], request.headers.get(iyzico_subs.SIGNATURE_HEADER, ""), _caller(request)
+        )
+    except Exception:  # never a 5xx to iyzico; reconcile catches up
+        log.exception("iyzico_webhook_failed")
+        outcome = "error"
+    log.info("iyzico_webhook", extra={"outcome": outcome})
+    return {"result": "ok"}
 
 
 @admin_router.get("")

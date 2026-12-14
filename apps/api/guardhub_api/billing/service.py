@@ -8,42 +8,34 @@
 - A trial: once per account, only for a public plan with trial days, from free.
 - A super admin assigns a plan by hand (plans.assign; billing/entitlements.py is the one writer);
   every change is audited from -> to. The plan decides the module tier and the schedules.
-- Provider webhooks: verified with the provider's signature (Stripe's scheme first), stored once
-  per event id, and applied only while charging is switched on and a provider is configured.
-  Checkout (taking money) is not offered until the founder switches charging on.
+- The only payment provider is iyzico (billing/iyzico_subscriptions.py, billing/checkout.py). Taking
+  money needs BILLING_CHARGING_ENABLED, live iyzico keys on the live host and the published KVKK
+  notice (`charging_live`, `checkout_environment`); until then no checkout opens, except the
+  sandbox rehearsal for listed test users, whose rows never change a plan.
 """
 
 from __future__ import annotations
 
-import hashlib
-import hmac
-import json
 import logging
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Literal
 
-import httpx
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import func, select
-from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from guardhub_api.auth.security import SessionClaims
 from guardhub_api.billing import entitlements
 from guardhub_api.billing.entitlements import PlanKey
+from guardhub_api.billing.iyzico import IyzicoClient, IyzicoConfigError
 from guardhub_api.common import audit
-from guardhub_api.common.errors import (
-    ConflictError,
-    NotFoundError,
-    ServiceUnavailableError,
-    UnprocessableError,
-)
+from guardhub_api.common.errors import NotFoundError, UnprocessableError
 from guardhub_api.config import get_settings
 from guardhub_api.db.models import (
-    BillingEvent,
     BillingPlan,
+    IyzicoCatalog,
     Module,
     Project,
     Scan,
@@ -53,11 +45,12 @@ from guardhub_api.db.models import (
 )
 from guardhub_api.db.session import DbContext, db_session
 from guardhub_api.findings.contract_gen import ACTIVE_CHECK_IDS
+from guardhub_api.legal import published_kvkk
 from guardhub_api.tenants import policy as tenant_policy
 
 log = logging.getLogger(__name__)
 
-SIGNATURE_TOLERANCE_SECONDS = 300
+CheckoutEnvironment = Literal["live", "sandbox"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -186,7 +179,8 @@ class BillingView(BaseModel):
     usage: dict[str, int]
     plans: list[PlanView]
     charging_live: bool
-    checkout_plans: list[str]  # paid plans a checkout can start for (empty while charging is off)
+    checkout_plans: list[str]  # paid plans a checkout can start for (empty while none can open)
+    checkout_test: bool = False  # the checkout is the sandbox rehearsal: it never changes the plan
     coverage: list[ModuleCoverage] = []  # the switched-on modules and whether this plan covers them
 
 
@@ -203,11 +197,53 @@ def _plan_view(p: BillingPlan) -> PlanView:
     )
 
 
-def charging_live() -> bool:
+def iyzico_configured() -> bool:
     s = get_settings()
-    return bool(
-        s.billing_charging_enabled and s.billing_provider and s.billing_webhook_secret.get_secret_value()
+    return bool(s.iyzico_api_key.get_secret_value() and s.iyzico_secret_key.get_secret_value())
+
+
+def iyzico_live_host() -> bool | None:
+    """True on iyzico's live host, False on the sandbox, None when not configured."""
+    if not iyzico_configured():
+        return None
+    try:
+        return not IyzicoClient.from_settings().is_sandbox
+    except IyzicoConfigError:
+        return None
+
+
+def charging_live() -> bool:
+    """Real money can be taken: the founder's switch AND live iyzico keys on the live host."""
+    return bool(get_settings().billing_charging_enabled and iyzico_live_host())
+
+
+def _sandbox_rehearsal_users() -> frozenset[str]:
+    raw = get_settings().iyzico_sandbox_checkout_user_ids
+    return frozenset(p.strip().lower() for p in raw.split(",") if p.strip())
+
+
+def checkout_environment(user_id: uuid.UUID) -> CheckoutEnvironment | None:
+    """Where this user's checkout would run, or None when none can open. Always needs the
+    published KVKK notice. Live: charging is live. Sandbox: the sandbox host and the user is on the
+    rehearsal list (IYZICO_SANDBOX_CHECKOUT_USER_IDS)."""
+    if published_kvkk() is None:
+        return None
+    live = iyzico_live_host()
+    if live is None:
+        return None
+    if live:
+        return "live" if get_settings().billing_charging_enabled else None
+    return "sandbox" if str(user_id).lower() in _sandbox_rehearsal_users() else None
+
+
+async def catalog_plans(session: AsyncSession, environment: str) -> frozenset[str]:
+    """Paid plans that have an iyzico pricing plan in this environment (ensure_catalog)."""
+    rows = await session.execute(
+        select(IyzicoCatalog.key).where(
+            IyzicoCatalog.environment == environment, IyzicoCatalog.kind == "plan"
+        )
     )
+    return frozenset(str(k) for k in rows.scalars().all())
 
 
 async def view(claims: SessionClaims) -> BillingView:
@@ -227,6 +263,8 @@ async def view(claims: SessionClaims) -> BillingView:
         )
         scans = await manual_scans_since(session, claims.user_id, now - timedelta(days=1))
         ent = await entitlements.for_user(session, claims.user_id)
+        environment = checkout_environment(claims.user_id)
+        sellable = await catalog_plans(session, environment) if environment else frozenset()
         modules = (
             (
                 await session.execute(
@@ -258,8 +296,11 @@ async def view(claims: SessionClaims) -> BillingView:
         plans=[_plan_view(p) for p in plans if p.public],
         charging_live=charging_live(),
         checkout_plans=[
-            p.key for p in plans if p.public and p.rank > current.rank and p.key in checkout_prices()
+            p.key
+            for p in plans
+            if p.public and p.rank > current.rank and p.key in entitlements.PAID_PLANS and p.key in sellable
         ],
+        checkout_test=environment == "sandbox",
         coverage=[
             ModuleCoverage(
                 key=m.key,
@@ -314,8 +355,12 @@ async def public_plans(prices: dict[str, str]) -> PublicPlans:
                 )
             ).all()
         }
+        sellable = (
+            await catalog_plans(session, "live")
+            if charging_live() and published_kvkk() is not None
+            else frozenset()
+        )
     ranks = {p.key: p.rank for p in plans}
-    sellable = checkout_prices()
     out: list[PublicPlan] = []
     buyable: list[str] = []
     for p in plans:
@@ -345,83 +390,6 @@ async def public_plans(prices: dict[str, str]) -> PublicPlans:
         enabled_checks=sorted(tiers),
         plans=out,
     )
-
-
-# ---- the checkout (final prompt item 7): inert until the founder switches charging on ----
-
-CHECKOUT_HOST = "checkout.stripe.com"
-
-
-def checkout_prices() -> dict[str, str]:
-    """Plan -> provider price id from BILLING_PRICE_IDS, only while charging is live with an API
-    key (empty otherwise: no checkout exists). Malformed entries are ignored."""
-    s = get_settings()
-    if not charging_live() or s.billing_provider != "stripe" or not s.billing_api_key.get_secret_value():
-        return {}
-    out: dict[str, str] = {}
-    for part in s.billing_price_ids.split(","):
-        key, _, price = part.strip().partition("=")
-        key, price = key.strip(), price.strip()
-        if key in entitlements.PAID_PLANS and price.startswith("price_") and len(price) <= 255:
-            out[key] = price
-    return out
-
-
-class CheckoutStarted(BaseModel):
-    url: str
-
-
-async def _stripe_session(price: str, user: User, plan: str) -> str:
-    s = get_settings()
-    base = s.public_base_url.rstrip("/")
-    form = {
-        "mode": "subscription",
-        "line_items[0][price]": price,
-        "line_items[0][quantity]": "1",
-        "success_url": f"{base}/account/plan?checkout=done",
-        "cancel_url": f"{base}/account/plan?checkout=cancelled",
-        "client_reference_id": str(user.id),
-        "customer_email": user.email,
-        "subscription_data[metadata][guardhub_user_id]": str(user.id),
-        "subscription_data[metadata][guardhub_plan]": plan,
-    }
-    async with httpx.AsyncClient(timeout=10.0, proxy=s.billing_egress_proxy or None) as client:
-        r = await client.post(
-            f"{s.billing_api_url.rstrip('/')}/v1/checkout/sessions",
-            data=form,
-            headers={"Authorization": f"Bearer {s.billing_api_key.get_secret_value()}"},
-        )
-    url = r.json().get("url") if r.status_code == 200 else None
-    if not isinstance(url, str) or not url.startswith(f"https://{CHECKOUT_HOST}/"):
-        log.warning("billing_checkout_failed", extra={"status": r.status_code})
-        raise ServiceUnavailableError("checkout_unavailable", "The payment page could not be opened.")
-    return url
-
-
-async def start_checkout(claims: SessionClaims, plan: str) -> CheckoutStarted:
-    prices = checkout_prices()
-    if not prices:
-        raise ConflictError("billing_not_live", "Payments are not switched on.")
-    now = datetime.now(UTC)
-    async with db_session(DbContext.system()) as session:
-        row = await session.get(BillingPlan, plan)
-        sub = (
-            await session.execute(select(Subscription).where(Subscription.user_id == claims.user_id))
-        ).scalar()
-        current = await _plan_row(session, effective_plan(sub, now))
-        user = await session.get(User, claims.user_id)
-    if row is None or not row.public or row.rank <= current.rank or plan not in prices or user is None:
-        raise UnprocessableError("plan_not_available", "This plan cannot be bought here.")
-    url = await _stripe_session(prices[plan], user, plan)
-    async with db_session(DbContext.system()) as session:
-        await audit.record(
-            session,
-            actor=f"user:{claims.user_id}",
-            action="billing.checkout_started",
-            target=str(claims.user_id),
-            metadata={"plan": plan},
-        )
-    return CheckoutStarted(url=url)
 
 
 async def start_trial(claims: SessionClaims, plan: str) -> BillingView:
@@ -520,9 +488,11 @@ class AdminBillingView(BaseModel):
     plans: list[PlanView]
     subscriptions: list[AdminSubscription]
     charging_enabled: bool
-    provider: str
-    webhook_secret_configured: bool
-    api_key_configured: bool
+    provider: str  # always "iyzico"
+    iyzico_configured: bool  # API + secret key set (shown only as configured / not set)
+    iyzico_live_host: bool  # IYZICO_BASE_URL is the live host (sandbox until go-live)
+    kvkk_published: bool  # the KVKK notice is published (no checkout opens without it)
+    sandbox_rehearsal_users: int  # IYZICO_SANDBOX_CHECKOUT_USER_IDS entries
     charging_live: bool
 
 
@@ -559,9 +529,11 @@ async def admin_view(claims: SessionClaims) -> AdminBillingView:
             for sub, email in subs
         ],
         charging_enabled=s.billing_charging_enabled,
-        provider=s.billing_provider,
-        webhook_secret_configured=bool(s.billing_webhook_secret.get_secret_value()),
-        api_key_configured=bool(s.billing_api_key.get_secret_value()),
+        provider="iyzico",
+        iyzico_configured=iyzico_configured(),
+        iyzico_live_host=bool(iyzico_live_host()),
+        kvkk_published=published_kvkk() is not None,
+        sandbox_rehearsal_users=len(_sandbox_rehearsal_users()),
         charging_live=charging_live(),
     )
 
@@ -654,98 +626,3 @@ async def apply_provider_plan(user_id: uuid.UUID, plan: str, provider: str) -> b
             provider=provider,
         )
     return True
-
-
-# ---- provider webhooks (charging switched off until the founder's go) ----
-
-
-def verify_stripe_signature(secret: str, body: bytes, header: str, now: int) -> bool:
-    """Stripe's scheme: `t=<ts>,v1=<hex HMAC-SHA256(secret, "<ts>.<body>")>`, 5-minute window."""
-    parts = [p.split("=", 1) for p in header.split(",") if "=" in p]
-    ts = next((v for k, v in parts if k == "t"), "")
-    sigs = [v for k, v in parts if k == "v1"]
-    if not ts.isdigit() or not sigs or abs(now - int(ts)) > SIGNATURE_TOLERANCE_SECONDS:
-        return False
-    expected = hmac.new(secret.encode(), f"{ts}.".encode() + body, hashlib.sha256).hexdigest()
-    return any(hmac.compare_digest(expected, s) for s in sigs)
-
-
-def _ignored(reason: str, provider: str) -> NotFoundError:
-    """A webhook call that is not a live provider event: a quiet 404, never a 5xx or an error
-    report. Charging off and unknown providers are routine (info); a bad or missing signature
-    while charging is on is worth a look (warning), but still below the Sentry event level."""
-    level = logging.WARNING if reason == "signature_invalid" else logging.INFO
-    log.log(level, "billing_webhook_ignored", extra={"reason": reason, "provider": provider[:32]})
-    return NotFoundError("not_found", "Not found.")
-
-
-async def handle_webhook(provider: str, body: bytes, signature: str, now: int) -> str:
-    s = get_settings()
-    if not charging_live():
-        raise _ignored("charging_off", provider)
-    if provider != s.billing_provider or provider != "stripe":
-        raise _ignored("unknown_provider", provider)
-    if not signature or not verify_stripe_signature(
-        s.billing_webhook_secret.get_secret_value(), body, signature, now
-    ):
-        raise _ignored("signature_invalid", provider)
-    try:
-        event = json.loads(body)
-        event_id, kind = str(event["id"]), str(event["type"])
-    except (ValueError, KeyError, TypeError) as exc:
-        raise UnprocessableError("billing_event_invalid", "Not a provider event.") from exc
-    async with db_session(DbContext.system()) as session:
-        stored = (
-            await session.execute(
-                insert(BillingEvent)
-                .values(
-                    provider=provider,
-                    event_id=event_id[:255],
-                    type=kind[:100],
-                    payload_sha256=hashlib.sha256(body).hexdigest(),
-                )
-                .on_conflict_do_nothing(index_elements=["provider", "event_id"])
-                .returning(BillingEvent.event_id)
-            )
-        ).scalar()
-        if stored is None:
-            return "duplicate"
-        if kind.startswith("customer.subscription."):
-            await _apply_subscription(session, provider, event.get("data", {}).get("object", {}), kind)
-    return "ok"
-
-
-async def _apply_subscription(
-    session: AsyncSession, provider: str, obj: dict[str, object], kind: str
-) -> None:
-    """The checkout this mechanism creates tags the provider subscription with
-    metadata.guardhub_user_id and metadata.guardhub_plan; anything else is ignored."""
-    meta = obj.get("metadata") if isinstance(obj.get("metadata"), dict) else {}
-    assert isinstance(meta, dict)
-    try:
-        user_id = uuid.UUID(str(meta.get("guardhub_user_id")))
-    except ValueError:
-        return
-    plan = str(meta.get("guardhub_plan", ""))
-    if plan not in entitlements.PAID_PLANS:
-        return
-    status = str(obj.get("status", ""))
-    sub = (
-        await session.execute(select(Subscription).where(Subscription.user_id == user_id).with_for_update())
-    ).scalar()
-    if sub is None:
-        sub = Subscription(user_id=user_id)
-        session.add(sub)
-    deleted = kind.endswith(".deleted") or status in ("canceled", "incomplete_expired", "unpaid")
-    sub.plan = "free" if deleted else plan
-    sub.status = "canceled" if deleted else ("past_due" if status == "past_due" else "active")
-    sub.provider, sub.updated_at = provider, datetime.now(UTC)
-    sub.provider_customer_id = str(obj.get("customer", ""))[:255] or sub.provider_customer_id
-    sub.provider_subscription_id = str(obj.get("id", ""))[:255] or sub.provider_subscription_id
-    await audit.record(
-        session,
-        actor=f"system:billing:{provider}",
-        action="billing.subscription_synced",
-        target=str(user_id),
-        metadata={"plan": sub.plan, "status": sub.status, "event": kind},
-    )

@@ -293,7 +293,8 @@ from guardhub_api.common.crypto import Keyring
 
 # keep in sync with guardhub_api/ops/rotate_encryption_key.py ENCRYPTED_COLUMNS
 COLUMNS = [("totp", "users", "id", "totp_secret"), ("evidence", "evidence", "id", "redacted_payload"),
-           ("slack", "notification_settings", "user_id", "slack_webhook_enc")]
+           ("slack", "notification_settings", "user_id", "slack_webhook_enc"),
+           ("billing", "billing_profiles", "user_id", "details_enc")]
 
 async def main() -> None:
     ring = Keyring.from_b64(os.environ["DATA_ENCRYPTION_KEY"], os.environ.get("DATA_ENCRYPTION_KEYS_PREVIOUS", ""))

@@ -10,7 +10,8 @@ but the sandbox. Run in the serving api container (the only service on billing-e
   python -m guardhub_api.billing.iyzico_ops show             # catalogue + rows (no e-mails)
 
 Output never contains a key. The test tenant and test customer are synthetic (example.com /
-guardhub.invalid addresses, an iyzico test identity number); no real person's data is used.
+guardhub.invalid addresses, a checksum-valid synthetic identity number); no real person's data
+is used.
 """
 
 from __future__ import annotations
@@ -28,6 +29,7 @@ from sqlalchemy import select
 
 from guardhub_api.auth.security import hash_password
 from guardhub_api.billing import iyzico_subscriptions as subs
+from guardhub_api.billing.checkout import BuyerDetails, iyzico_customer
 from guardhub_api.billing.iyzico import IyzicoClient
 from guardhub_api.common import audit
 from guardhub_api.db.models import IyzicoCatalog, IyzicoSubscription, User
@@ -44,22 +46,19 @@ def _sandbox() -> IyzicoClient:
 
 
 def test_customer(tag: str) -> dict[str, Any]:
-    address = {
-        "contactName": "Sandbox Test",
-        "city": "Istanbul",
-        "country": "Turkey",
-        "address": "Sandbox test address, not a real person",
-        "zipCode": "34000",
-    }
-    return {
-        "name": "Sandbox",
-        "surname": "Test",
-        "email": f"sandbox-e2e+{tag}@example.com",
-        "gsmNumber": "+905350000000",
-        "identityNumber": "11111111111",
-        "billingAddress": address,
-        "shippingAddress": address,
-    }
+    """A synthetic buyer, built through the customer checkout's own validation and mapping
+    (billing/checkout.py), so the sandbox test exercises the same iyzico request. The identity
+    number is a checksum-valid synthetic one, not a real person's."""
+    buyer = BuyerDetails(
+        first_name="Sandbox",
+        last_name="Test",
+        identity_number="10000000146",
+        phone="+905350000000",
+        address="Sandbox test address, not a real person",
+        city="Istanbul",
+        zip_code="34000",
+    )
+    return iyzico_customer(buyer, f"sandbox-e2e+{tag}@example.com")
 
 
 async def test_tenant() -> uuid.UUID:
