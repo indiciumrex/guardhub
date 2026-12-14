@@ -200,6 +200,16 @@ customer. It arrives in the customer's account. The admin sees only its status, 
 **Customer requests.** A customer can also request their own export: at most 3 a day, one at a
 time.
 
+## Password reset
+
+A customer who has a password can reset it from the sign-in page ("Forgot password?"). An admin
+with `tenants.manage` can also e-mail them a reset link (`POST /customers/{id}/password-reset`,
+a reason is required): the link goes only to the customer's mailbox, the admin never sees it,
+and the customer's sessions end at once. The link (`ghpw_` + 32 random bytes, only its keyed hash
+stored, migration 0051) works once, for 30 minutes; a newer link replaces an older one. A reset
+ends every session and refuses every token issued before it; two-factor stays as it is. An
+account without a password gets the set-password link instead.
+
 ## Audit
 
 | Action | When |
@@ -215,6 +225,8 @@ time.
 | `tenant.limits` | each changed limit, as `before -> after` |
 | `tenant.api_keys_revoked` | count, one or all |
 | `tenant.sessions_ended` | count |
+| `tenant.password_reset_sent` | a reset link was e-mailed to the customer (with the reason; never the link) |
+| `auth.password_reset_requested` / `auth.password_reset` | the customer asked for a link / reset the password with it (`via`: self or admin) |
 | `tenant.export_requested` | by an admin or the customer |
 | `tenant.export_ready` / `tenant.export_downloaded` | — |
 

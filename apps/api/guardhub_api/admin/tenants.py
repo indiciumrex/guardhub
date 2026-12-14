@@ -26,17 +26,23 @@ from typing import Annotated, Any, Literal
 from fastapi import APIRouter, Query, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, EmailStr, Field
+from redis.exceptions import RedisError
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from guardhub_api.admin import approvals
-from guardhub_api.auth import rbac, sessions, stepup
+from guardhub_api.auth import password_reset, rbac, sessions, stepup
 from guardhub_api.auth.security import SessionClaims, hash_password, password_problem
 from guardhub_api.billing import entitlements
 from guardhub_api.billing import service as billing
 from guardhub_api.common import audit, ratelimit
 from guardhub_api.common.crypto import keyed_hash, random_token
-from guardhub_api.common.errors import ConflictError, NotFoundError, UnprocessableError
+from guardhub_api.common.errors import (
+    ConflictError,
+    NotFoundError,
+    ServiceUnavailableError,
+    UnprocessableError,
+)
 from guardhub_api.common.redis import get_redis
 from guardhub_api.common.request_meta import DEFAULT_LOCALE, client_ip, match_locale
 from guardhub_api.config import get_settings
@@ -57,6 +63,7 @@ from guardhub_api.db.models import (
 )
 from guardhub_api.db.session import DbContext, db_session
 from guardhub_api.findings.contract_gen import CHECK_IDS, REPO_CHECK_IDS, SITE_CHECK_IDS
+from guardhub_api.jobs import client as jobs
 from guardhub_api.modules import accuracy
 from guardhub_api.tenants import exports
 from guardhub_api.tenants import policy as tenant_policy
@@ -1087,6 +1094,70 @@ async def end_sessions(user_id: uuid.UUID, claims: rbac.TenantsManage) -> Sessio
     ended = await sessions.end(get_redis(), user_id)
     await _record(claims, "tenant.sessions_ended", user_id, {"count": str(ended), "scope": "all"})
     return SessionsEnded(sessions_ended=ended)
+
+
+# ---- password reset link (e-mailed to the customer; the admin never sees it) ----
+
+
+class PasswordResetRequest(BaseModel):
+    reason: str = Field(min_length=3, max_length=200)
+
+
+class PasswordResetSent(BaseModel):
+    expires_at: datetime
+    sessions_ended: int
+
+
+@router.post("/{user_id}/password-reset")
+async def send_password_reset(
+    user_id: uuid.UUID, body: PasswordResetRequest, claims: rbac.TenantsManage
+) -> PasswordResetSent:
+    """E-mail the customer a one-time reset link (30 minutes): only the customer's mailbox ever
+    holds it. Their sessions end now (every token issued before now is refused); two-factor stays.
+    A reason is required (audit log). Not for an account without a password: that one gets the
+    set-password link instead. Never on yourself (customers only, so an admin never matches)."""
+    if user_id == claims.user_id:
+        raise UnprocessableError(
+            "cannot_reset_own_password", "Use the forgot-password page for your own account."
+        )
+    reason = _clean(body.reason)
+    if reason is None or len(reason) < 3:
+        raise UnprocessableError("reason_required", "Give a reason.")
+    settings = get_settings()
+    if not settings.smtp_host.strip():
+        raise ConflictError("email_not_configured", "E-mail is not configured, so the link cannot be sent.")
+    now = datetime.now(UTC)
+    async with db_session(_ctx(claims)) as session:
+        user = await _customer(session, user_id, lock=True)
+        if not password_reset.has_password(user):
+            raise ConflictError(
+                "password_not_set", "This customer has no password yet: create a set-password link."
+            )
+        if user.disabled_at is not None:
+            raise ConflictError("customer_disabled", "This account is disabled: it cannot sign in.")
+        row, token = await password_reset.issue(
+            session, user_id=user_id, by=claims.user_id, ip_hash=audit.request_ip_hash.get(), now=now
+        )
+        await audit.record(
+            session,
+            actor=_actor(claims),
+            action="tenant.password_reset_sent",
+            target=str(user_id),
+            metadata={"reason": reason, "reset": str(row.id)},
+        )
+        expires = row.expires_at
+        # Queue the e-mail before the commit: if the queue is down, the link row and the audit
+        # line roll back and the customer's sessions stay as they were (nothing half-done).
+        try:
+            await jobs.enqueue_password_reset(user.email, password_reset.link(token), user.locale)
+        except (RedisError, OSError) as exc:
+            raise ServiceUnavailableError(
+                "mail_unavailable", "The e-mail could not be queued; try again."
+            ) from exc
+    redis = get_redis()
+    await sessions.invalidate_before(redis, user_id, ttl_seconds=settings.session_ttl_seconds)
+    ended = await sessions.end(redis, user_id)
+    return PasswordResetSent(expires_at=expires, sessions_ended=ended)
 
 
 # ---- data export (the admin never receives the content) ----

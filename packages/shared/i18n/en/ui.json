@@ -217,7 +217,13 @@
     "plan_frequency_not_included": "Your plan does not include this schedule.",
     "internal_plan_private": "The internal plan is never public.",
     "kvkk_consent_required": "Please read and accept the current KVKK notice to continue.",
-    "subscription_exists": "This account already has a subscription."
+    "subscription_exists": "This account already has a subscription.",
+    "password_reset_invalid": "This link is unknown, used or expired. Ask for a new one.",
+    "password_not_set": "This customer has no password yet. Create a set-password link instead.",
+    "customer_disabled": "This account is disabled, so it cannot sign in.",
+    "email_not_configured": "E-mail is not configured, so the link cannot be sent.",
+    "cannot_reset_own_password": "Use the forgot-password page for your own account.",
+    "mail_unavailable": "The e-mail could not be queued. Nothing was changed; try again in a moment."
   },
   "severity": {
     "critical": "Critical",
@@ -592,7 +598,8 @@
       "weak": "Weak: try making it longer or less predictable.",
       "fair": "Fair: a few more characters would make it stronger.",
       "strong": "Strong password."
-    }
+    },
+    "forgotLink": "Forgot password?"
   },
   "twoFactor": {
     "title": "Two-factor authentication",
@@ -2156,6 +2163,15 @@
         "reason": "Reason (for the audit log)",
         "assign": "Assign plan",
         "saved": "Plan saved."
+      },
+      "passwordReset": {
+        "button": "Send a password reset link",
+        "buttonNamed": "Send a password reset link to {email}",
+        "help": "The customer receives a one-time link by e-mail, valid for 30 minutes. You never see it. Their sessions end now; two-factor authentication stays as it is.",
+        "reason": "Reason (audit log)",
+        "submit": "Send link",
+        "cancel": "Cancel",
+        "sent": "Link sent. {count, plural, one {# session ended.} other {# sessions ended.}}"
       }
     },
     "risk": {
@@ -3160,5 +3176,24 @@
     "next": "Next, sign in and set up two-factor authentication. The link works only once.",
     "done": "Your password is set. Sign in to set up two-factor authentication.",
     "signIn": "Sign in"
+  },
+  "passwordReset": {
+    "forgotTitle": "Reset your password",
+    "forgotIntro": "Enter the e-mail address of your account. We will send you a link to choose a new password.",
+    "forgotSubmit": "Send reset link",
+    "sent": "If an account exists for this address, we sent a link to it. It works once and expires in 30 minutes. Check your spam folder too.",
+    "backToLogin": "Back to log in",
+    "resetTitle": "Choose a new password",
+    "resetIntro": "Choose a new password for your GuardHub account. Your two-factor authentication stays as it is.",
+    "noToken": "This link has no reset code in it. Ask for a new one.",
+    "account": "Account",
+    "password": "New password",
+    "submit": "Set new password",
+    "sameAsCurrent": "Choose a password that is different from your current one.",
+    "done": "Your password is changed and every signed-in session has ended. Log in with your new password and your authenticator code.",
+    "signIn": "Log in",
+    "requestNew": "Ask for a new link",
+    "sentLabel": "Check your e-mail",
+    "doneLabel": "Password changed"
   }
 }

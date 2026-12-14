@@ -71,6 +71,16 @@
     "body": "You were invited to manage GuardHub as an admin. Sign in (or sign up) with this e-mail address, complete two-factor sign-in, then open the link. It works once and expires in {hours} hours.",
     "note": "If you did not expect this, ignore this e-mail: nothing changes unless the link is used by this address after two-factor sign-in."
   },
+  "passwordResetMail": {
+    "subject": "[GuardHub] Reset your password",
+    "body": "Someone asked to reset the password of your GuardHub account. Open the link to choose a new password. It works once and expires in {minutes} minutes. Your two-factor authentication stays as it is.",
+    "note": "If you did not ask for this, ignore this e-mail: your password stays the same unless the link is used."
+  },
+  "passwordChangedMail": {
+    "subject": "[GuardHub] Your password was changed",
+    "body": "The password of your GuardHub account was just reset. Every session that was signed in has been ended.",
+    "note": "If this was not you, reset your password now with the link below and turn to GuardHub support."
+  },
   "scanReport": {
     "title": "Website security report",
     "confidential": "Confidential. This report describes security weaknesses of the site above. Share it only with the people responsible for the site.",

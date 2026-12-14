@@ -217,7 +217,13 @@
     "plan_frequency_not_included": "Planınız bu tarama sıklığını kapsamıyor.",
     "internal_plan_private": "Dahili plan hiçbir zaman herkese açık olmaz.",
     "kvkk_consent_required": "Devam etmek için lütfen güncel KVKK metnini okuyup onaylayın.",
-    "subscription_exists": "Bu hesabın zaten bir aboneliği var."
+    "subscription_exists": "Bu hesabın zaten bir aboneliği var.",
+    "password_reset_invalid": "Bu bağlantı geçersiz, kullanılmış ya da süresi dolmuş. Yeni bir bağlantı isteyin.",
+    "password_not_set": "Bu müşterinin henüz parolası yok. Bunun yerine parola belirleme bağlantısı oluşturun.",
+    "customer_disabled": "Bu hesap devre dışı, bu yüzden giriş yapamaz.",
+    "email_not_configured": "E-posta yapılandırılmamış, bu yüzden bağlantı gönderilemiyor.",
+    "cannot_reset_own_password": "Kendi hesabınız için parolamı unuttum sayfasını kullanın.",
+    "mail_unavailable": "E-posta kuyruğa alınamadı. Hiçbir şey değişmedi; biraz sonra tekrar deneyin."
   },
   "severity": {
     "critical": "Kritik",
@@ -592,7 +598,8 @@
       "weak": "Zayıf: daha uzun ya da daha az tahmin edilebilir bir şifre deneyin.",
       "fair": "Fena değil: birkaç karakter daha eklemek şifrenizi güçlendirir.",
       "strong": "Güçlü şifre."
-    }
+    },
+    "forgotLink": "Parolanızı mı unuttunuz?"
   },
   "twoFactor": {
     "title": "İki adımlı doğrulama",
@@ -2156,6 +2163,15 @@
         "reason": "Gerekçe (denetim kaydı için)",
         "assign": "Planı ata",
         "saved": "Plan kaydedildi."
+      },
+      "passwordReset": {
+        "button": "Parola sıfırlama bağlantısı gönder",
+        "buttonNamed": "{email} adresine parola sıfırlama bağlantısı gönder",
+        "help": "Müşteri e-postayla 30 dakika geçerli, tek kullanımlık bir bağlantı alır. Bağlantıyı siz hiç görmezsiniz. Oturumları hemen sonlanır; iki adımlı doğrulama olduğu gibi kalır.",
+        "reason": "Gerekçe (denetim kaydı)",
+        "submit": "Bağlantıyı gönder",
+        "cancel": "Vazgeç",
+        "sent": "Bağlantı gönderildi. {count, plural, one {# oturum sonlandırıldı.} other {# oturum sonlandırıldı.}}"
       }
     },
     "risk": {
@@ -3160,5 +3176,24 @@
     "next": "Ardından giriş yapın ve iki adımlı doğrulamayı kurun. Bağlantı yalnızca bir kez çalışır.",
     "done": "Şifreniz belirlendi. İki adımlı doğrulamayı kurmak için giriş yapın.",
     "signIn": "Giriş yap"
+  },
+  "passwordReset": {
+    "forgotTitle": "Parolanızı sıfırlayın",
+    "forgotIntro": "Hesabınızın e-posta adresini girin. Yeni bir parola seçmeniz için size bir bağlantı göndereceğiz.",
+    "forgotSubmit": "Sıfırlama bağlantısı gönder",
+    "sent": "Bu adrese ait bir hesap varsa, bağlantıyı gönderdik. Bağlantı bir kez çalışır ve 30 dakika sonra sona erer. İstenmeyen e-posta klasörünüze de bakın.",
+    "backToLogin": "Girişe dön",
+    "resetTitle": "Yeni bir parola seçin",
+    "resetIntro": "GuardHub hesabınız için yeni bir parola seçin. İki adımlı doğrulamanız olduğu gibi kalır.",
+    "noToken": "Bu bağlantıda sıfırlama kodu yok. Yeni bir bağlantı isteyin.",
+    "account": "Hesap",
+    "password": "Yeni parola",
+    "submit": "Yeni parolayı kaydet",
+    "sameAsCurrent": "Mevcut parolanızdan farklı bir parola seçin.",
+    "done": "Parolanız değiştirildi ve açık olan tüm oturumlar sonlandırıldı. Yeni parolanız ve doğrulama uygulamanızdaki kodla giriş yapın.",
+    "signIn": "Giriş yap",
+    "requestNew": "Yeni bağlantı iste",
+    "sentLabel": "E-postanızı kontrol edin",
+    "doneLabel": "Parola değiştirildi"
   }
 }

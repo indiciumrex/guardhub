@@ -69,6 +69,11 @@ export function LoginForm({ next }: { next: string }) {
           onChange={(event) => setPassword(event.target.value)}
           className="gh-input"
         />
+        <p className="mt-1 text-right text-sm">
+          <Link href="/account/forgot-password" className="gh-link">
+            {t("forgotLink")}
+          </Link>
+        </p>
       </div>
       {error ? (
         <Alert tone="error" label={tCommon("errorLabel")}>

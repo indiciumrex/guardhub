@@ -71,6 +71,16 @@
     "body": "GuardHub'ı yönetici olarak yönetmeye davet edildiniz. Bu e-posta adresiyle giriş yapın (ya da kaydolun), iki adımlı girişi tamamlayın ve bağlantıyı açın. Bağlantı bir kez çalışır ve {hours} saat sonra sona erer.",
     "note": "Bunu beklemiyorsanız bu e-postayı yok sayın: bağlantı bu adresle iki adımlı girişten sonra kullanılmadıkça hiçbir şey değişmez."
   },
+  "passwordResetMail": {
+    "subject": "[GuardHub] Parolanızı sıfırlayın",
+    "body": "GuardHub hesabınızın parolasının sıfırlanması istendi. Yeni bir parola seçmek için bağlantıyı açın. Bağlantı bir kez çalışır ve {minutes} dakika sonra sona erer. İki adımlı doğrulamanız olduğu gibi kalır.",
+    "note": "Bunu siz istemediyseniz bu e-postayı yok sayın: bağlantı kullanılmadıkça parolanız değişmez."
+  },
+  "passwordChangedMail": {
+    "subject": "[GuardHub] Parolanız değiştirildi",
+    "body": "GuardHub hesabınızın parolası az önce sıfırlandı. Açık olan tüm oturumlar sonlandırıldı.",
+    "note": "Bunu siz yapmadıysanız aşağıdaki bağlantıyla parolanızı hemen sıfırlayın ve GuardHub destek ekibine başvurun."
+  },
   "scanReport": {
     "title": "Web sitesi güvenlik raporu",
     "confidential": "Gizlidir. Bu rapor, yukarıdaki sitenin güvenlik zayıflıklarını anlatır. Yalnızca siteden sorumlu kişilerle paylaşın.",

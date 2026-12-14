@@ -31,6 +31,7 @@ from guardhub_api.admin.tenants import router as tenants_router
 from guardhub_api.admin.trusted_domains.router import router as trusted_domains_router
 from guardhub_api.alerts.router import router as alerts_router
 from guardhub_api.anomaly.router import router as anomaly_router
+from guardhub_api.auth.password_reset import router as password_reset_router
 from guardhub_api.auth.router import router as auth_router
 from guardhub_api.billing import iyzico_subscriptions as iyzico_subs
 from guardhub_api.billing.router import admin_router as billing_admin_router
@@ -165,6 +166,7 @@ def create_app() -> FastAPI:
     for r in (
         health_router,
         auth_router,
+        password_reset_router,
         public_router,
         projects_router,
         scans_router,

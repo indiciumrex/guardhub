@@ -1,6 +1,7 @@
 """FastAPI dependencies for authentication and authorisation, plus session-cookie helpers.
 
-- `any_session`: any valid, unrevoked session (including pre-MFA). Only used to finish 2FA.
+- `any_session`: any valid, unrevoked session (including pre-MFA). Only used to finish 2FA. A
+  token issued before the account's last password reset or change is refused too.
 - `full_session`: MFA-complete session; required for account/projects/scans (§9.1).
 - `admin_session`: MFA-complete AND role=admin, with the role re-read from the DB on every
   request so a demoted admin loses access immediately.
@@ -13,7 +14,7 @@ from typing import Annotated
 
 from fastapi import Depends, Request, Response
 
-from guardhub_api.auth import service
+from guardhub_api.auth import service, sessions
 from guardhub_api.auth.security import SessionClaims, decode_session, encode_session
 from guardhub_api.common.errors import ForbiddenError, NotFoundError, UnauthenticatedError
 from guardhub_api.common.redis import get_redis
@@ -47,7 +48,8 @@ async def optional_session(request: Request) -> SessionClaims | None:
     if not token:
         return None
     claims = decode_session(get_settings().jwt_secret.get_secret_value(), token)
-    if claims is None or await service.is_revoked(get_redis(), claims.jti):
+    # Revoked, or issued before the account's last password reset/change: no longer a session.
+    if claims is None or not await sessions.still_valid(get_redis(), claims):
         return None
     return claims
 

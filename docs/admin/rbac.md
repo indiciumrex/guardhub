@@ -113,7 +113,7 @@ read-only customer view, `support.approve` approves and revokes it.
 | `intel.view` | `GET /intel/status` |
 | `cost.view` | `GET /cost` ([cost.md](cost.md)) |
 | `tenants.view` | `GET /customers`, `/customers/invites`, `/customers/{id}`, `/customers/{id}/modules`, `/access`, `/exports`, `/activity`, `/support-access`; `GET /support/grants`; `POST /support/grants/{id}/revoke` (plus: own grant with `support.request`, or `support.approve`) |
-| `tenants.manage` | `POST /customers`, `PATCH /customers/{id}`, `POST /customers/{id}/set-password-link`, `/suspend`, `/unsuspend`, `/archive`, `/unarchive` (critical), `PUT /customers/{id}/modules/{key}`, `/limits`, `POST /customers/{id}/api-keys/{key_id}/revoke`, `/api-keys/revoke-all`, `/sessions/end`, `/exports`, `POST /customers/invites/{id}/revoke` |
+| `tenants.manage` | `POST /customers`, `PATCH /customers/{id}`, `POST /customers/{id}/set-password-link`, `/suspend`, `/unsuspend`, `/archive`, `/unarchive` (critical), `PUT /customers/{id}/modules/{key}`, `/limits`, `POST /customers/{id}/api-keys/{key_id}/revoke`, `/api-keys/revoke-all`, `/sessions/end`, `/password-reset`, `/exports`, `POST /customers/invites/{id}/revoke` |
 | `support.request` | `POST /customers/{id}/support-access` (critical: `support.access`); `GET /support/grants/{id}/projects`, `/projects/{project_id}/scans`, `/scans/{scan_id}` (only the requester's own active grant) |
 | `audit.read` | `GET /audit`, `/people/security/failed-sign-ins`, `/anomaly/status` ([anomaly.md](anomaly.md)) |
 | `users.view` | `GET /users`, `/people/{id}/sessions`, `/people/invites` |

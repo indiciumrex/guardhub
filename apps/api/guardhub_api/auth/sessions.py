@@ -19,6 +19,7 @@ from guardhub_api.auth.security import SessionClaims
 log = logging.getLogger(__name__)
 PREFIX = "gh:sessions:"
 REVOKED = "gh:session:revoked:"
+NOT_BEFORE = "gh:session:not-before:"  # user id -> epoch seconds; older tokens are refused
 
 
 class SessionView(BaseModel):
@@ -135,3 +136,27 @@ async def end_others(redis: Redis, user_id: uuid.UUID, *, keep: str) -> int:
             await redis.hdel(f"{PREFIX}{user_id}", s.jti)
             ended += 1
     return ended
+
+
+async def invalidate_before(redis: Redis, user_id: uuid.UUID, *, ttl_seconds: int) -> int:
+    """Refuse every token of the account issued before now (password reset or change): pre-2FA
+    tokens and any session the registry does not know are covered too, not only registered ones.
+    The marker mirrors users.password_changed_at in Redis so each request costs one MGET, not a
+    database read; it lives as long as the longest token can (`ttl_seconds`)."""
+    now = int(time.time())
+    await redis.set(f"{NOT_BEFORE}{user_id}", str(now), ex=max(60, ttl_seconds))
+    return now
+
+
+async def still_valid(redis: Redis, claims: SessionClaims) -> bool:
+    """Not revoked, and not issued before the account's last password reset or change."""
+    revoked, not_before = await redis.mget(f"{REVOKED}{claims.jti}", f"{NOT_BEFORE}{claims.user_id}")
+    if revoked is not None:
+        return False
+    if not_before is None:
+        return True
+    try:
+        cutoff = int(not_before)
+    except (TypeError, ValueError):
+        return False
+    return claims.iat >= cutoff
