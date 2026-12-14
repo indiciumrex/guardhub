@@ -22,7 +22,7 @@ import httpx
 import pytest
 from pydantic import SecretStr
 from redis.asyncio import Redis
-from sqlalchemy import select, update
+from sqlalchemy import delete, select, update
 from sqlalchemy.dialects.postgresql import insert
 
 from guardhub_api.billing.iyzico import IyzicoClient
@@ -100,23 +100,32 @@ async def iyz(monkeypatch: pytest.MonkeyPatch, redis: Redis) -> AsyncIterator[Ch
     monkeypatch.setattr(s, "kvkk_notice_sha256", hashlib.sha256(KVKK_EN).hexdigest())
     monkeypatch.setattr(s, "kvkk_notice_sha256_tr", hashlib.sha256(KVKK_TR).hexdigest())
     fake.host = host  # type: ignore[attr-defined]
+    added: list[
+        str
+    ] = []  # catalogue rows this test adds (removed after: the catalogue tests create their own)
     async with db_session(DbContext.system()) as session:
         for env in ("sandbox", "live"):
             for key in ("starter", "pro"):
-                await session.execute(
-                    insert(IyzicoCatalog)
-                    .values(
-                        environment=env, kind="plan", key=key, name=key,
-                        reference_code=f"plan-{uuid.uuid4()}", guardhub_plan=key,
+                ref = (
+                    await session.execute(
+                        insert(IyzicoCatalog)
+                        .values(
+                            environment=env, kind="plan", key=key, name=key,
+                            reference_code=f"plan-{uuid.uuid4()}", guardhub_plan=key,
+                        )
+                        .on_conflict_do_nothing()
+                        .returning(IyzicoCatalog.reference_code)
                     )
-                    .on_conflict_do_nothing()
-                )  # fmt: skip
+                ).scalar()  # fmt: skip
+                if ref:
+                    added.append(ref)
         await session.execute(update(BillingPlan).where(BillingPlan.key == "pro").values(public=True))
     await redis.flushdb()
     yield fake
     await redis.flushdb()
     async with db_session(DbContext.system()) as session:
         await session.execute(update(BillingPlan).where(BillingPlan.key == "pro").values(public=False))
+        await session.execute(delete(IyzicoCatalog).where(IyzicoCatalog.reference_code.in_(added)))
 
 
 async def _user_id(email: str) -> uuid.UUID:

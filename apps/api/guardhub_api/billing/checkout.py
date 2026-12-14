@@ -157,7 +157,8 @@ class SavedBuyer(BaseModel):
 
 
 def _aad(user_id: uuid.UUID) -> bytes:
-    return f"billing_profiles:{user_id}".encode()
+    """The tenant id, as ops/rotate_encryption_key.py rebuilds it (aad column user_id)."""
+    return str(user_id).encode()
 
 
 def seal(user_id: uuid.UUID, buyer: BuyerDetails) -> str:

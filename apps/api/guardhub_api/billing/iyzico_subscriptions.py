@@ -352,7 +352,10 @@ async def sync_checkout(
         await _record_change(session, row, before)
         await session.flush()  # persist before detaching (expunge drops unflushed changes)
         session.expunge(row)
-        return row
+    # the form's result may already say ACTIVE: connect the plan here too (a later
+    # sync_subscription then sees "already active" and would not)
+    await _connect_plan(row, before)
+    return row
 
 
 async def sync_subscription(client: IyzicoClient, row_id: uuid.UUID) -> IyzicoSubscription | None:
