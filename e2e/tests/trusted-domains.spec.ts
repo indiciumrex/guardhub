@@ -78,7 +78,7 @@ test("trusted domains: hidden from non-admins, prove once, scan without a prompt
   await fill(page.getByLabel("Website address"), "http://demo-target:8081");
   await page.getByRole("button", { name: "Add project" }).click();
   await page.waitForURL(/\/account\/projects\/[0-9a-f-]+$/);
-  await expect(page.getByRole("button", { name: "Rescan" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Scan site" })).toBeDisabled();
   await expect(page.getByText("File content (verification code)").first()).toBeVisible();
 
   // verified sites: the trusted domain is listed once, verified, with its project
