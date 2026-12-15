@@ -7,7 +7,8 @@ once, for 30 minutes, and a newer link (or a completed reset) ends every earlier
   exists (no enumeration). Rate-limited per IP (429) and per e-mail hash (silently: still 202).
   The lookup and the e-mail job run as a background task after the answer is sent, so the answer
   takes the same time either way. Unknown, disabled and password-less accounts get nothing
-  (password-less customers use the admin's set-password link instead).
+  (password-less customers use the admin's set-password link instead). Admins too, but only
+  with two-factor on and at most 3 links a day per account; the reset never touches two-factor.
 - `POST /auth/password/reset/check {token}`: 200 with the masked e-mail, else a generic 404
   `password_reset_invalid` (unknown, expired, used or revoked look the same).
 - `POST /auth/password/reset {token, password}`: the registration policy, never the current
@@ -52,6 +53,7 @@ TOKEN_PREFIX = "ghpw"  # noqa: S105 - a token prefix, not a secret
 FORGOT_IP_LIMIT = 10  # per hour
 FORGOT_EMAIL_LIMIT = 3  # per hour; over it the request is accepted and ignored
 TOKEN_IP_LIMIT = 20  # check + reset, per 15 minutes
+ADMIN_DAILY_LIMIT = 3  # links per admin account per day, on top of the limits above
 
 
 def _pepper() -> str:
@@ -133,6 +135,23 @@ class ForgotAccepted(BaseModel):
     accepted: bool = True
 
 
+async def _admin_may_reset(user: User) -> bool:
+    """Admins reset their own password like anyone else, but a reset never stands in for
+    two-factor: an admin without it gets no link (sign-in after a reset asks for the code as
+    before), and each admin account gets at most ADMIN_DAILY_LIMIT links a day. Lost password
+    AND two-factor is not self-service: another admin resets the two-factor (approval), or, with
+    no usable super-admin left, the operator runs admin/recover.py on the server."""
+    if not user.totp_enabled:
+        log.warning("admin_password_reset_refused", extra={"reason": "no_two_factor"})
+        return False
+    allowed, _ = await ratelimit.hit(
+        get_redis(), "password-forgot-admin", str(user.id), ADMIN_DAILY_LIMIT, 24 * 3600
+    )
+    if not allowed:
+        log.warning("admin_password_reset_refused", extra={"reason": "daily_limit"})
+    return allowed
+
+
 async def _issue_self_service(email: str, ip_hash: str) -> None:
     """Runs after the 202 is sent. Never raises, never logs the address or the token."""
     try:
@@ -141,13 +160,19 @@ async def _issue_self_service(email: str, ip_hash: str) -> None:
             user = await repository.by_email(session, email)
             if user is None or user.disabled_at is not None or not has_password(user):
                 return
+            admin = user.role == "admin"
+            if admin and not await _admin_may_reset(user):
+                return
             row, token = await issue(session, user_id=user.id, by=None, ip_hash=ip_hash, now=now)
+            meta = {"reset": str(row.id), "ip_hash": ip_hash}
+            if admin:
+                meta["admin_role"] = user.admin_role or ""
             await audit.record(
                 session,
                 actor="anonymous",
-                action="auth.password_reset_requested",
+                action="auth.admin_password_reset_requested" if admin else "auth.password_reset_requested",
                 target=str(user.id),
-                metadata={"reset": str(row.id), "ip_hash": ip_hash},
+                metadata=meta,
             )
             address, locale = user.email, user.locale
         await jobs.enqueue_password_reset(address, link(token), locale)
@@ -256,7 +281,11 @@ async def reset(body: ResetRequest, request: Request) -> ResetDone:
             actor=f"user:{user.id}",
             action="auth.password_reset",
             target=str(user.id),
-            metadata={"reset": str(row.id), "via": "admin" if row.requested_by else "self"},
+            metadata={
+                "reset": str(row.id),
+                "via": "admin" if row.requested_by else "self",
+                "role": user.role,
+            },
         )
         user_id, address, locale = user.id, user.email, user.locale
     redis = get_redis()

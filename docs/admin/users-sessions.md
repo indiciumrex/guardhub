@@ -67,3 +67,37 @@ follow-up.
   admin or system context, or from a maintenance connection that is not the application role. The
   operator promotion CLI runs in the system context and keeps working. This closes the "known
   limit" above.
+
+## Account recovery for admins
+
+Which path to use, in order. A password reset never stands in for two-factor.
+
+| Lost | Path |
+|---|---|
+| Password only | **Forgot password**, the same as customers. The admin needs two-factor on (otherwise no link is sent) and gets at most 3 links a day per account. Sign-in afterwards asks for the code as before. Audited as `auth.admin_password_reset_requested`; the reset itself is `auth.password_reset` with `role: admin`. |
+| Two-factor only | A recovery code, or another admin resets the two-factor (`POST /people/{id}/reset-two-factor`: step-up code, reason, approval). |
+| Both, and another super-admin can sign in | That admin resets the two-factor (as above), then the person uses **Forgot password** and enrols a new two-factor. |
+| Both, and **no** other super-admin can sign in | **Break-glass**, server only (below). |
+
+### Break-glass (operator CLI)
+
+This is not self-service. It runs only after the person's identity is confirmed out of band:
+
+```
+docker compose exec api python -m guardhub_api.admin.recover super-admin <email> \
+    --confirm <email> --operator "<who runs it>" --reason "<ticket / why>"
+```
+
+It refuses when:
+- another active super-admin with two-factor exists;
+- the address is not repeated exactly;
+- the reason is under 10 characters;
+- e-mail is not configured;
+- it already ran for this account in the last 24 hours.
+
+Otherwise it does the following:
+- clears two-factor and the recovery codes;
+- issues a 30-minute single-use reset link;
+- ends every session.
+
+The link is e-mailed **only to the account's own address**; it is never printed or logged. The action is audited as `admin.break_glass_recovery` (actor `operator:cli`, with operator and reason). The next sign-in returns `setup_required`: nothing in the dashboard or console opens until a new two-factor is enrolled.
