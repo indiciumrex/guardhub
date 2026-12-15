@@ -301,6 +301,36 @@ async def test_admin_reset_with_the_queue_down_changes_nothing(
     assert not [r for r in await _audit(str(user_id)) if r.action == "tenant.password_reset_sent"]
 
 
+async def test_an_admin_resets_their_own_password_and_still_needs_two_factor(
+    client: httpx.AsyncClient, mails: list[Mail]
+) -> None:
+    admin = await make_admin(client)
+    admin_id = (await _user(admin)).id
+    async with new_client("198.51.100.140") as anon:
+        assert (await anon.post(FORGOT, json={"email": admin})).status_code == 202
+        (token,) = _resets(mails, admin)
+        assert (await anon.post(RESET, json={"token": token, "password": NEW_PASSWORD})).status_code == 200
+        r = await anon.post("/api/v1/auth/login", json={"email": admin, "password": NEW_PASSWORD})
+        assert r.status_code == 200 and r.json()["mfa"] == "required"  # the reset never skips 2FA
+        assert (await anon.get("/api/v1/admin/me")).status_code in (401, 403, 404)  # pre-2FA token
+    assert (await client.get("/api/v1/auth/me")).status_code == 401  # the old session ended
+    rows = await _audit(str(admin_id))
+    asked = next(r for r in rows if r.action == "auth.admin_password_reset_requested")
+    assert (asked.metadata_ or {})["admin_role"] == "super_admin"
+    done = next(r for r in rows if r.action == "auth.password_reset")
+    assert (done.metadata_ or {})["role"] == "admin"
+    assert all(token not in json.dumps(r.metadata_ or {}) for r in rows)
+
+
+async def test_an_admin_without_two_factor_gets_no_link(client: httpx.AsyncClient, mails: list[Mail]) -> None:
+    admin = await make_admin(client)
+    async with db_session(DbContext.system()) as session:
+        await session.execute(update(User).where(User.email == admin).values(totp_enabled=False))
+    async with new_client("198.51.100.141") as anon:
+        assert (await anon.post(FORGOT, json={"email": admin})).status_code == 202  # same answer
+    assert _resets(mails, admin) == []
+
+
 async def test_roles_without_tenants_manage_cannot_send_a_reset(
     client: httpx.AsyncClient, mails: list[Mail], monkeypatch: pytest.MonkeyPatch
 ) -> None:
