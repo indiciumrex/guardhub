@@ -99,6 +99,7 @@ async def recover_super_admin(email: str, *, confirm: str, operator: str, reason
         user_id, expires = user.id, row.expires_at
     await sessions.invalidate_before(redis, user_id, ttl_seconds=get_settings().session_ttl_seconds)
     await sessions.end(redis, user_id)
+    await redis.delete(f"gh:totp:last:{user_id}")  # replay guard of the old secret: re-enrolment starts fresh
     return (
         f"reset link e-mailed to {password_reset.mask_email(email)}, valid until "
         f"{expires:%Y-%m-%d %H:%M} UTC; two-factor cleared, sessions ended. The next sign-in "
