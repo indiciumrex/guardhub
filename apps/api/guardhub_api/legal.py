@@ -4,6 +4,9 @@
   ACTIVE_TOS_SHA256. Unpublished: every customer active scan stays refused.
 - `kvkk`: the KVKK information notice and consent a buyer accepts before paying;
   KVKK_NOTICE_VERSION and KVKK_NOTICE_SHA256. Unpublished: no checkout opens.
+- `terms`, `privacy`, `refunds`: the public site's Terms of Service, Privacy Policy and Refund
+  Policy (pages /terms, /privacy, /refunds); LEGAL_<KIND>_VERSION and LEGAL_<KIND>_SHA256.
+  Unpublished: the page says the text is not published yet.
 
 The texts are never in the repository. The founder places each approved file on the server
 (LEGAL_DIR, mounted read-only) as `<kind>-<version>.txt` (+ `.tr.txt` for the Turkish
@@ -49,21 +52,28 @@ def _read(path: Path) -> bytes | None:
         return None
 
 
-Kind = Literal["active-testing", "kvkk"]
+Kind = Literal["active-testing", "kvkk", "terms", "privacy", "refunds"]
+SITE_POLICIES: tuple[Kind, ...] = ("terms", "privacy", "refunds")
 
 
 def _pin(kind: Kind) -> tuple[str, str]:
     s = get_settings()
     if kind == "kvkk":
         return s.kvkk_notice_version.strip(), s.kvkk_notice_sha256.strip().lower()
+    if kind in SITE_POLICIES:
+        version, digest = getattr(s, f"legal_{kind}_version"), getattr(s, f"legal_{kind}_sha256")
+        return str(version).strip(), str(digest).strip().lower()
     return s.active_tos_version.strip(), s.active_tos_sha256.strip().lower()
 
 
 def _translation_pin(kind: Kind) -> str | None:
     """The Turkish file's required SHA-256; "" = any Turkish file is shown; None = none is.
-    The KVKK notice is legal consent text: its translation must be pinned to be shown."""
-    if kind == "kvkk":
-        pin = get_settings().kvkk_notice_sha256_tr.strip().lower()
+    The KVKK notice and the site policies are binding texts: their translation must be pinned
+    to be shown."""
+    s = get_settings()
+    if kind == "kvkk" or kind in SITE_POLICIES:
+        raw = s.kvkk_notice_sha256_tr if kind == "kvkk" else getattr(s, f"legal_{kind}_sha256_tr")
+        pin = str(raw).strip().lower()
         return pin if _SHA_RE.match(pin) else None
     return ""
 
@@ -132,3 +142,15 @@ async def kvkk_notice(locale: Literal["en", "tr"] = Query("en")) -> PublishedTer
     if notice is None:
         raise NotFoundError("kvkk_not_published", "The KVKK notice is not published yet.")
     return notice
+
+
+@router.get("/{kind}", include_in_schema=True)
+async def site_policy(
+    kind: Literal["terms", "privacy", "refunds"], locale: Literal["en", "tr"] = Query("en")
+) -> PublishedTerms:
+    """Public: the Terms of Service, Privacy Policy or Refund Policy exactly as published, or 404
+    while it is not."""
+    doc = published_document(kind, locale)
+    if doc is None:
+        raise NotFoundError("policy_not_published", "This policy is not published yet.")
+    return doc
