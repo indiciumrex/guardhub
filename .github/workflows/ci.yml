@@ -36,6 +36,13 @@ jobs:
     name: secret scan
     runs-on: ubuntu-latest
     steps:
+      - name: Docker Hub pull mirror
+        run: |
+          sudo mkdir -p /etc/docker
+          cfg=$( (sudo cat /etc/docker/daemon.json 2>/dev/null || echo '{}') | jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}')
+          echo "$cfg" | sudo tee /etc/docker/daemon.json >/dev/null
+          sudo systemctl restart docker
+          docker info --format '{{json .RegistryConfig.Mirrors}}'
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
       - name: gitleaks
@@ -48,13 +55,13 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:16-alpine
+        image: mirror.gcr.io/library/postgres:16-alpine  # Docker Hub rate-limits anonymous runner pulls
         env: { POSTGRES_DB: guardhub_test, POSTGRES_USER: owner, POSTGRES_PASSWORD: ci-owner-pw }
         ports: ["5432:5432"]
         options: >-
           --health-cmd "pg_isready -U owner -d guardhub_test" --health-interval 5s --health-retries 20
       redis:
-        image: redis:7-alpine
+        image: mirror.gcr.io/library/redis:7-alpine
         ports: ["6379:6379"]
     defaults:
       run: { working-directory: apps/api }
