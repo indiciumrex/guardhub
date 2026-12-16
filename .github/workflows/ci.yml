@@ -36,6 +36,13 @@ jobs:
     name: secret scan
     runs-on: ubuntu-latest
     steps:
+      - name: Docker Hub pull mirror
+        run: |
+          sudo mkdir -p /etc/docker
+          cfg=$( (sudo cat /etc/docker/daemon.json 2>/dev/null || echo '{}') | jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}')
+          echo "$cfg" | sudo tee /etc/docker/daemon.json >/dev/null
+          sudo systemctl restart docker
+          docker info --format '{{json .RegistryConfig.Mirrors}}'
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
       - name: gitleaks
@@ -48,13 +55,13 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:16-alpine
+        image: mirror.gcr.io/library/postgres:16-alpine  # Docker Hub rate-limits anonymous runner pulls
         env: { POSTGRES_DB: guardhub_test, POSTGRES_USER: owner, POSTGRES_PASSWORD: ci-owner-pw }
         ports: ["5432:5432"]
         options: >-
           --health-cmd "pg_isready -U owner -d guardhub_test" --health-interval 5s --health-retries 20
       redis:
-        image: redis:7-alpine
+        image: mirror.gcr.io/library/redis:7-alpine
         ports: ["6379:6379"]
     defaults:
       run: { working-directory: apps/api }
@@ -112,6 +119,16 @@ jobs:
     runs-on: ubuntu-latest
     needs: [api, scanner, web]
     steps:
+      # Docker Hub refuses anonymous pulls from shared runner IPs (429/401): pull docker.io images
+      # through Google's public Docker Hub mirror; same images, digests unchanged. Falls back to
+      # Docker Hub for anything the mirror does not have.
+      - name: Docker Hub pull mirror
+        run: |
+          sudo mkdir -p /etc/docker
+          cfg=$( (sudo cat /etc/docker/daemon.json 2>/dev/null || echo '{}') | jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}')
+          echo "$cfg" | sudo tee /etc/docker/daemon.json >/dev/null
+          sudo systemctl restart docker
+          docker info --format '{{json .RegistryConfig.Mirrors}}'
       - uses: actions/checkout@v4
       - run: cp .env.example .env && python3 ops/scripts/gen_secrets.py --force
       - run: docker compose build
@@ -129,6 +146,16 @@ jobs:
       # the full lab, which is the scorecard.
       LAB_SKIP_HEAVY: ${{ github.event_name == 'pull_request' && '1' || '' }}
     steps:
+      # Docker Hub refuses anonymous pulls from shared runner IPs (429/401): pull docker.io images
+      # through Google's public Docker Hub mirror; same images, digests unchanged. Falls back to
+      # Docker Hub for anything the mirror does not have.
+      - name: Docker Hub pull mirror
+        run: |
+          sudo mkdir -p /etc/docker
+          cfg=$( (sudo cat /etc/docker/daemon.json 2>/dev/null || echo '{}') | jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}')
+          echo "$cfg" | sudo tee /etc/docker/daemon.json >/dev/null
+          sudo systemctl restart docker
+          docker info --format '{{json .RegistryConfig.Mirrors}}'
       - uses: actions/checkout@v4
       - name: measure every check against test_corpus (isolated lab network)
         run: |
@@ -163,6 +190,16 @@ jobs:
       # heavy apps only on pushes to main / manual runs (pull requests: SKIPPED in the summary)
       LAB_SKIP_HEAVY: ${{ github.event_name == 'pull_request' && '1' || '' }}
     steps:
+      # Docker Hub refuses anonymous pulls from shared runner IPs (429/401): pull docker.io images
+      # through Google's public Docker Hub mirror; same images, digests unchanged. Falls back to
+      # Docker Hub for anything the mirror does not have.
+      - name: Docker Hub pull mirror
+        run: |
+          sudo mkdir -p /etc/docker
+          cfg=$( (sudo cat /etc/docker/daemon.json 2>/dev/null || echo '{}') | jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}')
+          echo "$cfg" | sudo tee /etc/docker/daemon.json >/dev/null
+          sudo systemctl restart docker
+          docker info --format '{{json .RegistryConfig.Mirrors}}'
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
@@ -182,6 +219,16 @@ jobs:
     needs: [scanner]
     timeout-minutes: 20
     steps:
+      # Docker Hub refuses anonymous pulls from shared runner IPs (429/401): pull docker.io images
+      # through Google's public Docker Hub mirror; same images, digests unchanged. Falls back to
+      # Docker Hub for anything the mirror does not have.
+      - name: Docker Hub pull mirror
+        run: |
+          sudo mkdir -p /etc/docker
+          cfg=$( (sudo cat /etc/docker/daemon.json 2>/dev/null || echo '{}') | jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}')
+          echo "$cfg" | sudo tee /etc/docker/daemon.json >/dev/null
+          sudo systemctl restart docker
+          docker info --format '{{json .RegistryConfig.Mirrors}}'
       - uses: actions/checkout@v4
       # BIND dig/delv, OpenSSL and curl on every site target's DNS (test_corpus/oracles/dns).
       # Fails when a manifest's dns_depth expectations differ from the oracle.
@@ -197,6 +244,16 @@ jobs:
     needs: [scanner]
     timeout-minutes: 40
     steps:
+      # Docker Hub refuses anonymous pulls from shared runner IPs (429/401): pull docker.io images
+      # through Google's public Docker Hub mirror; same images, digests unchanged. Falls back to
+      # Docker Hub for anything the mirror does not have.
+      - name: Docker Hub pull mirror
+        run: |
+          sudo mkdir -p /etc/docker
+          cfg=$( (sudo cat /etc/docker/daemon.json 2>/dev/null || echo '{}') | jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}')
+          echo "$cfg" | sudo tee /etc/docker/daemon.json >/dev/null
+          sudo systemctl restart docker
+          docker info --format '{{json .RegistryConfig.Mirrors}}'
       - uses: actions/checkout@v4
       # testssl.sh 3.2 (pinned by digest) on every lab TLS target, trusting only the lab CA; its
       # findings mapped to GuardHub keys (test_corpus/oracles/tls). Fails when a manifest differs.
@@ -212,6 +269,16 @@ jobs:
     needs: [scanner]
     timeout-minutes: 20
     steps:
+      # Docker Hub refuses anonymous pulls from shared runner IPs (429/401): pull docker.io images
+      # through Google's public Docker Hub mirror; same images, digests unchanged. Falls back to
+      # Docker Hub for anything the mirror does not have.
+      - name: Docker Hub pull mirror
+        run: |
+          sudo mkdir -p /etc/docker
+          cfg=$( (sudo cat /etc/docker/daemon.json 2>/dev/null || echo '{}') | jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}')
+          echo "$cfg" | sudo tee /etc/docker/daemon.json >/dev/null
+          sudo systemctl restart docker
+          docker info --format '{{json .RegistryConfig.Mirrors}}'
       - uses: actions/checkout@v4
       # An unsigned AWS CLI list call (S3, SeaweedFS stand-in) and an anonymous List Blobs call
       # (Azurite) per referenced lab bucket (test_corpus/oracles/storage). Fails when a cst-*
@@ -230,6 +297,16 @@ jobs:
     env:
       COMPOSE: docker compose -f docker-compose.yml -f docker-compose.demo.yml
     steps:
+      # Docker Hub refuses anonymous pulls from shared runner IPs (429/401): pull docker.io images
+      # through Google's public Docker Hub mirror; same images, digests unchanged. Falls back to
+      # Docker Hub for anything the mirror does not have.
+      - name: Docker Hub pull mirror
+        run: |
+          sudo mkdir -p /etc/docker
+          cfg=$( (sudo cat /etc/docker/daemon.json 2>/dev/null || echo '{}') | jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}')
+          echo "$cfg" | sudo tee /etc/docker/daemon.json >/dev/null
+          sudo systemctl restart docker
+          docker info --format '{{json .RegistryConfig.Mirrors}}'
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: "22", cache: npm, cache-dependency-path: e2e/package-lock.json }
@@ -283,6 +360,16 @@ jobs:
     needs: [scanner]
     timeout-minutes: 150
     steps:
+      # Docker Hub refuses anonymous pulls from shared runner IPs (429/401): pull docker.io images
+      # through Google's public Docker Hub mirror; same images, digests unchanged. Falls back to
+      # Docker Hub for anything the mirror does not have.
+      - name: Docker Hub pull mirror
+        run: |
+          sudo mkdir -p /etc/docker
+          cfg=$( (sudo cat /etc/docker/daemon.json 2>/dev/null || echo '{}') | jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}')
+          echo "$cfg" | sudo tee /etc/docker/daemon.json >/dev/null
+          sudo systemctl restart docker
+          docker info --format '{{json .RegistryConfig.Mirrors}}'
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 } # the committed scorecards' source must be an ancestor of HEAD
       - name: measure the active checks on the lab and compare with ZAP
@@ -325,6 +412,16 @@ jobs:
       packages: write
       id-token: write
     steps:
+      # Docker Hub refuses anonymous pulls from shared runner IPs (429/401): pull docker.io images
+      # through Google's public Docker Hub mirror; same images, digests unchanged. Falls back to
+      # Docker Hub for anything the mirror does not have.
+      - name: Docker Hub pull mirror
+        run: |
+          sudo mkdir -p /etc/docker
+          cfg=$( (sudo cat /etc/docker/daemon.json 2>/dev/null || echo '{}') | jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}')
+          echo "$cfg" | sudo tee /etc/docker/daemon.json >/dev/null
+          sudo systemctl restart docker
+          docker info --format '{{json .RegistryConfig.Mirrors}}'
       - uses: actions/checkout@v4
       - name: log in to GHCR with the job's own short-lived token
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
