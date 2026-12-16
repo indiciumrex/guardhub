@@ -79,6 +79,19 @@ class Settings(BaseSettings):
     # The Turkish file's own SHA-256. Set: the Turkish text is shown only when it matches (else the
     # English one is); empty: the Turkish text is not shown for the KVKK notice at all.
     kvkk_notice_sha256_tr: str = ""
+    # The public site's Terms of Service, Privacy Policy and Refund Policy (legal.py, pages /terms,
+    # /privacy, /refunds), same rules as the KVKK notice: <kind>-<version>.txt (+ .tr.txt) in
+    # LEGAL_DIR must hash to the pin, otherwise the page says the text is not published yet. The
+    # Turkish file is shown only when its own pin (…_SHA256_TR) is set and matches.
+    legal_terms_version: str = ""
+    legal_terms_sha256: str = ""
+    legal_terms_sha256_tr: str = ""
+    legal_privacy_version: str = ""
+    legal_privacy_sha256: str = ""
+    legal_privacy_sha256_tr: str = ""
+    legal_refunds_version: str = ""
+    legal_refunds_sha256: str = ""
+    legal_refunds_sha256_tr: str = ""
     # iyzico (billing/iyzico.py): keys only from the server's .env, never in the repository; the
     # base URL defaults to the sandbox and must be an iyzico API host. Subscriptions:
     # billing/iyzico_subscriptions.py (state only from a server-to-server re-fetch). The merchant

@@ -92,9 +92,18 @@ function PlanCard({ plan, list }: { plan: PublicPlan; list: PublicPlans }) {
   );
 }
 
-export function Pricing({ list }: { list: PublicPlans | null }) {
+export function Pricing({
+  list,
+  headingLevel = 2,
+}: {
+  list: PublicPlans | null;
+  /** 1 on the standalone /pricing page, where this section is the page itself. */
+  headingLevel?: 1 | 2;
+}) {
   const t = useTranslations("landing.pricing");
   const tp = useTranslations("billing.plan");
+  const Title = headingLevel === 1 ? "h1" : "h2";
+  const Sub = headingLevel === 1 ? "h2" : "h3";
   return (
     <section
       id="pricing"
@@ -102,9 +111,9 @@ export function Pricing({ list }: { list: PublicPlans | null }) {
       className="scroll-mt-6 border-y border-slate-200 bg-white py-16 dark:border-navy-800 dark:bg-navy-900"
     >
       <div className="gh-container">
-        <h2 id="pricing-heading" className="text-2xl font-bold sm:text-3xl">
+        <Title id="pricing-heading" className="text-2xl font-bold sm:text-3xl">
           {t("title")}
-        </h2>
+        </Title>
         <p className="gh-muted mt-3 max-w-2xl">{t("intro")}</p>
         {list && list.plans.length > 0 ? (
           <>
@@ -113,7 +122,7 @@ export function Pricing({ list }: { list: PublicPlans | null }) {
                 <PlanCard key={p.key} plan={p} list={list} />
               ))}
             </ul>
-            <h3 className="mt-12 text-lg font-semibold">{t("matrixTitle")}</h3>
+            <Sub className="mt-12 text-lg font-semibold">{t("matrixTitle")}</Sub>
             <div className="mt-4 overflow-x-auto">
               <table className="w-full min-w-[36rem] border-collapse text-left text-sm">
                 <caption className="sr-only">{t("matrixTitle")}</caption>

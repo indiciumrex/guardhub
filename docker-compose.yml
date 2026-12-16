@@ -56,6 +56,16 @@ x-api-env: &api-env
   KVKK_NOTICE_SHA256_TR: ${KVKK_NOTICE_SHA256_TR:-}
   ACTIVE_TOS_VERSION: ${ACTIVE_TOS_VERSION:-}
   ACTIVE_TOS_SHA256: ${ACTIVE_TOS_SHA256:-}
+  # Public site policies (legal.py): /terms, /privacy, /refunds show "not published" until pinned
+  LEGAL_TERMS_VERSION: ${LEGAL_TERMS_VERSION:-}
+  LEGAL_TERMS_SHA256: ${LEGAL_TERMS_SHA256:-}
+  LEGAL_TERMS_SHA256_TR: ${LEGAL_TERMS_SHA256_TR:-}
+  LEGAL_PRIVACY_VERSION: ${LEGAL_PRIVACY_VERSION:-}
+  LEGAL_PRIVACY_SHA256: ${LEGAL_PRIVACY_SHA256:-}
+  LEGAL_PRIVACY_SHA256_TR: ${LEGAL_PRIVACY_SHA256_TR:-}
+  LEGAL_REFUNDS_VERSION: ${LEGAL_REFUNDS_VERSION:-}
+  LEGAL_REFUNDS_SHA256: ${LEGAL_REFUNDS_SHA256:-}
+  LEGAL_REFUNDS_SHA256_TR: ${LEGAL_REFUNDS_SHA256_TR:-}
   LOG_LEVEL: ${LOG_LEVEL:-info}
   # Error tracking: off unless SENTRY_DSN_API (or the SENTRY_DSN fallback) is set. The DSN host
   # is replaced by the relay (key and project id kept): api/api-worker have no internet.

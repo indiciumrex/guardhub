@@ -11,7 +11,15 @@ from guardhub_api.config import Settings
 
 COMPOSE = Path(__file__).resolve().parents[3] / "docker-compose.yml"
 # settings whose prefix means "the production api must receive it"
-WIRED_PREFIXES = ("KVKK_", "IYZICO_", "BILLING_", "ACTIVE_TOS_")
+WIRED_PREFIXES = (
+    "KVKK_",
+    "IYZICO_",
+    "BILLING_",
+    "ACTIVE_TOS_",
+    "LEGAL_TERMS_",
+    "LEGAL_PRIVACY_",
+    "LEGAL_REFUNDS_",
+)
 # read straight from the environment by error tracking (observability.py), not by Settings
 READ_FROM_ENVIRON = {
     "GUARDHUB_VERSION",

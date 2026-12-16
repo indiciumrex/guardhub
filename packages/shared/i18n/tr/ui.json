@@ -17,7 +17,12 @@
   },
   "footer": {
     "tagline": "Ürün geliştirenler için sakin ve anlaşılır güvenlik kontrolleri.",
-    "copyright": "© {year} HKSolutions. Tüm hakları saklıdır."
+    "copyright": "© {year} HKSolutions. Tüm hakları saklıdır.",
+    "nav": "Politikalar ve fiyatlar",
+    "pricing": "Fiyatlar",
+    "terms": "Hizmet Koşulları",
+    "privacy": "Gizlilik Politikası",
+    "refunds": "İade Politikası"
   },
   "notFound": {
     "code": "Hata 404",
@@ -3158,6 +3163,25 @@
     "notPublished": "Aktif test koşulları henüz yayımlanmadı. Yayımlanana kadar müşteri sitelerinde aktif test yapılamaz.",
     "englishOnly": "Bu sürüm için Türkçe çeviri yayımlanmadı; geçerli olan aşağıdaki İngilizce metindir.",
     "translationNote": "Bu bir çeviridir. Geçerli olan İngilizce metindir; parmak izi yukarıda gösterilir."
+  },
+  "sitePolicy": {
+    "terms": {
+      "title": "Hizmet Koşulları"
+    },
+    "privacy": {
+      "title": "Gizlilik Politikası"
+    },
+    "refunds": {
+      "title": "İade Politikası"
+    },
+    "version": "Sürüm",
+    "fingerprint": "SHA-256 parmak izi",
+    "notPublished": "Bu metin henüz yayımlanmadı. Yayımlandığında burada görünecek.",
+    "englishOnly": "Bu sürüm için Türkçe çeviri yayımlanmadı; aşağıda İngilizce metin gösteriliyor.",
+    "translationNote": "Yayımlanan metnin Türkçe sürümü. Yukarıdaki parmak izi İngilizce aslına aittir."
+  },
+  "pricingPage": {
+    "title": "Fiyatlar"
   },
   "uiKit": {
     "search": "Ara",

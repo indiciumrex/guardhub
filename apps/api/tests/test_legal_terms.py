@@ -53,3 +53,27 @@ def test_a_version_can_never_point_outside_the_folder(
     for bad in ("../x", "a/b", "..", ""):
         monkeypatch.setattr(get_settings(), "active_tos_version", bad)
         assert published_terms() is None
+
+
+@pytest.mark.parametrize("kind", ["terms", "privacy", "refunds"])
+def test_site_policies_follow_the_same_pin_and_need_a_pinned_translation(
+    kind: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from guardhub_api.legal import published_document
+
+    s = get_settings()
+    assert published_document(kind) is None  # type: ignore[arg-type]  # nothing by default
+    monkeypatch.setattr(s, "legal_dir", str(tmp_path))
+    monkeypatch.setattr(s, f"legal_{kind}_version", "2099-01-01")
+    monkeypatch.setattr(s, f"legal_{kind}_sha256", hashlib.sha256(TEXT).hexdigest())
+    (tmp_path / f"{kind}-2099-01-01.txt").write_bytes(TEXT + b"x")
+    assert published_document(kind) is None  # type: ignore[arg-type]  # not the approved bytes
+    (tmp_path / f"{kind}-2099-01-01.txt").write_bytes(TEXT)
+    (tmp_path / f"{kind}-2099-01-01.tr.txt").write_bytes(TR)
+    doc = published_document(kind, "tr")  # type: ignore[arg-type]
+    assert doc is not None and doc.locale == "en"  # translation not pinned: English is shown
+    monkeypatch.setattr(s, f"legal_{kind}_sha256_tr", hashlib.sha256(TR).hexdigest())
+    doc = published_document(kind, "tr")  # type: ignore[arg-type]
+    assert doc is not None and doc.locale == "tr" and doc.text == TR.decode()
+    monkeypatch.setattr(s, f"legal_{kind}_version", "../x")
+    assert published_document(kind) is None  # type: ignore[arg-type]

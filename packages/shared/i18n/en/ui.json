@@ -17,7 +17,12 @@
   },
   "footer": {
     "tagline": "Calm, plain-language security checks for people who build things.",
-    "copyright": "© {year} HKSolutions. All rights reserved."
+    "copyright": "© {year} HKSolutions. All rights reserved.",
+    "nav": "Policies and pricing",
+    "pricing": "Pricing",
+    "terms": "Terms of Service",
+    "privacy": "Privacy Policy",
+    "refunds": "Refund Policy"
   },
   "notFound": {
     "code": "Error 404",
@@ -3158,6 +3163,25 @@
     "notPublished": "The active-testing terms are not published yet. Active testing of customer sites is not available until they are.",
     "englishOnly": "A Turkish translation is not published for this version; the English text below is the one that applies.",
     "translationNote": "This is a translation. The English text is the one that applies; its fingerprint is shown above."
+  },
+  "sitePolicy": {
+    "terms": {
+      "title": "Terms of Service"
+    },
+    "privacy": {
+      "title": "Privacy Policy"
+    },
+    "refunds": {
+      "title": "Refund Policy"
+    },
+    "version": "Version",
+    "fingerprint": "SHA-256 fingerprint",
+    "notPublished": "This text is not published yet. It will appear here as soon as it is.",
+    "englishOnly": "A Turkish translation is not published for this version; the English text is shown below.",
+    "translationNote": "Turkish version of the published text. The fingerprint above is the English original's."
+  },
+  "pricingPage": {
+    "title": "Pricing"
   },
   "uiKit": {
     "search": "Search",
