@@ -50,9 +50,13 @@ ops/github-app/*.pem
 test_corpus/.manifests-light/
 test_corpus/active/manifests/*-session.json
 
-# Legal texts (KVKK notices, active-testing terms) are never in this public repository: the
+# Legal texts (KVKK notices, active-testing terms, site policies) are never in this public repository: the
 # authoritative copies live on the server in shared/legal (LEGAL_DIR), pinned by KVKK_NOTICE_* /
-# ACTIVE_TOS_* hashes. Test fixtures write their own throwaway texts at runtime.
+# ACTIVE_TOS_* / LEGAL_* hashes. Test fixtures write their own throwaway texts at runtime.
 kvkk-*.txt
 active-testing-*.txt
+terms-*.txt
+privacy-*.txt
+refunds-*.txt
 /legal/
+docs/legal/

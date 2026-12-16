@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-LEGAL_NAME = re.compile(r"^(kvkk|active-testing)-.+\.txt$")
+LEGAL_NAME = re.compile(r"^(kvkk|active-testing|terms|privacy|refunds)-.+\.txt$")
 SKIP = {"node_modules", ".venv", ".git", ".next", "__pycache__", "dist", "build"}
 
 
