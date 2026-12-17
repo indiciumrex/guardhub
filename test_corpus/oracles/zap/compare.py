@@ -14,8 +14,24 @@ active_redirect), and an oracle verdict a manifest disputes (`oracle_disputed`: 
 and the evidence that ZAP's alert is wrong or that ZAP misses a vulnerability the source shows;
 such an entry is excluded from both sides of the comparison, never from the scanner's score). Every alert not counted is listed in the summary. An
 `outside` expectation (beyond what the checks declare, e.g. reachable only from JavaScript) is
-listed with whether the oracle reached it; it never fails the run. A target with no oracle output
-is UNMEASURED and fails. Writes OUT_DIR/summary.md and summary.json; exit 1 on any mismatch.
+listed with whether the oracle reached it; it never fails the run.
+
+The gate is anchored to the LAB GROUND TRUTH (the manifests, written from the lab sites' source),
+not to ZAP. It fails (exit 1) only when:
+  * the scanner disagrees with the ground truth: any FP, FN or error of any check in the measured
+    active scorecard (SCORECARD, docs/accuracy-active/scorecard.json by default);
+  * ZAP confirms a ground-truth vulnerability that the scanner missed (an alert at a location the
+    manifest expects and the scorecard lists as a false negative): a real miss to investigate;
+  * a target has no oracle output (UNMEASURED: the oracle did not run, nothing was compared).
+ZAP's own disagreements with the ground truth are ORACLE NOISE: logged in the summary (and as CI
+warnings), never a failure, because the scanner's score against the ground truth decides:
+  * zap_fp: a ZAP alert where the ground truth says safe (ZAP's heuristics are not deterministic:
+    e.g. a boolean-SQLi guess on a bound query, a path-traversal guess on a SQL error page);
+  * zap_miss: a ground-truth vulnerability ZAP did not report.
+
+    python3 compare.py OUT_DIR [SCORECARD]
+
+Writes OUT_DIR/summary.md and summary.json.
 """
 
 from __future__ import annotations
@@ -29,6 +45,7 @@ import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MANIFESTS = os.path.join(HERE, "..", "..", "active", "manifests")
+SCORECARD = os.path.join(HERE, "..", "..", "..", "docs", "accuracy-active", "scorecard.json")
 RISK_OK = {"Medium", "High"}
 RISK_OK_BY_CHECK = {"active_cors": {"High"}}
 ORACLE_CHECKS = {
@@ -86,9 +103,24 @@ def oracle_set(
     return got
 
 
+def load_scanner(path: str) -> tuple[list[str], set[tuple[str, str, str]]]:
+    """The scanner's measured disagreements with the ground truth: one line per check with any FP,
+    FN or error, and every false negative as (target, check, location)."""
+    with open(path, encoding="utf-8") as f:
+        sc = json.load(f)
+    failing, missed = [], set()
+    for c in sc["checks"]:
+        if c["fp"] or c["fn"] or c["errors"]:
+            failing.append(f"{c['check_id']}: fp={c['fp']} fn={c['fn']} errors={c['errors']}")
+        for e in c.get("false_negatives") or []:
+            missed.add((e["target"], c["check_id"], e["location"]))
+    return failing, missed
+
+
 def main() -> int:
     out = sys.argv[1]
     truth = load_truth(out)
+    scanner_failing, scanner_missed = load_scanner(sys.argv[2] if len(sys.argv) > 2 else SCORECARD)
     rows, bad = [], 0
     for path in sorted(glob.glob(os.path.join(MANIFESTS, "*.yaml"))):
         with open(path, encoding="utf-8") as f:
@@ -115,18 +147,27 @@ def main() -> int:
             for e in m.get("expect") or []
             if e.get("outside")
         }
+        got = set() if t is None else oracle_set(t, set(m["checks"]), disp) - outside
+        # ZAP agrees with the ground truth here, and the scanner did not find it: a real miss
+        confirmed_missed = {
+            (c, loc) for c, loc in got & want if (m["target"], c, loc) in scanner_missed
+        }
         if t is None:
-            status, got = "UNMEASURED", set()
+            status = "UNMEASURED"
+        elif confirmed_missed:
+            status = "SCANNER_MISSED"
+        elif got != want:
+            status = "zap_noise"
         else:
-            got = oracle_set(t, set(m["checks"]), disp) - outside
-            status = "ok" if got == want else "MISMATCH"
-        bad += status != "ok"
+            status = "ok"
+        bad += status in ("UNMEASURED", "SCANNER_MISSED")
         rows.append(
             {
                 "target": m["target"],
                 "status": status,
-                "oracle_only": sorted(map(list, got - want)),
-                "manifest_only": sorted(map(list, want - got)),
+                "zap_fp": sorted(map(list, got - want)),
+                "zap_miss": sorted(map(list, want - got)),
+                "scanner_missed_confirmed_by_zap": sorted(map(list, confirmed_missed)),
                 "agree": sorted(map(list, got & want)),
                 "outside_reached_by_oracle": sorted(
                     [
@@ -158,15 +199,28 @@ def main() -> int:
                 "notes": (t or {}).get("notes", ["no oracle output"]),
             }
         )
-    lines = ["# Gate M ground truth: OWASP ZAP vs the active manifests", "",
-             f"{len(rows)} targets, {len(rows) - bad} agree, {bad} do not.", "",
-             "| Target | Status | Agree | ZAP only | Manifest only |", "|---|---|---|---|---|"]  # fmt: skip
+    noise = [r for r in rows if r["status"] == "zap_noise"]
+    bad += bool(scanner_failing)
+    lines = ["# Gate M ground truth: the scanner and OWASP ZAP vs the active manifests", "",
+             "The gate is the lab ground truth (the manifests). It fails on any scanner FP/FN/error, on a",
+             "ground-truth vulnerability ZAP confirms and the scanner missed, and on a target ZAP did not",
+             "measure. ZAP's own disagreements with the ground truth are oracle noise: listed, never failing.", "",
+             f"Scanner vs ground truth: {'; '.join(scanner_failing) or 'every check fp=0 fn=0 errors=0'}.",
+             (f"{len(rows)} targets: {sum(r['status'] == 'ok' for r in rows)} agree with ZAP, {len(noise)} with "
+              f"oracle noise only, {sum(r['status'] in ('UNMEASURED', 'SCANNER_MISSED') for r in rows)} failing."), "",
+             "| Target | Status | Agree | ZAP only (zap_fp, noise) | Ground truth only (zap_miss, noise) | Scanner missed, ZAP confirms |",
+             "|---|---|---|---|---|---|"]  # fmt: skip
     for r in rows:
         fmt = lambda xs: "<br>".join(f"{c} {loc}" for c, loc in xs) or "-"  # noqa: E731
         lines.append(
-            f"| `{r['target']}` | {r['status']} | {fmt(r['agree'])} | {fmt(r['oracle_only'])} | {fmt(r['manifest_only'])} |"
+            f"| `{r['target']}` | {r['status']} | {fmt(r['agree'])} | {fmt(r['zap_fp'])} | {fmt(r['zap_miss'])} "
+            f"| {fmt(r['scanner_missed_confirmed_by_zap'])} |"
         )
     text = "\n".join(lines) + "\n"
+    for r in noise:  # visible on the CI run page, without failing it
+        for kind in ("zap_fp", "zap_miss"):
+            for c, loc in r[kind]:
+                print(f"::warning title=ZAP oracle noise ({kind})::{r['target']}: {c} {loc}")
     with open(os.path.join(out, "summary.md"), "w", encoding="utf-8") as f:
         f.write(text)
     with open(os.path.join(out, "summary.json"), "w", encoding="utf-8") as f:

@@ -11,8 +11,10 @@
 # 3. `scanner activelab` (the production active path) scores the active manifests:
 #    docs/accuracy-active/ (scorecards) + OUT_DIR/activelab-results.json (findings + request logs)
 # 4. the pinned ZAP oracle (+ the pinned ascanrulesBeta add-on: CORS 40040, SSRF 40046) scans
-#    every manifest origin with the same session and route list; compare.py fails on any
-#    disagreement
+#    every manifest origin with the same session and route list. compare.py gates on the lab
+#    ground truth (the manifests): it fails on any scanner FP/FN/error, on a ground-truth
+#    vulnerability ZAP confirms and the scanner missed, and on an unmeasured target; ZAP's own
+#    disagreements with the ground truth are logged as oracle noise
 set -Eeuo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 OUT="$(mkdir -p "$1" && cd "$1" && pwd)"
@@ -155,4 +157,4 @@ else:
     raise SystemExit(\"zap daemon never started\")"
     python3 /o/oracle_zap.py "$0" "$1" "$2"' "$o" "$c" "$seeds" > "$OUT/zap-$name.json" < /dev/null
 done < "$OUT/zap-targets.tsv"
-python3 oracles/zap/compare.py "$OUT"
+python3 oracles/zap/compare.py "$OUT" ../docs/accuracy-active/scorecard.json
