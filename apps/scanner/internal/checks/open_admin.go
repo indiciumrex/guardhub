@@ -21,6 +21,9 @@ type OpenAdmin struct{}
 // ID implements Check.
 func (OpenAdmin) ID() string { return evidence.CheckOpenAdmin }
 
+// BulkProbe implements BulkProber (dozens of admin-console paths).
+func (OpenAdmin) BulkProbe() {}
+
 var passwordInputRe = regexp.MustCompile(`(?i)<input[^>]+type\s*=\s*["']?password`)
 
 // openAdminProbes is the fixed, ordered probe list (see docs/checks/open_admin.md).

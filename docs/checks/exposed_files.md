@@ -131,3 +131,12 @@ in CI's `header-truth` job on every site target (third-party apps one at a time)
   per-system CI keywords; the phpinfo title / "PHP Version" + "Zend Engine").
 
 `compare.py` fails the job on any manifest mismatch.
+
+## Budget sharing (bulk prober)
+
+This check guesses a long path list, so it is a **bulk prober** (`checks.BulkProber`). A scan
+runs it after every other check and lets it spend only the part of the per-scan request budget
+that no other check still needs: 16 requests stay held for each other check until that check
+finishes. When the budget runs out first, the check stops early and is reported **done** with
+what it found so far, not failed, and the checks after it are not starved. The scan budget
+itself does not change.

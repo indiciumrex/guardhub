@@ -60,8 +60,12 @@ func (s *Service) runScan(jobCtx context.Context, job Job) error {
 		// Default for checks that never start because the deadline passed.
 		outcomes[i] = checkOutcome{result: CheckResult{CheckID: id, Status: string(progress.Failed), Error: strPtr(ErrCodeTimeout)}}
 	}
-	pool.ForEach(scanCtx, s.checkConcurrency(), len(job.Checks), func(ctx context.Context, i int) {
-		outcomes[i] = s.runCheck(ctx, jobCtx, tracker, job, job.Checks[i], target, log)
+	share := s.shareBudget(client, job.Checks)
+	order := share.order(job.Checks)
+	pool.ForEach(scanCtx, s.checkConcurrency(), len(order), func(ctx context.Context, k int) {
+		i := order[k]
+		outcomes[i] = s.runCheck(share.begin(ctx, job.Checks[i]), jobCtx, tracker, job, job.Checks[i], target, log)
+		share.end(job.Checks[i])
 	})
 	if jobCtx.Err() != nil {
 		return errShutdown
@@ -125,6 +129,10 @@ func (s *Service) runCheck(ctx, jobCtx context.Context, tracker *progress.Tracke
 	}()
 	findings, err := check.Run(ctx, target)
 	out.findings = findings
+	if err != nil && yielded(err) {
+		log.Info("check stopped early to leave the request budget to other checks", "check_id", id, "findings", len(findings))
+		err = nil
+	}
 	if err != nil {
 		code := classifyCheckError(ctx, err)
 		out.result.Status, out.result.Error = string(progress.Failed), strPtr(code)

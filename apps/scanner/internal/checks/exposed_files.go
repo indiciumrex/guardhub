@@ -53,6 +53,9 @@ type ExposedFiles struct{}
 // ID implements Check.
 func (ExposedFiles) ID() string { return evidence.CheckExposedFiles }
 
+// BulkProbe implements BulkProber (dozens of file and directory paths).
+func (ExposedFiles) BulkProbe() {}
+
 var (
 	dumpPaths    = []string{"/backup.sql", "/dump.sql", "/db.sql", "/database.sql", "/backup.sql.gz", "/db.sql.gz"}
 	sourceBackup = []string{"/wp-config.php.bak", "/wp-config.php~", "/wp-config.php.save", "/wp-config.php.old", "/config.php.bak", "/index.php.bak", "/index.php~"}

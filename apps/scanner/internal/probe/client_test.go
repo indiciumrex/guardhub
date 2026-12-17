@@ -473,3 +473,45 @@ func TestLookupTXT(t *testing.T) {
 		t.Fatalf("DNS lookups are budgeted, got %v", err)
 	}
 }
+
+// Hold sets budget aside from yielding requests only: a yielding request stops
+// with ErrBudgetYield at the held line, a normal one still spends up to the
+// whole budget, and a refused yield is never cached for the next caller.
+func TestHoldLimitsOnlyYieldingRequests(t *testing.T) {
+	var hits atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { hits.Add(1) }))
+	defer srv.Close()
+	opts := testOptions()
+	opts.MaxRequests = 5
+	c := New(opts)
+	c.Hold(3)
+	yctx := WithYield(context.Background())
+	for i := 0; i < 2; i++ {
+		if _, err := c.Get(yctx, fmt.Sprintf("%s/y%d", srv.URL, i)); err != nil {
+			t.Fatalf("yielding request %d within the unheld budget: %v", i, err)
+		}
+	}
+	if _, err := c.Get(yctx, srv.URL+"/n0"); !errors.Is(err, ErrBudgetYield) {
+		t.Fatalf("yielding request past the held line: want ErrBudgetYield, got %v", err)
+	}
+	// The same URL, asked by a check that does not yield, is fetched (not the cached refusal).
+	if _, err := c.Get(context.Background(), srv.URL+"/n0"); err != nil {
+		t.Fatalf("non-yielding request must spend the held budget: %v", err)
+	}
+	if _, err := c.Get(context.Background(), srv.URL+"/n1"); err != nil {
+		t.Fatal(err)
+	}
+	c.Release(3)
+	if _, err := c.Get(context.Background(), srv.URL+"/n2"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := c.Get(yctx, srv.URL+"/y9"); !errors.Is(err, ErrBudgetYield) {
+		t.Fatalf("a spent budget refuses a yielding request with ErrBudgetYield, got %v", err)
+	}
+	if _, err := c.Get(context.Background(), srv.URL+"/n3"); !errors.Is(err, ErrBudgetExceeded) {
+		t.Fatalf("whole budget spent: want ErrBudgetExceeded, got %v", err)
+	}
+	if hits.Load() != 5 || c.RequestsUsed() != 5 {
+		t.Fatalf("server saw %d requests (client counted %d), want 5", hits.Load(), c.RequestsUsed())
+	}
+}
