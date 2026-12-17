@@ -73,13 +73,16 @@ def main() -> int:
     # Determinism: one spider thread and one active-scan thread, so ZAP's response comparisons
     # (boolean SQLi, path traversal) never see requests of its own interleaved. Every setting is
     # read back: a refused option must not leave ZAP on its multi-threaded defaults.
+    # (the option_* getters are properties: read them only after the setter has run)
     for name, setter, getter in (
-        ("spider threads", zap.spider.set_option_thread_count, zap.spider.option_thread_count),
-        ("active-scan threads per host", zap.ascan.set_option_thread_per_host, zap.ascan.option_thread_per_host),
-        ("active-scan hosts at once", zap.ascan.set_option_host_per_scan, zap.ascan.option_host_per_scan),
+        ("spider threads", zap.spider.set_option_thread_count, lambda: zap.spider.option_thread_count),
+        ("active-scan threads per host", zap.ascan.set_option_thread_per_host, lambda: zap.ascan.option_thread_per_host),
+        ("active-scan hosts at once", zap.ascan.set_option_host_per_scan, lambda: zap.ascan.option_host_per_scan),
     ):
-        if setter(1) != "OK" or str(getter) != "1":
-            raise SystemExit(f"ZAP refused {name} = 1")
+        answer = setter(1)
+        value = getter()
+        if answer != "OK" or str(value) != "1":
+            raise SystemExit(f"ZAP refused {name} = 1 (answer {answer!r}, now {value!r})")
     notes.append("single-threaded spider and active scan (deterministic comparisons)")
     me = socket.gethostbyname(socket.gethostname())
     api = "http://127.0.0.1:8090/JSON/oast/action/setCallbackOptions/?" + urllib.parse.urlencode(
