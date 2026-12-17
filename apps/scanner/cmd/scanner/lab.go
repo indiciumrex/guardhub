@@ -122,7 +122,7 @@ func runLab(cfg config.Config, logger *slog.Logger, args []string) int {
 			total += n
 		}
 		logger.Info("lab target scanned", "target", m.Target, "findings", len(findings), "failed_checks", len(run.Failed),
-			"failed", run.Failed, "requests", total, "error", run.Error)
+			"failed", run.Failed, "requests", total, "cost", cost, "error", run.Error)
 		runs = append(runs, run)
 	}
 
