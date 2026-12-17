@@ -314,6 +314,14 @@ Each active module follows ADR-0007's method:
   callback listener on the lab network). ZAP has no IDOR rule: for `active_idor` the documented
   list is the only truth, and the Gate M summary says so. The same holds for `active_auth`: ZAP has
   no matching rule, so the VULN lines and the auth oracle (`test_corpus/oracles/auth`) are the truth.
+- **Anchored to the ground truth, not to ZAP (amended 2026-12-17):** the CI gate is the lab ground
+  truth (the manifests). It fails on any scanner FP, FN or error against it, on a ground-truth
+  vulnerability ZAP confirms and the scanner missed, and on a target ZAP did not measure. ZAP's
+  own disagreements with the ground truth — an alert where the source says safe, or a VULN line
+  it does not report — are oracle noise: listed in the Gate M summary and as CI warnings, never a
+  failure. (ZAP's heuristic rules are not deterministic: two runs of the same commit raised a
+  boolean-SQLi alert on a bound query and a path-traversal alert on a SQL error page, on
+  different targets each time. ZAP runs single-threaded to keep that noise down.)
 - **Declared scope:** a real vulnerability a check does not declare (e.g. XSS in a script
   context, a meta-refresh redirect, an allow-list bypass, ORDER BY injection) is listed as
   `outside`: it lowers "recall (all)" in the scorecard, not the gated recall.

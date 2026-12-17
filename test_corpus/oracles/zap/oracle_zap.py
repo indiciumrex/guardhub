@@ -70,6 +70,17 @@ def main() -> int:
         notes.append("lab session cookie sent on every request")
     zap.spider.exclude_from_scan(EXCLUDE)
     zap.ascan.exclude_from_scan(EXCLUDE)
+    # Determinism: one spider thread and one active-scan thread, so ZAP's response comparisons
+    # (boolean SQLi, path traversal) never see requests of its own interleaved. Every setting is
+    # read back: a refused option must not leave ZAP on its multi-threaded defaults.
+    for name, setter, getter in (
+        ("spider threads", zap.spider.set_option_thread_count, zap.spider.option_thread_count),
+        ("active-scan threads per host", zap.ascan.set_option_thread_per_host, zap.ascan.option_thread_per_host),
+        ("active-scan hosts at once", zap.ascan.set_option_host_per_scan, zap.ascan.option_host_per_scan),
+    ):
+        if setter(1) != "OK" or str(getter) != "1":
+            raise SystemExit(f"ZAP refused {name} = 1")
+    notes.append("single-threaded spider and active scan (deterministic comparisons)")
     me = socket.gethostbyname(socket.gethostname())
     api = "http://127.0.0.1:8090/JSON/oast/action/setCallbackOptions/?" + urllib.parse.urlencode(
         {"localAddress": "0.0.0.0", "remoteAddress": me, "port": CALLBACK_PORT})  # fmt: skip
