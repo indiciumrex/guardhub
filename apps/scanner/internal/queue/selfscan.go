@@ -96,9 +96,13 @@ func (s *Service) ScanLabOrigin(ctx context.Context, origin string, allowed []st
 	cost := map[string]int{"preflight": client.RequestsUsed()}
 	findings := []evidence.Finding{}
 	results := make([]CheckResult, 0)
-	for _, id := range s.Registry.IDs() {
+	ids := s.Registry.IDs()
+	share := s.shareBudget(client, ids)
+	for _, i := range share.order(ids) {
+		id := ids[i]
 		before := client.RequestsUsed()
-		found, res := s.isolatedCheck(ctx, id, target)
+		found, res := s.isolatedCheck(share.begin(ctx, id), id, target)
+		share.end(id)
 		cost[id] = client.RequestsUsed() - before
 		findings = append(findings, found...)
 		results = append(results, res)
@@ -112,8 +116,10 @@ func (s *Service) ScanLabOrigin(ctx context.Context, origin string, allowed []st
 func (s *Service) RunChecks(ctx context.Context, target checks.Target, ids []string) ([]evidence.Finding, []CheckResult) {
 	findings := []evidence.Finding{}
 	results := make([]CheckResult, 0, len(ids))
-	for _, id := range ids {
-		found, res := s.isolatedCheck(ctx, id, target)
+	share := s.shareBudget(target.Probe, ids)
+	for _, i := range share.order(ids) {
+		found, res := s.isolatedCheck(share.begin(ctx, ids[i]), ids[i], target)
+		share.end(ids[i])
 		findings = append(findings, found...)
 		results = append(results, res)
 	}
@@ -136,6 +142,10 @@ func (s *Service) isolatedCheck(ctx context.Context, id string, target checks.Ta
 		return nil, CheckResult{CheckID: id, Status: "failed", Error: &code}
 	}
 	found, err := check.Run(ctx, target)
+	if err != nil && yielded(err) {
+		s.log().Info("check stopped early to leave the request budget to other checks", "check_id", id, "findings", len(found))
+		return found, res
+	}
 	if err != nil {
 		code := classifyCheckError(ctx, err)
 		return nil, CheckResult{CheckID: id, Status: "failed", Error: &code}

@@ -117,7 +117,12 @@ func runLab(cfg config.Config, logger *slog.Logger, args []string) int {
 				run.Failed[r.CheckID] = code
 			}
 		}
-		logger.Info("lab target scanned", "target", m.Target, "findings", len(findings), "failed_checks", len(run.Failed), "error", run.Error)
+		total := 0
+		for _, n := range cost {
+			total += n
+		}
+		logger.Info("lab target scanned", "target", m.Target, "findings", len(findings), "failed_checks", len(run.Failed),
+			"failed", run.Failed, "requests", total, "cost", cost, "error", run.Error)
 		runs = append(runs, run)
 	}
 

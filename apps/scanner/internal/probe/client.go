@@ -43,8 +43,12 @@ const (
 // Errors returned by the client. They are returned INSTEAD of sending a
 // request: a refused request never reaches the network.
 var (
-	ErrMethodNotAllowed   = errors.New("probe: only GET and HEAD are allowed")
-	ErrBudgetExceeded     = errors.New("probe: per-scan request budget exceeded")
+	ErrMethodNotAllowed = errors.New("probe: only GET and HEAD are allowed")
+	ErrBudgetExceeded   = errors.New("probe: per-scan request budget exceeded")
+	// ErrBudgetYield: a yielding request (WithYield) would eat into the part
+	// of the budget held for checks that are still running (Hold). Only
+	// bulk path-guessing checks yield; they stop there and keep what they found.
+	ErrBudgetYield        = errors.New("probe: request budget left to the other checks")
 	ErrTooManyRedirects   = errors.New("probe: too many redirects")
 	ErrUnsupportedScheme  = errors.New("probe: only http and https URLs are allowed")
 	ErrCredentialsInURL   = errors.New("probe: URLs with credentials are not allowed")
@@ -163,6 +167,7 @@ type Client struct {
 	transport *http.Transport
 	hc        *http.Client
 	used      atomic.Int64
+	held      atomic.Int64 // budget held for checks still running (Hold/Release)
 
 	cacheMu sync.Mutex
 	cache   map[string]*cacheEntry
@@ -261,12 +266,33 @@ func (c *Client) dialContext(ctx context.Context, network, addr string) (net.Con
 // reserve spends one unit of the request budget and waits for the host's
 // rate limiter. Over budget, it fails without any network activity.
 func (c *Client) reserve(ctx context.Context, host string) error {
-	if c.used.Add(1) > int64(c.opts.MaxRequests) {
+	n := c.used.Add(1)
+	if yielding(ctx) && n > int64(c.opts.MaxRequests)-c.held.Load() {
+		c.used.Add(-1)
+		return ErrBudgetYield
+	}
+	if n > int64(c.opts.MaxRequests) {
 		c.used.Add(-1)
 		return ErrBudgetExceeded
 	}
 	return c.opts.Limiters.Wait(ctx, host)
 }
+
+// Hold sets n requests of the budget aside for checks that are still running:
+// yielding requests (WithYield) cannot spend them. Release gives them back.
+// Requests without WithYield are limited by the whole budget only.
+func (c *Client) Hold(n int) { c.held.Add(int64(n)) }
+
+// Release returns n requests set aside with Hold.
+func (c *Client) Release(n int) { c.held.Add(-int64(n)) }
+
+type yieldKey struct{}
+
+// WithYield marks ctx's requests as yielding: they fail with ErrBudgetYield
+// instead of spending budget that Hold set aside for other checks.
+func WithYield(ctx context.Context) context.Context { return context.WithValue(ctx, yieldKey{}, true) }
+
+func yielding(ctx context.Context) bool { y, _ := ctx.Value(yieldKey{}).(bool); return y }
 
 // Get fetches rawURL with GET, following same-host redirects. GET results
 // are cached for the lifetime of the client, so checks that need the same
@@ -325,6 +351,10 @@ func (c *Client) cached(ctx context.Context, key string, fetch func() (*Response
 		c.cacheMu.Unlock()
 		select {
 		case <-e.done:
+			if errors.Is(e.err, ErrBudgetYield) && !yielding(ctx) {
+				// Refused only because the first caller yields; this one may spend.
+				return c.cached(ctx, key, fetch)
+			}
 			return e.resp, e.err
 		case <-ctx.Done():
 			return nil, ctx.Err()
@@ -335,8 +365,9 @@ func (c *Client) cached(ctx context.Context, key string, fetch func() (*Response
 	c.cacheMu.Unlock()
 
 	e.resp, e.err = fetch()
-	if e.err != nil && ctx.Err() != nil {
-		// Do not cache cancellation; a later caller may have a live context.
+	if e.err != nil && (ctx.Err() != nil || errors.Is(e.err, ErrBudgetYield)) {
+		// Do not cache cancellation or a yield; a later caller may have a live
+		// context or may be allowed to spend the held budget.
 		c.cacheMu.Lock()
 		delete(c.cache, key)
 		c.cacheMu.Unlock()

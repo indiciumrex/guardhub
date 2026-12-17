@@ -127,8 +127,18 @@ func (f *fetcher) done() error {
 	return nil
 }
 
+// BulkProber is implemented by the checks that guess long path lists (dozens
+// of requests on a site that answers everything). The scan runs them after
+// the other checks and lets them spend only budget no other check still
+// needs (probe.WithYield): on a large site they stop early and keep what
+// they found instead of starving the checks that come after them.
+type BulkProber interface{ BulkProbe() }
+
+// IsBulk reports whether c is a BulkProber.
+func IsBulk(c Check) bool { _, ok := c.(BulkProber); return ok }
+
 func isFatal(ctx context.Context, err error) bool {
-	return ctx.Err() != nil || errors.Is(err, probe.ErrBudgetExceeded) || errors.Is(err, probe.ErrBlockedAddress) ||
+	return ctx.Err() != nil || errors.Is(err, probe.ErrBudgetExceeded) || errors.Is(err, probe.ErrBudgetYield) || errors.Is(err, probe.ErrBlockedAddress) ||
 		errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded)
 }
 

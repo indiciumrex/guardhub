@@ -82,7 +82,10 @@ the site the crawl reached — pages crawled, injection points tested, requests 
 checks that ran — for the report's "scan coverage", never a security signal. `api-worker` stores it
 in `scans.active_coverage` (null otherwise). A scan with some failed checks still `completed`; the failure shows in `check_results`.
 `check_results[].error` is one of `target_unreachable | target_blocked | timeout | internal |
-unknown_check | budget_exceeded`. A malformed job that still carries a usable `scan_id` gets
+unknown_check | budget_exceeded`. Bulk path-guessing checks (`exposed_files`, `open_admin`) run
+after the others and may spend only budget no other running check still holds (16 requests each);
+when they reach that line they stop and report `done` with what they found, so they never cause
+another check's `budget_exceeded`. A malformed job that still carries a usable `scan_id` gets
 `scan.failed`/`internal`, and one with a usable `reply_key` gets `verified:false`/`target_unreachable`.
 A message reclaimed more than 3 times is acked and dropped, so it can't loop forever. The scanner
 never creates the `gh-api` group; the API owns it.
