@@ -1,4 +1,4 @@
-"""Compare the oracles' output with the manifests' header_quality, cookie_depth, exposed_files, source_maps, js_libraries, content_signals and js_secrets expectations.
+"""Compare the oracles' output with the manifests' header_quality, cookie_depth, exposed_files, source_maps, js_libraries, content_signals, js_secrets and graphql_exposure expectations.
 
     python3 compare.py OUT_DIR
 
@@ -28,7 +28,7 @@ import yaml
 HERE = os.path.dirname(os.path.abspath(__file__))
 MANIFESTS = os.path.join(HERE, "..", "..", "manifests")
 # check -> the oracle output field holding its keys
-CHECKS = {"header_quality": "keys", "cookie_depth": "cookie_keys", "exposed_files": "file_keys", "source_maps": "map_keys", "js_libraries": "js_keys", "content_signals": "content_keys", "js_secrets": "secret_keys"}
+CHECKS = {"header_quality": "keys", "cookie_depth": "cookie_keys", "exposed_files": "file_keys", "source_maps": "map_keys", "js_libraries": "js_keys", "content_signals": "content_keys", "js_secrets": "secret_keys", "graphql_exposure": "gql_keys"}
 # source_maps owns source_map_exposed (apps/scanner/internal/checks/ownership.go): the files
 # oracle's source-map keys are its truth, the rest stays exposed_files' truth
 MAP_KEY = "source_map_exposed:"
@@ -90,6 +90,13 @@ def load_truth(out: str) -> dict[str, dict]:
                 entry["notes"] = entry.get("notes", []) + [n for n in t["notes"] if not n.startswith("GET / ->")]
                 if any(n.startswith("fetch failed") for n in t["notes"]):
                     entry["notes"].append("fetch failed (secrets oracle)")
+    # graphql_exposure truth (oracles/graphql, its own client): "<key>:<path>" per origin
+    for path in sorted(glob.glob(os.path.join(out, "gql-*.json"))):
+        with open(path, encoding="utf-8") as f:
+            for origin, t in json.load(f).items():
+                entry = truth.setdefault(origin, {"keys": [], "notes": []})
+                entry["gql_keys"] = t["gql_keys"]
+                entry["notes"] = entry.get("notes", []) + t["notes"]
     relaxed = os.path.join(out, "light-relaxed.json")
     if os.path.exists(relaxed):
         with open(relaxed, encoding="utf-8") as f:
@@ -104,6 +111,9 @@ def load_truth(out: str) -> dict[str, dict]:
                     t["js_keys"] = before["js_keys"]
                 if "secret_keys" in before:  # nor the secrets oracle (curl -k)
                     t["secret_keys"] = before["secret_keys"]
+                if "gql_keys" in before:  # nor the graphql oracle (certificates not verified)
+                    t["gql_keys"] = before["gql_keys"]
+                    t["notes"] += [n for n in before.get("notes", []) if n.startswith("/")]
                 # Chromium's mixed-content keys survive; Observatory's sri_missing is re-read relaxed
                 t["content_keys"] = sorted(set(t.get("content_keys", [])) | {k for k in before.get("content_keys", []) if k != "sri_missing"})
                 truth[origin] = t
@@ -116,7 +126,10 @@ def expected_keys(manifest: dict, check: str) -> set[str]:
         if e.get("check") != check:
             continue
         loc = e.get("location") or ""
-        if check in ("exposed_files", "source_maps") and loc:
+        if check == "graphql_exposure":
+            if not e.get("outside"):  # outside the check's declared GET scope: the oracle notes it, no key
+                keys.add(f"{e['key']}:{urlparse(loc).path or '/'}")
+        elif check in ("exposed_files", "source_maps") and loc:
             keys.add(f"{e['key']}:{urlparse(loc).path or '/'}")
         elif check in ("js_libraries", "js_secrets") and loc:
             keys.add(f"{e['key']}:{loc}")
@@ -163,7 +176,7 @@ def main() -> int:
     bad = [r for r in rows if r["status"] not in ("ok", "SKIPPED")]
     n_skip = sum(r["status"] == "SKIPPED" for r in rows)
     lines = [
-        "# header_quality, cookie_depth, exposed_files, js_libraries, content_signals and js_secrets ground truth vs manifests",
+        "# header_quality, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets and graphql_exposure ground truth vs manifests",
         "",
         f"{len(rows)} target/check pairs, {len(rows) - len(bad) - n_skip} agree, {len(bad)} do not"
         + (f", {n_skip} skipped (heavy apps, light run)." if n_skip else "."),

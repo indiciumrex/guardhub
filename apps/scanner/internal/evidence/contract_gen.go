@@ -65,6 +65,7 @@ const (
 	CheckComputeConsole      = "compute_console"
 	CheckSourceMaps          = "source_maps"
 	CheckCloudStorage        = "cloud_storage"
+	CheckGraphqlExposure     = "graphql_exposure"
 	CheckActiveXss           = "active_xss"
 	CheckActiveSqli          = "active_sqli"
 	CheckActivePathTraversal = "active_path_traversal"
@@ -223,6 +224,11 @@ var FindingKeys = map[string]map[string]Severity{
 		"bucket_listing_public":       SeverityHigh,
 		"bucket_listing_public_empty": SeverityMedium,
 	},
+	"graphql_exposure": {
+		"graphql_introspection_enabled": SeverityLow,
+		"graphql_field_suggestions":     SeverityLow,
+		"graphql_ide_exposed":           SeverityLow,
+	},
 	"active_xss": {
 		"reflected_xss": SeverityMedium,
 	},
@@ -301,7 +307,8 @@ var ActiveChecks = map[string]bool{
 // FindingOwners: check id -> finding key -> the newer check that owns it (check-ids.json "owner",
 // the single-owner rule; applied by checks.ApplyOwnership).
 var FindingOwners = map[string]map[string]string{
-	"exposed_files": {"source_map_exposed": "source_maps"},
+	"exposed_files":  {"source_map_exposed": "source_maps"},
+	"active_graphql": {"graphql_introspection_enabled": "graphql_exposure"},
 }
 
 // ObserveChecks holds the observe-only site checks (check-ids.json "observe": true).

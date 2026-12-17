@@ -110,6 +110,15 @@ _BY_CHECK: dict[str, _Entry] = {
     "cloud_storage/bucket_listing_public_empty": _Entry(
         (732,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N", 5.3
     ),
+    "graphql_exposure": _Entry((200,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N", 5.3),
+    # Error messages that name real fields: information exposure through an error message.
+    "graphql_exposure/graphql_field_suggestions": _Entry(
+        (209, 200), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N", 5.3
+    ),
+    # A development IDE left wired to the live API.
+    "graphql_exposure/graphql_ide_exposed": _Entry(
+        (489,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N", 5.3
+    ),
     "active_xss": _Entry((79,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N", 6.1),
     "active_sqli": _Entry((89,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", 9.8),
     "active_path_traversal": _Entry((22,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N", 7.5),

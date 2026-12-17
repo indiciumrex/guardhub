@@ -201,6 +201,34 @@ func TestRequestShape(t *testing.T) {
 	}
 }
 
+func TestGetAcceptSetsOnlyAcceptAndIsUncached(t *testing.T) {
+	var accepts []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		accepts = append(accepts, r.Header.Get("Accept"))
+		if r.Header.Get("Origin") != "" || r.Header.Get("Cookie") != "" {
+			t.Error("GetAccept must send no other header")
+		}
+	}))
+	defer srv.Close()
+	c := New(testOptions())
+	ctx := context.Background()
+	if _, err := c.Get(ctx, srv.URL+"/g"); err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		if _, err := c.GetAccept(ctx, srv.URL+"/g", "text/html"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := c.Get(ctx, srv.URL+"/g"); err != nil { // cached: no fourth request
+		t.Fatal(err)
+	}
+	want := []string{"*/*", "text/html", "text/html"}
+	if strings.Join(accepts, ",") != strings.Join(want, ",") {
+		t.Fatalf("Accept headers = %v, want %v", accepts, want)
+	}
+}
+
 func TestRequestBudget(t *testing.T) {
 	var hits atomic.Int32
 	srv := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { hits.Add(1) }))
