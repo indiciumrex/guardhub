@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "0594edb0a592",
+  "source": "0deb420b9b16",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -1080,7 +1080,7 @@
       "fn_outside": 0,
       "tolerated": 0,
       "errors": 0,
-      "max_requests": 71,
+      "max_requests": 68,
       "precision": 1,
       "recall": 1,
       "recall_all": 1,
@@ -1792,7 +1792,7 @@
       "fn_outside": 5,
       "tolerated": 0,
       "errors": 0,
-      "max_requests": 3,
+      "max_requests": 6,
       "precision": 1,
       "recall": 1,
       "recall_all": 0.5454545454545454,
