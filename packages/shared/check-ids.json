@@ -237,6 +237,15 @@
       ]
     },
     {
+      "id": "graphql_exposure",
+      "category": "exposure",
+      "finding_keys": [
+        { "key": "graphql_introspection_enabled", "severity": "low", "params": ["path"] },
+        { "key": "graphql_field_suggestions", "severity": "low", "params": ["path"] },
+        { "key": "graphql_ide_exposed", "severity": "low", "params": ["path", "product"] }
+      ]
+    },
+    {
       "id": "active_xss",
       "category": "active",
       "target": "active",
@@ -281,7 +290,7 @@
       "category": "active",
       "target": "active",
       "finding_keys": [
-        { "key": "graphql_introspection_enabled", "severity": "low", "params": ["path"] }
+        { "key": "graphql_introspection_enabled", "severity": "low", "params": ["path"], "owner": "graphql_exposure" }
       ]
     },
     {

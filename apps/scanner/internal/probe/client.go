@@ -319,10 +319,20 @@ func (c *Client) GetLarge(ctx context.Context, rawURL string, bodyCap int64) (*R
 	return c.do(ctx, http.MethodGet, rawURL, true, reqOpts{bodyCap: bodyCap})
 }
 
-// reqOpts are per-request settings: an Origin header to send, and a body cap
-// above the client's own.
+// GetAccept sends GET rawURL with its own Accept header (instead of "*/*"),
+// following same-host redirects. Uncached: the same URL asked for another
+// media type can be a different answer (a GraphQL endpoint that serves its
+// in-browser IDE to Accept: text/html). Only the Accept header can be set
+// this way.
+func (c *Client) GetAccept(ctx context.Context, rawURL, accept string) (*Response, error) {
+	return c.do(ctx, http.MethodGet, rawURL, true, reqOpts{accept: accept})
+}
+
+// reqOpts are per-request settings: an Origin or Accept header to send, and a
+// body cap above the client's own.
 type reqOpts struct {
 	origin  string
+	accept  string
 	bodyCap int64
 }
 
@@ -523,6 +533,9 @@ func (c *Client) once(ctx context.Context, method string, u *url.URL, ro reqOpts
 	}
 	req.Header.Set("User-Agent", UserAgent)
 	req.Header.Set("Accept", "*/*")
+	if ro.accept != "" {
+		req.Header.Set("Accept", ro.accept)
+	}
 	if ro.origin != "" {
 		req.Header.Set("Origin", ro.origin)
 	}

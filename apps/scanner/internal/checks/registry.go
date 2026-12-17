@@ -92,6 +92,7 @@ func DefaultWith(o Options) *Registry {
 		ComputeConsole{},
 		SourceMaps{},
 		CloudStorage{Endpoints: o.StorageEndpoints},
+		GraphQLExposure{},
 	)
 }
 

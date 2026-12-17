@@ -773,6 +773,30 @@
       }
     }
   },
+  "graphql_exposure": {
+    "name": "GraphQL endpoints that reveal their schema",
+    "description": "Looks at the usual GraphQL addresses of your site (such as /graphql) with read-only GET queries: whether anyone can download the whole schema (introspection), whether error messages still suggest field names when introspection is off, and whether a development IDE such as GraphiQL or GraphQL Playground is served to browsers. Nothing is changed; endpoints that accept queries only by POST are not examined.",
+    "findings": {
+      "graphql_introspection_enabled": {
+        "title": "Anyone can download your GraphQL schema ({path})",
+        "summary": "The GraphQL endpoint {path} answers introspection queries from anyone, so the full schema — every type, field and argument, including internal or unfinished ones — can be downloaded. We sent only read-only queries.",
+        "why": "The schema is a map of your API. Attackers use it to find admin-only fields, forgotten mutations and arguments worth attacking without having to guess. Introspection is meant for development tools, not for the public.",
+        "fix": "1. Turn introspection off in production (Apollo Server: introspection: false; graphql-core/Graphene: the NoSchemaIntrospectionCustomRule validation rule; GraphQL Yoga: the disable-introspection plugin; Hasura: disable it for public roles).\n2. If your own tools need it, allow it only for authenticated staff or from internal networks.\n3. Also turn off field suggestions in error messages (\"Did you mean ...\"), or they give the schema away word by word.\n4. Run the scan again to confirm."
+      },
+      "graphql_field_suggestions": {
+        "title": "GraphQL error messages suggest your field names ({path})",
+        "summary": "Introspection is off at {path}, but when a query names an unknown field the error answers \"Did you mean ...?\" with real field names. That lets anyone rebuild the schema piece by piece.",
+        "why": "Turning introspection off is meant to keep the schema private. Field suggestions undo most of that: tools such as Clairvoyance guess common words and collect the suggestions until the schema is rebuilt.",
+        "fix": "1. Hide suggestions in production error messages (Apollo Server 4.11+: hideSchemaDetailsFromClientErrors: true; GraphQL Armor: the block-field-suggestions plugin; graphql-js servers: remove \"Did you mean\" in your error formatter).\n2. Keep introspection off.\n3. Run the scan again to confirm."
+      },
+      "graphql_ide_exposed": {
+        "title": "A GraphQL development IDE ({product}) is served at {path}",
+        "summary": "Browsers that open {path} get {product}, an interactive tool for writing and sending queries, connected to your live GraphQL endpoint.",
+        "why": "In-browser GraphQL IDEs are development tools. On a live site they make exploring and attacking the API easier (autocomplete, documentation, history), and older versions have had their own vulnerabilities. It is not a vulnerability by itself.",
+        "fix": "1. Switch the IDE off in production (express-graphql/graphql-http: graphiql: false; GraphQL Yoga: graphiql: false; Apollo Server: ApolloServerPluginLandingPageProductionDefault or ApolloServerPluginLandingPageDisabled; remove GraphQL Playground or Altair middleware).\n2. If your team needs it, serve it only on an internal or authenticated address.\n3. Run the scan again to confirm."
+      }
+    }
+  },
   "active_xss": {
     "name": "Reflected cross-site scripting (active test)",
     "description": "With your consent, sends harmless marker text in your pages' URL parameters and checks whether your site puts it back into the page as HTML instead of plain text.",

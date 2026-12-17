@@ -1,0 +1,11 @@
+target: gx-suggest
+origin: https://gx-suggest.lab.test
+description: >
+  Hardened like clean.lab.test (nginx/gx.conf); /api/graphql passed to gqllab: introspection OFF
+  (NoSchemaIntrospectionCustomRule) but graphql-core's own "Did you mean" suggestions ON, no IDE.
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure]
+expect:
+  - check: graphql_exposure
+    key: graphql_field_suggestions
+    location: "https://gx-suggest.lab.test/api/graphql"
+    why: "gqllab.py ENDPOINTS gx-suggest /api/graphql = CLOSED: introspection refused, error messages unmasked (graphql-core 3.2.14: \"Cannot query field 'directive' on type '__Schema'. Did you mean 'directives'?\" as the SECOND error, after the introspection one). Oracle: a different misspelt field ({__schema{quryType{name}}}) gets a \"Did you mean\" by GET and by POST, introspection closed."

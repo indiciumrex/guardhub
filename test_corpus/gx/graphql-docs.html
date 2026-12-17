@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>API documentation</title></head>
+<body>
+<h1>Our GraphQL API</h1>
+<p>Introspection is disabled in production. In development we serve GraphiQL, GraphQL Playground,
+Apollo Sandbox and Altair. Example setup:</p>
+<pre>
+&lt;link rel="stylesheet" href="https://unpkg.com/graphiql@3/graphiql.min.css" /&gt;
+&lt;script src="https://unpkg.com/graphiql@3/graphiql.min.js"&gt;&lt;/script&gt;
+const fetcher = GraphiQL.createFetcher({ url: '/graphql' });
+GraphQLPlayground.init(root, { endpoint: '/graphql' })
+new window.EmbeddedSandbox({ target: '#sandbox' })
+AltairGraphQL.init({ endpointURL: '/graphql' })
+A development answer looks like this: {"data":{"__typename":"Query","__schema":{"types":[{"name":"__Schema"}]}}}
+Did you mean "directives"?
+</pre>
+<!-- <script src="/vendor/graphiql.min.js"></script> -->
+<p><a href="/vendor/graphql-playground-react.tgz">Download the playground</a></p>
+</body>
+</html>

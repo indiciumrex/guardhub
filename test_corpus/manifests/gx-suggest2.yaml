@@ -1,0 +1,15 @@
+target: gx-suggest2
+origin: https://gx-suggest2.lab.test
+description: >
+  Hardened like clean.lab.test (nginx/gx.conf); /graphql passed to gqllab: introspection OFF,
+  suggestions ON, and Apollo Server's embedded Sandbox page for browsers.
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure]
+expect:
+  - check: graphql_exposure
+    key: graphql_field_suggestions
+    location: "https://gx-suggest2.lab.test/graphql"
+    why: "gqllab.py ENDPOINTS gx-suggest2 /graphql = CLOSED (suggestions unmasked). Oracle: \"Did you mean\" for a misspelt field by GET and POST, introspection closed."
+  - check: graphql_exposure
+    key: graphql_ide_exposed
+    location: "https://gx-suggest2.lab.test/graphql"
+    why: "gqllab.py IDES (gx-suggest2, /graphql) = SANDBOX: Apollo Server's embedded-Sandbox landing page (embeddable-sandbox.cdn.apollographql.com, new window.EmbeddedSandbox) for Accept: text/html. Oracle: html.parser finds the Sandbox script."

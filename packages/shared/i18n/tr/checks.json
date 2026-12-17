@@ -773,6 +773,30 @@
       }
     }
   },
+  "graphql_exposure": {
+    "name": "Şemasını açığa veren GraphQL uç noktaları",
+    "description": "Sitenizin bilinen GraphQL adreslerine (örneğin /graphql) yalnızca okuma yapan GET sorgularıyla bakar: şemanın tamamı herkes tarafından indirilebiliyor mu (introspection), introspection kapalıyken hata mesajları hâlâ alan adı öneriyor mu, tarayıcılara GraphiQL veya GraphQL Playground gibi bir geliştirme aracı sunuluyor mu. Hiçbir şey değiştirilmez; sorguları yalnızca POST ile kabul eden uç noktalar incelenmez.",
+    "findings": {
+      "graphql_introspection_enabled": {
+        "title": "GraphQL şemanızı herkes indirebiliyor ({path})",
+        "summary": "{path} adresindeki GraphQL uç noktası introspection sorgularını herkese yanıtlıyor; iç kullanıma ait ya da yarım kalmış olanlar dahil tüm tipler, alanlar ve argümanlarla şemanın tamamı indirilebiliyor. Yalnızca okuma yapan sorgular gönderdik.",
+        "why": "Şema, API'nizin haritasıdır. Saldırganlar bununla yalnızca yöneticilere açık alanları, unutulmuş mutation'ları ve saldırmaya değer argümanları tahmin etmeden bulur. Introspection geliştirme araçları içindir, herkese açık olması amaçlanmaz.",
+        "fix": "1. Canlı ortamda introspection'ı kapatın (Apollo Server: introspection: false; graphql-core/Graphene: NoSchemaIntrospectionCustomRule doğrulama kuralı; GraphQL Yoga: disable-introspection eklentisi; Hasura: herkese açık roller için kapatın).\n2. Kendi araçlarınız ihtiyaç duyuyorsa yalnızca kimliği doğrulanmış ekip üyelerine ya da iç ağdan erişime açın.\n3. Hata mesajlarındaki alan önerilerini (\"Did you mean ...\") da kapatın; yoksa şema kelime kelime ortaya çıkar.\n4. Doğrulamak için taramayı yeniden çalıştırın."
+      },
+      "graphql_field_suggestions": {
+        "title": "GraphQL hata mesajları alan adlarınızı öneriyor ({path})",
+        "summary": "{path} adresinde introspection kapalı, ancak bir sorgu bilinmeyen bir alan istediğinde hata mesajı gerçek alan adlarıyla \"Did you mean ...?\" diye yanıt veriyor. Bu sayede şema parça parça yeniden çıkarılabilir.",
+        "why": "Introspection'ı kapatmanın amacı şemayı gizli tutmaktır. Alan önerileri bunu büyük ölçüde boşa çıkarır: Clairvoyance gibi araçlar yaygın kelimeleri deneyip önerileri toplayarak şemayı yeniden oluşturur.",
+        "fix": "1. Canlı ortamda hata mesajlarındaki önerileri gizleyin (Apollo Server 4.11+: hideSchemaDetailsFromClientErrors: true; GraphQL Armor: block-field-suggestions eklentisi; graphql-js sunucuları: hata biçimlendiricinizde \"Did you mean\" kısmını kaldırın).\n2. Introspection'ı kapalı tutun.\n3. Doğrulamak için taramayı yeniden çalıştırın."
+      },
+      "graphql_ide_exposed": {
+        "title": "{path} adresinde bir GraphQL geliştirme aracı ({product}) sunuluyor",
+        "summary": "{path} adresini açan tarayıcılara, canlı GraphQL uç noktanıza bağlı, sorgu yazıp göndermeye yarayan etkileşimli bir araç olan {product} sunuluyor.",
+        "why": "Tarayıcı içi GraphQL araçları geliştirme içindir. Canlı bir sitede API'yi keşfetmeyi ve ona saldırmayı kolaylaştırır (otomatik tamamlama, dokümantasyon, geçmiş); eski sürümlerinde kendi güvenlik açıkları da çıkmıştır. Tek başına bir güvenlik açığı değildir.",
+        "fix": "1. Aracı canlı ortamda kapatın (express-graphql/graphql-http: graphiql: false; GraphQL Yoga: graphiql: false; Apollo Server: ApolloServerPluginLandingPageProductionDefault veya ApolloServerPluginLandingPageDisabled; GraphQL Playground ya da Altair ara katmanını kaldırın).\n2. Ekibinizin ihtiyacı varsa yalnızca iç ağda ya da kimlik doğrulamalı bir adreste sunun.\n3. Doğrulamak için taramayı yeniden çalıştırın."
+      }
+    }
+  },
   "active_xss": {
     "name": "Yansıyan siteler arası betik çalıştırma (aktif test)",
     "description": "İzninizle sayfalarınızın URL parametrelerine zararsız bir işaret metni gönderir ve sitenizin bunu düz metin yerine HTML olarak sayfaya geri koyup koymadığını kontrol eder.",

@@ -5,6 +5,9 @@
 - **Module:** ships disabled (migration 0042); active (ADR-0008)
 - **Finding key:** `graphql_introspection_enabled (low)`
 - **Decision record:** [ADR-0008](../adr/0008-active-testing-safety.md)
+- **Hand-over:** `graphql_introspection_enabled` is owned by the passive [`graphql_exposure`](graphql_exposure.md)
+  (check-ids.json `"owner"`). This check stays switched off and is rebuilt around confirmed GraphQL injection
+  before it is enabled; it stops reporting introspection then.
 
 ## What it detects
 
