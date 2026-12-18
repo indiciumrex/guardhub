@@ -845,6 +845,18 @@
       }
     }
   },
+  "active_crlf": {
+    "name": "CRLF / header injection (active test)",
+    "description": "With your consent, adds a line break and one harmless header of our own (X-Guardhub-Crlf) to your pages' URL parameters and checks whether that header comes back as a separate response header. Redirects are not followed. No empty line, cookie or other header a browser or cache acts on is ever sent; nothing is read, written, changed or slowed down.",
+    "findings": {
+      "header_injection": {
+        "title": "The {param} parameter can add response headers: {path}",
+        "summary": "On {path}, the {param} parameter is written into a response header without removing line breaks: a line break we sent started a header of its own (X-Guardhub-Crlf), which came back in the response. The same text without the line break did not. We only added that one harmless header.",
+        "why": "Whoever controls a line break in a response header can add any header: set or overwrite cookies (session fixation), change where a redirect goes, switch off security headers, or, with an empty line, write a whole response body (HTTP response splitting) — cross-site scripting, and poisoned caches if a shared cache stores the answer.",
+        "fix": "1. Remove CR and LF (and other control characters) from any value before it goes into a response header — the redirect target, cookie values, file names in Content-Disposition, custom headers.\n2. Prefer your framework's own header and redirect functions; most refuse or encode line breaks. Never write raw header lines yourself.\n3. Redirect only to an allow-list of your own paths, and percent-encode values you put into URLs.\n4. Run the active test again to confirm."
+      }
+    }
+  },
   "active_ssti": {
     "name": "Server-side template injection (active test)",
     "description": "With your consent, adds a harmless template expression — plain arithmetic between template brackets — to your pages' URL parameters and checks whether your server's template engine computes it. Nothing is read, written, changed or slowed down.",

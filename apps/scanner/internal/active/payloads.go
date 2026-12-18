@@ -36,6 +36,13 @@ type Payload struct {
 	Anchor  string // "" or AnchorNumber/AnchorWord: what {orig} may be (anchor.go)
 }
 
+// CRLFHeader and CRLFMark: the one inert response header the CRLF payloads try to
+// add (active_crlf). No browser, proxy or cache gives an X-Guardhub-* header meaning.
+const (
+	CRLFHeader = "X-Guardhub-Crlf"
+	CRLFMark   = "gh7c1"
+)
+
 // CanaryHost never resolves (RFC 6761 .invalid): redirect and CORS probes
 // name it, and nothing ever connects to it.
 const CanaryHost = "gh-canary.invalid"
@@ -182,6 +189,23 @@ var Payloads = []Payload{
 		ID: "ssti.hash", Module: "active_ssti", In: InQuery,
 		Value: `gh7s#{7*191}x`, Control: `gh7s#{7*193}x`,
 		Why: "Ruby/Pug-style interpolation of plain arithmetic; nothing else is evaluated",
+	},
+	// CRLF / HTTP header injection (active_crlf): a word, a line break, and one inert header of
+	// GuardHub's own (CRLFHeader: CRLFMark). A server that writes the parameter into a response
+	// header unsanitised splits the line and sends that extra header back; the control is the
+	// same text with a space for the line break, so a server that merely echoes the text cannot
+	// match. One break only, never an empty line (no second response, no body), never a header
+	// a browser or cache acts on (no Set-Cookie, Location, Content-*, Cache-Control...), and the
+	// request URL itself carries the payload, so no cache key of anyone else's page can hold it.
+	{
+		ID: "crlf.crlf", Module: "active_crlf", In: InQuery,
+		Value: "gh7q\r\n" + CRLFHeader + ": " + CRLFMark, Control: "gh7q " + CRLFHeader + ": " + CRLFMark,
+		Why: "CR LF and one inert X- header of GuardHub's own: shows whether the value can start a new response header; no empty line, nothing a browser or cache acts on",
+	},
+	{
+		ID: "crlf.lf", Module: "active_crlf", In: InQuery,
+		Value: "gh7q\n" + CRLFHeader + ": " + CRLFMark, Control: "gh7q " + CRLFHeader + ": " + CRLFMark,
+		Why: "a bare LF (servers that strip only CR) and the same inert header; no empty line, nothing a browser or cache acts on",
 	},
 	// GraphQL injection (active_graphql, ADR-0008 §4 GraphQL lane and §5): one read-only
 	// introspection query for the query root's fields and their arguments, then, for a String or

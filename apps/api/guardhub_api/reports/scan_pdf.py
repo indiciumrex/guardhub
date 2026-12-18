@@ -122,6 +122,7 @@ CHECK_GROUP: dict[str, str] = {
     "active_path_traversal": "active",
     "active_cmdi": "active",
     "active_ssti": "active",
+    "active_crlf": "active",
     "active_graphql": "active",
     "active_redirect": "active",
     "active_cors": "active",

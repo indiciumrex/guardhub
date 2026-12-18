@@ -191,7 +191,13 @@ the module, the exact bytes, and why it is harmless. CI rejects any payload that
   and `"` come back unencoded in an HTML context, and nothing executes;
 - points SSRF or open-redirect probes anywhere but GuardHub's own canary or OOB names (§6). No
   internal addresses or cloud metadata URLs are ever sent;
-- is longer than 256 bytes.
+- is longer than 256 bytes;
+- carries a line break, or names GuardHub's header `X-Guardhub-Crlf`, outside the CRLF shape: an
+  `active_crlf` query payload is a lower-case word, exactly one line break (CR LF or a bare LF) and
+  `X-Guardhub-Crlf: gh7c1`, nothing after it, with the same text with a space for the break as its
+  control. Never an empty line (no second response, no body), never a header a browser, proxy or
+  cache acts on (`Set-Cookie`, `Location`, `Content-*`, `Cache-Control`...). `cmdi.nl`'s newline is a
+  shell separator reviewed under the command-injection rules.
 
 GraphQL payloads (§4 GraphQL amendment) have two placements of their own: `InGraphQL`, a whole
 shorthand query with no argument and no variable (braces and names only, never the mutation or
@@ -319,6 +325,19 @@ Each active module follows ADR-0007's method:
   target. The `av-ssti` site renders two concatenated parameters with a toy engine whose
   expressions are an AST whitelist of plain arithmetic, next to fixed-template and encoded-echo
   look-alikes. ZAP's Server Side Template Injection rule (90035) is the independent oracle.
+- **CRLF / response header injection (`active_crlf`):** a word, one line break (CR LF, or a bare LF
+  for filters that remove only the CR LF pair) and GuardHub's one inert header `X-Guardhub-Crlf:
+  gh7c1`, in each discovered query parameter. A finding needs that header, as a header of its own,
+  in the answer to the payload and not in the answer to the control (the same text with a space for
+  the break), so an echo into one header, or a site that always sends such a header, cannot match.
+  The probe is never redirected (`active.NoFollow`): the first answer's own headers are the
+  evidence, and NoFollow only ever removes requests. One break, never an empty line, nothing a
+  browser or cache acts on, and the payload is in the request URL, so no cache key of another page
+  can hold the answer. The `av-crlf` site writes four parameters into Location, Set-Cookie and
+  Content-Disposition (one through a filter that removes only CR LF pairs), next to a CR/LF-removing
+  redirect, a percent-encoded cookie, a 400 on control characters and a body-only echo; its
+  redirects go only to its own pages (no open redirect). ZAP's CRLF Injection rule (40003) is the
+  independent oracle.
 - **GraphQL injection (`active_graphql`, GraphQL lane, §4):** for each usual mount path (`/graphql`,
   `/api/graphql`, `/v1/graphql`, `/graphql/v1`, `/gql`, plus discovered same-origin paths naming
   graphql/gql; at most 8) one read-only introspection query for the query root's fields

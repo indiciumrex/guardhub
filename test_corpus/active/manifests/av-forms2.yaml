@@ -6,7 +6,7 @@ description: >
   (login/pass) concatenates the login into SQL and answers SQLITE_ERROR with HTTP 500; the recover
   form (email) re-fills the submitted address into a value attribute with < and > encoded but "
   not, so the value can leave the attribute. The password is never used in SQL or echoed.
-checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql, active_auth, active_forms]
+checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql, active_auth, active_forms, active_crlf]
 expect:
   - check: active_forms
     key: sql_error_post

@@ -40,6 +40,9 @@ type Request struct {
 	session *Session  // nil: anonymous (session.go)
 	post    *postSpec // non-nil: an x-www-form-urlencoded POST submission (auth lane, post.go)
 	gql     *gqlSpec  // non-nil: a read-only GraphQL request (GraphQL lane, graphql.go)
+	// noFollow: the first answer is the evidence (its own headers), so even a same-origin
+	// redirect is returned unfollowed (NoFollow; active_crlf).
+	noFollow bool
 }
 
 // Baseline is an unmodified GET of target (a page with its own query).
@@ -53,6 +56,13 @@ func Baseline(module string, target *url.URL) Request {
 func Probe(module string, target *url.URL, param string, p Payload) Request {
 	mustCatalogued(module, p)
 	return Request{module: module, payload: p, target: target, param: param, orig: anchor(p.Anchor, target, param)}
+}
+
+// NoFollow returns r with redirects never followed: Send returns the first
+// answer, whose own headers are the evidence. It only ever removes requests.
+func NoFollow(r Request) Request {
+	r.noFollow = true
+	return r
 }
 
 // ControlProbe is Probe with the payload's harmless control value.
@@ -212,6 +222,9 @@ func (c *Client) Send(ctx context.Context, r Request) (*Response, error) {
 		// its status, Location and Set-Cookie — is the evidence, and following it as a GET could
 		// load a post-login landing page the check never intended to fetch.
 		if r.post != nil || r.gql != nil { // nor is a GraphQL request: its own answer is the evidence
+			return resp, nil
+		}
+		if r.noFollow { // nor a header probe: the first answer's headers are the evidence
 			return resp, nil
 		}
 		// a backslash, tab or newline: browsers (WHATWG) and Go's parser may name different

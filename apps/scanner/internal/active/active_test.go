@@ -123,6 +123,12 @@ func TestClientSendsOnlyInScope(t *testing.T) {
 	if resp.URL.Path != "/landing" || resp.Status != 200 {
 		t.Fatalf("same-origin redirect not followed: %+v", resp)
 	}
+	// NoFollow: even a same-origin redirect is returned as it came (one request)
+	before0 := hits.Load()
+	resp, _ = c.Send(ctx, NoFollow(Baseline("active_crlf", mustURL(t, srv.URL+"/go-in"))))
+	if resp.Location != "/landing" || resp.Status != 302 || hits.Load() != before0+1 {
+		t.Fatalf("NoFollow followed a redirect: %+v", resp)
+	}
 	// redirect into an excluded path: not followed
 	before := hits.Load()
 	resp, _ = c.Send(ctx, Baseline("active_redirect", mustURL(t, srv.URL+"/go-excluded")))
