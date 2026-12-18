@@ -23,7 +23,8 @@ Two payloads, each a word, one line break and GuardHub's one inert header:
 | `crlf.lf` | `gh7q` LF `X-Guardhub-Crlf: gh7c1` (filters that remove only CR LF pairs) | the same control |
 
 A finding needs `X-Guardhub-Crlf: gh7c1` as a response header of its own in the answer to the
-payload, and not in the answer to the control: an echo of the text into one header, or a site that
+payload (its value the mark, alone or followed by the rest of the line the application was
+writing, such as `gh7c1; Path=/` from a cookie), and not in the answer to the control: an echo of the text into one header, or a site that
 always sends such a header, cannot match. Requests are never redirected (`active.NoFollow`): the
 first answer's own headers are the evidence. One request per parameter, a second only on a hit.
 
@@ -50,5 +51,6 @@ on (`NEEDS_CONSOLIDATED_TERMS`) until the consolidated terms update names header
 `test_corpus/active/run.sh` on the purpose-built `av-crlf` site (Location, Set-Cookie and
 Content-Disposition built from a parameter, one through a filter that removes only CR LF pairs, next
 to a CR/LF-removing redirect, a percent-encoded cookie, a 400 on control characters and a body-only
-echo) and every other lab target as a false-positive control; confirmed by OWASP ZAP's CRLF
+echo) and every other lab target as a false-positive control (except `av-sqli2` and `av-xss2`, whose
+300-request scan budget the proven checks spend first); confirmed by OWASP ZAP's CRLF
 Injection rule (40003). Scorecards: `docs/accuracy-active/`.
