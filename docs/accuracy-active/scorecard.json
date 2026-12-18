@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "474508ad5148",
+  "source": "982e12f5d339",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -23,6 +23,7 @@
     "av-cors-safe2",
     "av-cors2",
     "av-cors3",
+    "av-crlf",
     "av-forms",
     "av-forms-safe",
     "av-forms2",
@@ -53,8 +54,8 @@
   "checks": [
     {
       "check_id": "active_auth",
-      "targets": 41,
-      "clean_runs": 40,
+      "targets": 42,
+      "clean_runs": 41,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -108,8 +109,8 @@
     },
     {
       "check_id": "active_cmdi",
-      "targets": 41,
-      "clean_runs": 40,
+      "targets": 42,
+      "clean_runs": 41,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -153,8 +154,8 @@
     },
     {
       "check_id": "active_cors",
-      "targets": 41,
-      "clean_runs": 38,
+      "targets": 42,
+      "clean_runs": 39,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -233,9 +234,60 @@
       "false_negatives": null
     },
     {
+      "check_id": "active_crlf",
+      "targets": 40,
+      "clean_runs": 39,
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "fn_outside": 0,
+      "tolerated": 0,
+      "errors": 0,
+      "max_requests": 18,
+      "precision": 1,
+      "recall": 1,
+      "recall_all": 1,
+      "meets_gate": true,
+      "by_key": {
+        "header_injection": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "true_positives": [
+        {
+          "target": "av-crlf",
+          "key": "header_injection",
+          "location": "http://av-crlf.lab.test/download?name",
+          "why": "name goes into the Content-Disposition file name as it came."
+        },
+        {
+          "target": "av-crlf",
+          "key": "header_injection",
+          "location": "http://av-crlf.lab.test/go?from",
+          "why": "from is appended to the redirect's Location as it came: a line break starts a header of its own."
+        },
+        {
+          "target": "av-crlf",
+          "key": "header_injection",
+          "location": "http://av-crlf.lab.test/lang?l",
+          "why": "l goes into the Set-Cookie value as it came."
+        },
+        {
+          "target": "av-crlf",
+          "key": "header_injection",
+          "location": "http://av-crlf.lab.test/next?step",
+          "why": "the filter removes the CR LF pair only: a bare LF still breaks the Location line."
+        }
+      ],
+      "false_positives": null,
+      "false_negatives": null
+    },
+    {
       "check_id": "active_forms",
-      "targets": 41,
-      "clean_runs": 38,
+      "targets": 42,
+      "clean_runs": 39,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -326,8 +378,8 @@
     },
     {
       "check_id": "active_graphql",
-      "targets": 41,
-      "clean_runs": 39,
+      "targets": 42,
+      "clean_runs": 40,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -379,8 +431,8 @@
     },
     {
       "check_id": "active_idor",
-      "targets": 41,
-      "clean_runs": 39,
+      "targets": 42,
+      "clean_runs": 40,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -454,8 +506,8 @@
     },
     {
       "check_id": "active_path_traversal",
-      "targets": 41,
-      "clean_runs": 39,
+      "targets": 42,
+      "clean_runs": 40,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -499,8 +551,8 @@
     },
     {
       "check_id": "active_redirect",
-      "targets": 41,
-      "clean_runs": 36,
+      "targets": 42,
+      "clean_runs": 37,
       "tp": 11,
       "fp": 0,
       "fn": 0,
@@ -607,8 +659,8 @@
     },
     {
       "check_id": "active_sqli",
-      "targets": 41,
-      "clean_runs": 35,
+      "targets": 42,
+      "clean_runs": 36,
       "tp": 16,
       "fp": 0,
       "fn": 0,
@@ -738,8 +790,8 @@
     },
     {
       "check_id": "active_ssrf",
-      "targets": 41,
-      "clean_runs": 38,
+      "targets": 42,
+      "clean_runs": 39,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -825,8 +877,8 @@
     },
     {
       "check_id": "active_ssti",
-      "targets": 41,
-      "clean_runs": 40,
+      "targets": 42,
+      "clean_runs": 41,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -870,8 +922,8 @@
     },
     {
       "check_id": "active_xss",
-      "targets": 41,
-      "clean_runs": 35,
+      "targets": 42,
+      "clean_runs": 36,
       "tp": 18,
       "fp": 0,
       "fn": 0,

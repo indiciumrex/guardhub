@@ -1,10 +1,10 @@
 # `active_xss` accuracy
 
-Lab source revision `474508ad5148`. Verdict: **meets the gate**.
+Lab source revision `982e12f5d339`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 94.7% | 18 | 0 | 0 | 1 | 0 | 41 | 35 | 0 |
+| 100.0% | 100.0% | 94.7% | 18 | 0 | 0 | 1 | 0 | 42 | 36 | 0 |
 
 ## By finding
 
