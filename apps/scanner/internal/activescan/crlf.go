@@ -66,11 +66,19 @@ func (c CRLF) Run(ctx context.Context, env Env) ([]evidence.Finding, error) {
 }
 
 // injectedHeader: the answer carries GuardHub's header as a header of its own.
+// Its value is the mark, alone or followed by the rest of the line the
+// application was writing (`Set-Cookie: lang=<v>; Path=/` gives
+// `gh7c1; Path=/`), never the mark run into more letters or digits.
 func injectedHeader(r *active.Response) bool {
 	for _, v := range r.Header.Values(active.CRLFHeader) {
-		if strings.TrimSpace(v) == active.CRLFMark {
+		rest, ok := strings.CutPrefix(strings.TrimSpace(v), active.CRLFMark)
+		if ok && (rest == "" || !isWordByte(rest[0])) {
 			return true
 		}
 	}
 	return false
+}
+
+func isWordByte(b byte) bool {
+	return b >= '0' && b <= '9' || b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z' || b == '_'
 }

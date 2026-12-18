@@ -8,7 +8,9 @@ description: >
   blocklist followed by encoding, an unencoded reflection served as text/plain (nosniff), and
   encoded attribute and textarea reflections. Ground truth: the VULN lines of avlab.py,
   confirmed by the pinned OWASP ZAP oracle.
-checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql, active_auth, active_forms, active_crlf]
+checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql, active_auth, active_forms]
+# no active_crlf: the proven checks above spend the whole 300-request scan budget here first (Gate M
+# order: a newer check never starves a proven one); active_crlf is measured on av-crlf and the other targets
 expect:
   - check: active_xss
     key: reflected_xss
