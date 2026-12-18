@@ -1637,6 +1637,16 @@ class Handler(BaseHTTPRequestHandler):
     server_version = "avlab"
     sys_version = ""
 
+    def parse_request(self) -> bool:
+        # av-crlf's redirects copy a parameter into Location as it came, so a followed probe can carry a
+        # raw space in its request line; like lenient real servers, take the middle words as the path
+        # (spaces as %20) instead of dropping the connection
+        words = str(self.raw_requestline, "iso-8859-1").rstrip(chr(13) + chr(10)).split(" ")
+        if len(words) > 3 and words[-1].startswith("HTTP/"):
+            line = words[0] + " " + "%20".join(words[1:-1]) + " " + words[-1] + chr(13) + chr(10)
+            self.raw_requestline = line.encode("iso-8859-1")
+        return super().parse_request()
+
     def user(self) -> str | None:
         for part in (self.headers.get("Cookie") or "").split(";"):
             k, _, val = part.strip().partition("=")
