@@ -42,7 +42,8 @@ ever sent (`TestCRLFPayloadsAddOneInertHeader` refuses those shapes). The payloa
 URL, so a shared cache can only key the answer to that probe URL. Off everywhere until the founder's
 checkpoint; exactly the verified origin with ownership re-proven per scan and a recorded consent;
 kill switch, 1 request/s, per-scan and per-module budgets, circuit breaker, GET only, append-only
-request log; payloads only from the reviewed catalogue.
+request log; payloads only from the reviewed catalogue. Not offered to customers even when switched
+on (`NEEDS_CONSOLIDATED_TERMS`) until the consolidated terms update names header injection.
 
 ## Validation (Gate M)
 

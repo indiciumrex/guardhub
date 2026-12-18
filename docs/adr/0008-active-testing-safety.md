@@ -135,6 +135,12 @@ reach a target that has not been fenced in.
     published terms version is in `POST_LANE_TERMS` (the founder-signed consent text,
     2026-12-06; fail-closed for any other version); `active_auth`, like `active_idor`, is not
     offered to customers until a path hands the customer's test accounts to the scanner.
+- **Live-but-closed classes (founder policy, 2026-12-18).** `active_cmdi`, `active_path_traversal`,
+  `active_ssti`, `active_crlf` and `active_graphql` — and every new or sensitive active class after
+  them (XXE, …) — are **not offered to customers** even when switched on, until ONE consolidated
+  terms update names each class and its method. No per-module terms changes; until then they run
+  only on our own owned/verified targets for validation (`customer_scan.py`,
+  `NEEDS_CONSOLIDATED_TERMS`, fail-closed; a new class is added there in its own PR).
 - **GraphQL lane (§4 GraphQL amendment, approved by the founder 2026-12-18).** GraphQL injection
   needs a value in a query *argument*, and many GraphQL servers answer POST only. The lane is as narrow
   as the form lane:
@@ -166,7 +172,7 @@ reach a target that has not been fenced in.
     word with the quote doubled): no boolean or tautology condition, no comment, nothing that writes.
     At most 4 String/ID arguments per endpoint, 3 requests each.
   - Every §4 rate/scope/kill/budget fence still applies. **Not offered to customers** until a published
-    terms version covers GraphQL POSTs (`customer_scan.py`, `NEEDS_GRAPHQL_POST_TERMS`, fail-closed).
+    terms version covers GraphQL POSTs (`customer_scan.py`, `NEEDS_CONSOLIDATED_TERMS`, fail-closed).
 - **Discovery reach (same-origin, breadth-first).** Injection points come from the query
   parameters of links, the inputs of GET forms, and — so single-page apps and REST/GraphQL
   endpoints named only in JavaScript are reached — the path-like string literals in a page's
