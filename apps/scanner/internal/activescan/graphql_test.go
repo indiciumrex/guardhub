@@ -155,6 +155,15 @@ func TestStringArgsReadsQueryFields(t *testing.T) {
 	if strings.Join(got, ",") != "lookup.code:String!,productByName.name:String!" {
 		t.Errorf("args %v", got)
 	}
+	// A nullable ID argument of a field answering a non-null list of objects
+	// (productsByCategory(category: ID): [Product!]!): varType ID, not a leaf.
+	listSchema := `{"data":{"__schema":{"queryType":{"name":"Query","fields":[
+ {"name":"productsByCategory","args":[{"name":"category","type":{"kind":"SCALAR","name":"ID","ofType":null}}],"type":{"kind":"NON_NULL","ofType":{"kind":"LIST","ofType":{"kind":"NON_NULL","ofType":{"kind":"OBJECT"}}}}}
+]}}}}`
+	list := stringArgs(&active.Response{Status: 200, Header: h, Body: []byte(listSchema)})
+	if len(list) != 1 || list[0].field+"."+list[0].arg+":"+list[0].varType != "productsByCategory.category:ID" || list[0].leaf {
+		t.Errorf("list args %+v", list)
+	}
 	for name, r := range map[string]*active.Response{
 		"html":  {Status: 200, Header: http.Header{"Content-Type": {"text/html"}}, Body: []byte(gqlSchema)},
 		"error": {Status: 400, Header: h, Body: []byte(gqlSchema)},

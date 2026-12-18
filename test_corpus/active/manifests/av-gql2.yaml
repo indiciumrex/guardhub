@@ -5,7 +5,8 @@ description: >
   Gate M, active_graphql  (test_corpus/gqllab/gqllab.py, a real graphql-core engine over a read-only
   SQLite table): /graphql takes POST only (GET -> 405) and concatenates productByName's argument into
   SQL: reached through the narrow GraphQL POST lane (ADR-0008 §4); /api/graphql uses a bound
-  parameter (safe); /gql is an HTML documentation page. Ground truth: the lab's endpoint settings,
+  parameter for productByName (safe) but concatenates productsByCategory's nullable ID argument
+  (VULN); /gql is an HTML documentation page. Ground truth: the lab's endpoint settings,
   confirmed by the independent boolean client (test_corpus/oracles/graphql/oracle_gql.py).
 checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql, active_auth, active_forms]
 expect:
@@ -13,3 +14,7 @@ expect:
     key: graphql_sqli
     location: http://av-gql2.lab.test/graphql?productByName.name
     why: "POST only; productByName concatenates its name argument into SQL."
+  - check: active_graphql
+    key: graphql_sqli
+    location: http://av-gql2.lab.test/api/graphql?productsByCategory.category
+    why: "productsByCategory concatenates its nullable ID argument into SQL (list answer); productByName on the same endpoint is bound."

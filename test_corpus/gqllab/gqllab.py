@@ -1,17 +1,18 @@
 """GraphQL lab targets for active_graphql, GraphQL injection (ADR-0008 §9). Lab network only.
 
 A real GraphQL engine (graphql-core, the reference implementation's Python port, pinned in the
-Dockerfile) behind a stdlib HTTP server, over a read-only SQLite table. productByName(name) is
-resolved either by concatenating the argument into the SQL text (INJ: SQL injection) or by a bound
-parameter (BOUND: safe); lookup(code) is a validator that refuses any quote with a database-looking
-message (the doubled quote too): the false-positive control for the scanner's quote/doubled-quote
-rule. Each endpoint's setting is lab design data, written here and nowhere else:
+Dockerfile) behind a stdlib HTTP server, over a read-only SQLite table. productByName(name) and
+productsByCategory(category) are resolved either by concatenating the argument into the SQL text
+(INJ: SQL injection) or by a bound parameter (BOUND: safe), per endpoint and field; lookup(code) is
+a validator that refuses any quote with a database-looking message (the doubled quote too): the
+false-positive control for the scanner's quote/doubled-quote rule. Each endpoint's setting is lab design data, written here and nowhere else:
 
   av-gql         /graphql: introspection ON, GET and POST, productByName INJ    (VULN)
                  /v1/graphql: introspection ON, productByName BOUND             (safe)
                  /api/graphql: introspection OFF, productByName INJ             (VULN, outside:
                  without the schema the check does not know the arguments)
   av-gql2        /api/graphql: introspection ON, productByName BOUND            (safe)
+                 and productsByCategory INJ (nullable ID argument, list answer) (VULN)
                  /graphql: introspection ON, POST only (GET -> 405), productByName INJ
                                                                                  (VULN, by the
                  GraphQL POST lane, ADR-0008 §4)
@@ -58,30 +59,42 @@ from graphql.error import GraphQLError
 from graphql.validation import NoSchemaIntrospectionCustomRule
 
 SCHEMA = build_schema("""
-type Product { id: Int!, name: String!, price: Float! }
+type Product { id: Int!, name: String!, price: Float!, category: ID! }
 type Query {
   product(id: Int!): Product, products: [Product!]!,
-  productByName(name: String!): Product, lookup(code: String!): String
+  productByName(name: String!): Product, lookup(code: String!): String,
+  productsByCategory(category: ID): [Product!]!
 }
 """)
-PRODUCTS = [{"id": 1, "name": "apple", "price": 1.5}, {"id": 2, "name": "pear", "price": 2.0}]
+PRODUCTS = [{"id": 1, "name": "apple", "price": 1.5, "category": "fruit"},
+            {"id": 2, "name": "pear", "price": 2.0, "category": "fruit"}]
 DB = sqlite3.connect(":memory:", check_same_thread=False)
-DB.execute("CREATE TABLE products (id INTEGER, name TEXT, price REAL)")
-DB.executemany("INSERT INTO products VALUES (:id, :name, :price)", PRODUCTS)
+DB.execute("CREATE TABLE products (id INTEGER, name TEXT, price REAL, category TEXT)")
+DB.executemany("INSERT INTO products VALUES (:id, :name, :price, :category)", PRODUCTS)
 DB.execute("PRAGMA query_only = ON")  # nothing a query sends can change the table
 DB_LOCK = threading.Lock()
-INJ, BOUND = "inj", "bound"
-# (site, path) whose productByName concatenates its argument into the SQL text: the VULN lines
-INJECTABLE = {("av-gql", "/graphql"), ("av-gql", "/api/graphql"), ("av-gql2", "/graphql")}
+COLS = ("id", "name", "price", "category")
+# (site, path) -> the fields whose argument is concatenated into the SQL text: the VULN lines
+INJECTABLE = {
+    ("av-gql", "/graphql"): {"productByName"},
+    ("av-gql", "/api/graphql"): {"productByName"},
+    ("av-gql2", "/graphql"): {"productByName"},
+    ("av-gql2", "/api/graphql"): {"productsByCategory"},
+}
 
 
-def by_name(name: str, sql: str) -> dict | None:
+def select(column: str, value: str, inj: bool) -> list[dict]:
     with DB_LOCK:
-        if sql == INJ:  # the vulnerability: the argument becomes SQL text
-            row = DB.execute(f"SELECT id, name, price FROM products WHERE name = '{name}'").fetchone()  # noqa: S608 (lab VULN)
+        if inj:  # the vulnerability: the argument becomes SQL text
+            rows = DB.execute(f"SELECT id, name, price, category FROM products WHERE {column} = '{value}'").fetchall()  # noqa: S608 (lab VULN)
         else:
-            row = DB.execute("SELECT id, name, price FROM products WHERE name = ?", (name,)).fetchone()
-    return dict(zip(("id", "name", "price"), row, strict=True)) if row else None
+            rows = DB.execute(f"SELECT id, name, price, category FROM products WHERE {column} = ?", (value,)).fetchall()  # noqa: S608 (column is a constant)
+    return [dict(zip(COLS, r, strict=True)) for r in rows]
+
+
+def by_name(name: str, inj: bool) -> dict | None:
+    rows = select("name", name, inj)
+    return rows[0] if rows else None
 
 
 def lookup(code: str) -> str | None:
@@ -90,11 +103,14 @@ def lookup(code: str) -> str | None:
     return None
 
 
-def root(sql: str) -> dict:
+def root(inj: set[str]) -> dict:
     return {
         "product": lambda _info, id: next((p for p in PRODUCTS if p["id"] == id), None),
         "products": lambda _info: PRODUCTS,
-        "productByName": lambda _info, name: by_name(name, sql),
+        "productByName": lambda _info, name: by_name(name, "productByName" in inj),
+        "productsByCategory": lambda _info, category=None: (
+            PRODUCTS if category is None else select("category", category, "productsByCategory" in inj)
+        ),
         "lookup": lambda _info, code: lookup(code),
     }
 
@@ -142,7 +158,7 @@ DOCS = ("<!doctype html><html><head><title>API docs</title></head><body><h1>Our 
         + "</pre></body></html>")  # fmt: skip
 
 
-def run(query: str, variables: dict | None, mode: str, sql: str = BOUND) -> tuple[int, dict]:
+def run(query: str, variables: dict | None, mode: str, inj: set[str] | None = None) -> tuple[int, dict]:
     try:
         doc = parse(query)
     except GraphQLError as e:
@@ -155,7 +171,7 @@ def run(query: str, variables: dict | None, mode: str, sql: str = BOUND) -> tupl
             for e in out:
                 e["message"] = e["message"].split(" Did you mean", 1)[0]
         return 400, {"errors": out}
-    res = execute(SCHEMA, doc, root_value=root(sql), variable_values=variables)
+    res = execute(SCHEMA, doc, root_value=root(inj or set()), variable_values=variables)
     out: dict = {"data": res.data}
     if res.errors:
         out["errors"] = [e.formatted for e in res.errors]
@@ -169,8 +185,8 @@ class Handler(BaseHTTPRequestHandler):
     def site(self) -> str:
         return (self.headers.get("Host") or "").split(":")[0].removesuffix(".lab.test")
 
-    def sql(self, path: str) -> str:
-        return INJ if (self.site(), path) in INJECTABLE else BOUND
+    def inj(self, path: str) -> set[str]:
+        return INJECTABLE.get((self.site(), path), set())
 
     def send(self, status: int, body: str, ctype: str = "application/json") -> None:
         b = body.encode()
@@ -215,7 +231,7 @@ class Handler(BaseHTTPRequestHandler):
             variables = json.loads(urllib.parse.parse_qs(u.query).get("variables", ["null"])[0])
         except json.JSONDecodeError:
             return self.send(400, '{"errors":[{"message":"variables must be JSON."}]}')
-        status, out = run(q, variables, mode, self.sql(u.path))
+        status, out = run(q, variables, mode, self.inj(u.path))
         self.send(status, json.dumps(out))
 
     def do_POST(self) -> None:  # noqa: N802
@@ -228,7 +244,7 @@ class Handler(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(n) or b"{}")
         except (ValueError, json.JSONDecodeError):
             return self.send(400, '{"errors":[{"message":"Body must be JSON."}]}')
-        status, out = run(str(body.get("query") or ""), body.get("variables"), mode, self.sql(u.path))
+        status, out = run(str(body.get("query") or ""), body.get("variables"), mode, self.inj(u.path))
         self.send(status, json.dumps(out))
 
 

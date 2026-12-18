@@ -52,8 +52,8 @@ values); payloads only from the reviewed catalogue.
 `test_corpus/active/run.sh` on the `gqllab` targets — a real GraphQL engine (graphql-core 3.2.14) over a
 read-only SQLite table: `av-gql` (`/graphql` concatenates `productByName`'s argument into SQL; `/v1/graphql`
 binds it; `/api/graphql` concatenates behind introspection off, listed as outside), `av-gql2` (`/graphql`
-POST only and concatenated, reached by the GraphQL lane; `/api/graphql` bound; `/gql` a documentation
-page) and `av-gql-closed` (introspection off, bound: the clean target). `lookup(code)` on every endpoint
+POST only and concatenated, reached by the GraphQL lane; `/api/graphql` binds `productByName` but
+concatenates `productsByCategory`'s nullable `ID` argument, a list answer; `/gql` a documentation page) and `av-gql-closed` (introspection off, bound: the clean target). `lookup(code)` on every endpoint
 refuses any quote with a database-looking message: the decoy for the control rule. Every other lab
 target is a false-positive control. ZAP has no GraphQL-argument injection oracle:
 `test_corpus/oracles/graphql/oracle_gql.py` learns each schema by full introspection and tries a
