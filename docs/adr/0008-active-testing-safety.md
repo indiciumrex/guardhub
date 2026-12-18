@@ -145,10 +145,23 @@ reach a target that has not been fenced in.
     `String`, `String!`, `ID` or `ID!`, and the catalogue value travels in the **variables**, never in
     the query text. The operation is always a `query`: no request can be a mutation or subscription,
     whatever names a schema holds.
-  - **GET first; POST only where GET answered 405.** The POST is `application/json`
-    (`{"query", "variables"}`), never followed, and at most **16 per endpoint path** in a scan
-    (`Client.reserveGraphQLPost`).
-  - **Anonymous:** a GraphQL request never carries a session cookie (the client refuses one).
+  - **Read-only by construction, not by a runtime parser.** The scanner does not parse its own
+    GraphQL. It cannot send anything but a query because (1) the only documents it can build are the
+    catalogue's `graphql.schema` (the `{` shorthand of a query) and the fixed template above, which
+    always begins `query(`; (2) `field` and `arg` must match the GraphQL Name production
+    `^[_A-Za-z][_0-9A-Za-z]{0,63}$`, so a schema-supplied name cannot add braces, an operation or a
+    second definition; (3) the value is JSON-encoded into `variables` and never reaches the document.
+    Two tests enforce it: `TestGraphqlPayloadsQueryOnly` (the catalogue document holds only braces,
+    names and spaces, never `mutation`/`subscription`; values match `^[A-Za-z0-9']{1,32}$`) and
+    `TestGraphQLLaneBuildsQueriesOnly` (the exact template is built, the value is absent from the
+    document, bad names/types and other modules' payloads are refused).
+  - **POST lane, precisely:** every GraphQL request goes by **GET first** (`?query=…&variables=…`).
+    Only an endpoint that answered that GET with **405** is asked again by **POST**, with an
+    `application/json` body `{"query", "variables"}`. POSTs are capped at **16 per endpoint path** in a
+    scan (`Client.reserveGraphQLPost`, then `ErrFormBudget`). A GraphQL request, GET or POST, **never
+    follows a redirect**.
+  - **Anonymous:** a GraphQL request never carries a session cookie (the client refuses one with
+    `ErrOutOfScope`). The request log records `field.arg` (or `schema`), never the value.
   - **Values:** only `graphql.sqli.base` / `.quote` / `.ctl` (a word, the word with one quote, the
     word with the quote doubled): no boolean or tautology condition, no comment, nothing that writes.
     At most 4 String/ID arguments per endpoint, 3 requests each.
@@ -183,7 +196,10 @@ the module, the exact bytes, and why it is harmless. CI rejects any payload that
 GraphQL payloads (§4 GraphQL amendment) have two placements of their own: `InGraphQL`, a whole
 shorthand query with no argument and no variable (braces and names only, never the mutation or
 subscription keyword), and `InGraphQLVar`, the value of the lane's one String/ID variable (a word
-with quotes at most: data, never GraphQL syntax). `TestGraphqlPayloadsQueryOnly` enforces both.
+with quotes at most: data, never GraphQL syntax). `TestGraphqlPayloadsQueryOnly` enforces both;
+read-only is guaranteed by construction (§4 GraphQL lane), not by parsing at run time. Second review:
+the founder approved `graphql.schema`, `graphql.sqli.base` (`gh7q`), `.quote` (`gh7q'`) and `.ctl`
+(`gh7q''`) on 2026-12-18.
 
 **The page's own value (`{orig}`).** A blind SQLi condition must keep the row the page shows,
 so the two boolean payloads start with the parameter's own value (`3 AND 7=7` for a page linked
