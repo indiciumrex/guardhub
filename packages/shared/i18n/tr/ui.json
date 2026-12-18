@@ -359,8 +359,8 @@
           "body": "Sunucunuza saldırganın seçtiği adresleri çektiren özellikler."
         },
         "graphql": {
-          "title": "GraphQL introspection",
-          "body": "Tüm şemasını soran herkese veren bir GraphQL API'si."
+          "title": "GraphQL enjeksiyonu",
+          "body": "SQL'e metin olarak eklenen bir GraphQL sorgu argümanı; herkes sorguyu değiştirebilir."
         }
       },
       "soonTitle": "Yakında: henüz açık değil"

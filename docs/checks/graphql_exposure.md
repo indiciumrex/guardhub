@@ -7,9 +7,9 @@
 - **Single owner:** owns `graphql_introspection_enabled`, which `active_graphql` reported before
   (`check-ids.json` `"owner": "graphql_exposure"`). The exposure is a misconfiguration readable with one
   read-only GET, so the passive suite owns it; `active_graphql` keeps only confirmed-exploitable findings
-  (the next PR moves it to GraphQL injection). Active scans are separate jobs, so the hand-over is not
-  the same-scan filter (`checks.ApplyOwnership`): `active_graphql` stops reporting the key when it is
-  rebuilt, and it stays switched off until then.
+  and now tests GraphQL injection ([`active_graphql`](active_graphql.md), `graphql_sqli`). Active scans
+  are separate jobs, so the hand-over is not the same-scan filter (`checks.ApplyOwnership`):
+  `active_graphql` no longer sends the introspection-only query or reports the key.
 
 ## What it detects
 

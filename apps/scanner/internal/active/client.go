@@ -39,6 +39,7 @@ type Request struct {
 	orig    string    // the anchor substituted for {orig} (anchor.go); set by Probe
 	session *Session  // nil: anonymous (session.go)
 	post    *postSpec // non-nil: an x-www-form-urlencoded POST submission (auth lane, post.go)
+	gql     *gqlSpec  // non-nil: a read-only GraphQL request (GraphQL lane, graphql.go)
 }
 
 // Baseline is an unmodified GET of target (a page with its own query).
@@ -100,6 +101,12 @@ func (r Request) payloadID() string {
 
 // url builds the request URL (query placement) without touching other params.
 func (r Request) url() *url.URL {
+	if r.gql != nil {
+		if r.gql.post {
+			return bare(r.target)
+		}
+		return r.gql.getURL(r.target)
+	}
 	u := *r.target
 	if r.payload.ID != "" && r.payload.In == InQuery {
 		q := u.Query()
@@ -134,6 +141,7 @@ type Client struct {
 	sent       int
 	byModule   map[string]int
 	byForm     map[string]int // POST submissions per form (auth lane cap)
+	byGraphQL  map[string]int // GraphQL POSTs per endpoint path (GraphQL lane cap)
 	realByTech map[string]int // real-account POST submissions per technique in the scan (cap 1)
 }
 
@@ -185,6 +193,7 @@ func NewClient(o Options) (*Client, error) {
 		brk:        &breaker{lim: o.Limits},
 		byModule:   map[string]int{},
 		byForm:     map[string]int{},
+		byGraphQL:  map[string]int{},
 		realByTech: map[string]int{},
 	}, nil
 }
@@ -202,7 +211,7 @@ func (c *Client) Send(ctx context.Context, r Request) (*Response, error) {
 		// a POST submission (auth lane) is never auto-followed: the login/reset answer itself —
 		// its status, Location and Set-Cookie — is the evidence, and following it as a GET could
 		// load a post-login landing page the check never intended to fetch.
-		if r.post != nil {
+		if r.post != nil || r.gql != nil { // nor is a GraphQL request: its own answer is the evidence
 			return resp, nil
 		}
 		// a backslash, tab or newline: browsers (WHATWG) and Go's parser may name different
@@ -221,7 +230,7 @@ func (c *Client) Send(ctx context.Context, r Request) (*Response, error) {
 
 func (c *Client) one(ctx context.Context, r Request, u *url.URL) (*Response, error) {
 	method := http.MethodGet
-	if r.post != nil {
+	if r.post != nil || (r.gql != nil && r.gql.post) {
 		method = http.MethodPost
 	}
 	entry := LogEntry{At: time.Now().UTC(), Module: r.module, PayloadID: r.payloadID(), PayloadHash: payloadHash(r.value()),
@@ -236,6 +245,9 @@ func (c *Client) one(ctx context.Context, r Request, u *url.URL) (*Response, err
 		entry.PayloadID = r.post.marker
 		entry.PayloadHash = payloadHash(r.post.marker)
 		entry.Param = r.post.loggedParam()
+	}
+	if r.gql != nil { // the log records which field.arg (or the schema query), never the document
+		entry.Param = r.gql.logParam
 	}
 	refuse := func(outcome string, err error) error {
 		entry.Outcome = outcome
@@ -256,6 +268,14 @@ func (c *Client) one(ctx context.Context, r Request, u *url.URL) (*Response, err
 			return nil, refuse(OutcomeBudget, err)
 		}
 	}
+	if r.gql != nil && r.session != nil { // every GraphQL request is anonymous (ADR-0008 §4)
+		return nil, refuse(OutcomeScope, ErrOutOfScope)
+	}
+	if r.gql != nil && r.gql.post { // the GraphQL POST cap (ADR-0008 §4): at most 16 per endpoint
+		if err := c.reserveGraphQLPost(u.EscapedPath()); err != nil {
+			return nil, refuse(OutcomeBudget, err)
+		}
+	}
 	if err := c.reserve(r.module); err != nil {
 		return nil, refuse(OutcomeBudget, err)
 	}
@@ -269,6 +289,9 @@ func (c *Client) one(ctx context.Context, r Request, u *url.URL) (*Response, err
 	if r.post != nil {
 		reqBody = strings.NewReader(r.post.body())
 	}
+	if r.gql != nil && r.gql.post {
+		reqBody = strings.NewReader(r.gql.body())
+	}
 	req, err := http.NewRequestWithContext(ctx, method, u.String(), reqBody)
 	if err != nil {
 		return nil, refuse(OutcomeScope, ErrOutOfScope)
@@ -277,6 +300,12 @@ func (c *Client) one(ctx context.Context, r Request, u *url.URL) (*Response, err
 	req.Header.Set("Accept", "text/html,application/json;q=0.9,*/*;q=0.8")
 	if r.post != nil {
 		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	}
+	if r.gql != nil {
+		req.Header.Set("Accept", "application/json")
+		if r.gql.post {
+			req.Header.Set("Content-Type", "application/json")
+		}
 	}
 	if r.session != nil {
 		if err := r.session.Validate(); err != nil {
@@ -369,6 +398,18 @@ func (c *Client) reserveForm(formKey string, real bool) error {
 	if real {
 		c.realByTech[tech]++
 	}
+	return nil
+}
+
+// reserveGraphQLPost counts one GraphQL POST against the per-endpoint cap
+// (ADR-0008 §4 GraphQL amendment): the client-side backstop for the check's plan.
+func (c *Client) reserveGraphQLPost(path string) error {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.byGraphQL[path] >= maxGraphQLPostsPerEndpoint {
+		return ErrFormBudget
+	}
+	c.byGraphQL[path]++
 	return nil
 }
 

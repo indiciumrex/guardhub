@@ -198,6 +198,7 @@ CHECK_FINDING_KEYS: dict[str, dict[str, Severity]] = {
     },
     'active_graphql': {
         'graphql_introspection_enabled': 'low',
+        'graphql_sqli': 'high',
     },
     'active_redirect': {
         'open_redirect': 'medium',

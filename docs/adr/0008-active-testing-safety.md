@@ -135,6 +135,25 @@ reach a target that has not been fenced in.
     published terms version is in `POST_LANE_TERMS` (the founder-signed consent text,
     2026-12-06; fail-closed for any other version); `active_auth`, like `active_idor`, is not
     offered to customers until a path hands the customer's test accounts to the scanner.
+- **GraphQL lane (§4 GraphQL amendment, approved by the founder 2026-12-18).** GraphQL injection
+  needs a value in a query *argument*, and many GraphQL servers answer POST only. The lane is as narrow
+  as the form lane:
+  - **Only `active_graphql`** builds GraphQL requests, and only through the typed constructors in
+    `active/graphql.go`: the catalogue's one introspection query (`graphql.schema`), or a read-only
+    query the package builds from a fixed template, `query($v:T){field(arg:$v)}` (plus
+    `{__typename}` for an object field). `field` and `arg` must be GraphQL names (validated), `T` is
+    `String`, `String!`, `ID` or `ID!`, and the catalogue value travels in the **variables**, never in
+    the query text. The operation is always a `query`: no request can be a mutation or subscription,
+    whatever names a schema holds.
+  - **GET first; POST only where GET answered 405.** The POST is `application/json`
+    (`{"query", "variables"}`), never followed, and at most **16 per endpoint path** in a scan
+    (`Client.reserveGraphQLPost`).
+  - **Anonymous:** a GraphQL request never carries a session cookie (the client refuses one).
+  - **Values:** only `graphql.sqli.base` / `.quote` / `.ctl` (a word, the word with one quote, the
+    word with the quote doubled): no boolean or tautology condition, no comment, nothing that writes.
+    At most 4 String/ID arguments per endpoint, 3 requests each.
+  - Every §4 rate/scope/kill/budget fence still applies. **Not offered to customers** until a published
+    terms version covers GraphQL POSTs (`customer_scan.py`, `NEEDS_GRAPHQL_POST_TERMS`, fail-closed).
 - **Discovery reach (same-origin, breadth-first).** Injection points come from the query
   parameters of links, the inputs of GET forms, and — so single-page apps and REST/GraphQL
   endpoints named only in JavaScript are reached — the path-like string literals in a page's
@@ -160,6 +179,11 @@ the module, the exact bytes, and why it is harmless. CI rejects any payload that
 - points SSRF or open-redirect probes anywhere but GuardHub's own canary or OOB names (§6). No
   internal addresses or cloud metadata URLs are ever sent;
 - is longer than 256 bytes.
+
+GraphQL payloads (§4 GraphQL amendment) have two placements of their own: `InGraphQL`, a whole
+shorthand query with no argument and no variable (braces and names only, never the mutation or
+subscription keyword), and `InGraphQLVar`, the value of the lane's one String/ID variable (a word
+with quotes at most: data, never GraphQL syntax). `TestGraphqlPayloadsQueryOnly` enforces both.
 
 **The page's own value (`{orig}`).** A blind SQLi condition must keep the row the page shows,
 so the two boolean payloads start with the parameter's own value (`3 AND 7=7` for a page linked
@@ -279,14 +303,20 @@ Each active module follows ADR-0007's method:
   target. The `av-ssti` site renders two concatenated parameters with a toy engine whose
   expressions are an AST whitelist of plain arithmetic, next to fixed-template and encoded-echo
   look-alikes. ZAP's Server Side Template Injection rule (90035) is the independent oracle.
-- **GraphQL introspection (`active_graphql`):** one GET per usual mount path (`/graphql`,
+- **GraphQL injection (`active_graphql`, GraphQL lane, §4):** for each usual mount path (`/graphql`,
   `/api/graphql`, `/v1/graphql`, `/graphql/v1`, `/gql`, plus discovered same-origin paths naming
-  graphql/gql; at most 8) with the smallest introspection query, `{__schema{queryType{name}}}` —
-  a read-only query, never a mutation. A finding needs JSON with `data.__schema.queryType.name`
-  set. Endpoints that take queries only by POST are outside the declared scope (GET only). ZAP's
-  GraphQL rule (50007-1, informational, alpha) asks by POST and is not used; the oracle is the
-  lab's own configuration (`gqllab`: introspection on, off, POST-only and a decoy page) checked by
-  an independent POST introspection client (`test_corpus/oracles/graphql`).
+  graphql/gql; at most 8) one read-only introspection query for the query root's fields
+  (`graphql.schema`; JSON POST only where GET answered 405). For at most 4 String/ID arguments whose
+  field needs no other argument: the word, the word with one quote, the word with the quote doubled. A
+  finding (`graphql_sqli`) needs a database error in the quote's answer that neither the word nor the
+  doubled quote shows, with the same status for word and control (a validator that refuses every
+  quote is the lab's decoy). Introspection itself is the passive `graphql_exposure` finding
+  (check-ids.json owner); an endpoint with introspection off is outside (the check cannot learn its
+  arguments). ZAP has no GraphQL-argument injection oracle; the oracle is the lab's own design
+  (`gqllab`: concatenated vs bound SQL over a read-only SQLite table, GET and POST-only endpoints, a
+  quote-refusing decoy) checked by an independent client (`test_corpus/oracles/graphql/oracle_gql.py`)
+  that never reads an error message: full introspection, then a true/false boolean pair per argument,
+  judged on the data returned.
 - **Authentication & session (`active_auth`, POST lane):** three sub-checks, each with its own
   0-FP rule. *session_fixation* — a session id issued by an anonymous GET of the login page is
   still valid and authenticated after a real login carrying it (the home marker shows), and the
