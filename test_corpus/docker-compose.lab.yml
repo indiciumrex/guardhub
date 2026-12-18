@@ -464,7 +464,7 @@ services:
       av-xss3.lab.test, av-sqli3.lab.test,
       av-auth.lab.test, av-auth2.lab.test, av-auth-safe.lab.test,
       av-forms.lab.test, av-forms2.lab.test, av-forms-safe.lab.test] } }
-  gqllab: # test_corpus/gqllab/gqllab.py: GraphQL endpoints with introspection on, off, POST-only, suggestions masked, IDE pages (active_graphql, graphql_exposure via gx)
+  gqllab: # test_corpus/gqllab/gqllab.py: GraphQL endpoints with injectable/bound SQL, introspection on/off, POST-only, suggestions masked, IDE pages (active_graphql, graphql_exposure via gx)
     build: { context: ./gqllab }
     image: guardhub-lab-gql:local
     read_only: true

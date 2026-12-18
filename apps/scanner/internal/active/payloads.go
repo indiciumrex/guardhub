@@ -17,6 +17,12 @@ const (
 	InQuery  = "query"  // the value of one query-string parameter
 	InOrigin = "origin" // the Origin request header
 	InBody   = "body"   // one field of an x-www-form-urlencoded POST body (auth lane only)
+	// InGraphQL: a whole read-only GraphQL query document with no arguments, sent as the
+	// query parameter of a GET or the "query" member of a JSON POST (graphql.go).
+	InGraphQL = "graphql"
+	// InGraphQLVar: the value of the one String/ID variable of a read-only GraphQL query the
+	// active package builds itself (graphql.go): data only, never query text.
+	InGraphQLVar = "graphqlvar"
 )
 
 // Payload is one reviewed probe value.
@@ -177,12 +183,33 @@ var Payloads = []Payload{
 		Value: `gh7s#{7*191}x`, Control: `gh7s#{7*193}x`,
 		Why: "Ruby/Pug-style interpolation of plain arithmetic; nothing else is evaluated",
 	},
-	// GraphQL: the smallest introspection query, sent to the usual mount paths only. A query
-	// (read-only), never a mutation; it asks only for the name of the query root type.
+	// GraphQL injection (active_graphql, ADR-0008 §4 GraphQL lane and §5): one read-only
+	// introspection query for the query root's fields and their arguments, then, for a String or
+	// ID argument of a query field, the same three values the POST-form check uses: a plain word,
+	// the word with one quote (error-based), and the word with the quote doubled (a valid SQL
+	// string, the control). The values go into a GraphQL variable of a query the active package
+	// builds from validated names (graphql.go): never query text, never a mutation or
+	// subscription, no boolean or tautology condition.
 	{
-		ID: "graphql.introspect", Module: "active_graphql", In: InQuery,
-		Value: `{__schema{queryType{name}}}`, Control: "",
-		Why: "a read-only introspection query for one name (the query root type); GraphQL queries cannot change data, only mutations can, and none is sent",
+		ID: "graphql.schema", Module: "active_graphql", In: InGraphQL,
+		Value:   `{__schema{queryType{name fields{name args{name type{kind name ofType{kind name}}}type{kind ofType{kind ofType{kind ofType{kind}}}}}}}}`,
+		Control: "",
+		Why:     "a read-only introspection query for the query root's field names, their argument names and types, and the kind of what they return; GraphQL queries cannot change data, only mutations can, and none is sent",
+	},
+	{
+		ID: "graphql.sqli.base", Module: "active_graphql", In: InGraphQLVar,
+		Value: "gh7q", Control: "",
+		Why: "a plain word as a String/ID argument of a read-only query: the baseline answer",
+	},
+	{
+		ID: "graphql.sqli.quote", Module: "active_graphql", In: InGraphQLVar,
+		Value: "gh7q'", Control: "",
+		Why: "the same word with one single quote (error-based): reading only, no condition, no comment",
+	},
+	{
+		ID: "graphql.sqli.ctl", Module: "active_graphql", In: InGraphQLVar,
+		Value: "gh7q''", Control: "",
+		Why: "the same word with the quote doubled: a valid SQL string, the harmless control for the quote",
 	},
 	// Auth (POST lane, ADR-0008 §4 amendment): the two fixed, never-registered usernames the
 	// username/reset enumeration probes submit, and the fixed wrong password used with every

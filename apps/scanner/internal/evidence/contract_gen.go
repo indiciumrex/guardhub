@@ -246,6 +246,7 @@ var FindingKeys = map[string]map[string]Severity{
 	},
 	"active_graphql": {
 		"graphql_introspection_enabled": SeverityLow,
+		"graphql_sqli":                  SeverityHigh,
 	},
 	"active_redirect": {
 		"open_redirect": SeverityMedium,

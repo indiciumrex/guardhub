@@ -359,8 +359,8 @@
           "body": "Features that make your server fetch addresses an attacker picks."
         },
         "graphql": {
-          "title": "GraphQL introspection",
-          "body": "A GraphQL API that hands its whole schema to anyone who asks."
+          "title": "GraphQL injection",
+          "body": "A GraphQL query argument that is built into SQL as text, so anyone can change the query."
         }
       },
       "soonTitle": "Coming soon: not switched on yet"

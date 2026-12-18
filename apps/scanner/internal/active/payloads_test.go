@@ -23,13 +23,13 @@ func review(p Payload) []string {
 	if p.ID == "" || p.Module == "" || p.Why == "" {
 		errorf("%q: id, module and why are required", p.ID)
 	}
-	if p.In != InQuery && p.In != InOrigin && p.In != InBody {
+	if p.In != InQuery && p.In != InOrigin && p.In != InBody && p.In != InGraphQL && p.In != InGraphQLVar {
 		errorf("%s: unknown placement %q", p.ID, p.In)
 	}
 	// a body payload is a fixed, non-secret marker: no control (enumeration compares the real
 	// account against these fixed ones), and any username it carries names the canary, never a
 	// real inbox.
-	if p.In == InBody {
+	if p.In == InBody || p.In == InGraphQL || p.In == InGraphQLVar {
 		if p.Control != "" {
 			errorf("%s: a body payload carries no control", p.ID)
 		}
@@ -217,17 +217,34 @@ func TestSstiPayloadsArithmeticOnly(t *testing.T) {
 	}
 }
 
-// GraphQL payloads are queries only: braces and names, never the mutation or
-// subscription keywords, never an argument.
+// GraphQL payloads (ADR-0008 §5, GraphQL amendment): a document is a plain
+// shorthand query (braces and names only: no argument, no variable, never the
+// mutation or subscription keyword); a variable value is a word with quotes at
+// most, never GraphQL syntax (it is data: graphql.go builds the query text).
 func TestGraphqlPayloadsQueryOnly(t *testing.T) {
-	shape := regexp.MustCompile(`^\{[A-Za-z_{} ]+\}$`)
+	doc := regexp.MustCompile(`^\{[A-Za-z_{} ]+\}$`)
+	val := regexp.MustCompile(`^[A-Za-z0-9']{1,32}$`)
+	n := 0
 	for _, p := range Payloads {
 		if p.Module != "active_graphql" {
 			continue
 		}
+		n++
 		v := strings.ToLower(p.Value)
-		if !shape.MatchString(p.Value) || strings.Contains(v, "mutation") || strings.Contains(v, "subscription") {
-			t.Errorf("%s: not a plain read-only query: %q", p.ID, p.Value)
+		switch p.In {
+		case InGraphQL:
+			if !doc.MatchString(p.Value) || strings.Contains(v, "mutation") || strings.Contains(v, "subscription") {
+				t.Errorf("%s: not a plain read-only query: %q", p.ID, p.Value)
+			}
+		case InGraphQLVar:
+			if !val.MatchString(p.Value) {
+				t.Errorf("%s: not a plain word with quotes: %q", p.ID, p.Value)
+			}
+		default:
+			t.Errorf("%s: placement %q is not a GraphQL placement", p.ID, p.In)
 		}
+	}
+	if n == 0 {
+		t.Error("no active_graphql payloads found")
 	}
 }

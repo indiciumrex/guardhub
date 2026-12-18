@@ -26,6 +26,8 @@ per-scan kill key, honoured by the scanner within a second).
 IDOR (needs test-account cookies) and the authentication check (needs a test account's
 credentials) are not offered to customers in this version: there is no path yet that hands a
 customer's test accounts to the scanner.
+GraphQL injection (active_graphql) is not offered to customers either: its GraphQL POST lane
+(ADR-0008 §4) is not covered by any published terms version yet.
 The POST lane (ADR-0008 §4: active_forms submits login/reset forms) needs, besides every lock
 above, published terms that cover POST: one of POST_LANE_TERMS, the signed consent text
 (2026-12-06). Under any other published version it is neither offered nor accepted (fail-closed:
@@ -65,7 +67,14 @@ from guardhub_api.projects.scanning import ScanTarget, ensure_fresh_ownership
 from guardhub_api.scans.queue import JOBS_STREAM, STREAM_MAXLEN
 
 NEEDS_TEST_ACCOUNTS = frozenset({"active_idor", "active_auth"})
-CUSTOMER_CHECKS: tuple[str, ...] = tuple(c for c in ACTIVE_CHECK_IDS if c not in NEEDS_TEST_ACCOUNTS)
+# GraphQL injection sends JSON POSTs to GraphQL endpoints that refuse GET (ADR-0008 §4 GraphQL lane).
+# The signed POST-lane consent (POST_LANE_TERMS) covers form submissions; no published terms version
+# covers GraphQL POSTs yet, so the check is not offered to customers (fail-closed) until the founder
+# signs a terms version that does and it is added here.
+NEEDS_GRAPHQL_POST_TERMS = frozenset({"active_graphql"})
+CUSTOMER_CHECKS: tuple[str, ...] = tuple(
+    c for c in ACTIVE_CHECK_IDS if c not in NEEDS_TEST_ACCOUNTS | NEEDS_GRAPHQL_POST_TERMS
+)
 SSRF = "active_ssrf"
 POST_LANE = frozenset({"active_forms"})  # the customer checks that submit forms (ADR-0008 §4)
 # Terms versions whose text covers the POST lane (founder-signed consent, 2026-12-06).

@@ -290,7 +290,8 @@
       "category": "active",
       "target": "active",
       "finding_keys": [
-        { "key": "graphql_introspection_enabled", "severity": "low", "params": ["path"], "owner": "graphql_exposure" }
+        { "key": "graphql_introspection_enabled", "severity": "low", "params": ["path"], "owner": "graphql_exposure" },
+        { "key": "graphql_sqli", "severity": "high", "params": ["path", "field", "arg", "method"] }
       ]
     },
     {
