@@ -1,0 +1,31 @@
+target: av-crlf
+origin: http://av-crlf.lab.test
+active: true
+description: >
+  Gate M purpose-built site (test_corpus/active/avlab/avlab.py, site_crlf): four parameters that are
+  written into a response header without removing line breaks -- /go?from (appended to a fixed own
+  redirect's Location), /lang?l (a Set-Cookie value), /download?name (the Content-Disposition file
+  name) and /next?step (a redirect whose filter removes the CR LF pair only, so a bare LF still breaks
+  the line). Next to them four safe look-alikes: /go-safe (the same redirect through a writer that
+  removes CR and LF), /lang-safe (the cookie value percent-encoded), /track (control characters refused
+  with 400) and /search (the text only in the encoded body). The redirects only ever go to the site's
+  own /welcome: no open redirect. Ground truth: the VULN lines of avlab.py, confirmed by the pinned
+  OWASP ZAP oracle (CRLF Injection scan rule 40003, ascanrules).
+checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql, active_auth, active_forms, active_crlf]
+expect:
+  - check: active_crlf
+    key: header_injection
+    location: http://av-crlf.lab.test/go?from
+    why: "from is appended to the redirect's Location as it came: a line break starts a header of its own."
+  - check: active_crlf
+    key: header_injection
+    location: http://av-crlf.lab.test/lang?l
+    why: "l goes into the Set-Cookie value as it came."
+  - check: active_crlf
+    key: header_injection
+    location: http://av-crlf.lab.test/download?name
+    why: "name goes into the Content-Disposition file name as it came."
+  - check: active_crlf
+    key: header_injection
+    location: http://av-crlf.lab.test/next?step
+    why: "the filter removes the CR LF pair only: a bare LF still breaks the Location line."

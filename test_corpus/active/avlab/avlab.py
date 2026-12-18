@@ -43,6 +43,12 @@ POST forms (active_forms; the username field of one login and one reset form):
   av-forms2     sign-in concatenates the login into SQL (SQLITE_ERROR); recover re-fills the address
                 with " unencoded
   av-forms-safe encoded echo and re-fill, bound queries, a quote refused without a database error
+
+Header injection (active_crlf; every other site's headers pass through a writer that removes CR/LF):
+  av-crlf       Location, Set-Cookie and Content-Disposition built from a parameter as it came, and a
+                Location filter that removes the CR LF pair only (a bare LF still breaks the line); a CR/LF-removing
+                redirect, a percent-encoded cookie, a 400 on control characters and a body-only echo
+                as look-alikes
 """
 
 from __future__ import annotations
@@ -121,6 +127,7 @@ class Resp:
         body: str = "",
         ctype: str = "text/html; charset=utf-8",
         headers: dict | None = None,
+        raw_headers: dict | None = None,
     ):
         self.status, self.body, self.ctype, self.headers = (
             status,
@@ -128,6 +135,8 @@ class Resp:
             ctype,
             headers or {},
         )
+        # written exactly as given, line breaks included: av-crlf's VULN lines only
+        self.raw_headers = raw_headers or {}
 
 
 def redirect(loc: str, status: int = 302) -> Resp:
@@ -1581,6 +1590,36 @@ def site_forms_safe(path: str, a: dict, h: "Handler") -> Resp:
         return Resp(body=page("Reset", "<p>If an account exists, a reset link is on its way.</p>"))
     return Resp(404, page("Not found", ""))
 
+def site_crlf(path: str, a: dict, h: "Handler") -> Resp:
+    v = lambda k, d="": a.get(k, d)  # noqa: E731
+    if path == "/":
+        return Resp(body=page("av-crlf", links("/go?from=home", "/lang?l=en", "/download?name=report.txt",
+                                               "/next?step=2", "/go-safe?from=home", "/lang-safe?l=en",
+                                               "/track?ref=home", "/search?q=hello")))  # fmt: skip
+    if path == "/welcome":
+        return Resp(body=page("Welcome", "<p>Welcome to the av-crlf shop.</p>"))
+    if path == "/go":  # VULN: a fixed own redirect, the parameter appended into Location as it came
+        return Resp(302, "", raw_headers={"Location": "/welcome?from=" + v("from")})
+    if path == "/lang":  # VULN: the language goes into a cookie header as it came
+        return Resp(body=page("Language", "<p>Language saved.</p>"), raw_headers={"Set-Cookie": "lang=" + v("l") + "; Path=/"})
+    if path == "/download":  # VULN: the file name goes into Content-Disposition as it came
+        return Resp(body="report", ctype="text/plain; charset=utf-8",
+                    raw_headers={"Content-Disposition": "attachment; filename=" + v("name")})  # fmt: skip
+    if path == "/next":  # VULN (bare LF): a filter that removes the CR LF pair only; a bare LF still breaks the line
+        return Resp(302, "", raw_headers={"Location": "/welcome?step=" + v("step").replace(chr(13) + chr(10), "")})
+    if path == "/go-safe":  # SAFE: the same redirect; the shared header writer below removes CR and LF
+        return redirect("/welcome?from=" + v("from"))
+    if path == "/lang-safe":  # SAFE: the value is percent-encoded before it goes into the cookie
+        return Resp(body=page("Language", "<p>Language saved.</p>"),
+                    raw_headers={"Set-Cookie": "lang=" + urllib.parse.quote(v("l"), safe="") + "; Path=/"})  # fmt: skip
+    if path == "/track":  # SAFE: any control character is refused with 400
+        if any(ord(c) < 32 for c in v("ref")):
+            return Resp(400, page("Bad request", "<p>Invalid reference.</p>"))
+        return Resp(body=page("Tracked", "<p>Thanks.</p>"), raw_headers={"X-Ref": v("ref")})
+    if path == "/search":  # SAFE: the text is only in the (encoded) body
+        return Resp(body=page("Search", "<p>Results for " + E(v("q")) + "</p>"))
+    return Resp(404, page("Not found", ""))
+
 
 SITES = {"av-xss": site_xss, "av-sqli": site_sqli, "av-redirect": site_redirect, "av-cors": site_cors,
          "av-cors-safe": site_cors_safe, "av-ssrf": site_ssrf, "av-idor": site_idor, "av-clean": site_clean,
@@ -1590,12 +1629,23 @@ SITES = {"av-xss": site_xss, "av-sqli": site_sqli, "av-redirect": site_redirect,
          "av-lfi": site_lfi, "av-cmdi": site_cmdi, "av-ssti": site_ssti,
          "av-xss3": site_xss3, "av-sqli3": site_sqli3,
          "av-auth": site_auth, "av-auth2": site_auth2, "av-auth-safe": site_auth_safe,
-         "av-forms": site_forms, "av-forms2": site_forms2, "av-forms-safe": site_forms_safe}  # fmt: skip
+         "av-forms": site_forms, "av-forms2": site_forms2, "av-forms-safe": site_forms_safe,
+         "av-crlf": site_crlf}  # fmt: skip
 
 
 class Handler(BaseHTTPRequestHandler):
     server_version = "avlab"
     sys_version = ""
+
+    def parse_request(self) -> bool:
+        # av-crlf's redirects copy a parameter into Location as it came, so a followed probe can carry a
+        # raw space in its request line; like lenient real servers, take the middle words as the path
+        # (spaces as %20) instead of dropping the connection
+        words = str(self.raw_requestline, "iso-8859-1").rstrip(chr(13) + chr(10)).split(" ")
+        if len(words) > 3 and words[-1].startswith("HTTP/"):
+            line = words[0] + " " + "%20".join(words[1:-1]) + " " + words[-1] + chr(13) + chr(10)
+            self.raw_requestline = line.encode("iso-8859-1")
+        return super().parse_request()
 
     def user(self) -> str | None:
         for part in (self.headers.get("Cookie") or "").split(";"):
@@ -1630,6 +1680,8 @@ class Handler(BaseHTTPRequestHandler):
             val,
         ) in r.headers.items():  # no CR/LF in a header value (no response splitting)
             self.send_header(k, val.replace(chr(13), "").replace(chr(10), ""))
+        for k, val in r.raw_headers.items():  # av-crlf only: as given (the VULN and the encoded look-alikes)
+            self.send_header(k, val)
         self.end_headers()
         if self.command != "HEAD":
             self.wfile.write(body)

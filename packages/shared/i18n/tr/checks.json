@@ -845,6 +845,18 @@
       }
     }
   },
+  "active_crlf": {
+    "name": "CRLF / başlık enjeksiyonu (aktif test)",
+    "description": "İzninizle, sayfalarınızdaki URL parametrelerine bir satır sonu ve bize ait zararsız bir başlık (X-Guardhub-Crlf) ekler ve bu başlığın ayrı bir yanıt başlığı olarak geri gelip gelmediğini kontrol eder. Yönlendirmeler takip edilmez. Boş satır, çerez ya da tarayıcının veya önbelleğin dikkate aldığı başka bir başlık asla gönderilmez; hiçbir şey okunmaz, yazılmaz, değiştirilmez veya yavaşlatılmaz.",
+    "findings": {
+      "header_injection": {
+        "title": "{param} parametresi yanıta başlık ekleyebiliyor: {path}",
+        "summary": "{path} adresinde, {param} parametresi satır sonları temizlenmeden bir yanıt başlığına yazılıyor: gönderdiğimiz satır sonu kendi başına bir başlık (X-Guardhub-Crlf) başlattı ve bu başlık yanıtta geri geldi. Satır sonu olmadan gönderilen aynı metin bunu yapmadı. Yalnızca bu tek zararsız başlığı ekledik.",
+        "why": "Bir yanıt başlığındaki satır sonunu kontrol eden kişi istediği başlığı ekleyebilir: çerez koyabilir veya üzerine yazabilir (oturum sabitleme), bir yönlendirmenin gideceği yeri değiştirebilir, güvenlik başlıklarını devre dışı bırakabilir ya da boş bir satırla yanıtın tüm gövdesini yazabilir (HTTP yanıt bölme) — bu da siteler arası betik çalıştırma (XSS) ve ortak bir önbellek yanıtı saklarsa zehirlenmiş önbellek demektir.",
+        "fix": "1. Bir değeri yanıt başlığına koymadan önce içindeki CR ve LF (ve diğer kontrol karakterlerini) temizleyin — yönlendirme hedefi, çerez değerleri, Content-Disposition içindeki dosya adları, özel başlıklar.\n2. Çatınızın (framework) kendi başlık ve yönlendirme işlevlerini tercih edin; çoğu satır sonlarını reddeder veya kodlar. Ham başlık satırlarını asla kendiniz yazmayın.\n3. Yalnızca kendi yollarınızdan oluşan bir izin listesine yönlendirin ve URL'lere koyduğunuz değerleri yüzde kodlamasıyla kodlayın.\n4. Aktif testi tekrar çalıştırıp doğrulayın."
+      }
+    }
+  },
   "active_ssti": {
     "name": "Sunucu tarafı şablon enjeksiyonu (aktif test)",
     "description": "İzninizle, sayfalarınızdaki URL parametrelerine zararsız bir şablon ifadesi — şablon parantezleri arasında basit bir aritmetik işlem — ekler ve sunucunuzun şablon motorunun bunu hesaplayıp hesaplamadığını kontrol eder. Hiçbir şey okunmaz, yazılmaz, değiştirilmez veya yavaşlatılmaz.",

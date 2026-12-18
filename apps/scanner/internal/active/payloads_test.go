@@ -17,6 +17,25 @@ var (
 
 // review is the automated half of the do-no-harm payload review (ADR-0008
 // §5): the problems it finds in one payload.
+// crlfShape: an active_crlf query payload is a word, exactly one line break
+// (CR LF or a bare LF) and GuardHub's one inert header, nothing after it: never
+// an empty line (no second response or body), never a header a browser, proxy
+// or cache acts on. Its control is the same text with a space for the break.
+func crlfShape(p Payload) bool {
+	if p.Module != "active_crlf" || p.In != InQuery {
+		return false
+	}
+	tail := CRLFHeader + ": " + CRLFMark
+	for _, br := range []string{"\r\n", "\n"} {
+		word, rest, ok := strings.Cut(p.Value, br)
+		if ok && rest == tail && regexp.MustCompile(`^[a-z0-9]{1,16}$`).MatchString(word) &&
+			p.Control == word+" "+tail {
+			return true
+		}
+	}
+	return false
+}
+
 func review(p Payload) []string {
 	var out []string
 	errorf := func(f string, a ...any) { out = append(out, fmt.Sprintf(f, a...)) }
@@ -56,6 +75,12 @@ func review(p Payload) []string {
 		if internal.MatchString(v) {
 			errorf("%s: names an internal or local address or a non-http scheme: %q", p.ID, v)
 		}
+	}
+	// an active_crlf payload, or any naming its header, is exactly the CRLF shape (cmdi.nl's
+	// newline is a command separator reviewed under its own rules)
+	if (p.Module == "active_crlf" || strings.Contains(p.Value+p.Control, CRLFHeader)) && !crlfShape(p) {
+		errorf("%s: not the CRLF shape (word, one CRLF or LF, %s: %s; control without one): %q",
+			p.ID, CRLFHeader, CRLFMark, p.Value)
 	}
 	// an OOB payload is exactly the placeholder; any other URL names the canary only
 	if strings.Contains(p.Value+p.Control, OOBPlaceholder) && (p.Value != OOBPlaceholder || p.Control != "") {
@@ -246,5 +271,42 @@ func TestGraphqlPayloadsQueryOnly(t *testing.T) {
 	}
 	if n == 0 {
 		t.Error("no active_graphql payloads found")
+	}
+}
+
+// TestCRLFPayloadsAddOneInertHeader: the active_crlf catalogue exists, every
+// entry has the CRLF shape, and the review refuses the shapes that could harm a
+// visitor or a cache.
+func TestCRLFPayloadsAddOneInertHeader(t *testing.T) {
+	n := 0
+	for _, p := range Payloads {
+		if p.Module != "active_crlf" {
+			continue
+		}
+		n++
+		if !crlfShape(p) {
+			t.Errorf("%s: not the CRLF shape: %q / %q", p.ID, p.Value, p.Control)
+		}
+	}
+	if n == 0 {
+		t.Error("no active_crlf payloads found")
+	}
+	tail := CRLFHeader + ": " + CRLFMark
+	for name, bad := range map[string]Payload{
+		"empty line":     {Value: "gh7q\r\n\r\n" + tail, Control: "gh7q " + tail},
+		"two headers":    {Value: "gh7q\r\n" + tail + "\r\n" + tail, Control: "gh7q " + tail},
+		"set-cookie":     {Value: "gh7q\r\nSet-Cookie: a=b", Control: "gh7q Set-Cookie: a=b"},
+		"break in ctl":   {Value: "gh7q\r\n" + tail, Control: "gh7q\n" + tail},
+		"other module":   {Module: "active_xss", Value: "gh7q\r\n" + tail, Control: "gh7q " + tail},
+		"bare cr":        {Value: "gh7q\r" + tail, Control: "gh7q " + tail},
+		"trailing break": {Value: "gh7q\r\n" + tail + "\r\n", Control: "gh7q " + tail},
+	} {
+		bad.ID, bad.In, bad.Why = "bad."+name, InQuery, "test"
+		if bad.Module == "" {
+			bad.Module = "active_crlf"
+		}
+		if len(review(bad)) == 0 {
+			t.Errorf("%s: review accepted %q", name, bad.Value)
+		}
 	}
 }

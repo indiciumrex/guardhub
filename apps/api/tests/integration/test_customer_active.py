@@ -284,24 +284,29 @@ async def test_form_tests_need_terms_that_cover_post(
     assert consent.consent_version == "customer-2026-12-06" and consent.consent_sha256 == digest
 
 
-async def test_graphql_injection_is_not_offered_to_customers(
-    client: httpx.AsyncClient, redis: Redis, monkeypatch: pytest.MonkeyPatch, modules_restored: object
+@pytest.mark.parametrize(
+    "check", ["active_graphql", "active_crlf", "active_cmdi", "active_path_traversal", "active_ssti"]
+)
+async def test_consolidated_terms_classes_are_not_offered_to_customers(
+    client: httpx.AsyncClient,
+    redis: Redis,
+    monkeypatch: pytest.MonkeyPatch,
+    modules_restored: object,
+    check: str,
 ) -> None:
-    # its GraphQL POST lane (ADR-0008 §4) is covered by no published terms version yet: fail-closed,
-    # even switched on and under the signed form-POST terms
+    # live-but-closed until one consolidated terms update names the class (founder policy 2026-12-18):
+    # fail-closed, even switched on and under the signed form-POST terms
     await signed_in(client)
     project_id = await _site(client)
     await _open_every_lock(redis, monkeypatch)
     _publish_terms(monkeypatch, "2026-12-06")
     async with db_session(DbContext.system()) as session:
-        await session.execute(
-            update(Module).where(Module.key == "active_graphql").values(enabled_global=True)
-        )
+        await session.execute(update(Module).where(Module.key == check).values(enabled_global=True))
     body = (await client.get(f"/api/v1/projects/{project_id}/active")).json()
-    assert "active_graphql" not in body["checks"] and body["available"] is True
+    assert check not in body["checks"] and body["available"] is True
     r = await client.post(
         f"/api/v1/projects/{project_id}/active/scans",
-        json=_body(checks=["active_graphql"], terms_version="2026-12-06"),
+        json=_body(checks=[check], terms_version="2026-12-06"),
     )
     assert r.json()["error"]["code"] == "not_a_customer_active_check"
     assert await _active_jobs(redis) == []

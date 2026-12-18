@@ -8,7 +8,7 @@ description: >
   database error (error-based SQL injection through a POST field). Ground truth: the VULN lines of
   avlab.py, confirmed by OWASP ZAP, which spiders the forms and attacks the POST bodies (its POST
   XSS/SQLi alerts count for active_forms, test_corpus/oracles/zap/compare.py).
-checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql, active_auth, active_forms]
+checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql, active_auth, active_forms, active_crlf]
 expect:
   - check: active_forms
     key: reflected_xss_post

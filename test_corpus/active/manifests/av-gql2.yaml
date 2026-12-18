@@ -8,7 +8,7 @@ description: >
   parameter for productByName (safe) but concatenates productsByCategory's nullable ID argument
   (VULN); /gql is an HTML documentation page. Ground truth: the lab's endpoint settings,
   confirmed by the independent boolean client (test_corpus/oracles/graphql/oracle_gql.py).
-checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql, active_auth, active_forms]
+checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql, active_auth, active_forms, active_crlf]
 expect:
   - check: active_graphql
     key: graphql_sqli

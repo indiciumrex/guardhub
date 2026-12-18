@@ -71,6 +71,7 @@ const (
 	CheckActivePathTraversal = "active_path_traversal"
 	CheckActiveCmdi          = "active_cmdi"
 	CheckActiveSsti          = "active_ssti"
+	CheckActiveCrlf          = "active_crlf"
 	CheckActiveGraphql       = "active_graphql"
 	CheckActiveRedirect      = "active_redirect"
 	CheckActiveCors          = "active_cors"
@@ -244,6 +245,9 @@ var FindingKeys = map[string]map[string]Severity{
 	"active_ssti": {
 		"template_injection": SeverityCritical,
 	},
+	"active_crlf": {
+		"header_injection": SeverityMedium,
+	},
 	"active_graphql": {
 		"graphql_introspection_enabled": SeverityLow,
 		"graphql_sqli":                  SeverityHigh,
@@ -296,6 +300,7 @@ var ActiveChecks = map[string]bool{
 	"active_path_traversal": true,
 	"active_cmdi":           true,
 	"active_ssti":           true,
+	"active_crlf":           true,
 	"active_graphql":        true,
 	"active_redirect":       true,
 	"active_cors":           true,
