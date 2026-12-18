@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "43e228678c98",
+  "source": "474508ad5148",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -334,13 +334,13 @@
       "fn_outside": 1,
       "tolerated": 0,
       "errors": 0,
-      "max_requests": 5,
+      "max_requests": 22,
       "precision": 1,
       "recall": 1,
       "recall_all": 0.75,
       "meets_gate": true,
       "by_key": {
-        "graphql_introspection_enabled": {
+        "graphql_sqli": {
           "tp": 3,
           "fp": 0,
           "fn": 1
@@ -349,31 +349,31 @@
       "true_positives": [
         {
           "target": "av-gql",
-          "key": "graphql_introspection_enabled",
-          "location": "http://av-gql.lab.test/graphql",
-          "why": "introspection is on (graphql-core without NoSchemaIntrospectionCustomRule), GET and POST."
-        },
-        {
-          "target": "av-gql",
-          "key": "graphql_introspection_enabled",
-          "location": "http://av-gql.lab.test/v1/graphql",
-          "why": "introspection is on, GET and POST."
+          "key": "graphql_sqli",
+          "location": "http://av-gql.lab.test/graphql?productByName.name",
+          "why": "productByName concatenates its name argument into SQL: a quote breaks the query, a true condition returns a row."
         },
         {
           "target": "av-gql2",
-          "key": "graphql_introspection_enabled",
-          "location": "http://av-gql2.lab.test/api/graphql",
-          "why": "introspection is on, GET and POST."
+          "key": "graphql_sqli",
+          "location": "http://av-gql2.lab.test/api/graphql?productsByCategory.category",
+          "why": "productsByCategory concatenates its nullable ID argument into SQL (list answer); productByName on the same endpoint is bound."
+        },
+        {
+          "target": "av-gql2",
+          "key": "graphql_sqli",
+          "location": "http://av-gql2.lab.test/graphql?productByName.name",
+          "why": "POST only; productByName concatenates its name argument into SQL."
         }
       ],
       "false_positives": null,
       "false_negatives": [
         {
-          "target": "av-gql2",
-          "key": "graphql_introspection_enabled",
-          "location": "http://av-gql2.lab.test/graphql",
+          "target": "av-gql",
+          "key": "graphql_sqli",
+          "location": "http://av-gql.lab.test/api/graphql?productByName.name",
           "outside": true,
-          "why": "introspection is on, but the endpoint answers POST only (GET -\u003e 405)."
+          "why": "the same concatenated SQL, behind an endpoint with introspection off."
         }
       ]
     },

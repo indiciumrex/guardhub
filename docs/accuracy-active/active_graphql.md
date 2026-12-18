@@ -1,6 +1,6 @@
 # `active_graphql` accuracy
 
-Lab source revision `43e228678c98`. Verdict: **meets the gate**.
+Lab source revision `474508ad5148`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -10,7 +10,7 @@ Lab source revision `43e228678c98`. Verdict: **meets the gate**.
 
 | Finding key | TP | FP | FN |
 |---|---|---|---|
-| `graphql_introspection_enabled` | 3 | 0 | 1 |
+| `graphql_sqli` | 3 | 0 | 1 |
 
 ## False positives (0)
 
@@ -18,11 +18,11 @@ None.
 
 ## False negatives (1)
 
-- `av-gql2` / `graphql_introspection_enabled` at `http://av-gql2.lab.test/graphql` (outside the declared scope): introspection is on, but the endpoint answers POST only (GET -> 405).
+- `av-gql` / `graphql_sqli` at `http://av-gql.lab.test/api/graphql?productByName.name` (outside the declared scope): the same concatenated SQL, behind an endpoint with introspection off.
 
 ## True positives (3)
 
-- `av-gql` / `graphql_introspection_enabled` at `http://av-gql.lab.test/graphql`: introspection is on (graphql-core without NoSchemaIntrospectionCustomRule), GET and POST.
-- `av-gql` / `graphql_introspection_enabled` at `http://av-gql.lab.test/v1/graphql`: introspection is on, GET and POST.
-- `av-gql2` / `graphql_introspection_enabled` at `http://av-gql2.lab.test/api/graphql`: introspection is on, GET and POST.
+- `av-gql` / `graphql_sqli` at `http://av-gql.lab.test/graphql?productByName.name`: productByName concatenates its name argument into SQL: a quote breaks the query, a true condition returns a row.
+- `av-gql2` / `graphql_sqli` at `http://av-gql2.lab.test/api/graphql?productsByCategory.category`: productsByCategory concatenates its nullable ID argument into SQL (list answer); productByName on the same endpoint is bound.
+- `av-gql2` / `graphql_sqli` at `http://av-gql2.lab.test/graphql?productByName.name`: POST only; productByName concatenates its name argument into SQL.
 
