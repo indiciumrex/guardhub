@@ -20,8 +20,8 @@
 3. For every cookie in one of these formats, the scanner computes the signature each known key would give
    and compares. This happens on our side: no token is forged, no cookie is sent to the site, no login is tried.
 
-The known keys (`knownSigningKeys`) are the examples in the frameworks' own documentation and common
-placeholders. The evidence says where the key is published, not the key, and masks the cookie.
+The known keys (`knownSigningKeys`) are the examples in the frameworks' own documentation, the documented
+defaults of a few products built on them, and common placeholders. The evidence says where the key is published, not the key, and masks the cookie.
 
 ## Not reported (false-positive discipline)
 

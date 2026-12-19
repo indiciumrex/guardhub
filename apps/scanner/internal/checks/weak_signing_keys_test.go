@@ -25,6 +25,7 @@ func TestWeakSigningKeysCookies(t *testing.T) {
 		{"django own key", "", "", []string{"sessionid=eyJfYXV0aF91c2VyX2lkIjoiNyJ9:1xezsa:G9s8qKX79LUb-IZ1f18VVjegox4TbY9rpLLzvfdwhqY"}},
 		{"django value that is not a session", "", "", []string{"invite=eyJhIjoxfQ:1xezsa:kCm4aFmMUBm3UYMTeG2fh5COzaHWPbiWUl9gPPxBo9g"}},
 		{"express-session", "Express", "session_id_key_known", []string{"connect.sid=s%3AZk3v0c9mXr5Yt8Qw1Lp7.qkpvUJOsIfs3rde7mmVjhJhNlDbN1DqmulbNa2ozXqU; Path=/"}},
+		{"mongo-express image default", "Express", "session_id_key_known", []string{"mongo-express=s%3AZk3v0c9mXr5Yt8Qw1Lp7.oyVFeKJvcMWG34iPgUZ76JPridkryVyUNUBPgRV7pv0; Path=/"}},
 		{"cookie-parser, escaped signature", "Express", "session_id_key_known", []string{"theme=s%3Ablue.Xh65PPgx75hlGPUXJwjyYr%2BMh6YaYI4B67IUkwGrgPM"}},
 		{"express own key", "", "", []string{"connect.sid=s%3AZk3v0c9mXr5Yt8Qw1Lp7.BPkvSTka%2FJepglLVuhbuoY%2F9%2B8Sp71dfNE6udbnR3Ts"}},
 		{"cookie-session", "cookie-session", "session_key_known", []string{"session=eyJ2aWV3cyI6MX0=; path=/", "session.sig=DJaPtrG-tmTnVr33fOWXqWGnVlw; path=/"}},
