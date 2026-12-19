@@ -6,6 +6,10 @@ description: >
   present), X-Frame-Options and nosniff; its cookies carry HttpOnly and SameSite.
 checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security]
 expect:
+  - check: form_security
+    key: password_sent_unencrypted
+    location: "http://phpmyadmin.lab.test/"
+    why: "Forms oracle (Chromium, CI run 50539304092, 2026-12-19): the login form posts the password over http://, as the app is served here."
   - {check: security_txt, key: security_txt_missing, location: "http://phpmyadmin.lab.test/.well-known/security.txt", why: "Neither /.well-known/security.txt nor /security.txt is on this site."}
   - {check: open_admin, key: db_admin_exposed, why: "phpMyAdmin's login is reachable from the network at /."}
   - {check: info_leak, key: server_version_disclosed, why: "'Server: Apache/2.4.65 (Debian)'."}

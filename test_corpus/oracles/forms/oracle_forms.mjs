@@ -5,7 +5,8 @@
 // The scanner reads the HTML and reasons; this watches a browser. Chromium opens the home page and the
 // login page it links to, a marker is typed into every form of the page's own HTML, the form is
 // submitted, and the address the browser itself asks for is read (Page.frameRequestedNavigation, sent
-// after CSP and upgrade-insecure-requests had their say). Every request is aborted: nothing arrives.
+// after upgrade-insecure-requests had its say). Every request is aborted: nothing arrives. Chromium checks
+// the CSP form-action after announcing the navigation, so a refusal is read from its own violation report.
 //
 //   password marker in the submitted data, address http://          -> password_sent_unencrypted
 //   password marker in the address                                  -> password_in_url
@@ -46,6 +47,12 @@ async function submit(url, index, expected) {
   const asked = [];
   cdp.on('Page.frameRequestedNavigation', (e) => asked.push(e));
   await cdp.send('Page.enable');
+  let refused = false;
+  cdp.on('Audits.issueAdded', (e) => {
+    const d = e.issue.details.contentSecurityPolicyIssueDetails;
+    if (d && d.violatedDirective === 'form-action' && !d.isReportOnly) refused = true;
+  });
+  await cdp.send('Audits.enable');
   await context.route('**/*', (route) => route.abort());
   const filled = await page.evaluate(
     ([i, n, mark]) => {
@@ -64,7 +71,7 @@ async function submit(url, index, expected) {
   );
   await page.waitForTimeout(1200);
   await context.close().catch(() => {});
-  return { filled, nav: asked.find((e) => /^formSubmission/.test(e.reason)) };
+  return { filled, refused, nav: asked.find((e) => /^formSubmission/.test(e.reason)) };
 }
 
 async function judge(origin) {
@@ -82,10 +89,10 @@ async function judge(origin) {
     if (p.status !== 200) continue;
     const here = new URL(p.final);
     for (let i = 0; i < p.forms; i++) {
-      const { filled, nav } = await submit(p.final, i, p.forms);
+      const { filled, refused, nav } = await submit(p.final, i, p.forms);
       const add = (k) => keys.has(k) || keys.set(k, here.pathname);
-      notes.push(`forms: ${here.pathname}#${i} password=${filled && filled.password} -> ${nav ? `${nav.reason} ${nav.url.slice(0, 160)}` : 'no submission'}`);
-      if (!filled || !nav) continue;
+      notes.push(`forms: ${here.pathname}#${i} password=${filled && filled.password} -> ${nav ? `${nav.reason} ${nav.url.slice(0, 160)}` : 'no submission'}${refused ? ' (refused by the CSP form-action)' : ''}`);
+      if (!filled || !nav || refused) continue;
       const to = new URL(nav.url);
       const open = to.protocol === 'http:' && !loopback(to.hostname);
       if (filled.password && open) add('password_sent_unencrypted');
