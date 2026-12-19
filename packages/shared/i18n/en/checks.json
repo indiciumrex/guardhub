@@ -893,6 +893,36 @@
       }
     }
   },
+  "cms_exposure": {
+    "name": "WordPress and Joomla details open to everyone",
+    "description": "If your site runs WordPress or Joomla, checks what it tells anyone who asks: the list of its users, its exact version, its error log, and whether WordPress' old remote-access file answers. It only makes normal page requests and tries no login.",
+    "findings": {
+      "wp_debug_log_exposed": {
+        "title": "Your WordPress error log can be downloaded by anyone",
+        "summary": "The file {path} is public.",
+        "why": "The log shows the inside of your site: file paths, plugin names and errors, sometimes customer data or passwords. It helps attackers find a way in, and it keeps growing.",
+        "fix": "1. In wp-config.php, set `WP_DEBUG` to `false`, or point `WP_DEBUG_LOG` to a file outside your website's folder.\n2. Delete wp-content/debug.log after saving a copy for yourself.\n3. Read that copy: if it contains a password or key, change it."
+      },
+      "wp_users_listed": {
+        "title": "Your WordPress site lists its users to everyone",
+        "summary": "Anyone can ask your site for its users; it reports {count} of them.",
+        "why": "These names are often the names used to sign in. An attacker who knows them only has to guess the password.",
+        "fix": "1. Use strong, unique passwords and two-step sign-in for every WordPress account. This matters most.\n2. Limit the user list to signed-in people, with a security plugin that can restrict the REST API's users address.\n3. Check that your editor and any apps still work afterwards."
+      },
+      "wp_xmlrpc_reachable": {
+        "title": "WordPress' old remote-access file is open to everyone",
+        "summary": "{path} answers requests from the internet.",
+        "why": "Attackers use this file to try many passwords at once and to make your site send requests to other sites. Most sites no longer need it.",
+        "fix": "1. Check whether you use the Jetpack plugin or an older app that connects through XML-RPC. If so, keep the file and allow only that service.\n2. Otherwise block {path} in your web server, hosting panel or security plugin.\n3. Open the address again: it should say access is denied."
+      },
+      "cms_version_disclosed": {
+        "title": "Your site shows its exact {product} version",
+        "summary": "Anyone can see that your site runs {product} {version}.",
+        "why": "When a security hole is found in a version, attackers search for sites that run it. Hiding the number does not fix a hole, but it keeps your site off easy lists.",
+        "fix": "1. First make sure {product} is up to date, and turn on automatic updates.\n2. WordPress: remove the version with a security plugin, or with `remove_action('wp_head', 'wp_generator');` in your theme.\n3. Joomla: block public access to /administrator/manifests/ in your web server."
+      }
+    }
+  },
   "active_xss": {
     "name": "Reflected cross-site scripting (active test)",
     "description": "With your consent, sends harmless marker text in your pages' URL parameters and checks whether your site puts it back into the page as HTML instead of plain text.",

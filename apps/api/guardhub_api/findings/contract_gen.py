@@ -200,6 +200,12 @@ CHECK_FINDING_KEYS: dict[str, dict[str, Severity]] = {
         'session_key_known': 'high',
         'session_id_key_known': 'low',
     },
+    'cms_exposure': {
+        'wp_debug_log_exposed': 'medium',
+        'wp_users_listed': 'low',
+        'wp_xmlrpc_reachable': 'low',
+        'cms_version_disclosed': 'low',
+    },
     'active_xss': {
         'reflected_xss': 'medium',
     },

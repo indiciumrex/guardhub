@@ -70,6 +70,7 @@ const (
 	CheckSecurityTxt         = "security_txt"
 	CheckExposedServices     = "exposed_services"
 	CheckWeakSigningKeys     = "weak_signing_keys"
+	CheckCmsExposure         = "cms_exposure"
 	CheckActiveXss           = "active_xss"
 	CheckActiveSqli          = "active_sqli"
 	CheckActivePathTraversal = "active_path_traversal"
@@ -252,6 +253,12 @@ var FindingKeys = map[string]map[string]Severity{
 		"jwt_key_known":        SeverityHigh,
 		"session_key_known":    SeverityHigh,
 		"session_id_key_known": SeverityLow,
+	},
+	"cms_exposure": {
+		"wp_debug_log_exposed":  SeverityMedium,
+		"wp_users_listed":       SeverityLow,
+		"wp_xmlrpc_reachable":   SeverityLow,
+		"cms_version_disclosed": SeverityLow,
 	},
 	"active_xss": {
 		"reflected_xss": SeverityMedium,

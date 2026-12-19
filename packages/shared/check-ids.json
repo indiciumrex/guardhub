@@ -277,6 +277,16 @@
       ]
     },
     {
+      "id": "cms_exposure",
+      "category": "exposure",
+      "finding_keys": [
+        { "key": "wp_debug_log_exposed", "severity": "medium", "params": ["path"] },
+        { "key": "wp_users_listed", "severity": "low", "params": ["count"] },
+        { "key": "wp_xmlrpc_reachable", "severity": "low", "params": ["path"] },
+        { "key": "cms_version_disclosed", "severity": "low", "params": ["product", "version"] }
+      ]
+    },
+    {
       "id": "active_xss",
       "category": "active",
       "target": "active",

@@ -893,6 +893,36 @@
       }
     }
   },
+  "cms_exposure": {
+    "name": "Herkese açık WordPress ve Joomla bilgileri",
+    "description": "Siteniz WordPress veya Joomla kullanıyorsa, soran herkese neler söylediğine bakar: kullanıcı listesi, tam sürümü, hata günlüğü ve WordPress'in eski uzaktan erişim dosyasının yanıt verip vermediği. Yalnızca normal sayfa istekleri yapar ve giriş denemez.",
+    "findings": {
+      "wp_debug_log_exposed": {
+        "title": "WordPress hata günlüğünüzü herkes indirebilir",
+        "summary": "{path} dosyası herkese açık.",
+        "why": "Günlük, sitenizin içini gösterir: dosya yolları, eklenti adları ve hatalar, bazen de müşteri verileri veya parolalar. Saldırganların giriş yolu bulmasını kolaylaştırır ve sürekli büyür.",
+        "fix": "1. wp-config.php dosyasında `WP_DEBUG` değerini `false` yapın ya da `WP_DEBUG_LOG` için sitenizin klasörü dışında bir dosya belirleyin.\n2. Kendinize bir kopya kaydettikten sonra wp-content/debug.log dosyasını silin.\n3. Kopyayı okuyun: içinde bir parola veya anahtar varsa değiştirin."
+      },
+      "wp_users_listed": {
+        "title": "WordPress siteniz kullanıcılarını herkese listeliyor",
+        "summary": "İsteyen herkes sitenizden kullanıcı listesini alabiliyor; site {count} kullanıcı bildiriyor.",
+        "why": "Bu adlar çoğu zaman giriş yaparken kullanılan adlardır. Bunları bilen bir saldırganın yalnızca parolayı tahmin etmesi gerekir.",
+        "fix": "1. Her WordPress hesabında güçlü, benzersiz bir parola ve iki adımlı giriş kullanın. En önemlisi budur.\n2. REST API'nin kullanıcı adresini kısıtlayabilen bir güvenlik eklentisiyle listeyi yalnızca giriş yapmış kişilere açın.\n3. Ardından düzenleyicinizin ve kullandığınız uygulamaların çalıştığını kontrol edin."
+      },
+      "wp_xmlrpc_reachable": {
+        "title": "WordPress'in eski uzaktan erişim dosyası herkese açık",
+        "summary": "{path} internetten gelen isteklere yanıt veriyor.",
+        "why": "Saldırganlar bu dosyayı aynı anda çok sayıda parola denemek ve sitenize başka sitelere istek göndertmek için kullanır. Çoğu sitenin artık buna ihtiyacı yoktur.",
+        "fix": "1. Jetpack eklentisini ya da XML-RPC ile bağlanan eski bir uygulamayı kullanıp kullanmadığınıza bakın. Kullanıyorsanız dosyayı koruyun ve yalnızca o hizmete izin verin.\n2. Kullanmıyorsanız {path} adresini web sunucunuzdan, barındırma panelinizden veya güvenlik eklentinizden engelleyin.\n3. Adresi yeniden açın: erişimin reddedildiğini söylemelidir."
+      },
+      "cms_version_disclosed": {
+        "title": "Siteniz tam {product} sürümünü gösteriyor",
+        "summary": "Sitenizin {product} {version} kullandığını herkes görebiliyor.",
+        "why": "Bir sürümde güvenlik açığı bulunduğunda saldırganlar o sürümü kullanan siteleri arar. Numarayı gizlemek açığı kapatmaz, ama sitenizi kolay hedef listelerinden uzak tutar.",
+        "fix": "1. Önce {product} yazılımının güncel olduğundan emin olun ve otomatik güncellemeleri açın.\n2. WordPress: sürümü bir güvenlik eklentisiyle ya da temanıza ekleyeceğiniz `remove_action('wp_head', 'wp_generator');` satırıyla kaldırın.\n3. Joomla: /administrator/manifests/ adresine genel erişimi web sunucunuzdan engelleyin."
+      }
+    }
+  },
   "active_xss": {
     "name": "Yansıyan siteler arası betik çalıştırma (aktif test)",
     "description": "İzninizle sayfalarınızın URL parametrelerine zararsız bir işaret metni gönderir ve sitenizin bunu düz metin yerine HTML olarak sayfaya geri koyup koymadığını kontrol eder.",
