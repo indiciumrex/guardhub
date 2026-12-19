@@ -1,10 +1,10 @@
 # `cookie_depth` accuracy
 
-Lab source revision `e6fe7530f6be`. Verdict: **meets the gate**.
+Lab source revision `fa8f17b9e416`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 7 | 0 | 0 | 0 | 0 | 175 | 168 | 0 |
+| 100.0% | 100.0% | 100.0% | 7 | 0 | 0 | 0 | 0 | 196 | 189 | 0 |
 
 ## By finding
 
