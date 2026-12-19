@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "07e66c03ae5c",
+  "source": "60e2455dfdb4",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -90,6 +90,17 @@
     "ef-svn",
     "ef-swaggerjson",
     "ef-swaggerui",
+    "fs-base",
+    "fs-default",
+    "fs-get",
+    "fs-good",
+    "fs-inert",
+    "fs-login",
+    "fs-news",
+    "fs-post",
+    "fs-refused",
+    "fs-script",
+    "fs-upgrade",
     "grafana",
     "gx-docs",
     "gx-gqlopen",
@@ -225,8 +236,8 @@
   "checks": [
     {
       "check_id": "cloud_storage",
-      "targets": 201,
-      "clean_runs": 200,
+      "targets": 212,
+      "clean_runs": 211,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -275,8 +286,8 @@
     },
     {
       "check_id": "cms_exposure",
-      "targets": 202,
-      "clean_runs": 198,
+      "targets": 213,
+      "clean_runs": 209,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -365,8 +376,8 @@
     },
     {
       "check_id": "compute_console",
-      "targets": 202,
-      "clean_runs": 199,
+      "targets": 213,
+      "clean_runs": 210,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -415,8 +426,8 @@
     },
     {
       "check_id": "content_signals",
-      "targets": 202,
-      "clean_runs": 197,
+      "targets": 213,
+      "clean_runs": 208,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -482,8 +493,8 @@
     },
     {
       "check_id": "cookie_depth",
-      "targets": 202,
-      "clean_runs": 195,
+      "targets": 213,
+      "clean_runs": 206,
       "tp": 7,
       "fp": 0,
       "fn": 0,
@@ -566,8 +577,8 @@
     },
     {
       "check_id": "default_creds",
-      "targets": 202,
-      "clean_runs": 197,
+      "targets": 213,
+      "clean_runs": 208,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -847,8 +858,8 @@
     },
     {
       "check_id": "dns_depth",
-      "targets": 202,
-      "clean_runs": 182,
+      "targets": 213,
+      "clean_runs": 193,
       "tp": 20,
       "fp": 0,
       "fn": 0,
@@ -1039,8 +1050,8 @@
     },
     {
       "check_id": "dns_email",
-      "targets": 202,
-      "clean_runs": 193,
+      "targets": 213,
+      "clean_runs": 204,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -1150,8 +1161,8 @@
     },
     {
       "check_id": "exposed_env",
-      "targets": 202,
-      "clean_runs": 200,
+      "targets": 213,
+      "clean_runs": 211,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -1211,8 +1222,8 @@
     },
     {
       "check_id": "exposed_files",
-      "targets": 202,
-      "clean_runs": 188,
+      "targets": 213,
+      "clean_runs": 199,
       "tp": 14,
       "fp": 0,
       "fn": 0,
@@ -1362,8 +1373,8 @@
     },
     {
       "check_id": "exposed_services",
-      "targets": 202,
-      "clean_runs": 197,
+      "targets": 213,
+      "clean_runs": 208,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -1444,9 +1455,118 @@
       "false_negatives": null
     },
     {
+      "check_id": "form_security",
+      "targets": 213,
+      "clean_runs": 201,
+      "tp": 12,
+      "fp": 0,
+      "fn": 0,
+      "fn_outside": 0,
+      "tolerated": 0,
+      "errors": 0,
+      "max_requests": 0,
+      "precision": 1,
+      "recall": 1,
+      "recall_all": 1,
+      "meets_gate": true,
+      "by_key": {
+        "form_action_insecure": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0
+        },
+        "password_in_url": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0
+        },
+        "password_sent_unencrypted": {
+          "tp": 8,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "true_positives": [
+        {
+          "target": "airflow",
+          "key": "password_sent_unencrypted",
+          "location": "http://airflow.lab.test:8080/login/",
+          "why": "Forms oracle (Chromium, CI run 50539304092, 2026-12-19): the login form posts the password over http://, as the app is served here."
+        },
+        {
+          "target": "dvwa",
+          "key": "password_sent_unencrypted",
+          "location": "http://dvwa.lab.test/login.php",
+          "why": "Forms oracle (Chromium, CI run 50539304092, 2026-12-19): the login form posts the password over http://, as the app is served here."
+        },
+        {
+          "target": "fs-base",
+          "key": "form_action_insecure",
+          "location": "https://fs-base.lab.test/",
+          "why": "\u003cbase href\u003e turns the relative action into http://fs-sink.lab.test/news."
+        },
+        {
+          "target": "fs-default",
+          "key": "password_in_url",
+          "location": "https://fs-default.lab.test/",
+          "why": "No method and no script: the browser submits by GET."
+        },
+        {
+          "target": "fs-get",
+          "key": "password_in_url",
+          "location": "https://fs-get.lab.test/",
+          "why": "method=\"get\": the password becomes part of the address."
+        },
+        {
+          "target": "fs-login",
+          "key": "password_sent_unencrypted",
+          "location": "https://fs-login.lab.test/account/login",
+          "why": "The form on the linked login page posts the password to http://fs-sink.lab.test/in."
+        },
+        {
+          "target": "fs-news",
+          "key": "form_action_insecure",
+          "location": "https://fs-news.lab.test/",
+          "why": "The newsletter form posts to http://fs-sink.lab.test/news."
+        },
+        {
+          "target": "fs-post",
+          "key": "password_sent_unencrypted",
+          "location": "https://fs-post.lab.test/",
+          "why": "The form posts the password to http://fs-sink.lab.test/in."
+        },
+        {
+          "target": "jupyter-pw",
+          "key": "password_sent_unencrypted",
+          "location": "http://jupyter-pw.lab.test:8888/login",
+          "why": "Forms oracle (Chromium, CI run 50539304092, 2026-12-19): the login form posts the password over http://, as the app is served here."
+        },
+        {
+          "target": "jupyter-token",
+          "key": "password_sent_unencrypted",
+          "location": "http://jupyter-token.lab.test:8888/login",
+          "why": "Forms oracle (Chromium, CI run 50539304092, 2026-12-19): the login form posts the password over http://, as the app is served here."
+        },
+        {
+          "target": "phpmyadmin",
+          "key": "password_sent_unencrypted",
+          "location": "http://phpmyadmin.lab.test/",
+          "why": "Forms oracle (Chromium, CI run 50539304092, 2026-12-19): the login form posts the password over http://, as the app is served here."
+        },
+        {
+          "target": "wordpress",
+          "key": "password_sent_unencrypted",
+          "location": "http://wordpress.lab.test/wp-admin/install.php",
+          "why": "Forms oracle (Chromium, CI run 50539304092, 2026-12-19): the installer form posts the new administrator password over http://, as the app is served here."
+        }
+      ],
+      "false_positives": null,
+      "false_negatives": null
+    },
+    {
       "check_id": "graphql_exposure",
-      "targets": 202,
-      "clean_runs": 197,
+      "targets": 213,
+      "clean_runs": 208,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -1538,8 +1658,8 @@
     },
     {
       "check_id": "header_quality",
-      "targets": 202,
-      "clean_runs": 178,
+      "targets": 213,
+      "clean_runs": 189,
       "tp": 45,
       "fp": 0,
       "fn": 0,
@@ -1865,8 +1985,8 @@
     },
     {
       "check_id": "http_hardening",
-      "targets": 202,
-      "clean_runs": 193,
+      "targets": 213,
+      "clean_runs": 204,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -1966,8 +2086,8 @@
     },
     {
       "check_id": "info_leak",
-      "targets": 202,
-      "clean_runs": 193,
+      "targets": 213,
+      "clean_runs": 204,
       "tp": 13,
       "fp": 0,
       "fn": 0,
@@ -2099,8 +2219,8 @@
     },
     {
       "check_id": "js_libraries",
-      "targets": 202,
-      "clean_runs": 193,
+      "targets": 213,
+      "clean_runs": 204,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -2198,8 +2318,8 @@
     },
     {
       "check_id": "js_secrets",
-      "targets": 202,
-      "clean_runs": 194,
+      "targets": 213,
+      "clean_runs": 205,
       "tp": 24,
       "fp": 0,
       "fn": 0,
@@ -2374,8 +2494,8 @@
     },
     {
       "check_id": "open_admin",
-      "targets": 202,
-      "clean_runs": 192,
+      "targets": 213,
+      "clean_runs": 203,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -2621,8 +2741,8 @@
     },
     {
       "check_id": "security_headers",
-      "targets": 202,
-      "clean_runs": 187,
+      "targets": 213,
+      "clean_runs": 198,
       "tp": 31,
       "fp": 0,
       "fn": 0,
@@ -2849,8 +2969,8 @@
     },
     {
       "check_id": "security_txt",
-      "targets": 202,
-      "clean_runs": 118,
+      "targets": 213,
+      "clean_runs": 129,
       "tp": 85,
       "fp": 0,
       "fn": 0,
@@ -3406,8 +3526,8 @@
     },
     {
       "check_id": "source_maps",
-      "targets": 202,
-      "clean_runs": 193,
+      "targets": 213,
+      "clean_runs": 204,
       "tp": 13,
       "fp": 0,
       "fn": 0,
@@ -3511,8 +3631,8 @@
     },
     {
       "check_id": "subdomain_takeover",
-      "targets": 202,
-      "clean_runs": 196,
+      "targets": 213,
+      "clean_runs": 207,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -3579,8 +3699,8 @@
     },
     {
       "check_id": "tls_cert",
-      "targets": 202,
-      "clean_runs": 132,
+      "targets": 213,
+      "clean_runs": 143,
       "tp": 70,
       "fp": 0,
       "fn": 0,
@@ -4051,8 +4171,8 @@
     },
     {
       "check_id": "tls_config",
-      "targets": 202,
-      "clean_runs": 196,
+      "targets": 213,
+      "clean_runs": 207,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -4157,8 +4277,8 @@
     },
     {
       "check_id": "tls_depth",
-      "targets": 202,
-      "clean_runs": 197,
+      "targets": 213,
+      "clean_runs": 208,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -4234,8 +4354,8 @@
     },
     {
       "check_id": "weak_signing_keys",
-      "targets": 202,
-      "clean_runs": 191,
+      "targets": 213,
+      "clean_runs": 202,
       "tp": 11,
       "fp": 0,
       "fn": 0,
