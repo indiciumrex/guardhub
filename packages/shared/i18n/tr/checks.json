@@ -869,6 +869,30 @@
       }
     }
   },
+  "weak_signing_keys": {
+    "name": "Bilinen bir anahtarla imzalanan oturum çerezleri",
+    "description": "Ana sayfanızın ve giriş sayfanızın oluşturduğu çerezlerin, bir yazılım çatısının belgelerinde yayımlanan ya da yaygın bir örnek anahtarla imzalanıp imzalanmadığına bakar. İmzaları kendi tarafımızda karşılaştırır: giriş denenmez ve her sayfaya yapılan tek bir normal ziyaret dışında sitenize hiçbir şey gönderilmez.",
+    "findings": {
+      "jwt_key_known": {
+        "title": "Giriş belirteciniz herkesin bildiği bir anahtarla imzalanıyor",
+        "summary": "\"{cookie_name}\" çerezinde, herkesin bulabileceği bir anahtarla imzalanmış bir {framework} var.",
+        "why": "Belirteci sitenizin verdiğini kanıtlayan şey imzadır. Anahtar herkese açık olduğu için isteyen kendi belirtecini yazabilir, örneğin başka bir kullanıcı veya yönetici olduğunu söyleyen bir belirteç, ve siteniz bunu kabul edebilir.",
+        "fix": "1. Yeni ve rastgele bir anahtar oluşturun: `openssl rand -hex 32`.\n2. Anahtarı kodda değil, bir ortam değişkeninde veya barındırma sağlayıcınızın gizli ayarlarında saklayın.\n3. Belirteçleri bu anahtarla imzalayıp doğrulayın ve siteyi yeniden başlatın. Herkesin yeniden giriş yapması gerekir; bu, varsa sahte belirteçleri de geçersiz kılar.\n4. Günlük kayıtlarınızda açıklayamadığınız girişler veya değişiklikler olup olmadığına bakın."
+      },
+      "session_key_known": {
+        "title": "Oturumlarınız herkesin bildiği bir anahtarla imzalanıyor",
+        "summary": "{framework} oturum çerezi \"{cookie_name}\" herkesin bulabileceği bir anahtarla imzalanmış.",
+        "why": "Bu tür oturumlar içeriğini çerezde tutar ve imzası sayesinde ona güvenir. Anahtar herkese açıksa isteyen kendi oturumunu yazabilir ve başka bir kullanıcı ya da yönetici gibi görünebilir.",
+        "fix": "1. Yeni ve rastgele bir anahtar oluşturun: `openssl rand -hex 32`.\n2. Bunu sitenizin gizli anahtarı yapın (Flask ve Django: `SECRET_KEY`; cookie-session: `keys`) ve koddan değil bir ortam değişkeninden okuyun.\n3. Eski anahtarı, yedek anahtar listeleri dahil her yerden kaldırın ve siteyi yeniden başlatın. Herkesin yeniden giriş yapması gerekir.\n4. Günlük kayıtlarınızda açıklayamadığınız girişler veya değişiklikler olup olmadığına bakın."
+      },
+      "session_id_key_known": {
+        "title": "Çerez imzalama anahtarınız herkesçe biliniyor",
+        "summary": "{framework} çerezi \"{cookie_name}\" herkesin bulabileceği bir anahtarla imzalanmış.",
+        "why": "Bu tek başına genellikle kimseyi bir hesaba sokmaz, çünkü oturum için tahmin edilemeyen bir kimlik de gerekir. Ancak imza artık bu çerezi korumaz ve aynı anahtar çoğu zaman başka yerlerde de kullanılır.",
+        "fix": "1. Yeni ve rastgele bir anahtar oluşturun: `openssl rand -hex 32`.\n2. Bunu express-session veya cookie-parser'ın `secret` değeri yapın ve koddan değil bir ortam değişkeninden okuyun.\n3. Eski anahtarı gizli anahtar listesinden kaldırın ve siteyi yeniden başlatın. Herkesin yeniden giriş yapması gerekir.\n4. Aynı anahtar başka bir yerde de kullanılıyorsa orada da değiştirin."
+      }
+    }
+  },
   "active_xss": {
     "name": "Yansıyan siteler arası betik çalıştırma (aktif test)",
     "description": "İzninizle sayfalarınızın URL parametrelerine zararsız bir işaret metni gönderir ve sitenizin bunu düz metin yerine HTML olarak sayfaya geri koyup koymadığını kontrol eder.",

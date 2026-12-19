@@ -195,6 +195,11 @@ CHECK_FINDING_KEYS: dict[str, dict[str, Severity]] = {
         'elasticsearch_open': 'critical',
         'memcached_open': 'high',
     },
+    'weak_signing_keys': {
+        'jwt_key_known': 'high',
+        'session_key_known': 'high',
+        'session_id_key_known': 'low',
+    },
     'active_xss': {
         'reflected_xss': 'medium',
     },

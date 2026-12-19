@@ -69,6 +69,7 @@ const (
 	CheckGraphqlExposure     = "graphql_exposure"
 	CheckSecurityTxt         = "security_txt"
 	CheckExposedServices     = "exposed_services"
+	CheckWeakSigningKeys     = "weak_signing_keys"
 	CheckActiveXss           = "active_xss"
 	CheckActiveSqli          = "active_sqli"
 	CheckActivePathTraversal = "active_path_traversal"
@@ -246,6 +247,11 @@ var FindingKeys = map[string]map[string]Severity{
 		"mongodb_open":       SeverityCritical,
 		"elasticsearch_open": SeverityCritical,
 		"memcached_open":     SeverityHigh,
+	},
+	"weak_signing_keys": {
+		"jwt_key_known":        SeverityHigh,
+		"session_key_known":    SeverityHigh,
+		"session_id_key_known": SeverityLow,
 	},
 	"active_xss": {
 		"reflected_xss": SeverityMedium,

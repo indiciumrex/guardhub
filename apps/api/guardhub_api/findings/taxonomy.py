@@ -126,6 +126,13 @@ _BY_CHECK: dict[str, _Entry] = {
     "exposed_services": _Entry((306, 284), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", 9.8),
     # A cache: its entries can be read and replaced, the host is not taken over.
     "exposed_services/memcached_open": _Entry((306,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:L/A:L", 8.6),
+    # Content signed with a published key: anyone can write a valid session or token (AC:H, they
+    # still have to know what the site expects in it).
+    "weak_signing_keys": _Entry((1394, 321), "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N", 7.4),
+    # Only the signature around a random session id: the id itself still has to be known.
+    "weak_signing_keys/session_id_key_known": _Entry(
+        (1394,), "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:L/A:N", 3.7
+    ),
     "active_xss": _Entry((79,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N", 6.1),
     "active_sqli": _Entry((89,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", 9.8),
     "active_path_traversal": _Entry((22,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N", 7.5),
