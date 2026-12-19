@@ -137,6 +137,15 @@ services:
       - ks-smap-clean.lab.test:valid
       - ks-kinds.lab.test:valid
       - ks-kindsfake.lab.test:valid
+      - ks-baas-bundle.lab.test:valid
+      - ks-baas-inline.lab.test:valid
+      - ks-baas-secret.lab.test:valid
+      - ks-baas-anon.lab.test:valid
+      - ks-baas-firebase.lab.test:valid
+      - ks-baas-jwts.lab.test:valid
+      - ks-baas-docs.lab.test:valid
+      - ks-baas-token.lab.test:valid
+      - ks-baas-smap.lab.test:valid
       - cs-script.lab.test:valid
       - cs-style.lab.test:valid
       - cs-img.lab.test:valid
@@ -311,7 +320,7 @@ services:
       pki: { condition: service_completed_successfully }
       ks-init: { condition: service_completed_successfully }
     volumes: [./nginx/ks.conf:/etc/nginx/conf.d/default.conf:ro, ks:/srv/ks:ro, pki:/pki:ro]
-    networks: { lab: { aliases: [ks-github.lab.test, ks-inline.lab.test, ks-privkey.lab.test, ks-testkey.lab.test, ks-public.lab.test, ks-smap-gh.lab.test, ks-smap-live.lab.test, ks-smap-test.lab.test, ks-smap-clean.lab.test, ks-kinds.lab.test, ks-kindsfake.lab.test] } }
+    networks: { lab: { aliases: [ks-github.lab.test, ks-inline.lab.test, ks-privkey.lab.test, ks-testkey.lab.test, ks-public.lab.test, ks-smap-gh.lab.test, ks-smap-live.lab.test, ks-smap-test.lab.test, ks-smap-clean.lab.test, ks-kinds.lab.test, ks-kindsfake.lab.test, ks-baas-bundle.lab.test, ks-baas-inline.lab.test, ks-baas-secret.lab.test, ks-baas-anon.lab.test, ks-baas-firebase.lab.test, ks-baas-jwts.lab.test, ks-baas-docs.lab.test, ks-baas-token.lab.test, ks-baas-smap.lab.test] } }
   # ---- cookie_depth: clean, different only in the Set-Cookie header (nginx/ck.conf) ----
   ck:
     <<: *nginx
@@ -773,7 +782,7 @@ services:
         js-jquery.lab.test,js-bootstrap.lab.test,js-moment.lab.test,js-cdn.lab.test,js-current.lab.test,js-renamed.lab.test,js-mention.lab.test,
         cs-script.lab.test,cs-style.lab.test,cs-img.lab.test,cs-sri.lab.test,cs-sriok.lab.test,cs-markup.lab.test,
         ks-github.lab.test,ks-inline.lab.test,ks-privkey.lab.test,ks-testkey.lab.test,ks-public.lab.test,
-        ks-smap-gh.lab.test,ks-smap-live.lab.test,ks-smap-test.lab.test,ks-smap-clean.lab.test,ks-kinds.lab.test,ks-kindsfake.lab.test,
+        ks-smap-gh.lab.test,ks-smap-live.lab.test,ks-smap-test.lab.test,ks-smap-clean.lab.test,ks-kinds.lab.test,ks-kindsfake.lab.test,ks-baas-bundle.lab.test,ks-baas-inline.lab.test,ks-baas-secret.lab.test,ks-baas-anon.lab.test,ks-baas-firebase.lab.test,ks-baas-jwts.lab.test,ks-baas-docs.lab.test,ks-baas-token.lab.test,ks-baas-smap.lab.test,
         github.lab.test,osv.lab.test,
         jupyter-open.lab.test,jupyter-token.lab.test,jupyter-pw.lab.test,
         rabbitmq.lab.test,portainer.lab.test,mongo-express.lab.test,spark.lab.test,airflow.lab.test,

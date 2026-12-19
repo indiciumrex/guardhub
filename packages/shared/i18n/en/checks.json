@@ -947,6 +947,24 @@
       }
     }
   },
+  "baas_config": {
+    "name": "Supabase admin keys in website code",
+    "description": "Looks for Supabase keys that belong on a server only: a service_role or secret key (sb_secret_) and an account access token (sbp_). It reads the home page's HTML and the site's own JavaScript files. The public keys Supabase and Firebase intend for browsers (the anon key, sb_publishable_ keys, Firebase web config) are not reported, and neither service is ever contacted.",
+    "findings": {
+      "supabase_service_role_key_exposed": {
+        "title": "A Supabase admin key ({key_format}) is visible in your website's code",
+        "summary": "{script} contains a Supabase {key_format} key ({count} value(s)). Every visitor's browser downloads it. We did not use the key or contact your Supabase project.",
+        "why": "Supabase's service_role and secret keys are admin keys: requests made with them skip Row Level Security, so whoever holds one can read, change and delete every row in your database and every file in your storage, whatever your security policies say. Anything in a page or script is public, and bots collect such keys from websites automatically. Supabase's documentation says these keys must never be in a browser.",
+        "fix": "1. In the Supabase dashboard (Project Settings, API Keys), create a new secret key and delete the exposed one; for a legacy service_role key, rotate the project's JWT secret or disable the legacy keys. Deleting it from your code is not enough: copies already exist.\n2. In the browser, use only the publishable key (sb_publishable_) or the anon key, and make sure Row Level Security is on for every table.\n3. Move the code that needs admin rights to your server or to a Supabase Edge Function. Check your build: front-end tools put every environment variable with a public prefix (NEXT_PUBLIC_, VITE_, REACT_APP_) into the bundle.\n4. Review your database and storage for changes you do not recognise, then run the scan again."
+      },
+      "supabase_access_token_exposed": {
+        "title": "A Supabase account access token is visible in your website's code",
+        "summary": "{script} contains a Supabase access token, which starts with sbp_ ({count} value(s)). Every visitor's browser downloads it. We did not use the token or contact Supabase.",
+        "why": "This token acts as your Supabase account, within whatever access it was given. With full access, whoever holds it can change or delete your projects and read their keys and data. Anything in a page or script is public, and bots collect such tokens automatically.",
+        "fix": "1. In the Supabase dashboard, open Account, Access Tokens and delete this token. Deleting it from your code is not enough: copies already exist.\n2. Use access tokens only on your own computer, your server or your build system, in an environment variable that is not sent to the browser.\n3. Rebuild and publish the site, then check that the token is gone from your scripts and source maps.\n4. Check your Supabase projects for changes you did not make, and replace their secret keys."
+      }
+    }
+  },
   "active_xss": {
     "name": "Reflected cross-site scripting (active test)",
     "description": "With your consent, sends harmless marker text in your pages' URL parameters and checks whether your site puts it back into the page as HTML instead of plain text.",

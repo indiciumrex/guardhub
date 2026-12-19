@@ -1,4 +1,4 @@
-"""Compare the oracles' output with the manifests' header_quality, cookie_depth, exposed_files, source_maps, js_libraries, content_signals, js_secrets, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure and form_security expectations.
+"""Compare the oracles' output with the manifests' header_quality, cookie_depth, exposed_files, source_maps, js_libraries, content_signals, js_secrets, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security and baas_config expectations.
 
     python3 compare.py OUT_DIR
 
@@ -28,7 +28,7 @@ import yaml
 HERE = os.path.dirname(os.path.abspath(__file__))
 MANIFESTS = os.path.join(HERE, "..", "..", "manifests")
 # check -> the oracle output field holding its keys
-CHECKS = {"header_quality": "keys", "cookie_depth": "cookie_keys", "exposed_files": "file_keys", "source_maps": "map_keys", "js_libraries": "js_keys", "content_signals": "content_keys", "js_secrets": "secret_keys", "graphql_exposure": "gql_keys", "security_txt": "sectxt_keys", "exposed_services": "service_keys", "weak_signing_keys": "signing_keys", "cms_exposure": "cms_keys", "form_security": "form_keys"}
+CHECKS = {"header_quality": "keys", "cookie_depth": "cookie_keys", "exposed_files": "file_keys", "source_maps": "map_keys", "js_libraries": "js_keys", "content_signals": "content_keys", "js_secrets": "secret_keys", "graphql_exposure": "gql_keys", "security_txt": "sectxt_keys", "exposed_services": "service_keys", "weak_signing_keys": "signing_keys", "cms_exposure": "cms_keys", "form_security": "form_keys", "baas_config": "baas_keys"}
 # source_maps owns source_map_exposed (apps/scanner/internal/checks/ownership.go): the files
 # oracle's source-map keys are its truth, the rest stays exposed_files' truth
 MAP_KEY = "source_map_exposed:"
@@ -132,6 +132,13 @@ def load_truth(out: str) -> dict[str, dict]:
                 entry = truth.setdefault(origin, {"keys": [], "notes": []})
                 entry["form_keys"] = t["form_keys"]
                 entry["notes"] = entry.get("notes", []) + t["notes"]
+    # baas_config truth (oracles/baas, the provider's key formats + PyJWT): "<key>:<url>#<rule>" per origin
+    for path in sorted(glob.glob(os.path.join(out, "baas-*.json"))):
+        with open(path, encoding="utf-8") as f:
+            for origin, t in json.load(f).items():
+                entry = truth.setdefault(origin, {"keys": [], "notes": []})
+                entry["baas_keys"] = t["baas_keys"]
+                entry["notes"] = entry.get("notes", []) + [n for n in t["notes"] if not n.startswith("GET / ->")]
     relaxed = os.path.join(out, "light-relaxed.json")
     if os.path.exists(relaxed):
         with open(relaxed, encoding="utf-8") as f:
@@ -162,6 +169,9 @@ def load_truth(out: str) -> dict[str, dict]:
                 if "form_keys" in before:  # nor the forms oracle (certificate errors ignored)
                     t["form_keys"] = before["form_keys"]
                     t["notes"] += [n for n in before.get("notes", []) if n.startswith("fetch failed (forms")]
+                if "baas_keys" in before:  # nor the baas oracle (curl -k)
+                    t["baas_keys"] = before["baas_keys"]
+                    t["notes"] += [n for n in before.get("notes", []) if n.startswith("fetch failed (baas")]
                 # Chromium's mixed-content keys survive; Observatory's sri_missing is re-read relaxed
                 t["content_keys"] = sorted(set(t.get("content_keys", [])) | {k for k in before.get("content_keys", []) if k != "sri_missing"})
                 truth[origin] = t
@@ -179,7 +189,7 @@ def expected_keys(manifest: dict, check: str) -> set[str]:
                 keys.add(f"{e['key']}:{urlparse(loc).path or '/'}")
         elif check in ("exposed_files", "source_maps", "security_txt", "cms_exposure", "form_security") and loc:
             keys.add(f"{e['key']}:{urlparse(loc).path or '/'}")
-        elif check in ("js_libraries", "js_secrets", "exposed_services") and loc:
+        elif check in ("js_libraries", "js_secrets", "exposed_services", "baas_config") and loc:
             keys.add(f"{e['key']}:{loc}")
         elif (check == "weak_signing_keys" or e["key"] in COOKIE_KEYS) and "#set-cookie=" in loc:
             keys.add(f"{e['key']}:{loc.split('#set-cookie=', 1)[1]}")
@@ -224,7 +234,7 @@ def main() -> int:
     bad = [r for r in rows if r["status"] not in ("ok", "SKIPPED")]
     n_skip = sum(r["status"] == "SKIPPED" for r in rows)
     lines = [
-        "# header_quality, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure and form_security ground truth vs manifests",
+        "# header_quality, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security and baas_config ground truth vs manifests",
         "",
         f"{len(rows)} target/check pairs, {len(rows) - len(bad) - n_skip} agree, {len(bad)} do not"
         + (f", {n_skip} skipped (heavy apps, light run)." if n_skip else "."),

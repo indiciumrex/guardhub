@@ -72,6 +72,7 @@ const (
 	CheckWeakSigningKeys     = "weak_signing_keys"
 	CheckCmsExposure         = "cms_exposure"
 	CheckFormSecurity        = "form_security"
+	CheckBaasConfig          = "baas_config"
 	CheckActiveXss           = "active_xss"
 	CheckActiveSqli          = "active_sqli"
 	CheckActivePathTraversal = "active_path_traversal"
@@ -265,6 +266,10 @@ var FindingKeys = map[string]map[string]Severity{
 		"password_sent_unencrypted": SeverityHigh,
 		"password_in_url":           SeverityMedium,
 		"form_action_insecure":      SeverityMedium,
+	},
+	"baas_config": {
+		"supabase_service_role_key_exposed": SeverityCritical,
+		"supabase_access_token_exposed":     SeverityCritical,
 	},
 	"active_xss": {
 		"reflected_xss": SeverityMedium,

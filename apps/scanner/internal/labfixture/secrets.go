@@ -108,6 +108,9 @@ func privateKey(seed string) string {
 func Secret(kind, seed string) (string, error) {
 	g, ok := generators[kind]
 	if !ok {
+		g, ok = baasGenerators[kind]
+	}
+	if !ok {
 		return "", fmt.Errorf("labfixture: unknown secret kind %q", kind)
 	}
 	return g(seed), nil
