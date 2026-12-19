@@ -9,5 +9,6 @@ mkdir -p wp-content/mu-plugins
 [ -z "${CW_CLOSED:-}" ] || cp /cw/closed.php wp-content/mu-plugins/
 [ -z "${CW_NOTICE:-}" ] || cp /cw/notice.php wp-content/mu-plugins/
 chown -R www-data:www-data wp-content
-until su -s /bin/sh www-data -c "php /cw/install.php '$CW_SITE'"; do sleep 2; done
+# WordPress exits 0 even when it cannot reach its database: only the installer's own last line counts
+until su -s /bin/sh www-data -c "php /cw/install.php '$CW_SITE'" 2>&1 | grep -qx 'cw: installed'; do sleep 2; done
 exec apache2-foreground

@@ -14,4 +14,6 @@ $id = username_exists('lab-author') ?: wp_create_user('lab-author', bin2hex(rand
 if (!count_user_posts($id)) {
     wp_insert_post(['post_title' => 'A note', 'post_content' => 'Text.', 'post_status' => 'publish', 'post_author' => $id]);
 }
-exit(is_blog_installed() ? 0 : 1);
+if (is_blog_installed() && count_user_posts($id)) {
+    echo "\ncw: installed\n";
+}
