@@ -47,3 +47,10 @@ expect:
       scanner both confirm juice-shop serves the Swagger-UI API documentation at /api-docs
       (SwaggerUIBundle marker), content-confirmed and distinct from the SPA shell: a real,
       documented exposed API-docs UI.
+  - check: security_txt
+    key: security_txt_expires_invalid
+    location: "http://juice-shop.lab.test:3000/.well-known/security.txt"
+    why: >-
+      security.txt oracle (sectxt 0.9.8, CI header-truth run 50509147536, 2026-12-19): the app
+      serves its own file at /.well-known/security.txt and sectxt reports invalid_expiry for it
+      (not an RFC 3339 date and time), as the app ships.
