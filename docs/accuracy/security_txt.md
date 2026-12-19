@@ -1,10 +1,10 @@
 # `security_txt` accuracy
 
-Lab source revision `04a361ebe962`. Verdict: **meets the gate**.
+Lab source revision `fa8f17b9e416`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 85 | 0 | 0 | 0 | 0 | 182 | 98 | 0 |
+| 100.0% | 100.0% | 100.0% | 85 | 0 | 0 | 0 | 0 | 196 | 112 | 0 |
 
 ## By finding
 

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "04a361ebe962",
+  "source": "fa8f17b9e416",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -193,6 +193,20 @@
     "tls-weak",
     "tls-wronghost",
     "webgoat",
+    "wk-cookiesess",
+    "wk-cssafe",
+    "wk-django",
+    "wk-docs",
+    "wk-explogin",
+    "wk-express",
+    "wk-expsafe",
+    "wk-flask",
+    "wk-flasklogin",
+    "wk-jwt256",
+    "wk-jwt384",
+    "wk-jwt512",
+    "wk-parser",
+    "wk-safe",
     "wordpress",
     "xs-docker",
     "xs-mongo",
@@ -205,8 +219,8 @@
   "checks": [
     {
       "check_id": "cloud_storage",
-      "targets": 181,
-      "clean_runs": 180,
+      "targets": 195,
+      "clean_runs": 194,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -255,8 +269,8 @@
     },
     {
       "check_id": "compute_console",
-      "targets": 182,
-      "clean_runs": 179,
+      "targets": 196,
+      "clean_runs": 193,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -305,8 +319,8 @@
     },
     {
       "check_id": "content_signals",
-      "targets": 182,
-      "clean_runs": 177,
+      "targets": 196,
+      "clean_runs": 191,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -372,8 +386,8 @@
     },
     {
       "check_id": "cookie_depth",
-      "targets": 182,
-      "clean_runs": 175,
+      "targets": 196,
+      "clean_runs": 189,
       "tp": 7,
       "fp": 0,
       "fn": 0,
@@ -456,8 +470,8 @@
     },
     {
       "check_id": "default_creds",
-      "targets": 182,
-      "clean_runs": 177,
+      "targets": 196,
+      "clean_runs": 191,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -737,8 +751,8 @@
     },
     {
       "check_id": "dns_depth",
-      "targets": 182,
-      "clean_runs": 162,
+      "targets": 196,
+      "clean_runs": 176,
       "tp": 20,
       "fp": 0,
       "fn": 0,
@@ -929,8 +943,8 @@
     },
     {
       "check_id": "dns_email",
-      "targets": 182,
-      "clean_runs": 173,
+      "targets": 196,
+      "clean_runs": 187,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -1040,8 +1054,8 @@
     },
     {
       "check_id": "exposed_env",
-      "targets": 182,
-      "clean_runs": 180,
+      "targets": 196,
+      "clean_runs": 194,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -1101,8 +1115,8 @@
     },
     {
       "check_id": "exposed_files",
-      "targets": 182,
-      "clean_runs": 168,
+      "targets": 196,
+      "clean_runs": 182,
       "tp": 14,
       "fp": 0,
       "fn": 0,
@@ -1252,8 +1266,8 @@
     },
     {
       "check_id": "exposed_services",
-      "targets": 182,
-      "clean_runs": 177,
+      "targets": 196,
+      "clean_runs": 191,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -1335,8 +1349,8 @@
     },
     {
       "check_id": "graphql_exposure",
-      "targets": 182,
-      "clean_runs": 177,
+      "targets": 196,
+      "clean_runs": 191,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -1428,8 +1442,8 @@
     },
     {
       "check_id": "header_quality",
-      "targets": 182,
-      "clean_runs": 158,
+      "targets": 196,
+      "clean_runs": 172,
       "tp": 45,
       "fp": 0,
       "fn": 0,
@@ -1755,8 +1769,8 @@
     },
     {
       "check_id": "http_hardening",
-      "targets": 182,
-      "clean_runs": 173,
+      "targets": 196,
+      "clean_runs": 187,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -1856,8 +1870,8 @@
     },
     {
       "check_id": "info_leak",
-      "targets": 182,
-      "clean_runs": 173,
+      "targets": 196,
+      "clean_runs": 187,
       "tp": 13,
       "fp": 0,
       "fn": 0,
@@ -1989,8 +2003,8 @@
     },
     {
       "check_id": "js_libraries",
-      "targets": 182,
-      "clean_runs": 173,
+      "targets": 196,
+      "clean_runs": 187,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -2088,8 +2102,8 @@
     },
     {
       "check_id": "js_secrets",
-      "targets": 182,
-      "clean_runs": 174,
+      "targets": 196,
+      "clean_runs": 188,
       "tp": 24,
       "fp": 0,
       "fn": 0,
@@ -2264,8 +2278,8 @@
     },
     {
       "check_id": "open_admin",
-      "targets": 182,
-      "clean_runs": 172,
+      "targets": 196,
+      "clean_runs": 186,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -2511,8 +2525,8 @@
     },
     {
       "check_id": "security_headers",
-      "targets": 182,
-      "clean_runs": 167,
+      "targets": 196,
+      "clean_runs": 181,
       "tp": 31,
       "fp": 0,
       "fn": 0,
@@ -2739,8 +2753,8 @@
     },
     {
       "check_id": "security_txt",
-      "targets": 182,
-      "clean_runs": 98,
+      "targets": 196,
+      "clean_runs": 112,
       "tp": 85,
       "fp": 0,
       "fn": 0,
@@ -3296,8 +3310,8 @@
     },
     {
       "check_id": "source_maps",
-      "targets": 182,
-      "clean_runs": 173,
+      "targets": 196,
+      "clean_runs": 187,
       "tp": 13,
       "fp": 0,
       "fn": 0,
@@ -3401,8 +3415,8 @@
     },
     {
       "check_id": "subdomain_takeover",
-      "targets": 182,
-      "clean_runs": 176,
+      "targets": 196,
+      "clean_runs": 190,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -3469,8 +3483,8 @@
     },
     {
       "check_id": "tls_cert",
-      "targets": 182,
-      "clean_runs": 112,
+      "targets": 196,
+      "clean_runs": 126,
       "tp": 70,
       "fp": 0,
       "fn": 0,
@@ -3941,8 +3955,8 @@
     },
     {
       "check_id": "tls_config",
-      "targets": 182,
-      "clean_runs": 176,
+      "targets": 196,
+      "clean_runs": 190,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -4047,8 +4061,8 @@
     },
     {
       "check_id": "tls_depth",
-      "targets": 182,
-      "clean_runs": 177,
+      "targets": 196,
+      "clean_runs": 191,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -4117,6 +4131,109 @@
           "key": "cert_weak_signature",
           "location": "td-sha1.lab.test:443",
           "why": "testssl.sh 3.2 (drwetter/testssl.sh@sha256:64bab3c1…, --add-ca lab root, run 2026-11-22): cert_signatureAlgorithm 'ECDSA with SHA1' (MEDIUM)."
+        }
+      ],
+      "false_positives": null,
+      "false_negatives": null
+    },
+    {
+      "check_id": "weak_signing_keys",
+      "targets": 196,
+      "clean_runs": 185,
+      "tp": 11,
+      "fp": 0,
+      "fn": 0,
+      "fn_outside": 0,
+      "tolerated": 0,
+      "errors": 0,
+      "max_requests": 1,
+      "precision": 1,
+      "recall": 1,
+      "recall_all": 1,
+      "meets_gate": true,
+      "by_key": {
+        "jwt_key_known": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        "session_id_key_known": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0
+        },
+        "session_key_known": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "true_positives": [
+        {
+          "target": "mongo-express",
+          "key": "session_id_key_known",
+          "location": "http://mongo-express.lab.test:8081/#set-cookie=mongo-express",
+          "why": "Signing oracle (badsecrets 1.3.0, CI header-truth run 50530887949, 2026-12-19): the express-session cookie is signed with 'sessionsecret', the image's documented default for ME_CONFIG_SITE_SESSIONSECRET."
+        },
+        {
+          "target": "wk-cookiesess",
+          "key": "session_key_known",
+          "location": "https://wk-cookiesess.lab.test/#set-cookie=notes",
+          "why": "cookie-session keys is [\"secret\"]; the session lives in the cookie."
+        },
+        {
+          "target": "wk-django",
+          "key": "session_key_known",
+          "location": "https://wk-django.lab.test/#set-cookie=sessionid",
+          "why": "Django SECRET_KEY is \"changeme\"; the session lives in the cookie."
+        },
+        {
+          "target": "wk-explogin",
+          "key": "session_id_key_known",
+          "location": "https://wk-explogin.lab.test/account/login#set-cookie=connect.sid",
+          "why": "express-session secret is \"your-secret-key\"."
+        },
+        {
+          "target": "wk-express",
+          "key": "session_id_key_known",
+          "location": "https://wk-express.lab.test/#set-cookie=connect.sid",
+          "why": "express-session secret is \"keyboard cat\", the key of its README."
+        },
+        {
+          "target": "wk-flask",
+          "key": "session_key_known",
+          "location": "https://wk-flask.lab.test/#set-cookie=session",
+          "why": "Flask SECRET_KEY is \"dev\", the key of the Flask tutorial."
+        },
+        {
+          "target": "wk-flasklogin",
+          "key": "session_key_known",
+          "location": "https://wk-flasklogin.lab.test/account/login#set-cookie=session",
+          "why": "Flask SECRET_KEY is the example of Flask's configuration guide."
+        },
+        {
+          "target": "wk-jwt256",
+          "key": "jwt_key_known",
+          "location": "https://wk-jwt256.lab.test/#set-cookie=access_token",
+          "why": "HS256 with the key \"secret\"."
+        },
+        {
+          "target": "wk-jwt384",
+          "key": "jwt_key_known",
+          "location": "https://wk-jwt384.lab.test/#set-cookie=access_token",
+          "why": "HS384 with the example key of jwt.io."
+        },
+        {
+          "target": "wk-jwt512",
+          "key": "jwt_key_known",
+          "location": "https://wk-jwt512.lab.test/#set-cookie=access_token",
+          "why": "HS512 with the default key of Supabase's local setup."
+        },
+        {
+          "target": "wk-parser",
+          "key": "session_id_key_known",
+          "location": "https://wk-parser.lab.test/#set-cookie=theme",
+          "why": "cookie-parser secret is \"secret\"."
         }
       ],
       "false_positives": null,
