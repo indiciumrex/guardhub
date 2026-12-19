@@ -923,6 +923,30 @@
       }
     }
   },
+  "form_security": {
+    "name": "Forms that send data unsafely",
+    "description": "Looks at the forms on your home page and login page and checks where they would send what visitors type: over an unencrypted connection, or a password inside the web address. It only reads the pages; no form is filled in or sent.",
+    "findings": {
+      "password_sent_unencrypted": {
+        "title": "Your login form sends passwords without encryption",
+        "summary": "A form with a password field sends it to {action}, which is not protected by HTTPS.",
+        "why": "Anyone on the same network, for example public Wi-Fi, can read the password. Many people use one password for several sites, so the harm can spread beyond yours.",
+        "fix": "1. Make sure your site has a valid HTTPS certificate (most hosts offer one for free).\n2. Change the form's `action` so that it starts with `https://` or is a relative address such as `/login`.\n3. Redirect every http:// address to https:// so the page itself is protected too.\n4. Sign in once to check that it still works."
+      },
+      "password_in_url": {
+        "title": "Your login form puts the password in the web address",
+        "summary": "A form with a password field uses the GET method to send it to {action}.",
+        "why": "Everything in a web address is kept in the browser's history and in server logs, and can be passed on to other sites. Anyone who sees one of those can read the password.",
+        "fix": "1. Add `method=\"post\"` to the form.\n2. Make the page that receives it read the password from the posted data, and refuse it in the address.\n3. Delete old server logs that contain passwords, and ask affected users to change theirs."
+      },
+      "form_action_insecure": {
+        "title": "A form on your site sends data without encryption",
+        "summary": "A form on an HTTPS page sends what visitors type to {action}, which is not protected by HTTPS.",
+        "why": "Visitors see a secure page, but what they type travels in the open and can be read or changed on the way. Browsers may also show them a warning.",
+        "fix": "1. Change the form's `action` so that it starts with `https://`.\n2. If the form belongs to another service, such as a newsletter, copy its current code from that service again.\n3. Send the form once to check that it still works."
+      }
+    }
+  },
   "active_xss": {
     "name": "Reflected cross-site scripting (active test)",
     "description": "With your consent, sends harmless marker text in your pages' URL parameters and checks whether your site puts it back into the page as HTML instead of plain text.",

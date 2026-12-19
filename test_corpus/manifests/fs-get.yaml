@@ -1,0 +1,10 @@
+target: fs-get
+origin: https://fs-get.lab.test
+description: >
+  Hardened like clean.lab.test (nginx/fs.conf); a login form with method="get".
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security]
+expect:
+  - check: form_security
+    key: password_in_url
+    location: "https://fs-get.lab.test/"
+    why: 'method="get": the password becomes part of the address.'

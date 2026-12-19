@@ -287,6 +287,15 @@
       ]
     },
     {
+      "id": "form_security",
+      "category": "hardening",
+      "finding_keys": [
+        { "key": "password_sent_unencrypted", "severity": "high", "params": ["action"] },
+        { "key": "password_in_url", "severity": "medium", "params": ["action"] },
+        { "key": "form_action_insecure", "severity": "medium", "params": ["action"] }
+      ]
+    },
+    {
       "id": "active_xss",
       "category": "active",
       "target": "active",

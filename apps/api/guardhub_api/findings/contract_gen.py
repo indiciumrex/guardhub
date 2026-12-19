@@ -206,6 +206,11 @@ CHECK_FINDING_KEYS: dict[str, dict[str, Severity]] = {
         'wp_xmlrpc_reachable': 'low',
         'cms_version_disclosed': 'low',
     },
+    'form_security': {
+        'password_sent_unencrypted': 'high',
+        'password_in_url': 'medium',
+        'form_action_insecure': 'medium',
+    },
     'active_xss': {
         'reflected_xss': 'medium',
     },
