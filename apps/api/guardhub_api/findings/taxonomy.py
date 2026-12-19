@@ -119,6 +119,9 @@ _BY_CHECK: dict[str, _Entry] = {
     "graphql_exposure/graphql_ide_exposed": _Entry(
         (489,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N", 5.3
     ),
+    # No weakness in itself: reports about real ones reach nobody (insufficient documentation of
+    # the security contact), so no confidentiality, integrity or availability impact.
+    "security_txt": _Entry((1059,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N", 0.0),
     "active_xss": _Entry((79,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N", 6.1),
     "active_sqli": _Entry((89,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", 9.8),
     "active_path_traversal": _Entry((22,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N", 7.5),

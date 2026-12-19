@@ -1,0 +1,10 @@
+target: sx-catchall
+origin: https://sx-catchall.lab.test
+description: >
+  Hardened like clean.lab.test (nginx/sx.conf); every unknown address answers 200 with one plain text that mentions a contact: there is no file.
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt]
+expect:
+  - check: security_txt
+    key: security_txt_missing
+    location: "https://sx-catchall.lab.test/.well-known/security.txt"
+    why: 'every unknown path answers the same "Nothing here." text, so this is the not-found page, not a file.'

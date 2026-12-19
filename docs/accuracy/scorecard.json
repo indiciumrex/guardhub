@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "8fc370f7e49c",
+  "source": "e6fe7530f6be",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -159,6 +159,21 @@
     "st-s3",
     "st-scope",
     "st-surge",
+    "sx-baddate",
+    "sx-catchall",
+    "sx-emptycontact",
+    "sx-expired",
+    "sx-forbidden",
+    "sx-good",
+    "sx-legacy",
+    "sx-legacyold",
+    "sx-legacyspa",
+    "sx-nocontact",
+    "sx-noexpires",
+    "sx-redirect",
+    "sx-signed",
+    "sx-twodates",
+    "sx-typo",
     "td-longlife",
     "td-nosct",
     "td-ocsp",
@@ -183,8 +198,8 @@
   "checks": [
     {
       "check_id": "cloud_storage",
-      "targets": 159,
-      "clean_runs": 158,
+      "targets": 174,
+      "clean_runs": 173,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -233,8 +248,8 @@
     },
     {
       "check_id": "compute_console",
-      "targets": 160,
-      "clean_runs": 157,
+      "targets": 175,
+      "clean_runs": 172,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -283,8 +298,8 @@
     },
     {
       "check_id": "content_signals",
-      "targets": 160,
-      "clean_runs": 155,
+      "targets": 175,
+      "clean_runs": 170,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -350,8 +365,8 @@
     },
     {
       "check_id": "cookie_depth",
-      "targets": 160,
-      "clean_runs": 153,
+      "targets": 175,
+      "clean_runs": 168,
       "tp": 7,
       "fp": 0,
       "fn": 0,
@@ -434,8 +449,8 @@
     },
     {
       "check_id": "default_creds",
-      "targets": 160,
-      "clean_runs": 155,
+      "targets": 175,
+      "clean_runs": 170,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -715,8 +730,8 @@
     },
     {
       "check_id": "dns_depth",
-      "targets": 160,
-      "clean_runs": 140,
+      "targets": 175,
+      "clean_runs": 155,
       "tp": 20,
       "fp": 0,
       "fn": 0,
@@ -907,8 +922,8 @@
     },
     {
       "check_id": "dns_email",
-      "targets": 160,
-      "clean_runs": 151,
+      "targets": 175,
+      "clean_runs": 166,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -1018,8 +1033,8 @@
     },
     {
       "check_id": "exposed_env",
-      "targets": 160,
-      "clean_runs": 158,
+      "targets": 175,
+      "clean_runs": 173,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -1079,15 +1094,15 @@
     },
     {
       "check_id": "exposed_files",
-      "targets": 160,
-      "clean_runs": 146,
+      "targets": 175,
+      "clean_runs": 161,
       "tp": 14,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
       "tolerated": 0,
       "errors": 0,
-      "max_requests": 64,
+      "max_requests": 62,
       "precision": 1,
       "recall": 1,
       "recall_all": 1,
@@ -1230,8 +1245,8 @@
     },
     {
       "check_id": "graphql_exposure",
-      "targets": 160,
-      "clean_runs": 155,
+      "targets": 175,
+      "clean_runs": 170,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -1323,8 +1338,8 @@
     },
     {
       "check_id": "header_quality",
-      "targets": 160,
-      "clean_runs": 136,
+      "targets": 175,
+      "clean_runs": 151,
       "tp": 45,
       "fp": 0,
       "fn": 0,
@@ -1650,8 +1665,8 @@
     },
     {
       "check_id": "http_hardening",
-      "targets": 160,
-      "clean_runs": 151,
+      "targets": 175,
+      "clean_runs": 166,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -1751,8 +1766,8 @@
     },
     {
       "check_id": "info_leak",
-      "targets": 160,
-      "clean_runs": 151,
+      "targets": 175,
+      "clean_runs": 166,
       "tp": 13,
       "fp": 0,
       "fn": 0,
@@ -1884,8 +1899,8 @@
     },
     {
       "check_id": "js_libraries",
-      "targets": 160,
-      "clean_runs": 151,
+      "targets": 175,
+      "clean_runs": 166,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -1983,8 +1998,8 @@
     },
     {
       "check_id": "js_secrets",
-      "targets": 160,
-      "clean_runs": 152,
+      "targets": 175,
+      "clean_runs": 167,
       "tp": 24,
       "fp": 0,
       "fn": 0,
@@ -2159,8 +2174,8 @@
     },
     {
       "check_id": "open_admin",
-      "targets": 160,
-      "clean_runs": 150,
+      "targets": 175,
+      "clean_runs": 165,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -2406,8 +2421,8 @@
     },
     {
       "check_id": "security_headers",
-      "targets": 160,
-      "clean_runs": 145,
+      "targets": 175,
+      "clean_runs": 160,
       "tp": 31,
       "fp": 0,
       "fn": 0,
@@ -2633,9 +2648,566 @@
       "false_negatives": null
     },
     {
+      "check_id": "security_txt",
+      "targets": 175,
+      "clean_runs": 91,
+      "tp": 85,
+      "fp": 0,
+      "fn": 0,
+      "fn_outside": 0,
+      "tolerated": 0,
+      "errors": 0,
+      "max_requests": 4,
+      "precision": 1,
+      "recall": 1,
+      "recall_all": 1,
+      "meets_gate": true,
+      "by_key": {
+        "security_txt_contact_missing": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        "security_txt_expired": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        "security_txt_expires_invalid": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0
+        },
+        "security_txt_legacy_location": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        "security_txt_missing": {
+          "tp": 72,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "true_positives": [
+        {
+          "target": "airflow",
+          "key": "security_txt_missing",
+          "location": "http://airflow.lab.test:8080/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "cs-img",
+          "key": "security_txt_missing",
+          "location": "https://cs-img.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "cs-markup",
+          "key": "security_txt_missing",
+          "location": "https://cs-markup.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "cs-script",
+          "key": "security_txt_missing",
+          "location": "https://cs-script.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "cs-sri",
+          "key": "security_txt_missing",
+          "location": "https://cs-sri.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "cs-sriok",
+          "key": "security_txt_missing",
+          "location": "https://cs-sriok.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "cs-style",
+          "key": "security_txt_missing",
+          "location": "https://cs-style.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "cst-missing",
+          "key": "security_txt_missing",
+          "location": "https://cst-missing.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "cst-objects",
+          "key": "security_txt_missing",
+          "location": "https://cst-objects.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "cst-private",
+          "key": "security_txt_missing",
+          "location": "https://cst-private.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "cst-public",
+          "key": "security_txt_missing",
+          "location": "https://cst-public.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "cst-raw",
+          "key": "security_txt_missing",
+          "location": "https://cst-raw.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "drupal",
+          "key": "security_txt_missing",
+          "location": "http://drupal.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "dvwa",
+          "key": "security_txt_missing",
+          "location": "http://dvwa.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ef-apishell",
+          "key": "security_txt_missing",
+          "location": "https://ef-apishell.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ef-archive",
+          "key": "security_txt_missing",
+          "location": "https://ef-archive.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ef-default",
+          "key": "security_txt_missing",
+          "location": "https://ef-default.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ef-dsstore",
+          "key": "security_txt_missing",
+          "location": "https://ef-dsstore.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ef-dump",
+          "key": "security_txt_missing",
+          "location": "https://ef-dump.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ef-dumpgz",
+          "key": "security_txt_missing",
+          "location": "https://ef-dumpgz.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ef-gitindex",
+          "key": "security_txt_missing",
+          "location": "https://ef-gitindex.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ef-gitlabci",
+          "key": "security_txt_missing",
+          "location": "https://ef-gitlabci.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ef-hg",
+          "key": "security_txt_missing",
+          "location": "https://ef-hg.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ef-jenkins",
+          "key": "security_txt_missing",
+          "location": "https://ef-jenkins.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ef-mapbig",
+          "key": "security_txt_missing",
+          "location": "https://ef-mapbig.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ef-mapguess",
+          "key": "security_txt_missing",
+          "location": "https://ef-mapguess.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ef-mapguessnames",
+          "key": "security_txt_missing",
+          "location": "https://ef-mapguessnames.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ef-mapnames",
+          "key": "security_txt_missing",
+          "location": "https://ef-mapnames.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ef-mapspa",
+          "key": "security_txt_missing",
+          "location": "https://ef-mapspa.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ef-phpbak",
+          "key": "security_txt_missing",
+          "location": "https://ef-phpbak.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ef-phpinfo",
+          "key": "security_txt_missing",
+          "location": "https://ef-phpinfo.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ef-phprun",
+          "key": "security_txt_missing",
+          "location": "https://ef-phprun.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ef-schema",
+          "key": "security_txt_missing",
+          "location": "https://ef-schema.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ef-serverinfo",
+          "key": "security_txt_missing",
+          "location": "https://ef-serverinfo.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ef-sourcemap",
+          "key": "security_txt_missing",
+          "location": "https://ef-sourcemap.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ef-svn",
+          "key": "security_txt_missing",
+          "location": "https://ef-svn.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ef-swaggerjson",
+          "key": "security_txt_missing",
+          "location": "https://ef-swaggerjson.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ef-swaggerui",
+          "key": "security_txt_missing",
+          "location": "https://ef-swaggerui.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "grafana",
+          "key": "security_txt_missing",
+          "location": "http://grafana.lab.test:3000/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "hh-meta-csp",
+          "key": "security_txt_missing",
+          "location": "http://hh-meta-csp.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "js-bootstrap",
+          "key": "security_txt_missing",
+          "location": "https://js-bootstrap.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "js-cdn",
+          "key": "security_txt_missing",
+          "location": "https://js-cdn.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "js-current",
+          "key": "security_txt_missing",
+          "location": "https://js-current.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "js-jquery",
+          "key": "security_txt_missing",
+          "location": "https://js-jquery.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "js-mention",
+          "key": "security_txt_missing",
+          "location": "https://js-mention.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "js-moment",
+          "key": "security_txt_missing",
+          "location": "https://js-moment.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "js-renamed",
+          "key": "security_txt_missing",
+          "location": "https://js-renamed.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "juice-shop",
+          "key": "security_txt_expires_invalid",
+          "location": "http://juice-shop.lab.test:3000/.well-known/security.txt",
+          "why": "security.txt oracle (sectxt 0.9.8, CI header-truth run 50509147536, 2026-12-19): the app serves its own file at /.well-known/security.txt and sectxt reports invalid_expiry for it (not an RFC 3339 date and time), as the app ships."
+        },
+        {
+          "target": "jupyter-open",
+          "key": "security_txt_missing",
+          "location": "http://jupyter-open.lab.test:8888/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "jupyter-pw",
+          "key": "security_txt_missing",
+          "location": "http://jupyter-pw.lab.test:8888/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "jupyter-token",
+          "key": "security_txt_missing",
+          "location": "http://jupyter-token.lab.test:8888/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ks-github",
+          "key": "security_txt_missing",
+          "location": "https://ks-github.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ks-inline",
+          "key": "security_txt_missing",
+          "location": "https://ks-inline.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ks-kinds",
+          "key": "security_txt_missing",
+          "location": "https://ks-kinds.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ks-kindsfake",
+          "key": "security_txt_missing",
+          "location": "https://ks-kindsfake.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ks-privkey",
+          "key": "security_txt_missing",
+          "location": "https://ks-privkey.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ks-public",
+          "key": "security_txt_missing",
+          "location": "https://ks-public.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ks-smap-clean",
+          "key": "security_txt_missing",
+          "location": "https://ks-smap-clean.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ks-smap-gh",
+          "key": "security_txt_missing",
+          "location": "https://ks-smap-gh.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ks-smap-live",
+          "key": "security_txt_missing",
+          "location": "https://ks-smap-live.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ks-smap-test",
+          "key": "security_txt_missing",
+          "location": "https://ks-smap-test.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ks-testkey",
+          "key": "security_txt_missing",
+          "location": "https://ks-testkey.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "leaky",
+          "key": "security_txt_missing",
+          "location": "http://leaky.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "mongo-express",
+          "key": "security_txt_missing",
+          "location": "http://mongo-express.lab.test:8081/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "phpmyadmin",
+          "key": "security_txt_missing",
+          "location": "http://phpmyadmin.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "portainer",
+          "key": "security_txt_missing",
+          "location": "http://portainer.lab.test:9000/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "rabbitmq",
+          "key": "security_txt_missing",
+          "location": "http://rabbitmq.lab.test:15672/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "spark",
+          "key": "security_txt_missing",
+          "location": "http://spark.lab.test:8080/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "sx-baddate",
+          "key": "security_txt_expires_invalid",
+          "location": "https://sx-baddate.lab.test/.well-known/security.txt",
+          "why": "\"Thu, 31 Dec 2099 18:37:07 -0800\" is not an RFC 3339 date and time."
+        },
+        {
+          "target": "sx-catchall",
+          "key": "security_txt_missing",
+          "location": "https://sx-catchall.lab.test/.well-known/security.txt",
+          "why": "every unknown path answers the same \"Nothing here.\" text, so this is the not-found page, not a file."
+        },
+        {
+          "target": "sx-emptycontact",
+          "key": "security_txt_contact_missing",
+          "location": "https://sx-emptycontact.lab.test/.well-known/security.txt",
+          "why": "\"Contact:\" has no value."
+        },
+        {
+          "target": "sx-expired",
+          "key": "security_txt_expired",
+          "location": "https://sx-expired.lab.test/.well-known/security.txt",
+          "why": "Expires: 2020-01-31T12:00:00Z has passed."
+        },
+        {
+          "target": "sx-legacy",
+          "key": "security_txt_legacy_location",
+          "location": "https://sx-legacy.lab.test/security.txt",
+          "why": "/.well-known/security.txt is a 404; /security.txt serves the file."
+        },
+        {
+          "target": "sx-legacyold",
+          "key": "security_txt_expired",
+          "location": "https://sx-legacyold.lab.test/security.txt",
+          "why": "Expires: 2020-01-31T12:00:00Z has passed."
+        },
+        {
+          "target": "sx-legacyold",
+          "key": "security_txt_legacy_location",
+          "location": "https://sx-legacyold.lab.test/security.txt",
+          "why": "/.well-known/security.txt is a 404; /security.txt serves the file."
+        },
+        {
+          "target": "sx-legacyspa",
+          "key": "security_txt_legacy_location",
+          "location": "https://sx-legacyspa.lab.test/security.txt",
+          "why": "/.well-known/security.txt answers the HTML shell; /security.txt serves the file."
+        },
+        {
+          "target": "sx-nocontact",
+          "key": "security_txt_contact_missing",
+          "location": "https://sx-nocontact.lab.test/.well-known/security.txt",
+          "why": "the file has Policy and Expires only."
+        },
+        {
+          "target": "sx-noexpires",
+          "key": "security_txt_expires_invalid",
+          "location": "https://sx-noexpires.lab.test/.well-known/security.txt",
+          "why": "the file has Contact only."
+        },
+        {
+          "target": "sx-signed",
+          "key": "security_txt_expired",
+          "location": "https://sx-signed.lab.test/.well-known/security.txt",
+          "why": "the signed text says Expires: 2020-01-31T12:00:00Z, which has passed."
+        },
+        {
+          "target": "sx-twodates",
+          "key": "security_txt_expires_invalid",
+          "location": "https://sx-twodates.lab.test/.well-known/security.txt",
+          "why": "the file has two Expires lines; RFC 9116 allows one."
+        },
+        {
+          "target": "sx-typo",
+          "key": "security_txt_contact_missing",
+          "location": "https://sx-typo.lab.test/.well-known/security.txt",
+          "why": "\"Contacts\" is not a field of RFC 9116, so there is no Contact."
+        },
+        {
+          "target": "tls-3des",
+          "key": "security_txt_missing",
+          "location": "https://tls-3des.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "tls-rc4",
+          "key": "security_txt_missing",
+          "location": "https://tls-rc4.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "webgoat",
+          "key": "security_txt_missing",
+          "location": "http://webgoat.lab.test:8080/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "wordpress",
+          "key": "security_txt_missing",
+          "location": "http://wordpress.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        }
+      ],
+      "false_positives": null,
+      "false_negatives": null
+    },
+    {
       "check_id": "source_maps",
-      "targets": 160,
-      "clean_runs": 151,
+      "targets": 175,
+      "clean_runs": 166,
       "tp": 13,
       "fp": 0,
       "fn": 0,
@@ -2739,8 +3311,8 @@
     },
     {
       "check_id": "subdomain_takeover",
-      "targets": 160,
-      "clean_runs": 154,
+      "targets": 175,
+      "clean_runs": 169,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -2807,8 +3379,8 @@
     },
     {
       "check_id": "tls_cert",
-      "targets": 160,
-      "clean_runs": 90,
+      "targets": 175,
+      "clean_runs": 105,
       "tp": 70,
       "fp": 0,
       "fn": 0,
@@ -3279,8 +3851,8 @@
     },
     {
       "check_id": "tls_config",
-      "targets": 160,
-      "clean_runs": 154,
+      "targets": 175,
+      "clean_runs": 169,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -3385,8 +3957,8 @@
     },
     {
       "check_id": "tls_depth",
-      "targets": 160,
-      "clean_runs": 155,
+      "targets": 175,
+      "clean_runs": 170,
       "tp": 5,
       "fp": 0,
       "fn": 0,

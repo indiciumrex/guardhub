@@ -2,3 +2,5 @@
 *.png binary
 *.ico binary
 *.ttf binary
+# a CRLF security.txt on purpose (security_txt lab target)
+test_corpus/sx/good/.well-known/security.txt -text

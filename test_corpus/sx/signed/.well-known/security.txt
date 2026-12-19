@@ -1,0 +1,9 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Contact: mailto:security@example.test
+Expires: 2020-01-31T12:00:00Z
+-----BEGIN PGP SIGNATURE-----
+
+bGFiIHBsYWNlaG9sZGVyLCBub3QgYSBzaWduYXR1cmU=
+-----END PGP SIGNATURE-----

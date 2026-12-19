@@ -93,6 +93,7 @@ func DefaultWith(o Options) *Registry {
 		SourceMaps{},
 		CloudStorage{Endpoints: o.StorageEndpoints},
 		GraphQLExposure{},
+		SecurityTxt{},
 	)
 }
 

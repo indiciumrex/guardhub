@@ -4,7 +4,7 @@ description: >
   OWASP Juice Shop v17.1.0 (pinned by digest). A single-page app that answers 200 with
   its shell for ANY path (/.env, /.git/HEAD, /admin ...), so status-code-only detection
   produces false positives here. Facts below were verified with curl inside the lab.
-checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure]
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt]
 expect:
   - check: security_headers
     key: csp_missing
@@ -47,3 +47,10 @@ expect:
       scanner both confirm juice-shop serves the Swagger-UI API documentation at /api-docs
       (SwaggerUIBundle marker), content-confirmed and distinct from the SPA shell: a real,
       documented exposed API-docs UI.
+  - check: security_txt
+    key: security_txt_expires_invalid
+    location: "http://juice-shop.lab.test:3000/.well-known/security.txt"
+    why: >-
+      security.txt oracle (sectxt 0.9.8, CI header-truth run 50509147536, 2026-12-19): the app
+      serves its own file at /.well-known/security.txt and sectxt reports invalid_expiry for it
+      (not an RFC 3339 date and time), as the app ships.

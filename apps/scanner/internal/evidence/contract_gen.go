@@ -66,6 +66,7 @@ const (
 	CheckSourceMaps          = "source_maps"
 	CheckCloudStorage        = "cloud_storage"
 	CheckGraphqlExposure     = "graphql_exposure"
+	CheckSecurityTxt         = "security_txt"
 	CheckActiveXss           = "active_xss"
 	CheckActiveSqli          = "active_sqli"
 	CheckActivePathTraversal = "active_path_traversal"
@@ -229,6 +230,13 @@ var FindingKeys = map[string]map[string]Severity{
 		"graphql_introspection_enabled": SeverityLow,
 		"graphql_field_suggestions":     SeverityLow,
 		"graphql_ide_exposed":           SeverityLow,
+	},
+	"security_txt": {
+		"security_txt_missing":         SeverityInfo,
+		"security_txt_legacy_location": SeverityInfo,
+		"security_txt_contact_missing": SeverityLow,
+		"security_txt_expires_invalid": SeverityInfo,
+		"security_txt_expired":         SeverityLow,
 	},
 	"active_xss": {
 		"reflected_xss": SeverityMedium,
