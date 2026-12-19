@@ -1,11 +1,11 @@
 package checks
 
 import (
-	"bufio"
 	"bytes"
 	"context"
 	"encoding/binary"
 	"fmt"
+	"io"
 	"math"
 	"net"
 	"net/url"
@@ -17,11 +17,14 @@ import (
 	"github.com/hksolutions/guardhub/apps/scanner/internal/probe"
 )
 
-// serviceStub answers the first message on a local port with reply and records it.
+// serviceStub answers the first message on a local port with reply, then keeps
+// reading until the client hangs up: got holds every byte of each connection, so
+// a second command after the answer would show.
 type serviceStub struct {
-	port string
-	mu   sync.Mutex
-	got  []string
+	port  string
+	conns sync.WaitGroup
+	mu    sync.Mutex
+	got   []string
 }
 
 func newServiceStub(t *testing.T, reply string) *serviceStub {
@@ -39,15 +42,19 @@ func newServiceStub(t *testing.T, reply string) *serviceStub {
 			if err != nil {
 				return
 			}
+			s.conns.Add(1)
 			go func() {
+				defer s.conns.Done()
 				defer conn.Close()
 				_ = conn.SetDeadline(time.Now().Add(2 * time.Second))
 				buf := make([]byte, 2048)
-				n, _ := bufio.NewReader(conn).Read(buf)
-				s.mu.Lock()
-				s.got = append(s.got, string(buf[:n]))
-				s.mu.Unlock()
+				n, _ := conn.Read(buf)
 				_, _ = conn.Write([]byte(reply))
+				_ = conn.(*net.TCPConn).CloseWrite()
+				rest, _ := io.ReadAll(conn)
+				s.mu.Lock()
+				s.got = append(s.got, string(buf[:n])+string(rest))
+				s.mu.Unlock()
 			}()
 		}
 	}()
@@ -55,6 +62,7 @@ func newServiceStub(t *testing.T, reply string) *serviceStub {
 }
 
 func (s *serviceStub) messages() []string {
+	s.conns.Wait()
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return append([]string(nil), s.got...)
@@ -189,37 +197,58 @@ func TestExposedServicesOneRequestPerService(t *testing.T) {
 	}
 }
 
-// Do no harm: exactly these bytes go to each service, once.
+// Read-only handshake (the founder's condition for non-HTTP ports): these bytes,
+// and no others, reach each service on one connection, whether it refuses or
+// answers without a login. PING, version, listDatabases and two GETs: no login,
+// no write, no command that changes or returns stored data.
 func TestExposedServicesMessages(t *testing.T) {
-	stubs, ports := map[probe.Service]*serviceStub{}, map[probe.Service]string{}
-	for _, s := range allServices {
-		stubs[s] = newServiceStub(t, "no\r\n")
-		ports[s] = stubs[s].port
-	}
-	runServices(t, "https://127.0.0.1", ports)
 	get := func(path string) string {
 		return "GET " + path + " HTTP/1.1\r\nHost: 127.0.0.1\r\nUser-Agent: " + probe.UserAgent + "\r\nAccept: */*\r\nConnection: close\r\n\r\n"
 	}
 	want := map[probe.Service]string{
-		probe.ServiceRedis: "PING\r\n", probe.ServiceMemcached: "version\r\n",
-		probe.ServiceElasticsearch: get("/"), probe.ServiceDocker: get("/version"),
+		probe.ServiceRedis:         "PING\r\n",
+		probe.ServiceMemcached:     "version\r\n",
+		probe.ServiceElasticsearch: get("/"),
+		probe.ServiceDocker:        get("/version"),
+		// OP_MSG, 165 bytes: {listDatabases: 1, nameOnly: true, filter: {name:
+		// "guardhub-scanner-none"}, $db: "admin", $readPreference: {mode: "primaryPreferred"}}
+		probe.ServiceMongoDB: "\xa5\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\xdd\x07\x00\x00" + "\x00\x00\x00\x00\x00" +
+			"\x90\x00\x00\x00" + "\x10listDatabases\x00\x01\x00\x00\x00" + "\x08nameOnly\x00\x01" +
+			"\x03filter\x00\x25\x00\x00\x00\x02name\x00\x16\x00\x00\x00guardhub-scanner-none\x00\x00" +
+			"\x02$db\x00\x06\x00\x00\x00admin\x00" +
+			"\x03$readPreference\x00\x20\x00\x00\x00\x02mode\x00\x11\x00\x00\x00primaryPreferred\x00\x00" + "\x00",
 	}
-	for s, stub := range stubs {
-		msgs := stub.messages()
-		if len(msgs) != 1 {
-			t.Fatalf("%s: %d messages", s, len(msgs))
-		}
-		if s == probe.ServiceMongoDB {
-			m := msgs[0]
-			if int(binary.LittleEndian.Uint32([]byte(m))) != len(m) || !strings.Contains(m, "\x10listDatabases\x00\x01") ||
-				!strings.Contains(m, "guardhub-scanner-none") || !strings.Contains(m, "\x08nameOnly\x00\x01") {
-				t.Fatalf("mongodb message %q", m)
+	open := map[probe.Service]string{
+		probe.ServiceRedis:         "+PONG\r\n",
+		probe.ServiceMemcached:     "VERSION 1.6.32\r\n",
+		probe.ServiceElasticsearch: httpAnswer("200 OK", "application/json", esRoot),
+		probe.ServiceDocker:        httpAnswer("200 OK", "application/json", dockerVersion),
+		probe.ServiceMongoDB:       mongoAnswer(bsonEmptyList, bsonOK(1)),
+	}
+	if len(exposedServices) != len(want) || len(allServices) != len(want) {
+		t.Fatalf("a service without an expected message: %d run, %d listed, %d expected", len(exposedServices), len(allServices), len(want))
+	}
+	for name, answers := range map[string]map[probe.Service]string{"refused": nil, "open": open} {
+		t.Run(name, func(t *testing.T) {
+			stubs, ports := map[probe.Service]*serviceStub{}, map[probe.Service]string{}
+			for _, s := range allServices {
+				reply := "no\r\n"
+				if answers != nil {
+					reply = answers[s]
+				}
+				stubs[s] = newServiceStub(t, reply)
+				ports[s] = stubs[s].port
 			}
-			continue
-		}
-		if msgs[0] != want[s] {
-			t.Fatalf("%s: sent %q", s, msgs[0])
-		}
+			got, _ := runServices(t, "https://127.0.0.1", ports)
+			if answers != nil && len(got) != len(want) {
+				t.Fatalf("open services reported: %v", got)
+			}
+			for s, stub := range stubs {
+				if msgs := stub.messages(); len(msgs) != 1 || msgs[0] != want[s] {
+					t.Fatalf("%s: sent %q, want exactly %q", s, msgs, want[s])
+				}
+			}
+		})
 	}
 }
 

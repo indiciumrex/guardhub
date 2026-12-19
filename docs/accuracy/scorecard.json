@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "e6fe7530f6be",
+  "source": "04a361ebe962",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -193,13 +193,20 @@
     "tls-weak",
     "tls-wronghost",
     "webgoat",
-    "wordpress"
+    "wordpress",
+    "xs-docker",
+    "xs-mongo",
+    "xs-multi",
+    "xs-redis",
+    "xs-refuse",
+    "xs-safe",
+    "xs-search"
   ],
   "checks": [
     {
       "check_id": "cloud_storage",
-      "targets": 174,
-      "clean_runs": 173,
+      "targets": 181,
+      "clean_runs": 180,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -248,8 +255,8 @@
     },
     {
       "check_id": "compute_console",
-      "targets": 175,
-      "clean_runs": 172,
+      "targets": 182,
+      "clean_runs": 179,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -298,8 +305,8 @@
     },
     {
       "check_id": "content_signals",
-      "targets": 175,
-      "clean_runs": 170,
+      "targets": 182,
+      "clean_runs": 177,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -365,8 +372,8 @@
     },
     {
       "check_id": "cookie_depth",
-      "targets": 175,
-      "clean_runs": 168,
+      "targets": 182,
+      "clean_runs": 175,
       "tp": 7,
       "fp": 0,
       "fn": 0,
@@ -449,8 +456,8 @@
     },
     {
       "check_id": "default_creds",
-      "targets": 175,
-      "clean_runs": 170,
+      "targets": 182,
+      "clean_runs": 177,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -730,8 +737,8 @@
     },
     {
       "check_id": "dns_depth",
-      "targets": 175,
-      "clean_runs": 155,
+      "targets": 182,
+      "clean_runs": 162,
       "tp": 20,
       "fp": 0,
       "fn": 0,
@@ -922,8 +929,8 @@
     },
     {
       "check_id": "dns_email",
-      "targets": 175,
-      "clean_runs": 166,
+      "targets": 182,
+      "clean_runs": 173,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -1033,8 +1040,8 @@
     },
     {
       "check_id": "exposed_env",
-      "targets": 175,
-      "clean_runs": 173,
+      "targets": 182,
+      "clean_runs": 180,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -1094,15 +1101,15 @@
     },
     {
       "check_id": "exposed_files",
-      "targets": 175,
-      "clean_runs": 161,
+      "targets": 182,
+      "clean_runs": 168,
       "tp": 14,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
       "tolerated": 0,
       "errors": 0,
-      "max_requests": 62,
+      "max_requests": 57,
       "precision": 1,
       "recall": 1,
       "recall_all": 1,
@@ -1244,9 +1251,92 @@
       "false_negatives": null
     },
     {
+      "check_id": "exposed_services",
+      "targets": 182,
+      "clean_runs": 177,
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "fn_outside": 0,
+      "tolerated": 0,
+      "errors": 0,
+      "max_requests": 5,
+      "precision": 1,
+      "recall": 1,
+      "recall_all": 1,
+      "meets_gate": true,
+      "by_key": {
+        "docker_api_open": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "elasticsearch_open": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "memcached_open": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "mongodb_open": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "redis_open": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "true_positives": [
+        {
+          "target": "xs-docker",
+          "key": "docker_api_open",
+          "location": "xs-docker.lab.test:2375",
+          "why": "port 2375 serves podman system service's answers without a login, like dockerd on a TCP port."
+        },
+        {
+          "target": "xs-mongo",
+          "key": "mongodb_open",
+          "location": "xs-mongo.lab.test:27017",
+          "why": "Without MONGO_INITDB_ROOT_* the official image runs with access control off."
+        },
+        {
+          "target": "xs-multi",
+          "key": "memcached_open",
+          "location": "xs-multi.lab.test:11211",
+          "why": "Memcached has no login by default."
+        },
+        {
+          "target": "xs-multi",
+          "key": "redis_open",
+          "location": "xs-multi.lab.test:6379",
+          "why": "The official image runs Redis without a password and with protected mode off."
+        },
+        {
+          "target": "xs-redis",
+          "key": "redis_open",
+          "location": "xs-redis.lab.test:6379",
+          "why": "The official image runs Redis without a password and with protected mode off."
+        },
+        {
+          "target": "xs-search",
+          "key": "elasticsearch_open",
+          "location": "xs-search.lab.test:9200",
+          "why": "Security is off: GET / and every index answer anyone."
+        }
+      ],
+      "false_positives": null,
+      "false_negatives": null
+    },
+    {
       "check_id": "graphql_exposure",
-      "targets": 175,
-      "clean_runs": 170,
+      "targets": 182,
+      "clean_runs": 177,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -1338,8 +1428,8 @@
     },
     {
       "check_id": "header_quality",
-      "targets": 175,
-      "clean_runs": 151,
+      "targets": 182,
+      "clean_runs": 158,
       "tp": 45,
       "fp": 0,
       "fn": 0,
@@ -1665,8 +1755,8 @@
     },
     {
       "check_id": "http_hardening",
-      "targets": 175,
-      "clean_runs": 166,
+      "targets": 182,
+      "clean_runs": 173,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -1766,8 +1856,8 @@
     },
     {
       "check_id": "info_leak",
-      "targets": 175,
-      "clean_runs": 166,
+      "targets": 182,
+      "clean_runs": 173,
       "tp": 13,
       "fp": 0,
       "fn": 0,
@@ -1899,8 +1989,8 @@
     },
     {
       "check_id": "js_libraries",
-      "targets": 175,
-      "clean_runs": 166,
+      "targets": 182,
+      "clean_runs": 173,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -1998,8 +2088,8 @@
     },
     {
       "check_id": "js_secrets",
-      "targets": 175,
-      "clean_runs": 167,
+      "targets": 182,
+      "clean_runs": 174,
       "tp": 24,
       "fp": 0,
       "fn": 0,
@@ -2174,8 +2264,8 @@
     },
     {
       "check_id": "open_admin",
-      "targets": 175,
-      "clean_runs": 165,
+      "targets": 182,
+      "clean_runs": 172,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -2421,8 +2511,8 @@
     },
     {
       "check_id": "security_headers",
-      "targets": 175,
-      "clean_runs": 160,
+      "targets": 182,
+      "clean_runs": 167,
       "tp": 31,
       "fp": 0,
       "fn": 0,
@@ -2649,8 +2739,8 @@
     },
     {
       "check_id": "security_txt",
-      "targets": 175,
-      "clean_runs": 91,
+      "targets": 182,
+      "clean_runs": 98,
       "tp": 85,
       "fp": 0,
       "fn": 0,
@@ -3206,8 +3296,8 @@
     },
     {
       "check_id": "source_maps",
-      "targets": 175,
-      "clean_runs": 166,
+      "targets": 182,
+      "clean_runs": 173,
       "tp": 13,
       "fp": 0,
       "fn": 0,
@@ -3311,8 +3401,8 @@
     },
     {
       "check_id": "subdomain_takeover",
-      "targets": 175,
-      "clean_runs": 169,
+      "targets": 182,
+      "clean_runs": 176,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -3379,8 +3469,8 @@
     },
     {
       "check_id": "tls_cert",
-      "targets": 175,
-      "clean_runs": 105,
+      "targets": 182,
+      "clean_runs": 112,
       "tp": 70,
       "fp": 0,
       "fn": 0,
@@ -3851,8 +3941,8 @@
     },
     {
       "check_id": "tls_config",
-      "targets": 175,
-      "clean_runs": 169,
+      "targets": 182,
+      "clean_runs": 176,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -3957,8 +4047,8 @@
     },
     {
       "check_id": "tls_depth",
-      "targets": 175,
-      "clean_runs": 170,
+      "targets": 182,
+      "clean_runs": 177,
       "tp": 5,
       "fp": 0,
       "fn": 0,
