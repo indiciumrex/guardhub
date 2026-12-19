@@ -246,6 +246,17 @@
       ]
     },
     {
+      "id": "security_txt",
+      "category": "exposure",
+      "finding_keys": [
+        { "key": "security_txt_missing", "severity": "info", "params": [] },
+        { "key": "security_txt_legacy_location", "severity": "info", "params": [] },
+        { "key": "security_txt_contact_missing", "severity": "low", "params": ["path"] },
+        { "key": "security_txt_expires_invalid", "severity": "info", "params": ["path"] },
+        { "key": "security_txt_expired", "severity": "low", "params": ["path"] }
+      ]
+    },
+    {
       "id": "active_xss",
       "category": "active",
       "target": "active",

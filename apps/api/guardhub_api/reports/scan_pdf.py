@@ -117,6 +117,7 @@ CHECK_GROUP: dict[str, str] = {
     "source_maps": "exposure",
     "cloud_storage": "exposure",
     "graphql_exposure": "exposure",
+    "security_txt": "exposure",
     "active_xss": "active",
     "active_sqli": "active",
     "active_path_traversal": "active",

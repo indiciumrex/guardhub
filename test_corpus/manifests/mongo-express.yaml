@@ -2,8 +2,9 @@ target: mongo-express
 origin: http://mongo-express.lab.test:8081
 description: >
   mongo-express 1.0.2 (official image, pinned) with basic auth switched off, connected to a lab MongoDB: the whole database admin UI answers without a login.
-checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure]
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt]
 expect:
+  - {check: security_txt, key: security_txt_missing, location: "http://mongo-express.lab.test:8081/.well-known/security.txt", why: "Neither /.well-known/security.txt nor /security.txt is on this site."}
   - {check: open_admin, key: db_admin_exposed, why: "The mongo-express home page (Home - Mongo Express, window.ME_SETTINGS) answers at / without a login."}
   - {check: tls_cert, key: https_unavailable, why: "Nothing listens on 443: mongo-express serves plain HTTP on :8081 only."}
   - check: security_headers

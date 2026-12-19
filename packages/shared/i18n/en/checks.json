@@ -797,6 +797,42 @@
       }
     }
   },
+  "security_txt": {
+    "name": "Security contact file (security.txt)",
+    "description": "Reads your site's security.txt, the standard file (RFC 9116) that tells people where to report a security problem: whether it is there, at the right address, with a contact and an expiry date that has not passed. It only reads the file; nobody is contacted.",
+    "findings": {
+      "security_txt_missing": {
+        "title": "Your site has no security.txt",
+        "summary": "Neither /.well-known/security.txt nor /security.txt serves the standard file that says where to report a security problem.",
+        "why": "Researchers who find a problem on your site look here first. Without it, reports go to a general inbox, get lost, or are published before you hear about them. This is a good practice, not a vulnerability, and it does not lower your score.",
+        "fix": "1. Create a text file with two lines: `Contact: mailto:security@yourdomain` (or an https:// report form) and `Expires:` with a date less than a year away, such as `Expires: 2030-01-31T12:00:00Z`.\n2. Serve it over HTTPS at /.well-known/security.txt as text/plain.\n3. Make sure someone reads that address, and set a reminder to renew the date.\n4. Run the scan again."
+      },
+      "security_txt_legacy_location": {
+        "title": "Your security.txt is only at the old address",
+        "summary": "The file is served at /security.txt but not at /.well-known/security.txt, the address the standard requires.",
+        "why": "Tools and researchers look in /.well-known/ first, and some look nowhere else, so they may conclude that you have no security contact.",
+        "fix": "1. Serve the same file at /.well-known/security.txt.\n2. Redirect /security.txt to it, so there is one file to keep up to date.\n3. Run the scan again."
+      },
+      "security_txt_contact_missing": {
+        "title": "Your security.txt has no contact ({path})",
+        "summary": "The file at {path} has no usable Contact line, the one thing it exists to provide.",
+        "why": "Someone who finds a security problem opens this file to learn where to send it. Without a contact the report may never reach you.",
+        "fix": "1. Add at least one line such as `Contact: mailto:security@yourdomain` or `Contact: https://yourdomain/report`.\n2. Check the spelling (Contact, not Contacts) and that the line is not empty.\n3. Run the scan again."
+      },
+      "security_txt_expires_invalid": {
+        "title": "Your security.txt has no valid expiry date ({path})",
+        "summary": "The standard requires exactly one Expires line with a full date and time. In the file at {path} it is missing, repeated or written in another format.",
+        "why": "The date tells readers that the contact is still maintained. Without a readable one, tools treat the file as invalid and people cannot tell whether it is out of date.",
+        "fix": "1. Keep exactly one line in this format: `Expires: 2030-01-31T12:00:00Z`.\n2. Choose a date less than a year away and set a reminder to renew it.\n3. Run the scan again."
+      },
+      "security_txt_expired": {
+        "title": "Your security.txt has expired ({path})",
+        "summary": "The Expires date in the file at {path} has passed.",
+        "why": "The standard tells readers not to rely on an expired file, so people may ignore your contact and publish a problem or give up on reporting it.",
+        "fix": "1. Check that the contact in the file still works.\n2. Set Expires to a new date less than a year away, such as `Expires: 2030-01-31T12:00:00Z`.\n3. Renew it automatically when you deploy, or set a reminder.\n4. Run the scan again."
+      }
+    }
+  },
   "active_xss": {
     "name": "Reflected cross-site scripting (active test)",
     "description": "With your consent, sends harmless marker text in your pages' URL parameters and checks whether your site puts it back into the page as HTML instead of plain text.",

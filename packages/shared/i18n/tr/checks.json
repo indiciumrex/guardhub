@@ -797,6 +797,42 @@
       }
     }
   },
+  "security_txt": {
+    "name": "Güvenlik iletişim dosyası (security.txt)",
+    "description": "Sitenizin security.txt dosyasını okur. Bu standart dosya (RFC 9116), güvenlik sorunlarının nereye bildirileceğini söyler. Dosyanın yerinde olup olmadığına, doğru adreste durup durmadığına, iletişim bilgisi ve süresi geçmemiş bir son geçerlilik tarihi içerip içermediğine bakılır. Dosya yalnızca okunur, kimseyle iletişime geçilmez.",
+    "findings": {
+      "security_txt_missing": {
+        "title": "Sitenizde security.txt yok",
+        "summary": "Güvenlik sorunlarının nereye bildirileceğini söyleyen standart dosya ne /.well-known/security.txt ne de /security.txt adresinde bulunuyor.",
+        "why": "Sitenizde bir sorun bulan araştırmacılar önce buraya bakar. Dosya yoksa bildirimler genel bir posta kutusuna gider, kaybolur ya da siz duymadan yayımlanır. Bu bir güvenlik açığı değil, iyi bir uygulamadır ve puanınızı düşürmez.",
+        "fix": "1. İki satırlık bir metin dosyası oluşturun: `Contact: mailto:security@alanadiniz` (ya da https:// ile başlayan bir bildirim formu) ve bir yıldan yakın bir tarihle `Expires:`, örneğin `Expires: 2030-01-31T12:00:00Z`.\n2. Dosyayı HTTPS üzerinden /.well-known/security.txt adresinde text/plain olarak sunun.\n3. Bu adresi birinin okuduğundan emin olun ve tarihi yenilemek için hatırlatıcı kurun.\n4. Taramayı yeniden çalıştırın."
+      },
+      "security_txt_legacy_location": {
+        "title": "security.txt dosyanız yalnızca eski adreste",
+        "summary": "Dosya /security.txt adresinde sunuluyor, ancak standardın zorunlu kıldığı /.well-known/security.txt adresinde yok.",
+        "why": "Araçlar ve araştırmacılar önce /.well-known/ altına bakar, bazıları başka yere hiç bakmaz. Bu yüzden güvenlik iletişim bilginiz olmadığını düşünebilirler.",
+        "fix": "1. Aynı dosyayı /.well-known/security.txt adresinde de sunun.\n2. Güncel tutulacak tek dosya kalması için /security.txt adresini oraya yönlendirin.\n3. Taramayı yeniden çalıştırın."
+      },
+      "security_txt_contact_missing": {
+        "title": "security.txt dosyanızda iletişim bilgisi yok ({path})",
+        "summary": "{path} adresindeki dosyada kullanılabilir bir Contact satırı yok. Oysa dosyanın varlık nedeni bu satırdır.",
+        "why": "Güvenlik sorunu bulan kişi, bunu nereye göndereceğini öğrenmek için bu dosyayı açar. İletişim bilgisi yoksa bildirim size hiç ulaşmayabilir.",
+        "fix": "1. En az bir satır ekleyin: `Contact: mailto:security@alanadiniz` ya da `Contact: https://alanadiniz/bildir`.\n2. Yazımı (Contacts değil, Contact) ve satırın boş olmadığını kontrol edin.\n3. Taramayı yeniden çalıştırın."
+      },
+      "security_txt_expires_invalid": {
+        "title": "security.txt dosyanızda geçerli bir son tarih yok ({path})",
+        "summary": "Standart, tam tarih ve saat içeren tek bir Expires satırı ister. {path} adresindeki dosyada bu satır yok, birden fazla ya da başka bir biçimde yazılmış.",
+        "why": "Bu tarih, iletişim bilgisinin hâlâ güncel tutulduğunu gösterir. Okunabilir bir tarih yoksa araçlar dosyayı geçersiz sayar, insanlar da dosyanın eskiyip eskimediğini anlayamaz.",
+        "fix": "1. Şu biçimde tek bir satır bırakın: `Expires: 2030-01-31T12:00:00Z`.\n2. Bir yıldan yakın bir tarih seçin ve yenilemek için hatırlatıcı kurun.\n3. Taramayı yeniden çalıştırın."
+      },
+      "security_txt_expired": {
+        "title": "security.txt dosyanızın süresi dolmuş ({path})",
+        "summary": "{path} adresindeki dosyanın Expires tarihi geçmiş.",
+        "why": "Standart, süresi dolmuş bir dosyaya güvenilmemesini söyler. İnsanlar iletişim bilginizi dikkate almayıp sorunu yayımlayabilir ya da bildirmekten vazgeçebilir.",
+        "fix": "1. Dosyadaki iletişim adresinin hâlâ çalıştığını kontrol edin.\n2. Expires satırına bir yıldan yakın yeni bir tarih yazın, örneğin `Expires: 2030-01-31T12:00:00Z`.\n3. Tarihi her yayında otomatik yenileyin ya da hatırlatıcı kurun.\n4. Taramayı yeniden çalıştırın."
+      }
+    }
+  },
   "active_xss": {
     "name": "Yansıyan siteler arası betik çalıştırma (aktif test)",
     "description": "İzninizle sayfalarınızın URL parametrelerine zararsız bir işaret metni gönderir ve sitenizin bunu düz metin yerine HTML olarak sayfaya geri koyup koymadığını kontrol eder.",

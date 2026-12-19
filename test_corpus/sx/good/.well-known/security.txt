@@ -1,0 +1,4 @@
+# Expires: 2001-01-01T00:00:00Z (a comment)
+contact: mailto:security@example.test
+expires: 2099-12-31T23:59:59z
+policy: https://example.test/policy

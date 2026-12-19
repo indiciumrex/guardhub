@@ -181,6 +181,13 @@ CHECK_FINDING_KEYS: dict[str, dict[str, Severity]] = {
         'graphql_field_suggestions': 'low',
         'graphql_ide_exposed': 'low',
     },
+    'security_txt': {
+        'security_txt_missing': 'info',
+        'security_txt_legacy_location': 'info',
+        'security_txt_contact_missing': 'low',
+        'security_txt_expires_invalid': 'info',
+        'security_txt_expired': 'low',
+    },
     'active_xss': {
         'reflected_xss': 'medium',
     },

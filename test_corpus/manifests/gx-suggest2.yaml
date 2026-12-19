@@ -3,7 +3,7 @@ origin: https://gx-suggest2.lab.test
 description: >
   Hardened like clean.lab.test (nginx/gx.conf); /graphql passed to gqllab: introspection OFF,
   suggestions ON, and Apollo Server's embedded Sandbox page for browsers.
-checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure]
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt]
 expect:
   - check: graphql_exposure
     key: graphql_field_suggestions
