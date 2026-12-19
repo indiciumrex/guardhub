@@ -22,6 +22,9 @@ One TCP connection per port, one fixed message, the first answer (at most 64 KiB
 most 5 operations of the scan's budget, no retries, the same rate limit and address guard as every other
 probe. The ports and messages are constants in `probe/service.go`; no caller can send anything else.
 
+- Proven by tests: `TestExposedServicesMessages` compares every byte each service receives, refused and
+  open; `apps/api/tests/integration/test_exposed_services_ownership.py` tries every way to start a site
+  scan without an ownership proof and finds nothing queued.
 - No login is tried, nothing is written, no stored data is asked for.
 - The MongoDB question carries a filter that matches no database, so not even their names are returned.
 - The evidence holds the host and port, the question, and the product's version.
