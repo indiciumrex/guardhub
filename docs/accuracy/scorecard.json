@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "fa8f17b9e416",
+  "source": "07e66c03ae5c",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -31,6 +31,12 @@
     "cst-private",
     "cst-public",
     "cst-raw",
+    "cw-docs",
+    "cw-hard",
+    "cw-joomla",
+    "cw-log",
+    "cw-old",
+    "cw-open",
     "dd-broken",
     "dd-dkim1024",
     "dd-dkim512",
@@ -219,8 +225,8 @@
   "checks": [
     {
       "check_id": "cloud_storage",
-      "targets": 195,
-      "clean_runs": 194,
+      "targets": 201,
+      "clean_runs": 200,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -268,9 +274,99 @@
       "false_negatives": null
     },
     {
+      "check_id": "cms_exposure",
+      "targets": 202,
+      "clean_runs": 198,
+      "tp": 8,
+      "fp": 0,
+      "fn": 0,
+      "fn_outside": 0,
+      "tolerated": 0,
+      "errors": 0,
+      "max_requests": 6,
+      "precision": 1,
+      "recall": 1,
+      "recall_all": 1,
+      "meets_gate": true,
+      "by_key": {
+        "cms_version_disclosed": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        "wp_debug_log_exposed": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "wp_users_listed": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0
+        },
+        "wp_xmlrpc_reachable": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "true_positives": [
+        {
+          "target": "cw-joomla",
+          "key": "cms_version_disclosed",
+          "location": "https://cw-joomla.lab.test/administrator/manifests/files/joomla.xml",
+          "why": "Joomla's own manifest is public, as Joomla ships."
+        },
+        {
+          "target": "cw-log",
+          "key": "wp_debug_log_exposed",
+          "location": "https://cw-log.lab.test/wp-content/debug.log",
+          "why": "WP_DEBUG_LOG writes inside the public folder; PHP logged a warning there."
+        },
+        {
+          "target": "cw-old",
+          "key": "cms_version_disclosed",
+          "location": "https://cw-old.lab.test/",
+          "why": "The generator tag names the installed version, as WordPress ships."
+        },
+        {
+          "target": "cw-old",
+          "key": "wp_users_listed",
+          "location": "https://cw-old.lab.test/?rest_route=/wp/v2/users\u0026per_page=1\u0026_fields=slug",
+          "why": "The REST API lists the two authors, as WordPress ships."
+        },
+        {
+          "target": "cw-old",
+          "key": "wp_xmlrpc_reachable",
+          "location": "https://cw-old.lab.test/xmlrpc.php",
+          "why": "xmlrpc.php answers, as WordPress ships."
+        },
+        {
+          "target": "cw-open",
+          "key": "cms_version_disclosed",
+          "location": "https://cw-open.lab.test/",
+          "why": "The generator tag names the installed version, as WordPress ships."
+        },
+        {
+          "target": "cw-open",
+          "key": "wp_users_listed",
+          "location": "https://cw-open.lab.test/?rest_route=/wp/v2/users\u0026per_page=1\u0026_fields=slug",
+          "why": "The REST API lists the two authors, as WordPress ships."
+        },
+        {
+          "target": "cw-open",
+          "key": "wp_xmlrpc_reachable",
+          "location": "https://cw-open.lab.test/xmlrpc.php",
+          "why": "xmlrpc.php answers, as WordPress ships."
+        }
+      ],
+      "false_positives": null,
+      "false_negatives": null
+    },
+    {
       "check_id": "compute_console",
-      "targets": 196,
-      "clean_runs": 193,
+      "targets": 202,
+      "clean_runs": 199,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -319,8 +415,8 @@
     },
     {
       "check_id": "content_signals",
-      "targets": 196,
-      "clean_runs": 191,
+      "targets": 202,
+      "clean_runs": 197,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -386,8 +482,8 @@
     },
     {
       "check_id": "cookie_depth",
-      "targets": 196,
-      "clean_runs": 189,
+      "targets": 202,
+      "clean_runs": 195,
       "tp": 7,
       "fp": 0,
       "fn": 0,
@@ -470,8 +566,8 @@
     },
     {
       "check_id": "default_creds",
-      "targets": 196,
-      "clean_runs": 191,
+      "targets": 202,
+      "clean_runs": 197,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -751,8 +847,8 @@
     },
     {
       "check_id": "dns_depth",
-      "targets": 196,
-      "clean_runs": 176,
+      "targets": 202,
+      "clean_runs": 182,
       "tp": 20,
       "fp": 0,
       "fn": 0,
@@ -943,8 +1039,8 @@
     },
     {
       "check_id": "dns_email",
-      "targets": 196,
-      "clean_runs": 187,
+      "targets": 202,
+      "clean_runs": 193,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -1054,8 +1150,8 @@
     },
     {
       "check_id": "exposed_env",
-      "targets": 196,
-      "clean_runs": 194,
+      "targets": 202,
+      "clean_runs": 200,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -1115,8 +1211,8 @@
     },
     {
       "check_id": "exposed_files",
-      "targets": 196,
-      "clean_runs": 182,
+      "targets": 202,
+      "clean_runs": 188,
       "tp": 14,
       "fp": 0,
       "fn": 0,
@@ -1266,8 +1362,8 @@
     },
     {
       "check_id": "exposed_services",
-      "targets": 196,
-      "clean_runs": 191,
+      "targets": 202,
+      "clean_runs": 197,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -1349,8 +1445,8 @@
     },
     {
       "check_id": "graphql_exposure",
-      "targets": 196,
-      "clean_runs": 191,
+      "targets": 202,
+      "clean_runs": 197,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -1442,8 +1538,8 @@
     },
     {
       "check_id": "header_quality",
-      "targets": 196,
-      "clean_runs": 172,
+      "targets": 202,
+      "clean_runs": 178,
       "tp": 45,
       "fp": 0,
       "fn": 0,
@@ -1769,8 +1865,8 @@
     },
     {
       "check_id": "http_hardening",
-      "targets": 196,
-      "clean_runs": 187,
+      "targets": 202,
+      "clean_runs": 193,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -1870,8 +1966,8 @@
     },
     {
       "check_id": "info_leak",
-      "targets": 196,
-      "clean_runs": 187,
+      "targets": 202,
+      "clean_runs": 193,
       "tp": 13,
       "fp": 0,
       "fn": 0,
@@ -2003,8 +2099,8 @@
     },
     {
       "check_id": "js_libraries",
-      "targets": 196,
-      "clean_runs": 187,
+      "targets": 202,
+      "clean_runs": 193,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -2102,8 +2198,8 @@
     },
     {
       "check_id": "js_secrets",
-      "targets": 196,
-      "clean_runs": 188,
+      "targets": 202,
+      "clean_runs": 194,
       "tp": 24,
       "fp": 0,
       "fn": 0,
@@ -2278,8 +2374,8 @@
     },
     {
       "check_id": "open_admin",
-      "targets": 196,
-      "clean_runs": 186,
+      "targets": 202,
+      "clean_runs": 192,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -2525,8 +2621,8 @@
     },
     {
       "check_id": "security_headers",
-      "targets": 196,
-      "clean_runs": 181,
+      "targets": 202,
+      "clean_runs": 187,
       "tp": 31,
       "fp": 0,
       "fn": 0,
@@ -2753,8 +2849,8 @@
     },
     {
       "check_id": "security_txt",
-      "targets": 196,
-      "clean_runs": 112,
+      "targets": 202,
+      "clean_runs": 118,
       "tp": 85,
       "fp": 0,
       "fn": 0,
@@ -3310,8 +3406,8 @@
     },
     {
       "check_id": "source_maps",
-      "targets": 196,
-      "clean_runs": 187,
+      "targets": 202,
+      "clean_runs": 193,
       "tp": 13,
       "fp": 0,
       "fn": 0,
@@ -3415,8 +3511,8 @@
     },
     {
       "check_id": "subdomain_takeover",
-      "targets": 196,
-      "clean_runs": 190,
+      "targets": 202,
+      "clean_runs": 196,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -3483,8 +3579,8 @@
     },
     {
       "check_id": "tls_cert",
-      "targets": 196,
-      "clean_runs": 126,
+      "targets": 202,
+      "clean_runs": 132,
       "tp": 70,
       "fp": 0,
       "fn": 0,
@@ -3955,8 +4051,8 @@
     },
     {
       "check_id": "tls_config",
-      "targets": 196,
-      "clean_runs": 190,
+      "targets": 202,
+      "clean_runs": 196,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -4061,8 +4157,8 @@
     },
     {
       "check_id": "tls_depth",
-      "targets": 196,
-      "clean_runs": 191,
+      "targets": 202,
+      "clean_runs": 197,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -4138,8 +4234,8 @@
     },
     {
       "check_id": "weak_signing_keys",
-      "targets": 196,
-      "clean_runs": 185,
+      "targets": 202,
+      "clean_runs": 191,
       "tp": 11,
       "fp": 0,
       "fn": 0,
