@@ -96,6 +96,7 @@ never creates the `gh-api` group; the API owns it.
 | Rule | Value (env override) |
 |---|---|
 | Methods | **GET and HEAD only**; anything else is refused by the client |
+| Service ports | `exposed_services` only: one connection each to 2375, 6379, 9200, 11211 and 27017 on the verified host, one fixed read-only message from `probe/service.go`, 4s, 64 KiB, no retries, no login, no writes |
 | User-Agent | `GuardHub-Scanner/1.0 (+https://guardhub.dev/scanner)` |
 | Per-request timeout | 10s (`SCANNER_REQUEST_TIMEOUT`) |
 | Per-host rate | 4 req/s, burst 2 (`SCANNER_HOST_RPS`) |

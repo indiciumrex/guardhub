@@ -12,6 +12,18 @@ for origin in $(grep -h '^origin:' /corpus/manifests/*.yaml | awk '{print $2}');
   done
   echo "up: $origin"
 done
+# The services behind the exposed_services targets. curl exits 7 while a port refuses the connection.
+while read -r target ports; do
+  [ -f "/corpus/manifests/$target.yaml" ] || continue # also skips the comments and, in a light lab, the heavy ones
+  for port in $ports; do
+    i=0
+    while curl -s -o /dev/null --max-time 2 "http://$target.lab.test:$port/"; [ $? -eq 7 ]; do
+      i=$((i + 1)); [ "$i" -lt 90 ] || { echo "lab service $target:$port never answered" >&2; exit 1; }
+      sleep 2
+    done
+    echo "up: $target:$port"
+  done
+done < /corpus/service-ports.txt
 # Repository targets: the GitHub/OSV stand-in must answer too.
 i=0
 until curl -s -o /dev/null --max-time 3 http://github.lab.test/healthz; do

@@ -833,6 +833,42 @@
       }
     }
   },
+  "exposed_services": {
+    "name": "İnternete açık veritabanları ve Docker",
+    "description": "Sitenizin sunucusundaki Redis, MongoDB, Elasticsearch/OpenSearch, Memcached veya Docker API'sinin giriş istemeden herkese yanıt verip vermediğine bakar. Her standart porta tek bir kısa bağlantı kurar ve zararsız, salt okunur tek bir soru gönderir. Giriş yapmaz, verinizi okumaz, hiçbir şeyi değiştirmez.",
+    "findings": {
+      "docker_api_open": {
+        "title": "Sunucunuzun Docker yönetim portu herkese açık (port {port})",
+        "summary": "{product} API'si {port} portunda giriş istemeden yanıt veriyor.",
+        "why": "Bu porta ulaşabilen herkes sunucunuza tam erişimi olan bir konteyner başlatabilir: tüm dosyaları okuyabilir, yazılım kurabilir veya her şeyi silebilir. Otomatik saldırılar bu portu sürekli arar.",
+        "fix": "1. {port} portunu hemen barındırma sağlayıcınızın güvenlik duvarından internete kapatın (yalnızca sunucuda kapatmak yetmeyebilir, Docker ufw kurallarını atlayabilir).\n2. Docker'ın `hosts` ayarından (/etc/docker/daemon.json veya servisin başlatma komutu) `tcp://0.0.0.0:{port}` değerini kaldırın ve Docker'ı yeniden başlatın.\n3. Docker'ı uzaktan yönetmek için SSH kullanın: `docker -H ssh://kullanici@sunucu`.\n4. Sunucunun kullanılmış olabileceğini varsayın: tanımadığınız konteyner ve imajları arayın, sunucudaki parola ve anahtarları değiştirin.\n5. Taramayı yeniden çalıştırın."
+      },
+      "redis_open": {
+        "title": "Redis veritabanınız herkese açık (port {port})",
+        "summary": "{product}, {port} portunda parola istemeden yanıt veriyor.",
+        "why": "İçindekileri herkes okuyabilir ve silebilir; bunlar çoğu zaman oturumlar, kuyruklar ve müşteri verileridir. Saldırganlar açık bir Redis'i sunucunun kendisini ele geçirmek için de kullanır.",
+        "fix": "1. {port} portunu güvenlik duvarınızdan internete kapatın.\n2. redis.conf dosyasında `bind 127.0.0.1 -::1` (ya da özel ağ adresinizi) ayarlayın ve `protected-mode yes` değerini koruyun.\n3. `requirepass` ile uzun bir parola belirleyin veya ACL kullanıcıları tanımlayın, uygulamanızı da buna göre güncelleyin.\n4. Docker kullanıyorsanız portu yalnızca yerel adreste yayınlayın: `127.0.0.1:{port}:{port}`.\n5. Verinin okunmuş olabileceğini varsayın: herkesin oturumunu kapatın ve içindeki gizli bilgileri değiştirin.\n6. Taramayı yeniden çalıştırın."
+      },
+      "mongodb_open": {
+        "title": "MongoDB veritabanınız herkese açık (port {port})",
+        "summary": "{product}, {port} portunda giriş yapılmadan veritabanı komutlarını kabul ediyor.",
+        "why": "Verinizi herkes kopyalayabilir, değiştirebilir veya silebilir. Açık MongoDB sunucuları otomatik saldırılarla sık sık boşaltılır ve karşılığında fidye istenir.",
+        "fix": "1. {port} portunu güvenlik duvarınızdan internete kapatın.\n2. Bir yönetici kullanıcı oluşturun, ardından mongod.conf dosyasında `security.authorization: enabled` ayarlayıp MongoDB'yi yeniden başlatın.\n3. `net.bindIp` değerini 127.0.0.1 veya özel ağ adresiniz yapın.\n4. Uygulamanıza yalnızca kendi veritabanına erişebilen ayrı bir kullanıcı verin.\n5. Verinizin eksiksiz olduğunu ve güncel bir yedeğiniz bulunduğunu kontrol edin. Kişisel veri içeriyorsa ihlal bildirimi yapmanız gerekip gerekmediğini araştırın.\n6. Taramayı yeniden çalıştırın."
+      },
+      "elasticsearch_open": {
+        "title": "{product} sunucunuz herkese açık (port {port})",
+        "summary": "{product}, {port} portunda giriş istemeden yanıt veriyor.",
+        "why": "Dizine eklediğiniz verileri herkes arayabilir, kopyalayabilir veya silebilir; bunlar çoğu zaman müşteriler, siparişler veya günlük kayıtlarıdır. Açık arama sunucuları büyük veri sızıntılarının yaygın bir nedenidir.",
+        "fix": "1. {port} portunu güvenlik duvarınızdan internete kapatın.\n2. Güvenliği açın: elasticsearch.yml dosyasında `xpack.security.enabled: true`, OpenSearch'te ise güvenlik eklentisi. Ardından yerleşik kullanıcılara parola verin.\n3. `network.host` değerini 127.0.0.1 veya özel ağ adresiniz yapın.\n4. Sitenizde arama gerekiyorsa istekleri doğrudan tarayıcıdan değil, kendi sunucu uygulamanız üzerinden gönderin.\n5. Kişisel veri içeriyorsa ihlal bildirimi yapmanız gerekip gerekmediğini araştırın.\n6. Taramayı yeniden çalıştırın."
+      },
+      "memcached_open": {
+        "title": "Memcached önbelleğiniz herkese açık (port {port})",
+        "summary": "{product}, {port} portunda giriş istemeden yanıt veriyor.",
+        "why": "Sitenizin önbelleğe aldıklarını, belki oturumları da, herkes okuyabilir ve başka bir içerikle değiştirebilir. Açık Memcached sunucuları başka sitelere saldırmak için de kullanılmıştır.",
+        "fix": "1. {port} portunu güvenlik duvarınızdan hem TCP hem UDP için internete kapatın.\n2. Memcached'i `-l 127.0.0.1` (ya da özel ağ adresiniz) ile ve UDP'yi kapatmak için `-U 0` ile başlatın.\n3. Docker kullanıyorsanız portu yalnızca yerel adreste yayınlayın: `127.0.0.1:{port}:{port}`.\n4. Oturumlar burada tutuluyorsa herkesin oturumunu kapatın.\n5. Taramayı yeniden çalıştırın."
+      }
+    }
+  },
   "active_xss": {
     "name": "Yansıyan siteler arası betik çalıştırma (aktif test)",
     "description": "İzninizle sayfalarınızın URL parametrelerine zararsız bir işaret metni gönderir ve sitenizin bunu düz metin yerine HTML olarak sayfaya geri koyup koymadığını kontrol eder.",

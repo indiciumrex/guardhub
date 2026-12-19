@@ -10,7 +10,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 Severity = Literal['critical', 'high', 'medium', 'low', 'info']
-EvidenceKind = Literal['http_response', 'http_header', 'tls_handshake', 'dns_record', 'repo_file', 'dependency']
+EvidenceKind = Literal['http_response', 'http_header', 'tls_handshake', 'dns_record', 'repo_file', 'dependency', 'service_banner']
 
 
 class Evidence(BaseModel):
@@ -187,6 +187,13 @@ CHECK_FINDING_KEYS: dict[str, dict[str, Severity]] = {
         'security_txt_contact_missing': 'low',
         'security_txt_expires_invalid': 'info',
         'security_txt_expired': 'low',
+    },
+    'exposed_services': {
+        'docker_api_open': 'critical',
+        'redis_open': 'critical',
+        'mongodb_open': 'critical',
+        'elasticsearch_open': 'critical',
+        'memcached_open': 'high',
     },
     'active_xss': {
         'reflected_xss': 'medium',

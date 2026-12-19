@@ -1,4 +1,4 @@
-"""Compare the oracles' output with the manifests' header_quality, cookie_depth, exposed_files, source_maps, js_libraries, content_signals, js_secrets, graphql_exposure and security_txt expectations.
+"""Compare the oracles' output with the manifests' header_quality, cookie_depth, exposed_files, source_maps, js_libraries, content_signals, js_secrets, graphql_exposure, security_txt and exposed_services expectations.
 
     python3 compare.py OUT_DIR
 
@@ -28,7 +28,7 @@ import yaml
 HERE = os.path.dirname(os.path.abspath(__file__))
 MANIFESTS = os.path.join(HERE, "..", "..", "manifests")
 # check -> the oracle output field holding its keys
-CHECKS = {"header_quality": "keys", "cookie_depth": "cookie_keys", "exposed_files": "file_keys", "source_maps": "map_keys", "js_libraries": "js_keys", "content_signals": "content_keys", "js_secrets": "secret_keys", "graphql_exposure": "gql_keys", "security_txt": "sectxt_keys"}
+CHECKS = {"header_quality": "keys", "cookie_depth": "cookie_keys", "exposed_files": "file_keys", "source_maps": "map_keys", "js_libraries": "js_keys", "content_signals": "content_keys", "js_secrets": "secret_keys", "graphql_exposure": "gql_keys", "security_txt": "sectxt_keys", "exposed_services": "service_keys"}
 # source_maps owns source_map_exposed (apps/scanner/internal/checks/ownership.go): the files
 # oracle's source-map keys are its truth, the rest stays exposed_files' truth
 MAP_KEY = "source_map_exposed:"
@@ -104,6 +104,13 @@ def load_truth(out: str) -> dict[str, dict]:
                 entry = truth.setdefault(origin, {"keys": [], "notes": []})
                 entry["sectxt_keys"] = t["sectxt_keys"]
                 entry["notes"] = entry.get("notes", []) + t["notes"]
+    # exposed_services truth (oracles/services, the products' own clients): "<key>:<host:port>" per origin
+    for path in sorted(glob.glob(os.path.join(out, "services-*.json"))):
+        with open(path, encoding="utf-8") as f:
+            for origin, t in json.load(f).items():
+                entry = truth.setdefault(origin, {"keys": [], "notes": []})
+                entry["service_keys"] = t["service_keys"]
+                entry["notes"] = entry.get("notes", []) + t["notes"]
     relaxed = os.path.join(out, "light-relaxed.json")
     if os.path.exists(relaxed):
         with open(relaxed, encoding="utf-8") as f:
@@ -123,6 +130,8 @@ def load_truth(out: str) -> dict[str, dict]:
                     t["notes"] += [n for n in before.get("notes", []) if n.startswith("/")]
                 if "sectxt_keys" in before:  # nor the security_txt oracle (certificates not verified)
                     t["sectxt_keys"] = before["sectxt_keys"]
+                if "service_keys" in before:  # nor the services oracle (it does not speak HTTPS)
+                    t["service_keys"] = before["service_keys"]
                 # Chromium's mixed-content keys survive; Observatory's sri_missing is re-read relaxed
                 t["content_keys"] = sorted(set(t.get("content_keys", [])) | {k for k in before.get("content_keys", []) if k != "sri_missing"})
                 truth[origin] = t
@@ -140,7 +149,7 @@ def expected_keys(manifest: dict, check: str) -> set[str]:
                 keys.add(f"{e['key']}:{urlparse(loc).path or '/'}")
         elif check in ("exposed_files", "source_maps", "security_txt") and loc:
             keys.add(f"{e['key']}:{urlparse(loc).path or '/'}")
-        elif check in ("js_libraries", "js_secrets") and loc:
+        elif check in ("js_libraries", "js_secrets", "exposed_services") and loc:
             keys.add(f"{e['key']}:{loc}")
         elif e["key"] in COOKIE_KEYS and "#set-cookie=" in loc:
             keys.add(f"{e['key']}:{loc.split('#set-cookie=', 1)[1]}")
@@ -185,7 +194,7 @@ def main() -> int:
     bad = [r for r in rows if r["status"] not in ("ok", "SKIPPED")]
     n_skip = sum(r["status"] == "SKIPPED" for r in rows)
     lines = [
-        "# header_quality, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, graphql_exposure and security_txt ground truth vs manifests",
+        "# header_quality, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, graphql_exposure, security_txt and exposed_services ground truth vs manifests",
         "",
         f"{len(rows)} target/check pairs, {len(rows) - len(bad) - n_skip} agree, {len(bad)} do not"
         + (f", {n_skip} skipped (heavy apps, light run)." if n_skip else "."),

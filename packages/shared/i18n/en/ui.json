@@ -576,7 +576,8 @@
       "http_response": "Web page response",
       "http_header": "Response header",
       "tls_handshake": "HTTPS connection",
-      "dns_record": "DNS record"
+      "dns_record": "DNS record",
+      "service_banner": "Network service answer"
     },
     "status": {
       "open": "Open",

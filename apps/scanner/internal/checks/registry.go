@@ -94,6 +94,7 @@ func DefaultWith(o Options) *Registry {
 		CloudStorage{Endpoints: o.StorageEndpoints},
 		GraphQLExposure{},
 		SecurityTxt{},
+		ExposedServices{},
 	)
 }
 

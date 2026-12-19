@@ -46,7 +46,7 @@
         "kind": {
           "type": "string",
           "description": "What was observed.",
-          "enum": ["http_response", "http_header", "tls_handshake", "dns_record", "repo_file", "dependency"]
+          "enum": ["http_response", "http_header", "tls_handshake", "dns_record", "repo_file", "dependency", "service_banner"]
         },
         "location": {
           "type": "string",

@@ -833,6 +833,42 @@
       }
     }
   },
+  "exposed_services": {
+    "name": "Databases and Docker open to the internet",
+    "description": "Checks whether Redis, MongoDB, Elasticsearch/OpenSearch, Memcached or the Docker API on your site's server answers anyone without a login. It makes one short connection to each standard port and sends one harmless read-only question. It never logs in, reads your data or changes anything.",
+    "findings": {
+      "docker_api_open": {
+        "title": "Your server's Docker control port is open to everyone (port {port})",
+        "summary": "The {product} API answers on port {port} without asking for a login.",
+        "why": "Anyone who can reach this port can start a container with full access to your server: read every file, install software or delete everything. Automated attacks look for this port all the time.",
+        "fix": "1. Block port {port} from the internet now, in your hosting provider's firewall (not only on the server: Docker can bypass ufw rules).\n2. Remove `tcp://0.0.0.0:{port}` from Docker's `hosts` setting (/etc/docker/daemon.json or the service's start command) and restart Docker.\n3. To manage Docker remotely, use SSH: `docker -H ssh://user@server`.\n4. Assume the server may already have been used: look for containers and images you do not recognise, and change the passwords and keys stored on it.\n5. Run the scan again."
+      },
+      "redis_open": {
+        "title": "Your Redis database is open to everyone (port {port})",
+        "summary": "{product} answers on port {port} without asking for a password.",
+        "why": "Anyone can read and delete what it holds, often login sessions, queues and customer data. Attackers also use an open Redis to take over the server itself.",
+        "fix": "1. Block port {port} from the internet in your firewall.\n2. In redis.conf, set `bind 127.0.0.1 -::1` (or your private network address) and keep `protected-mode yes`.\n3. Set a long password with `requirepass`, or use ACL users, and update your application.\n4. With Docker, publish the port on localhost only: `127.0.0.1:{port}:{port}`.\n5. Assume the data has been read: log everyone out and change the secrets it held.\n6. Run the scan again."
+      },
+      "mongodb_open": {
+        "title": "Your MongoDB database is open to everyone (port {port})",
+        "summary": "{product} on port {port} accepts database commands without a login.",
+        "why": "Anyone can copy, change or delete your data. Open MongoDB servers are regularly emptied and held to ransom by automated attacks.",
+        "fix": "1. Block port {port} from the internet in your firewall.\n2. Create an administrator user, then set `security.authorization: enabled` in mongod.conf and restart MongoDB.\n3. Set `net.bindIp` to 127.0.0.1 or your private network address.\n4. Give your application its own user with access to its own database only.\n5. Check that your data is complete and that you have a recent backup. If it holds personal data, find out whether you have to report a breach.\n6. Run the scan again."
+      },
+      "elasticsearch_open": {
+        "title": "Your {product} server is open to everyone (port {port})",
+        "summary": "{product} answers on port {port} without asking for a login.",
+        "why": "Anyone can search, copy or delete the data you index, often customers, orders or logs. Open search servers are a common source of large data leaks.",
+        "fix": "1. Block port {port} from the internet in your firewall.\n2. Turn security on: `xpack.security.enabled: true` in elasticsearch.yml, or the security plugin in OpenSearch. Then set passwords for the built-in users.\n3. Set `network.host` to 127.0.0.1 or your private network address.\n4. If your website needs search, send the requests through your own backend, never straight from the browser.\n5. If it holds personal data, find out whether you have to report a breach.\n6. Run the scan again."
+      },
+      "memcached_open": {
+        "title": "Your Memcached cache is open to everyone (port {port})",
+        "summary": "{product} answers on port {port} without asking for a login.",
+        "why": "Anyone can read what your site caches, which may include login sessions, and replace it with something else. Open Memcached servers have also been used to attack other sites.",
+        "fix": "1. Block port {port} from the internet in your firewall, both TCP and UDP.\n2. Start Memcached with `-l 127.0.0.1` (or your private network address) and `-U 0` to switch UDP off.\n3. With Docker, publish the port on localhost only: `127.0.0.1:{port}:{port}`.\n4. If sessions are kept in it, log everyone out.\n5. Run the scan again."
+      }
+    }
+  },
   "active_xss": {
     "name": "Reflected cross-site scripting (active test)",
     "description": "With your consent, sends harmless marker text in your pages' URL parameters and checks whether your site puts it back into the page as HTML instead of plain text.",

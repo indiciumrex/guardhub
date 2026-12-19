@@ -122,6 +122,10 @@ _BY_CHECK: dict[str, _Entry] = {
     # No weakness in itself: reports about real ones reach nobody (insufficient documentation of
     # the security contact), so no confidentiality, integrity or availability impact.
     "security_txt": _Entry((1059,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N", 0.0),
+    # A service that does anything for anyone: no authentication for a critical function.
+    "exposed_services": _Entry((306, 284), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", 9.8),
+    # A cache: its entries can be read and replaced, the host is not taken over.
+    "exposed_services/memcached_open": _Entry((306,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:L/A:L", 8.6),
     "active_xss": _Entry((79,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N", 6.1),
     "active_sqli": _Entry((89,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", 9.8),
     "active_path_traversal": _Entry((22,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N", 7.5),
