@@ -1,10 +1,10 @@
 # `weak_signing_keys` accuracy
 
-Lab source revision `e54e2e15f149`. Verdict: **meets the gate**.
+Lab source revision `fb94d4088680`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 11 | 0 | 0 | 0 | 0 | 240 | 229 | 0 |
+| 100.0% | 100.0% | 100.0% | 11 | 0 | 0 | 0 | 0 | 250 | 239 | 0 |
 
 ## By finding
 

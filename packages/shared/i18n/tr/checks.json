@@ -1019,6 +1019,30 @@
       }
     }
   },
+  "domain_registration": {
+    "name": "Alan adı kaydı",
+    "description": "Alan adınızı herkese açık alan adı kayıt sisteminde sorgular: kaydın ne zaman biteceğini ve başka bir sağlayıcıya transfere karşı kilitli olup olmadığını okur. Kayıt sistemine yalnızca alan adı gönderilir. Bazı ülke uzantıları bu bilgiyi yayımlamaz; onlar için bir şey bildirilmez.",
+    "findings": {
+      "domain_expired": {
+        "title": "Alan adınızın kaydı sona ermiş",
+        "summary": "Herkese açık kayıt sistemine göre {domain} kaydı {expired_on} tarihinde sona erdi.",
+        "why": "Süresi dolan bir alan adı kısa bir ek sürenin ardından çalışmaz: web sitesi ve tüm e-posta adresleri de onunla birlikte gider. Sonrasında herkes onu kaydedebilir, e-postalarınızı alabilir ve sizin adınızla kendi sitesini açabilir.",
+        "fix": "1. {domain} alan adını kaydettiğiniz sağlayıcıya giriş yapın ve bugün yenileyin. Ek süre içinde bu genellikle normal fiyattan yapılabilir.\n2. Kayıtlı ödeme yönteminin geçerli olduğunu kontrol edin ve otomatik yenilemeyi açın.\n3. Sağlayıcıda, okuduğunuz ve bu alan adına ait olmayan bir e-posta adresi kayıtlı olsun."
+      },
+      "domain_expiring_soon": {
+        "title": "Alan adınızın kaydı yakında bitiyor",
+        "summary": "Herkese açık kayıt sistemine göre {domain} kaydı {expires_on} tarihinde bitiyor (kalan tam gün: {days_left}).",
+        "why": "Alan adı yenilenmezse web sitesi ve altındaki tüm e-posta adresleri çalışmaz; daha sonra başkası onu kaydedebilir. Otomatik yenileme açıksa bu genellikle kendiliğinden çözülür, ancak reddedilen bir kart veya eski bir e-posta adresi yenilemenin başarısız olmasına yeter.",
+        "fix": "1. {domain} alan adını kaydettiğiniz sağlayıcıya giriş yapın; otomatik yenilemenin açık ve ödeme yönteminin geçerli olduğunu kontrol edin.\n2. Kapalıysa veya emin değilseniz alan adını şimdi yenileyin. Erken yenilemek süre kaybettirmez: yeni dönem eskisinin üzerine eklenir.\n3. Yeni tarihi görmek için yenilemeden sonra tekrar tarayın."
+      },
+      "domain_transfer_lock_missing": {
+        "title": "Alan adınız transfere karşı kilitli değil",
+        "summary": "Herkese açık kayıt sistemi {domain} için transfer kilidi göstermiyor.",
+        "why": "Kilit açıkken başka bir sağlayıcıya taşıma, siz kilidi kaldırana kadar reddedilir. Kilit yoksa sağlayıcınızı kandıran veya hesabınıza ya da posta kutunuza giren birinin alan adını elinizden alması bir adım kolaylaşır.",
+        "fix": "1. {domain} alan adını kaydettiğiniz sağlayıcıya giriş yapın ve transfer kilidini (\"registrar lock\" veya \"domain lock\" da denir) açın. Genellikle ücretsizdir.\n2. Bu hesap için iki adımlı girişi açın.\n3. Alan adını şu anda taşıyorsanız, sonrasında kilidi yeni sağlayıcıda tekrar açın."
+      }
+    }
+  },
   "active_xss": {
     "name": "Yansıyan siteler arası betik çalıştırma (aktif test)",
     "description": "İzninizle sayfalarınızın URL parametrelerine zararsız bir işaret metni gönderir ve sitenizin bunu düz metin yerine HTML olarak sayfaya geri koyup koymadığını kontrol eder.",

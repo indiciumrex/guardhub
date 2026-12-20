@@ -212,6 +212,7 @@ services:
       # Repo scans (ADR-0006): empty = api.github.com / api.osv.dev.
       SCANNER_GITHUB_API_URL: ${SCANNER_GITHUB_API_URL:-}
       SCANNER_OSV_URL: ${SCANNER_OSV_URL:-}
+      SCANNER_RDAP_URL: ${SCANNER_RDAP_URL:-}
       # Threat intel (docs/admin/threat-intel.md): CISA KEV + FIRST EPSS into Redis for the
       # air-gapped API. Empty = on, every 12h. Only public CVE ids are sent (to FIRST).
       SCANNER_INTEL_ENABLED: ${SCANNER_INTEL_ENABLED:-}

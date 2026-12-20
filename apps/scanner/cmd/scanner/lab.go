@@ -16,6 +16,7 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/hksolutions/guardhub/apps/scanner/internal/accuracy"
@@ -74,6 +75,8 @@ func runLab(cfg config.Config, logger *slog.Logger, args []string) int {
 	// through the production egress transport (IP guard + allowlist).
 	egress := probe.NewEgressTransport(cfg.RequestTimeout, cfg.AllowPrivateHosts)
 	opts.OSVURL, opts.OSVTransport = cfg.OSVURL, egress
+	// In the lab every <name>.lab.test counts as a registered domain.
+	opts.RDAPURL, opts.RDAPSuffix = cfg.RDAPURL, strings.TrimPrefix(queue.LabDomain, ".")
 	svc := &queue.Service{
 		Registry:     checks.DefaultWith(opts),
 		RepoRegistry: checks.DefaultRepo(checks.RepoOptions{OSVURL: cfg.OSVURL, Transport: egress}),

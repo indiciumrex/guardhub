@@ -139,8 +139,8 @@ jobs:
     needs: [scanner]
     # the full lab (~145 targets, heavy apps included) took 48 min on main before the seven
     # compute-console and infrastructure-console targets were added: room for them. 2026-12: 75 min at
-    # 175 targets, about 26 s each, and every new module adds some.
-    timeout-minutes: 120
+    # 175 targets, about 26 s each, and every new module adds some. 115 min at 250 targets, 120 at 261.
+    timeout-minutes: 180
     env:
       # Pull requests measure the light lab (no heavy third-party apps, test_corpus/heavy-apps.txt)
       # and are gated against the committed scorecard; pushes to main (and manual runs) measure

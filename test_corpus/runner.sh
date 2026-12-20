@@ -31,5 +31,12 @@ until curl -s -o /dev/null --max-time 3 http://github.lab.test/healthz; do
   sleep 2
 done
 echo "up: github.lab.test (repo targets)"
+# domain_registration: the registry stand-in.
+i=0
+until curl -sf -o /dev/null --max-time 3 http://rdap.lab.test/domain/clean.lab.test; do
+  i=$((i + 1)); [ "$i" -lt 90 ] || { echo "registry stand-in never answered" >&2; exit 1; }
+  sleep 2
+done
+echo "up: rdap.lab.test (domain registry)"
 exec scanner lab --manifests /corpus/manifests --out /out --results /tmp/raw-results.json \
   --roots /pki/ca.pem --source "$LAB_SOURCE" --shared /shared/accuracy.json   --dns-recursion-probe clean.lab.test.

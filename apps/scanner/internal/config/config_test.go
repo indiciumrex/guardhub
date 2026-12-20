@@ -64,6 +64,7 @@ func TestInvalidValues(t *testing.T) {
 		"SCANNER_REQUEST_TIMEOUT": "abc",
 		"LOG_LEVEL":               "loud",
 		"SCANNER_CT_URL":          "ftp://ct.example",
+		"SCANNER_RDAP_URL":        "rdap.example",
 	} {
 		if _, err := FromLookup(lookupFrom(map[string]string{k: v})); err == nil {
 			t.Errorf("%s=%q: expected error", k, v)

@@ -7,6 +7,7 @@ import (
 
 	"github.com/hksolutions/guardhub/apps/scanner/internal/deps"
 	"github.com/hksolutions/guardhub/apps/scanner/internal/evidence"
+	"github.com/hksolutions/guardhub/apps/scanner/internal/rdap"
 )
 
 // Options configures the production checks. The zero value is production:
@@ -29,6 +30,11 @@ type Options struct {
 	// scanner's egress transport; nil = http.DefaultTransport (tests).
 	OSVURL       string
 	OSVTransport http.RoundTripper
+	// RDAPURL and RDAPSuffix: the registry stand-in of the lab and the ending
+	// its domains are registered under. Empty = the registries themselves
+	// (internal/rdap). Reached through OSVTransport as well.
+	RDAPURL    string
+	RDAPSuffix string
 }
 
 // siteMaxVulns caps OSV advisory detail fetches per site scan (js_libraries).
@@ -68,6 +74,7 @@ func DefaultWith(o Options) *Registry {
 	if transport == nil {
 		transport = http.DefaultTransport
 	}
+	registries := rdap.New(o.RDAPURL, o.RDAPSuffix, transport, 10*time.Second)
 	tlsCert := NewTLSCert()
 	tlsCert.Roots = o.Roots
 	return NewRegistry(
@@ -101,6 +108,7 @@ func DefaultWith(o Options) *Registry {
 		BaaSConfig{},
 		OIDCConfig{},
 		SSHConfig{},
+		DomainRegistration{RDAP: registries},
 	)
 }
 

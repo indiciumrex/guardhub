@@ -59,3 +59,15 @@ dışarı çıkarılmaz"), and §9.3 says to collect the least data. Querying cr
 - **Paid CT APIs** (Cert Spotter, Censys). They have the same disclosure property, plus an API key
   to manage. Possible later behind the same `SCANNER_CT_URL` seam, which today speaks crt.sh's
   format.
+
+## Addendum (2026-12-20): the public domain registries
+
+**Founder decision:** passive modules may also use public DNS and the domain registries' public lookup
+(RDAP, the successor of WHOIS). The same limits apply as for crt.sh:
+
+- Only a domain name is sent, to the registry that runs its ending. That registry already holds the record.
+- The servers come from IANA's published list, embedded in the scanner (`internal/rdap/servers.json`). Neither a
+  scanned page nor a redirect can name another one.
+- An ending whose registry is not on the list gives no finding.
+- **Before a module that uses a registry is switched on**, the privacy text (`landing.promise.privacy.body`) must
+  name this lookup. Today it names crt.sh only, which is accurate while these modules are off.

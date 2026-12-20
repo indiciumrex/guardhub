@@ -161,6 +161,14 @@ _BY_CHECK: dict[str, _Entry] = {
     "ssh_config/ssh_protocol_1_enabled": _Entry((327,), "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N", 7.4),
     # CVE-2023-48795, as scored by NVD.
     "ssh_config/ssh_terrapin_vulnerable": _Entry((354,), "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:H/A:N", 5.9),
+    # A lapsed domain takes the whole site and its e-mail with it; whoever registers it next gets both.
+    "domain_registration": _Entry((672,), "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H", 8.1),
+    "domain_registration/domain_expiring_soon": _Entry(
+        (672,), "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H", 5.9
+    ),
+    "domain_registration/domain_transfer_lock_missing": _Entry(
+        (693,), "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:N/I:L/A:N", 3.1
+    ),
     "active_xss": _Entry((79,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N", 6.1),
     "active_sqli": _Entry((89,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", 9.8),
     "active_path_traversal": _Entry((22,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N", 7.5),

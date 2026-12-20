@@ -60,6 +60,9 @@ type Config struct {
 	// api.osv.dev; the validation lab points them at its stand-ins.
 	GitHubAPIURL string
 	OSVURL       string
+	// RDAPURL (SCANNER_RDAP_URL) replaces the domain registries' servers with
+	// the validation lab's stand-in. Empty = the registries on IANA's list.
+	RDAPURL string
 	// AllowPrivateHosts are exact hostnames that bypass the dial-time IP
 	// guard. It exists ONLY for the local e2e demo target.
 	AllowPrivateHosts []string
@@ -176,7 +179,7 @@ func FromLookup(lookup func(string) (string, bool)) (Config, error) {
 		return Config{}, fmt.Errorf("SCANNER_CT_URL: must be an http(s) URL or \"off\", got %q", cfg.CTURL)
 	}
 
-	for name, dst := range map[string]*string{"SCANNER_GITHUB_API_URL": &cfg.GitHubAPIURL, "SCANNER_OSV_URL": &cfg.OSVURL} {
+	for name, dst := range map[string]*string{"SCANNER_GITHUB_API_URL": &cfg.GitHubAPIURL, "SCANNER_OSV_URL": &cfg.OSVURL, "SCANNER_RDAP_URL": &cfg.RDAPURL} {
 		v := strings.TrimRight(strings.TrimSpace(get(name)), "/")
 		if v != "" && !strings.HasPrefix(v, "https://") && !strings.HasPrefix(v, "http://") {
 			return Config{}, fmt.Errorf("%s: must be an http(s) URL, got %q", name, v)

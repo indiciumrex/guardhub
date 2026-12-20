@@ -165,6 +165,16 @@ services:
       - ss-safe.lab.test:valid
       - ss-hard.lab.test:valid
       - ss-alike.lab.test:valid
+      - dr-expired.lab.test:valid
+      - dr-soon.lab.test:valid
+      - www.dr-sub.lab.test:valid
+      - dr-unlocked.lab.test:valid
+      - dr-both.lab.test:valid
+      - dr-good.lab.test:valid
+      - dr-month.lab.test:valid
+      - dr-registry.lab.test:valid
+      - dr-nodate.lab.test:valid
+      - dr-unknown.lab.test:valid
       - cs-script.lab.test:valid
       - cs-style.lab.test:valid
       - cs-img.lab.test:valid
@@ -867,6 +877,16 @@ services:
     <<: *nginx
     volumes: [./nginx/ss.conf:/etc/nginx/conf.d/default.conf:ro, ./nginx/ss-alike-port.conf:/etc/nginx/conf.d/port.conf:ro, ./nginx:/etc/nginx/lab:ro, ./site:/usr/share/nginx/html:ro, pki:/pki:ro]
     networks: { lab: { aliases: [ss-alike.lab.test] } }
+  # ---- domain_registration: clean's headers; the registry stand-in holds the differences (dr/rdap.py) ----
+  dr-web:
+    <<: *nginx
+    volumes: [./nginx/dr.conf:/etc/nginx/conf.d/default.conf:ro, ./nginx:/etc/nginx/lab:ro, ./site:/usr/share/nginx/html:ro, pki:/pki:ro]
+    networks: { lab: { aliases: [dr-expired.lab.test, dr-soon.lab.test, www.dr-sub.lab.test, dr-unlocked.lab.test, dr-both.lab.test, dr-good.lab.test, dr-month.lab.test, dr-registry.lab.test, dr-nodate.lab.test, dr-unknown.lab.test] } }
+  rdap:
+    image: python:3.12-alpine3.22@sha256:a190708a2dec1bd18b1decb539f8e8f5407abaa9bf39cacda583f7f8c11db322
+    command: [python3, /dr/rdap.py]
+    volumes: [./dr:/dr:ro]
+    networks: { lab: { aliases: [rdap.lab.test] } }
   # ---- the measurement (docker compose --profile run run --rm runner) ----
   runner:
     image: guardhub-lab-tools:local
@@ -904,12 +924,14 @@ services:
         cw-open.lab.test,cw-old.lab.test,cw-log.lab.test,cw-hard.lab.test,cw-joomla.lab.test,cw-docs.lab.test,
         fs-post.lab.test,fs-login.lab.test,fs-get.lab.test,fs-default.lab.test,fs-news.lab.test,fs-base.lab.test,fs-good.lab.test,fs-upgrade.lab.test,fs-refused.lab.test,fs-script.lab.test,fs-inert.lab.test,
         oi-priv.lab.test,oi-privec.lab.test,oi-oct.lab.test,oi-weak.lab.test,oi-oauth.lab.test,oi-plain.lab.test,oi-foreign.lab.test,oi-alike.lab.test,oi-dex.lab.test,oi-dexhttp.lab.test,oi-spa.lab.test,
-        ss-old.lab.test,ss-legacy.lab.test,ss-weak.lab.test,ss-v1.lab.test,ss-safe.lab.test,ss-hard.lab.test,ss-alike.lab.test
+        ss-old.lab.test,ss-legacy.lab.test,ss-weak.lab.test,ss-v1.lab.test,ss-safe.lab.test,ss-hard.lab.test,ss-alike.lab.test,
+        rdap.lab.test,dr-expired.lab.test,dr-soon.lab.test,www.dr-sub.lab.test,dr-unlocked.lab.test,dr-both.lab.test,dr-good.lab.test,dr-month.lab.test,dr-registry.lab.test,dr-nodate.lab.test,dr-unknown.lab.test
       SCANNER_STORAGE_ENDPOINTS: s3=http://s3lab.lab.test:8333,azure=http://azurite.lab.test:10000/devstoreaccount1
       SCANNER_DNS_SERVER: dns-res.lab.test:53
       SCANNER_CT_URL: http://ct.lab.test/
       SCANNER_GITHUB_API_URL: http://github.lab.test
       SCANNER_OSV_URL: http://osv.lab.test
+      SCANNER_RDAP_URL: http://rdap.lab.test
       LAB_SOURCE: ${LAB_SOURCE:-unknown}
     volumes:
       - ${LAB_MANIFESTS:-./manifests}:/corpus/manifests:ro

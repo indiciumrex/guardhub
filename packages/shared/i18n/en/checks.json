@@ -1019,6 +1019,30 @@
       }
     }
   },
+  "domain_registration": {
+    "name": "Domain registration",
+    "description": "Looks up your domain in the public domain registry: when the registration runs out and whether it is locked against transfers to another provider. Only the domain name is sent to the registry. Some country endings publish no such information; nothing is reported for them.",
+    "findings": {
+      "domain_expired": {
+        "title": "Your domain registration has expired",
+        "summary": "According to the public registry, the registration of {domain} ended on {expired_on}.",
+        "why": "An expired domain stops working after a short grace period: the website and all e-mail addresses go with it. After that anyone can register it, receive your e-mail and put up their own site under your name.",
+        "fix": "1. Log in to the provider where you registered {domain} and renew it today. During the grace period this is usually possible at the normal price.\n2. Check that the stored payment method is valid and switch on automatic renewal.\n3. Make sure the provider has an e-mail address that you read and that does not belong to this domain."
+      },
+      "domain_expiring_soon": {
+        "title": "Your domain registration runs out soon",
+        "summary": "According to the public registry, the registration of {domain} ends on {expires_on} (full days left: {days_left}).",
+        "why": "If the domain is not renewed, the website and all e-mail addresses under it stop working, and later somebody else can register it. With automatic renewal this usually takes care of itself, but a declined card or an old e-mail address is enough to make it fail.",
+        "fix": "1. Log in to the provider where you registered {domain} and check whether automatic renewal is on and the payment method is valid.\n2. If it is off, or you are not sure, renew the domain now. Renewing early loses no time: the new period is added to the old one.\n3. Scan again after the renewal to see the new date."
+      },
+      "domain_transfer_lock_missing": {
+        "title": "Your domain is not locked against transfers",
+        "summary": "The public registry shows no transfer lock for {domain}.",
+        "why": "With the lock on, a move to another provider is refused until you switch it off. Without it, someone who tricks your provider, or gets into your account or mailbox, needs one step less to take the domain away from you.",
+        "fix": "1. Log in to the provider where you registered {domain} and switch on the transfer lock (also called \"registrar lock\" or \"domain lock\"). It is normally free.\n2. Switch on two-step login for that account.\n3. If you are moving the domain right now, switch the lock on again at the new provider afterwards."
+      }
+    }
+  },
   "active_xss": {
     "name": "Reflected cross-site scripting (active test)",
     "description": "With your consent, sends harmless marker text in your pages' URL parameters and checks whether your site puts it back into the page as HTML instead of plain text.",
