@@ -314,6 +314,15 @@
       ]
     },
     {
+      "id": "ssh_config",
+      "category": "exposure",
+      "finding_keys": [
+        { "key": "ssh_protocol_1_enabled", "severity": "high", "params": ["version", "port"] },
+        { "key": "ssh_terrapin_vulnerable", "severity": "medium", "params": ["algorithms", "port"] },
+        { "key": "ssh_weak_algorithms", "severity": "low", "params": ["algorithms", "count", "port"] }
+      ]
+    },
+    {
       "id": "active_xss",
       "category": "active",
       "target": "active",

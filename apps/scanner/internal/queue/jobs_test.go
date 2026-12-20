@@ -72,6 +72,7 @@ func TestParseObserveScanAllowsOnlyObserveChecks(t *testing.T) {
 		"zone transfer":   `{"v":1,"kind":"observe_scan","job_id":"o1","scan_id":"s1","target":"https://example.com","checks":["dns_email"]}`,
 		"active payloads": `{"v":1,"kind":"observe_scan","job_id":"o1","scan_id":"s1","target":"https://example.com","checks":["active_xss"]}`,
 		"other ports":     `{"v":1,"kind":"observe_scan","job_id":"o1","scan_id":"s1","target":"https://example.com","checks":["tls_cert","exposed_services"]}`,
+		"ssh port":        `{"v":1,"kind":"observe_scan","job_id":"o1","scan_id":"s1","target":"https://example.com","checks":["tls_cert","ssh_config"]}`,
 		"bad scan_id":     `{"v":1,"kind":"observe_scan","job_id":"o1","scan_id":"s:1","target":"https://example.com","checks":["tls_cert"]}`,
 	} {
 		if _, err := ParseJob(payload); !errors.Is(err, ErrMalformedJob) {
@@ -83,7 +84,7 @@ func TestParseObserveScanAllowsOnlyObserveChecks(t *testing.T) {
 			t.Errorf("%s is observe-only but also active/repo", id)
 		}
 	}
-	for _, forbidden := range []string{"exposed_env", "exposed_files", "open_admin", "default_creds", "info_leak", "dns_email", "subdomain_takeover", "js_secrets", "exposed_services"} {
+	for _, forbidden := range []string{"exposed_env", "exposed_files", "open_admin", "default_creds", "info_leak", "dns_email", "subdomain_takeover", "js_secrets", "exposed_services", "ssh_config"} {
 		if evidence.ObserveChecks[forbidden] {
 			t.Errorf("%s probes, harvests or tries access: it must not be observe-only", forbidden)
 		}

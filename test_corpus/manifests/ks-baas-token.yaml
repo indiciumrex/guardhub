@@ -2,7 +2,7 @@ target: ks-baas-token
 origin: https://ks-baas-token.lab.test
 description: >
   clean.lab.test's headers and TLS; a Supabase account access token (sbp_, generated at lab start) in a same-origin script, next to the made-up sample from the CLI's error message (positive) (test_corpus/ks/baas-token).
-checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config]
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config]
 expect:
   - {check: security_txt, key: security_txt_missing, location: "https://ks-baas-token.lab.test/.well-known/security.txt", why: "Neither /.well-known/security.txt nor /security.txt is on this site."}
   - {check: baas_config, key: supabase_access_token_exposed, location: "https://ks-baas-token.lab.test/static/app.js#supabase_access_token", why: "/static/app.js line 2: sbp_ and 40 hexadecimal characters, the shape Supabase's CLI checks (oracles/baas (Supabase's published key formats, PyJWT))."}

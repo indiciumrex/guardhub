@@ -74,6 +74,7 @@ const (
 	CheckFormSecurity        = "form_security"
 	CheckBaasConfig          = "baas_config"
 	CheckOidcConfig          = "oidc_config"
+	CheckSshConfig           = "ssh_config"
 	CheckActiveXss           = "active_xss"
 	CheckActiveSqli          = "active_sqli"
 	CheckActivePathTraversal = "active_path_traversal"
@@ -277,6 +278,11 @@ var FindingKeys = map[string]map[string]Severity{
 		"oidc_weak_signing_key":      SeverityHigh,
 		"oidc_endpoint_insecure":     SeverityMedium,
 		"oidc_pkce_s256_missing":     SeverityLow,
+	},
+	"ssh_config": {
+		"ssh_protocol_1_enabled":  SeverityHigh,
+		"ssh_terrapin_vulnerable": SeverityMedium,
+		"ssh_weak_algorithms":     SeverityLow,
 	},
 	"active_xss": {
 		"reflected_xss": SeverityMedium,

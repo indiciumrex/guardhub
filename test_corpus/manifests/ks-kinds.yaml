@@ -4,7 +4,7 @@ description: >
   clean.lab.test's headers and TLS; one planted credential of each kind js_secrets added in 2026-12
   (AI providers: Hugging Face organization tokens, Cohere; developer platforms) in a same-origin
   script (positives: secret_in_javascript) (test_corpus/ks/kinds; values generated at lab start).
-checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config]
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config]
 expect:
   - {check: security_txt, key: security_txt_missing, location: "https://ks-kinds.lab.test/.well-known/security.txt", why: "Neither /.well-known/security.txt nor /security.txt is on this site."}
   - {check: js_secrets, key: secret_in_javascript, location: "https://ks-kinds.lab.test/static/app.js#huggingface_org_token", why: "gitleaks v8.21.2 default rule huggingface-organization-api-token in /static/app.js line 2 (the planted, generated value)."}

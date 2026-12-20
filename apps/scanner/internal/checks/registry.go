@@ -100,6 +100,7 @@ func DefaultWith(o Options) *Registry {
 		FormSecurity{},
 		BaaSConfig{},
 		OIDCConfig{},
+		SSHConfig{},
 	)
 }
 

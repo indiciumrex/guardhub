@@ -1,0 +1,7 @@
+target: ss-v1
+origin: https://ss-v1.lab.test
+description: >
+  clean.lab.test's headers and TLS; a stand-in for a very old server whose name line says 1.99 (positive) (test_corpus/nginx/ss.conf, test_corpus/ss/).
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config]
+expect:
+  - {check: ssh_config, key: ssh_protocol_1_enabled, location: "ss-v1.lab.test:22", why: "its name line says protocol 1.99, which means versions 2 and 1 (RFC 4253 section 5.1)."}

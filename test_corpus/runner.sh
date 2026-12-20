@@ -12,7 +12,7 @@ for origin in $(grep -h '^origin:' /corpus/manifests/*.yaml | awk '{print $2}');
   done
   echo "up: $origin"
 done
-# The services behind the exposed_services targets. curl exits 7 while a port refuses the connection.
+# The services behind the exposed_services and ssh_config targets. curl exits 7 while a port refuses the connection.
 while read -r target ports; do
   [ -f "/corpus/manifests/$target.yaml" ] || continue # also skips the comments and, in a light lab, the heavy ones
   for port in $ports; do
