@@ -147,3 +147,15 @@ dkim512.dd.lab.test:53 {
     }
     forward . 127.0.0.11
 }
+# ---- third_party_scripts: vendors' domains. The second block answers "does not exist" for the domain itself too.
+tp-vendor.test:53 {
+    file /zones/tp-vendor.db
+}
+tp-live.test:53 {
+    file /zones/tp-live.db
+}
+tp-gone.test:53 tp-lost.test:53 tp-redeem.test:53 tp-delete.test:53 tp-parked.test:53 old.tp-own.lab.test:53 {
+    template IN ANY {
+        rcode NXDOMAIN
+    }
+}

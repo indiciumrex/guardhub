@@ -45,6 +45,7 @@ type csResource struct {
 	kind      string // script, stylesheet, iframe, image, audio, video
 	url       *url.URL
 	integrity bool
+	typ       string // the type attribute (scripts)
 }
 
 // Run implements Check.
@@ -190,7 +191,8 @@ func subresources(page *url.URL, body []byte) []csResource {
 		}
 		u.Fragment = ""
 		integrity, _ := attr("integrity")
-		out = append(out, csResource{kind: kind, url: u, integrity: integrity != ""})
+		typ, _ := attr("type")
+		out = append(out, csResource{kind: kind, url: u, integrity: integrity != "", typ: typ})
 	}
 }
 

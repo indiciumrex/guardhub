@@ -231,6 +231,10 @@ CHECK_FINDING_KEYS: dict[str, dict[str, Severity]] = {
         'domain_expiring_soon': 'medium',
         'domain_transfer_lock_missing': 'low',
     },
+    'third_party_scripts': {
+        'script_domain_unregistered': 'critical',
+        'script_domain_lapsing': 'high',
+    },
     'active_xss': {
         'reflected_xss': 'medium',
     },

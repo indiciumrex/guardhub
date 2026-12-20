@@ -332,6 +332,14 @@
       ]
     },
     {
+      "id": "third_party_scripts",
+      "category": "exposure",
+      "finding_keys": [
+        { "key": "script_domain_unregistered", "severity": "critical", "params": ["domain", "script"] },
+        { "key": "script_domain_lapsing", "severity": "high", "params": ["domain", "script"] }
+      ]
+    },
+    {
       "id": "active_xss",
       "category": "active",
       "target": "active",

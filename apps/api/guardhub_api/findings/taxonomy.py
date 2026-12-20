@@ -169,6 +169,12 @@ _BY_CHECK: dict[str, _Entry] = {
     "domain_registration/domain_transfer_lock_missing": _Entry(
         (693,), "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:N/I:L/A:N", 3.1
     ),
+    # Whoever registers the domain runs code in every visitor's browser, as with stored XSS.
+    "third_party_scripts": _Entry((829, 672), "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:N", 9.3),
+    # Not yet possible: the registry still holds the domain for some days.
+    "third_party_scripts/script_domain_lapsing": _Entry(
+        (829, 672), "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:C/C:H/I:H/A:N", 8.0
+    ),
     "active_xss": _Entry((79,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N", 6.1),
     "active_sqli": _Entry((89,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", 9.8),
     "active_path_traversal": _Entry((22,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N", 7.5),

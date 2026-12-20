@@ -37,7 +37,7 @@ export LAB_SOURCE=${LAB_SOURCE:-$(git rev-parse --short=12 HEAD 2>/dev/null || e
 skip=" wordpress wordpress-db drupal phpmyadmin grafana repolab "
 services=()
 for s in $("${LAB[@]}" config --services); do
-  [[ $skip == *" $s "* || $s == xs-* || $s == wk* || $s == cw* || $s == fs || $s == oi* || $s == ss-* || $s == dr-* || $s == rdap ]] || services+=("$s")
+  [[ $skip == *" $s "* || $s == xs-* || $s == wk* || $s == cw* || $s == fs || $s == oi* || $s == ss-* || $s == dr-* || $s == rdap || $s == tp ]] || services+=("$s")
 done
 "${LAB[@]}" up -d --build --quiet-pull "${services[@]}"
 

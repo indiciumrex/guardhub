@@ -2,7 +2,7 @@ target: oi-oauth
 origin: https://oi-oauth.lab.test
 description: >
   clean.lab.test's headers and TLS; only OAuth metadata (RFC 8414), with a token and a revocation address over http and a 1024-bit signing key (two positives) (test_corpus/nginx/oi.conf).
-checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration]
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration, third_party_scripts]
 expect:
   - {check: oidc_config, key: oidc_endpoint_insecure, location: "https://oi-oauth.lab.test/.well-known/oauth-authorization-server", why: "token_endpoint and revocation_endpoint are http:// addresses in a document served over https."}
   - {check: oidc_config, key: oidc_weak_signing_key, location: "https://oi-oauth.lab.test/keys", why: "the signing key has 1024 bits (OpenSSL's key size)."}

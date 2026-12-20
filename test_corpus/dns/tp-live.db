@@ -1,0 +1,5 @@
+; tp-live.test: a vendor that works. Only cdn exists; old.tp-live.test was removed.
+$TTL 300
+@        IN SOA ns.dns.lab.test. hostmaster.dns.lab.test. 1 7200 3600 1209600 300
+@        IN NS  ns.dns.lab.test.
+cdn      IN A   192.0.2.90

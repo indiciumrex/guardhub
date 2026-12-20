@@ -1,4 +1,4 @@
-"""Compare the oracles' output with the manifests' header_quality, cookie_depth, exposed_files, source_maps, js_libraries, content_signals, js_secrets, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config and domain_registration expectations.
+"""Compare the oracles' output with the manifests' header_quality, cookie_depth, exposed_files, source_maps, js_libraries, content_signals, js_secrets, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration and third_party_scripts expectations.
 
     python3 compare.py OUT_DIR
 
@@ -28,7 +28,7 @@ import yaml
 HERE = os.path.dirname(os.path.abspath(__file__))
 MANIFESTS = os.path.join(HERE, "..", "..", "manifests")
 # check -> the oracle output field holding its keys
-CHECKS = {"header_quality": "keys", "cookie_depth": "cookie_keys", "exposed_files": "file_keys", "source_maps": "map_keys", "js_libraries": "js_keys", "content_signals": "content_keys", "js_secrets": "secret_keys", "graphql_exposure": "gql_keys", "security_txt": "sectxt_keys", "exposed_services": "service_keys", "weak_signing_keys": "signing_keys", "cms_exposure": "cms_keys", "form_security": "form_keys", "baas_config": "baas_keys", "oidc_config": "oidc_keys", "ssh_config": "ssh_keys", "domain_registration": "domain_keys"}
+CHECKS = {"header_quality": "keys", "cookie_depth": "cookie_keys", "exposed_files": "file_keys", "source_maps": "map_keys", "js_libraries": "js_keys", "content_signals": "content_keys", "js_secrets": "secret_keys", "graphql_exposure": "gql_keys", "security_txt": "sectxt_keys", "exposed_services": "service_keys", "weak_signing_keys": "signing_keys", "cms_exposure": "cms_keys", "form_security": "form_keys", "baas_config": "baas_keys", "oidc_config": "oidc_keys", "ssh_config": "ssh_keys", "domain_registration": "domain_keys", "third_party_scripts": "script_keys"}
 # source_maps owns source_map_exposed (apps/scanner/internal/checks/ownership.go): the files
 # oracle's source-map keys are its truth, the rest stays exposed_files' truth
 MAP_KEY = "source_map_exposed:"
@@ -153,12 +153,12 @@ def load_truth(out: str) -> dict[str, dict]:
                 entry = truth.setdefault(origin, {"keys": [], "notes": []})
                 entry["ssh_keys"] = t["ssh_keys"]
                 entry["notes"] = entry.get("notes", []) + t["notes"]
-    # domain_registration truth (oracles/registry, whoisit): "<key>:<domain>" per origin
+    # domain_registration and third_party_scripts truth (oracles/registry): "<key>:<domain>" per origin
     for path in sorted(glob.glob(os.path.join(out, "registry-*.json"))):
         with open(path, encoding="utf-8") as f:
             for origin, t in json.load(f).items():
                 entry = truth.setdefault(origin, {"keys": [], "notes": []})
-                entry["domain_keys"] = t["domain_keys"]
+                entry["domain_keys"], entry["script_keys"] = t["domain_keys"], t["script_keys"]
                 entry["notes"] = entry.get("notes", []) + t["notes"]
     relaxed = os.path.join(out, "light-relaxed.json")
     if os.path.exists(relaxed):
@@ -200,7 +200,7 @@ def load_truth(out: str) -> dict[str, dict]:
                     t["ssh_keys"] = before["ssh_keys"]
                     t["notes"] += [n for n in before.get("notes", []) if n.startswith("fetch failed (ssh")]
                 if "domain_keys" in before:  # nor has the registry
-                    t["domain_keys"] = before["domain_keys"]
+                    t["domain_keys"], t["script_keys"] = before["domain_keys"], before["script_keys"]
                     t["notes"] += [n for n in before.get("notes", []) if n.startswith("fetch failed (registry")]
                 # Chromium's mixed-content keys survive; Observatory's sri_missing is re-read relaxed
                 t["content_keys"] = sorted(set(t.get("content_keys", [])) | {k for k in before.get("content_keys", []) if k != "sri_missing"})
@@ -219,7 +219,7 @@ def expected_keys(manifest: dict, check: str) -> set[str]:
                 keys.add(f"{e['key']}:{urlparse(loc).path or '/'}")
         elif check in ("exposed_files", "source_maps", "security_txt", "cms_exposure", "form_security", "oidc_config") and loc:
             keys.add(f"{e['key']}:{urlparse(loc).path or '/'}")
-        elif check in ("js_libraries", "js_secrets", "exposed_services", "baas_config", "ssh_config", "domain_registration") and loc:
+        elif check in ("js_libraries", "js_secrets", "exposed_services", "baas_config", "ssh_config", "domain_registration", "third_party_scripts") and loc:
             keys.add(f"{e['key']}:{loc}")
         elif (check == "weak_signing_keys" or e["key"] in COOKIE_KEYS) and "#set-cookie=" in loc:
             keys.add(f"{e['key']}:{loc.split('#set-cookie=', 1)[1]}")
@@ -264,7 +264,7 @@ def main() -> int:
     bad = [r for r in rows if r["status"] not in ("ok", "SKIPPED")]
     n_skip = sum(r["status"] == "SKIPPED" for r in rows)
     lines = [
-        "# header_quality, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config and domain_registration ground truth vs manifests",
+        "# header_quality, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration and third_party_scripts ground truth vs manifests",
         "",
         f"{len(rows)} target/check pairs, {len(rows) - len(bad) - n_skip} agree, {len(bad)} do not"
         + (f", {n_skip} skipped (heavy apps, light run)." if n_skip else "."),

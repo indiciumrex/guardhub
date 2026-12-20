@@ -109,6 +109,7 @@ func DefaultWith(o Options) *Registry {
 		OIDCConfig{},
 		SSHConfig{},
 		DomainRegistration{RDAP: registries},
+		ThirdPartyScripts{RDAP: registries},
 	)
 }
 

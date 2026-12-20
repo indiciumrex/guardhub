@@ -2,7 +2,7 @@ target: ss-legacy
 origin: https://ss-legacy.lab.test
 description: >
   clean.lab.test's headers and TLS; OpenSSH 8.6 set up for old clients: CBC ciphers with encrypt-then-MAC, 3DES, MD5 and the 1024-bit group (two positives) (test_corpus/nginx/ss.conf, test_corpus/ss/).
-checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration]
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration, third_party_scripts]
 expect:
   - {check: ssh_config, key: ssh_terrapin_vulnerable, location: "ss-legacy.lab.test:22", why: "offers CBC ciphers and an encrypt-then-MAC without strict key exchange (ssh-audit: CVE-2023-48795)."}
   - {check: ssh_config, key: ssh_weak_algorithms, location: "ss-legacy.lab.test:22", why: "accepts diffie-hellman-group1-sha1, 3des-cbc and hmac-md5, which ssh-audit fails."}

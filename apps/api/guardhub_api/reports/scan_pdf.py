@@ -126,6 +126,7 @@ CHECK_GROUP: dict[str, str] = {
     "oidc_config": "exposure",
     "ssh_config": "exposure",
     "domain_registration": "dns",
+    "third_party_scripts": "webcontent",
     "active_xss": "active",
     "active_sqli": "active",
     "active_path_traversal": "active",

@@ -1043,6 +1043,24 @@
       }
     }
   },
+  "third_party_scripts": {
+    "name": "Scripts from abandoned domains",
+    "description": "Finds scripts that your home page loads from a domain that is no longer registered, or is about to be released. It asks public DNS and the public domain registry about the domain; the server of the script is never contacted.",
+    "findings": {
+      "script_domain_unregistered": {
+        "title": "Your page loads a script from a domain anyone can register",
+        "summary": "Your home page loads {script}, but the domain {domain} is not registered.",
+        "why": "Whoever registers {domain} for a few euros decides what this script does. It then runs in every visitor's browser as if it were part of your site: it can read forms, passwords and payment data, or send visitors to another site. This has happened to many sites with forgotten widgets.",
+        "fix": "1. Find the place where this script is included: the page template, a plugin or a tag manager. Remove it; it does not work at the moment anyway.\n2. If you still need the function, take it from the provider's current address or host the file on your own site.\n3. Look for the same domain in your other pages and in the Content-Security-Policy, and remove it there too."
+      },
+      "script_domain_lapsing": {
+        "title": "Your page loads a script from a domain that is about to be released",
+        "summary": "Your home page loads {script}. The registration of {domain} has lapsed and the registry will release it.",
+        "why": "Once {domain} is released, anyone can register it and decide what this script does in every visitor's browser: read forms, passwords and payment data, or send visitors to another site.",
+        "fix": "1. Remove the script from your pages (page template, plugin or tag manager). It does not work at the moment.\n2. If the domain is yours, contact its registrar today: recovery is usually still possible, often for an extra fee.\n3. If it belongs to a provider, ask them for a current address or host the file on your own site."
+      }
+    }
+  },
   "active_xss": {
     "name": "Reflected cross-site scripting (active test)",
     "description": "With your consent, sends harmless marker text in your pages' URL parameters and checks whether your site puts it back into the page as HTML instead of plain text.",

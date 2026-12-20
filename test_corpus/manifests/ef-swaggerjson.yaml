@@ -2,7 +2,7 @@ target: ef-swaggerjson
 origin: https://ef-swaggerjson.lab.test
 description: >
   clean.lab.test's headers and TLS; OpenAPI specification at /swagger.json (positive: api_docs_exposed) (test_corpus/ef-init.sh).
-checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration]
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration, third_party_scripts]
 expect:
   - {check: security_txt, key: security_txt_missing, location: "https://ef-swaggerjson.lab.test/.well-known/security.txt", why: "Neither /.well-known/security.txt nor /security.txt is on this site."}
   - {check: exposed_files, key: api_docs_exposed, location: "https://ef-swaggerjson.lab.test/swagger.json", params: {path: "/swagger.json"}, why: "Files oracle (curl + JSON): /swagger.json: an OpenAPI 3.0.1 specification (top-level \"openapi\" version key and \"paths\")."}
