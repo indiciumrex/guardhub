@@ -17,6 +17,7 @@
 // subresource-integrity test lists the scripts it counts as foreign with their integrity
 // attribute; a listed script without integrity that loads over https (resolved against the page)
 // is sri_missing. Observatory runs for it only when the page names a script on another host at all.
+// Scripts that exist only inside <noscript> are left out: no browser runs them (noscript.mjs).
 // usage (lab network): node oracle_headers.mjs origin [origin ...]  -> JSON on stdout
 // Observatory's own steps (scanner/index.js scan()), called directly: scan() in 1.4.8 drops its
 // options (it calls retrieve(hostname) without them), so httpPort/httpsPort were ignored and a
@@ -27,6 +28,7 @@ import { ALL_TESTS } from "@mdn/mdn-http-observatory/src/constants.js";
 import { CspParser } from "csp_evaluator/dist/parser.js";
 import { checkMultipleMissingBaseUriDirective } from "csp_evaluator/dist/checks/security_checks.js";
 import { CookieJar, Cookie } from "tough-cookie";
+import { noscriptOnly } from "./noscript.mjs";
 
 async function scan(hostname, options) {
   const r = await retrieve(hostname, options);
@@ -175,12 +177,17 @@ for (const origin of process.argv.slice(2)) {
       if (obs && foreignScript) {
         const sri = obs.tests["subresource-integrity"];
         target.notes.push(`observatory sri: ${sri.result}`);
+        const inert = noscriptOnly(body, url);
         for (const [src, d] of Object.entries(sri.data || {})) {
           let resolved = null;
           try {
             resolved = new URL(src, url);
           } catch {}
           target.notes.push(`observatory sri script ${src}: integrity=${d.integrity ? "yes" : "no"}`);
+          if (inert.has(resolved?.href)) {
+            target.notes.push(`${src} is only inside <noscript>: no browser runs it`);
+            continue;
+          }
           if (!d.integrity && resolved?.protocol === "https:") target.content_keys = ["sri_missing"];
         }
       }

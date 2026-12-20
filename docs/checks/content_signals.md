@@ -68,5 +68,7 @@ The CSP allows exactly the test hosts, so the browser gets as far as its mixed-c
     `MixedContentBlocked` → active; automatically upgraded or warned → passive.
 - **SRI:** Mozilla HTTP Observatory 1.4.8's `subresource-integrity` test (`oracle_headers.mjs`).
   A script it counts as foreign, without integrity, that loads over https, is `sri_missing`.
+  Observatory also lists scripts inside `<noscript>`, which no browser runs. `noscript.mjs` (parse5, not the
+  scanner's parser) leaves out a script that exists there and nowhere else on the page.
 
 `compare.py` fails the job on any manifest mismatch.
