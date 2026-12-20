@@ -18,6 +18,19 @@ cleanup() { "${LAB[@]}" --profile run down -v --remove-orphans >/dev/null 2>&1 |
 trap cleanup EXIT
 cleanup
 
+# Image pulls: a dropped registry download ("short read ... unexpected EOF") is retried
+# up to 3 times, 20 s apart. Every image is pinned by digest, so a retry can only fetch
+# the same bytes; it never changes what is measured. A persistent failure still fails.
+pull() {
+  local n
+  for n in 1 2 3; do
+    "${LAB[@]}" pull --quiet --ignore-buildable "$@" && return 0
+    echo "image pull failed (attempt $n/3): $*" >&2
+    ((n < 3)) && sleep 20
+  done
+  return 1
+}
+
 # app manifest -> its services (start order), from test_corpus/heavy-apps.txt
 declare -A HEAVY=()
 HEAVY_ORDER=()
@@ -126,6 +139,7 @@ for s in $("${LAB[@]}" config --services); do
   light_services+=("$s")
 done
 echo "light services: ${light_services[*]}"
+pull "${light_services[@]}"
 "${LAB[@]}" up -d --build --quiet-pull "${light_services[@]}"
 wait_ready --soft "${light[@]}"
 oracle "$OUT/light.json" -- "${light[@]}"
@@ -159,6 +173,7 @@ for app in "${HEAVY_ORDER[@]}"; do
   read -r -a svcs <<< "${HEAVY[$app]}"
   o=$(origin_of "$app")
   echo "== $app (${svcs[*]}) $o"
+  pull "${svcs[@]}"
   "${LAB[@]}" up -d --quiet-pull "${svcs[@]}"
   wait_ready "$o"
   oracle "$OUT/app-$app.json" -- "$o"
