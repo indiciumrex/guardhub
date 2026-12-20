@@ -74,6 +74,13 @@ services:
       - sx-noexpires.lab.test:valid
       - sx-baddate.lab.test:valid
       - sx-twodates.lab.test:valid
+      - xs-redis.lab.test:valid
+      - xs-mongo.lab.test:valid
+      - xs-docker.lab.test:valid
+      - xs-multi.lab.test:valid
+      - xs-search.lab.test:valid
+      - xs-safe.lab.test:valid
+      - xs-refuse.lab.test:valid
       - hq-eval.lab.test:valid
       - hq-wasm.lab.test:valid
       - hq-nonce.lab.test:valid
@@ -497,6 +504,82 @@ services:
     <<: *nginx
     volumes: [./nginx/sx.conf:/etc/nginx/conf.d/default.conf:ro, ./nginx:/etc/nginx/lab:ro, ./sx:/srv/sx:ro, pki:/pki:ro]
     networks: { lab: { aliases: [sx-good.lab.test, sx-redirect.lab.test, sx-forbidden.lab.test, sx-catchall.lab.test, sx-expired.lab.test, sx-signed.lab.test, sx-legacyold.lab.test, sx-legacy.lab.test, sx-legacyspa.lab.test, sx-nocontact.lab.test, sx-emptycontact.lab.test, sx-typo.lab.test, sx-noexpires.lab.test, sx-baddate.lab.test, sx-twodates.lab.test] } }
+  # ---- exposed_services: clean's headers, one or more services on the same address (nginx/xs.conf) ----
+  xs-redis:
+    <<: *nginx
+    volumes: [./nginx/xs.conf:/etc/nginx/conf.d/default.conf:ro, ./nginx:/etc/nginx/lab:ro, ./site:/usr/share/nginx/html:ro, pki:/pki:ro]
+    networks: { lab: { aliases: [xs-redis.lab.test] } }
+  xs-redis-db:
+    image: redis:7.4.6-alpine@sha256:3b73847e72874be07e6657b129a94761662b79bc0f679273757d4218573b2a98
+    network_mode: "service:xs-redis"
+    depends_on: [xs-redis]
+  xs-mongo:
+    <<: *nginx
+    volumes: [./nginx/xs.conf:/etc/nginx/conf.d/default.conf:ro, ./nginx:/etc/nginx/lab:ro, ./site:/usr/share/nginx/html:ro, pki:/pki:ro]
+    networks: { lab: { aliases: [xs-mongo.lab.test] } }
+  xs-mongo-db:
+    image: mongo:8.0@sha256:9441accde1ef1963cd2c03f8b375d0e68fd0eec1ee087fb5735a4a688023e4f4
+    network_mode: "service:xs-mongo"
+    depends_on: [xs-mongo]
+  xs-docker:
+    <<: *nginx
+    volumes: [./nginx/xs.conf:/etc/nginx/conf.d/default.conf:ro, ./nginx/xs-docker-api.conf:/etc/nginx/conf.d/api.conf:ro, ./nginx:/etc/nginx/lab:ro, ./site:/usr/share/nginx/html:ro, pki:/pki:ro]
+    networks: { lab: { aliases: [xs-docker.lab.test] } }
+  # The Docker-compatible API of Podman, behind the read-only proxy in nginx/xs-docker-api.conf. Not privileged,
+  # not root, no added capability, no host socket or folder, no images. /version needs a user namespace, which
+  # Docker's default seccomp and AppArmor profiles refuse: hence the two unconfined lines.
+  xs-docker-api:
+    image: quay.io/podman/stable:v5.3.1@sha256:72fd0c03a0549a898e839d39e1cfdc79ef38ff4da6198fb7d4ff5341460dcc51
+    network_mode: "service:xs-docker"
+    depends_on: [xs-docker]
+    user: podman
+    security_opt: [seccomp=unconfined, apparmor=unconfined]
+    environment: { HOME: /home/podman, XDG_RUNTIME_DIR: /tmp/run, STORAGE_DRIVER: vfs }
+    command: ["sh", "-c", "mkdir -p /tmp/run && exec podman --cgroup-manager=cgroupfs --events-backend=file system service --time=0 tcp://127.0.0.1:2376"]
+  xs-multi:
+    <<: *nginx
+    volumes: [./nginx/xs.conf:/etc/nginx/conf.d/default.conf:ro, ./nginx:/etc/nginx/lab:ro, ./site:/usr/share/nginx/html:ro, pki:/pki:ro]
+    networks: { lab: { aliases: [xs-multi.lab.test] } }
+  xs-multi-redis:
+    image: redis:7.4.6-alpine@sha256:3b73847e72874be07e6657b129a94761662b79bc0f679273757d4218573b2a98
+    network_mode: "service:xs-multi"
+    depends_on: [xs-multi]
+  xs-multi-cache:
+    image: memcached:1.6.32-alpine@sha256:0a27d9d5084fc5781dc614a0223010c65bbab748038603ea04031fbcdcd97185
+    network_mode: "service:xs-multi"
+    depends_on: [xs-multi]
+  xs-search:
+    <<: *nginx
+    volumes: [./nginx/xs.conf:/etc/nginx/conf.d/default.conf:ro, ./nginx:/etc/nginx/lab:ro, ./site:/usr/share/nginx/html:ro, pki:/pki:ro]
+    networks: { lab: { aliases: [xs-search.lab.test] } }
+  xs-search-db:
+    image: elasticsearch:8.15.3@sha256:54468761d3c815759843c1bdde088604c13ac0e45c626750c0a9bd0a43c0da3e
+    network_mode: "service:xs-search"
+    depends_on: [xs-search]
+    environment: { discovery.type: single-node, xpack.security.enabled: "false", ES_JAVA_OPTS: "-Xms512m -Xmx512m" }
+  xs-safe:
+    <<: *nginx
+    volumes: [./nginx/xs.conf:/etc/nginx/conf.d/default.conf:ro, ./nginx/xs-safe-ports.conf:/etc/nginx/conf.d/ports.conf:ro, ./nginx:/etc/nginx/lab:ro, ./site:/usr/share/nginx/html:ro, pki:/pki:ro]
+    networks: { lab: { aliases: [xs-safe.lab.test] } }
+  xs-safe-redis:
+    image: redis:7.4.6-alpine@sha256:3b73847e72874be07e6657b129a94761662b79bc0f679273757d4218573b2a98
+    network_mode: "service:xs-safe"
+    depends_on: [xs-safe]
+    command: ["redis-server", "--requirepass", "lab"] # throwaway lab password
+  xs-safe-mongo:
+    image: mongo:8.0@sha256:9441accde1ef1963cd2c03f8b375d0e68fd0eec1ee087fb5735a4a688023e4f4
+    network_mode: "service:xs-safe"
+    depends_on: [xs-safe]
+    environment: { MONGO_INITDB_ROOT_USERNAME: lab, MONGO_INITDB_ROOT_PASSWORD: lab } # throwaway lab login
+  xs-refuse:
+    <<: *nginx
+    volumes: [./nginx/xs.conf:/etc/nginx/conf.d/default.conf:ro, ./nginx/xs-refuse-ports.conf:/etc/nginx/conf.d/ports.conf:ro, ./nginx:/etc/nginx/lab:ro, ./site:/usr/share/nginx/html:ro, pki:/pki:ro]
+    networks: { lab: { aliases: [xs-refuse.lab.test] } }
+  xs-refuse-redis:
+    image: redis:7.4.6-alpine@sha256:3b73847e72874be07e6657b129a94761662b79bc0f679273757d4218573b2a98
+    network_mode: "service:xs-refuse"
+    depends_on: [xs-refuse]
+    command: ["redis-server", "--protected-mode", "yes"]
   redis: # kill-switch keys for the activeproof step (ADR-0008 §3); nothing else uses it
     image: redis:7.4.6-alpine@sha256:3b73847e72874be07e6657b129a94761662b79bc0f679273757d4218573b2a98
     command: ["redis-server", "--save", "", "--appendonly", "no"]
@@ -551,7 +634,8 @@ services:
         rabbitmq.lab.test,portainer.lab.test,mongo-express.lab.test,spark.lab.test,airflow.lab.test,
         cst-public.lab.test,cst-objects.lab.test,cst-private.lab.test,cst-missing.lab.test,cst-raw.lab.test,s3lab.lab.test,azurite.lab.test,
         gx-gqlopen.lab.test,gx-playground.lab.test,gx-suggest.lab.test,gx-suggest2.lab.test,gx-masked.lab.test,gx-postonly.lab.test,gx-docs.lab.test,
-        sx-good.lab.test,sx-redirect.lab.test,sx-forbidden.lab.test,sx-catchall.lab.test,sx-expired.lab.test,sx-signed.lab.test,sx-legacyold.lab.test,sx-legacy.lab.test,sx-legacyspa.lab.test,sx-nocontact.lab.test,sx-emptycontact.lab.test,sx-typo.lab.test,sx-noexpires.lab.test,sx-baddate.lab.test,sx-twodates.lab.test
+        sx-good.lab.test,sx-redirect.lab.test,sx-forbidden.lab.test,sx-catchall.lab.test,sx-expired.lab.test,sx-signed.lab.test,sx-legacyold.lab.test,sx-legacy.lab.test,sx-legacyspa.lab.test,sx-nocontact.lab.test,sx-emptycontact.lab.test,sx-typo.lab.test,sx-noexpires.lab.test,sx-baddate.lab.test,sx-twodates.lab.test,
+        xs-redis.lab.test,xs-mongo.lab.test,xs-docker.lab.test,xs-multi.lab.test,xs-search.lab.test,xs-safe.lab.test,xs-refuse.lab.test
       SCANNER_STORAGE_ENDPOINTS: s3=http://s3lab.lab.test:8333,azure=http://azurite.lab.test:10000/devstoreaccount1
       SCANNER_DNS_SERVER: dns-res.lab.test:53
       SCANNER_CT_URL: http://ct.lab.test/
@@ -561,6 +645,7 @@ services:
     volumes:
       - ${LAB_MANIFESTS:-./manifests}:/corpus/manifests:ro
       - ./runner.sh:/corpus/runner.sh:ro
+      - ./service-ports.txt:/corpus/service-ports.txt:ro
       - ../docs/accuracy:/out
       - ../packages/shared:/shared
       - pki:/pki:ro

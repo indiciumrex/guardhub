@@ -1,0 +1,9 @@
+# Service ports that must answer before the lab is measured (runner.sh, oracles/headers/run.sh):
+# <manifest target> <port...>. The web front of an xs-* target answers long before its databases do.
+xs-redis 6379
+xs-mongo 27017
+xs-docker 2375
+xs-multi 11211 6379
+xs-search 9200
+xs-safe 6379 27017 9200 2375 11211
+xs-refuse 6379 9200 2375

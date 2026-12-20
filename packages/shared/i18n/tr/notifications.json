@@ -133,7 +133,8 @@
       "tls_handshake": "HTTPS bağlantısı",
       "dns_record": "DNS kaydı",
       "repo_file": "Depo dosyası",
-      "dependency": "Bağımlılık"
+      "dependency": "Bağımlılık",
+      "service_banner": "Ağ hizmetinin yanıtı"
     },
     "references": "Referanslar",
     "kev": "CISA KEV listesinde (istismar edildiği biliniyor)",

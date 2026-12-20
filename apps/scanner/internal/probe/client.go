@@ -1,6 +1,7 @@
 // Package probe is the ONLY way scanner code touches the network. It
 // enforces the do-no-harm safety envelope from docs/architecture.md §3:
-// GET/HEAD only, fixed User-Agent, per-request timeout, bounded retries,
+// GET/HEAD only over HTTP (and the fixed read-only hellos of service.go on
+// the few service ports listed there), fixed User-Agent, per-request timeout, bounded retries,
 // per-host token-bucket rate limit, per-scan request budget, same-host
 // redirect limit, body cap and a dial-time IP guard (anti-SSRF and
 // anti-DNS-rebinding). It never sends cookies, credentials or request bodies.
@@ -97,6 +98,8 @@ type Options struct {
 	// DNSPort is the port queries to a zone's nameservers go to (default
 	// "53"; tests use a high port).
 	DNSPort string
+	// ServicePorts overrides the ports of ServiceHello (tests use high ports).
+	ServicePorts map[Service]string
 }
 
 func (o *Options) withDefaults() {

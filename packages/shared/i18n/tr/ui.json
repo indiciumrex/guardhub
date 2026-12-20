@@ -576,7 +576,8 @@
       "http_response": "Sayfa yanıtı",
       "http_header": "Yanıt başlığı",
       "tls_handshake": "HTTPS bağlantısı",
-      "dns_record": "DNS kaydı"
+      "dns_record": "DNS kaydı",
+      "service_banner": "Ağ hizmetinin yanıtı"
     },
     "status": {
       "open": "Açık",

@@ -257,6 +257,17 @@
       ]
     },
     {
+      "id": "exposed_services",
+      "category": "exposure",
+      "finding_keys": [
+        { "key": "docker_api_open", "severity": "critical", "params": ["product", "port"] },
+        { "key": "redis_open", "severity": "critical", "params": ["product", "port"] },
+        { "key": "mongodb_open", "severity": "critical", "params": ["product", "port"] },
+        { "key": "elasticsearch_open", "severity": "critical", "params": ["product", "port"] },
+        { "key": "memcached_open", "severity": "high", "params": ["product", "port"] }
+      ]
+    },
+    {
       "id": "active_xss",
       "category": "active",
       "target": "active",

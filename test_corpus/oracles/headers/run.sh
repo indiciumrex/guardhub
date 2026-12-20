@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Ground truth for header_quality, cookie_depth, exposed_files (oracles/files) js_libraries (oracles/js), content_signals (oracles/content + Observatory), js_secrets (oracles/secrets), graphql_exposure (oracles/graphql) and security_txt (oracles/securitytxt) on every lab site target, from Mozilla's HTTP
+# Ground truth for header_quality, cookie_depth, exposed_files (oracles/files) js_libraries (oracles/js), content_signals (oracles/content + Observatory), js_secrets (oracles/secrets), graphql_exposure (oracles/graphql), security_txt (oracles/securitytxt) and exposed_services (oracles/services) on every lab site target, from Mozilla's HTTP
 # Observatory and Google's CSP Evaluator (oracle_headers.mjs), then a comparison
 # with the manifests (compare.py). Used by CI's header-truth job.
 #
@@ -43,6 +43,7 @@ docker build -q -t gh-oracle-content "$HERE/../content" >/dev/null
 docker build -q -t gh-oracle-secrets "$HERE/../secrets" >/dev/null
 docker build -q -t gh-oracle-graphql "$HERE/../graphql" >/dev/null
 docker build -q -t gh-oracle-securitytxt "$HERE/../securitytxt" >/dev/null
+docker build -q -t gh-oracle-services "$HERE/../services" >/dev/null
 files_oracle() { # files_oracle OUTFILE origins...   (exposed_files truth, curl + libmagic)
   local out=$1; shift
   docker run --rm --network "$NET" gh-oracle-files "$@" > "$out"
@@ -67,6 +68,10 @@ graphql_oracle() { # graphql_oracle OUTFILE origins...   (graphql_exposure truth
 securitytxt_oracle() { # securitytxt_oracle OUTFILE origins...   (security_txt truth, sectxt)
   local out=$1; shift
   docker run --rm --network "$NET" gh-oracle-securitytxt "$@" > "$out"
+}
+services_oracle() { # services_oracle OUTFILE origins...   (exposed_services truth, the official clients)
+  local out=$1; shift
+  docker run --rm --network "$NET" -v "$PWD/service-ports.txt:/o/service-ports.txt:ro" gh-oracle-services "$@" > "$out"
 }
 RELAX=(-e NODE_TLS_REJECT_UNAUTHORIZED=0 -e "NODE_OPTIONS=--tls-min-v1.0 --tls-cipher-list=DEFAULT@SECLEVEL=0")
 oracle() { # oracle OUTFILE [docker -e ...] -- origins...
@@ -95,6 +100,7 @@ content_oracle "$OUT/content-light.json" "${light[@]}"
 secrets_oracle "$OUT/secrets-light.json" "${light[@]}"
 graphql_oracle "$OUT/gql-light.json" "${light[@]}"
 securitytxt_oracle "$OUT/sectxt-light.json" "${light[@]}"
+services_oracle "$OUT/services-light.json" "${light[@]}"
 # targets whose TLS Node refuses (expired, self-signed, SHA-1, legacy ciphers...): read
 # again with certificate checks relaxed, marked as such in the notes
 mapfile -t refused < <(python3 -c 'import json,sys
@@ -120,6 +126,7 @@ for app in "${HEAVY_ORDER[@]}"; do
   secrets_oracle "$OUT/secrets-app-$app.json" "$o"
   graphql_oracle "$OUT/gql-app-$app.json" "$o"
   securitytxt_oracle "$OUT/sectxt-app-$app.json" "$o"
+  services_oracle "$OUT/services-app-$app.json" "$o"
   "${LAB[@]}" rm -s -f -v "${svcs[@]}" >/dev/null
   echo "removed: ${svcs[*]}"
 done

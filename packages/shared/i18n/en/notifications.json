@@ -133,7 +133,8 @@
       "tls_handshake": "HTTPS connection",
       "dns_record": "DNS record",
       "repo_file": "Repository file",
-      "dependency": "Dependency"
+      "dependency": "Dependency",
+      "service_banner": "Network service answer"
     },
     "references": "References",
     "kev": "Listed in CISA KEV (known to be exploited)",

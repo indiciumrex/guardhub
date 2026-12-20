@@ -17,12 +17,13 @@ const (
 type Kind string
 
 const (
-	KindHttpResponse Kind = "http_response"
-	KindHttpHeader   Kind = "http_header"
-	KindTlsHandshake Kind = "tls_handshake"
-	KindDnsRecord    Kind = "dns_record"
-	KindRepoFile     Kind = "repo_file"
-	KindDependency   Kind = "dependency"
+	KindHttpResponse  Kind = "http_response"
+	KindHttpHeader    Kind = "http_header"
+	KindTlsHandshake  Kind = "tls_handshake"
+	KindDnsRecord     Kind = "dns_record"
+	KindRepoFile      Kind = "repo_file"
+	KindDependency    Kind = "dependency"
+	KindServiceBanner Kind = "service_banner"
 )
 
 // Evidence: Masked proof that supports the finding (§6: never contains a raw secret).
@@ -67,6 +68,7 @@ const (
 	CheckCloudStorage        = "cloud_storage"
 	CheckGraphqlExposure     = "graphql_exposure"
 	CheckSecurityTxt         = "security_txt"
+	CheckExposedServices     = "exposed_services"
 	CheckActiveXss           = "active_xss"
 	CheckActiveSqli          = "active_sqli"
 	CheckActivePathTraversal = "active_path_traversal"
@@ -237,6 +239,13 @@ var FindingKeys = map[string]map[string]Severity{
 		"security_txt_contact_missing": SeverityLow,
 		"security_txt_expires_invalid": SeverityInfo,
 		"security_txt_expired":         SeverityLow,
+	},
+	"exposed_services": {
+		"docker_api_open":    SeverityCritical,
+		"redis_open":         SeverityCritical,
+		"mongodb_open":       SeverityCritical,
+		"elasticsearch_open": SeverityCritical,
+		"memcached_open":     SeverityHigh,
 	},
 	"active_xss": {
 		"reflected_xss": SeverityMedium,
