@@ -18,13 +18,15 @@ cleanup() { "${LAB[@]}" --profile run down -v --remove-orphans >/dev/null 2>&1 |
 trap cleanup EXIT
 cleanup
 
-# Image pulls: a dropped registry download ("short read ... unexpected EOF") is retried
-# up to 3 times, 20 s apart. Every image is pinned by digest, so a retry can only fetch
-# the same bytes; it never changes what is measured. A persistent failure still fails.
+# Heavy-app image pulls: a dropped registry download ("short read ... unexpected EOF") is
+# retried up to 3 times, 20 s apart. The heavy apps use registry images pinned by digest
+# (xs-search: the nginx:1.27-alpine tag the light set also uses), so a retry fetches the
+# same image and never changes what is measured; a persistent failure still fails. The
+# light set is left as it was: some of its services share a locally built image.
 pull() {
   local n
   for n in 1 2 3; do
-    "${LAB[@]}" pull --quiet --ignore-buildable "$@" && return 0
+    "${LAB[@]}" pull --quiet "$@" && return 0
     echo "image pull failed (attempt $n/3): $*" >&2
     ((n < 3)) && sleep 20
   done
@@ -139,7 +141,6 @@ for s in $("${LAB[@]}" config --services); do
   light_services+=("$s")
 done
 echo "light services: ${light_services[*]}"
-pull "${light_services[@]}"
 "${LAB[@]}" up -d --build --quiet-pull "${light_services[@]}"
 wait_ready --soft "${light[@]}"
 oracle "$OUT/light.json" -- "${light[@]}"
