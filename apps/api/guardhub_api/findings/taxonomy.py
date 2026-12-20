@@ -133,6 +133,12 @@ _BY_CHECK: dict[str, _Entry] = {
     "weak_signing_keys/session_id_key_known": _Entry(
         (1394,), "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:L/A:N", 3.7
     ),
+    # Facts about the site handed to anyone: names, the version, an old login interface.
+    "cms_exposure": _Entry((200,), "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N", 3.7),
+    "cms_exposure/wp_xmlrpc_reachable": _Entry((1125,), "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N", 3.7),
+    "cms_exposure/wp_debug_log_exposed": _Entry(
+        (532, 538), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N", 5.3
+    ),
     "active_xss": _Entry((79,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N", 6.1),
     "active_sqli": _Entry((89,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", 9.8),
     "active_path_traversal": _Entry((22,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N", 7.5),

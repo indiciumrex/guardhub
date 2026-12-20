@@ -120,6 +120,7 @@ CHECK_GROUP: dict[str, str] = {
     "security_txt": "exposure",
     "exposed_services": "exposure",
     "weak_signing_keys": "exposure",
+    "cms_exposure": "exposure",
     "active_xss": "active",
     "active_sqli": "active",
     "active_path_traversal": "active",

@@ -1,0 +1,18 @@
+target: cw-open
+origin: https://cw-open.lab.test
+description: >
+  Hardened like clean.lab.test (nginx/cw.conf); WordPress 6.8.3, installed and left as it ships.
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure]
+expect:
+  - check: cms_exposure
+    key: cms_version_disclosed
+    location: "https://cw-open.lab.test/"
+    why: "The generator tag names the installed version, as WordPress ships."
+  - check: cms_exposure
+    key: wp_users_listed
+    location: "https://cw-open.lab.test/?rest_route=/wp/v2/users&per_page=1&_fields=slug"
+    why: "The REST API lists the two authors, as WordPress ships."
+  - check: cms_exposure
+    key: wp_xmlrpc_reachable
+    location: "https://cw-open.lab.test/xmlrpc.php"
+    why: "xmlrpc.php answers, as WordPress ships."
