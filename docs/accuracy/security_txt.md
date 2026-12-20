@@ -1,10 +1,10 @@
 # `security_txt` accuracy
 
-Lab source revision `fb94d4088680`. Verdict: **meets the gate**.
+Lab source revision `8ddb81bee939`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 94 | 0 | 0 | 0 | 0 | 250 | 157 | 0 |
+| 100.0% | 100.0% | 100.0% | 105 | 0 | 0 | 0 | 0 | 261 | 157 | 0 |
 
 ## By finding
 
@@ -14,7 +14,7 @@ Lab source revision `fb94d4088680`. Verdict: **meets the gate**.
 | `security_txt_expired` | 3 | 0 | 0 |
 | `security_txt_expires_invalid` | 4 | 0 | 0 |
 | `security_txt_legacy_location` | 3 | 0 | 0 |
-| `security_txt_missing` | 81 | 0 | 0 |
+| `security_txt_missing` | 92 | 0 | 0 |
 
 ## False positives (0)
 
@@ -24,7 +24,7 @@ None.
 
 None.
 
-## True positives (94)
+## True positives (105)
 
 - `airflow` / `security_txt_missing` at `http://airflow.lab.test:8080/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
 - `cs-img` / `security_txt_missing` at `https://cs-img.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
@@ -118,6 +118,17 @@ None.
 - `sx-typo` / `security_txt_contact_missing` at `https://sx-typo.lab.test/.well-known/security.txt`: "Contacts" is not a field of RFC 9116, so there is no Contact.
 - `tls-3des` / `security_txt_missing` at `https://tls-3des.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
 - `tls-rc4` / `security_txt_missing` at `https://tls-rc4.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `tp-cname` / `security_txt_missing` at `https://tp-cname.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `tp-delete` / `security_txt_missing` at `https://tp-delete.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `tp-gone` / `security_txt_missing` at `https://tp-gone.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `tp-inert` / `security_txt_missing` at `https://tp-inert.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `tp-live` / `security_txt_missing` at `https://tp-live.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `tp-nodns` / `security_txt_missing` at `https://tp-nodns.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `tp-oldname` / `security_txt_missing` at `https://tp-oldname.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `tp-own` / `security_txt_missing` at `https://tp-own.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `tp-redeem` / `security_txt_missing` at `https://tp-redeem.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `tp-sri` / `security_txt_missing` at `https://tp-sri.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `tp-two` / `security_txt_missing` at `https://tp-two.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
 - `webgoat` / `security_txt_missing` at `http://webgoat.lab.test:8080/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
 - `wordpress` / `security_txt_missing` at `http://wordpress.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
 

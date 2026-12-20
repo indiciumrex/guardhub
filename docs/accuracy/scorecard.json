@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "fb94d4088680",
+  "source": "8ddb81bee939",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -246,6 +246,17 @@
     "tls-selfsigned",
     "tls-weak",
     "tls-wronghost",
+    "tp-cname",
+    "tp-delete",
+    "tp-gone",
+    "tp-inert",
+    "tp-live",
+    "tp-nodns",
+    "tp-oldname",
+    "tp-own",
+    "tp-redeem",
+    "tp-sri",
+    "tp-two",
     "webgoat",
     "wk-cookiesess",
     "wk-cssafe",
@@ -273,8 +284,8 @@
   "checks": [
     {
       "check_id": "baas_config",
-      "targets": 250,
-      "clean_runs": 245,
+      "targets": 261,
+      "clean_runs": 256,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -335,8 +346,8 @@
     },
     {
       "check_id": "cloud_storage",
-      "targets": 249,
-      "clean_runs": 248,
+      "targets": 260,
+      "clean_runs": 259,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -385,8 +396,8 @@
     },
     {
       "check_id": "cms_exposure",
-      "targets": 250,
-      "clean_runs": 246,
+      "targets": 261,
+      "clean_runs": 257,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -475,8 +486,8 @@
     },
     {
       "check_id": "compute_console",
-      "targets": 250,
-      "clean_runs": 247,
+      "targets": 261,
+      "clean_runs": 258,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -525,9 +536,9 @@
     },
     {
       "check_id": "content_signals",
-      "targets": 250,
-      "clean_runs": 245,
-      "tp": 5,
+      "targets": 261,
+      "clean_runs": 248,
+      "tp": 13,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
@@ -550,7 +561,7 @@
           "fn": 0
         },
         "sri_missing": {
-          "tp": 2,
+          "tp": 10,
           "fp": 0,
           "fn": 0
         }
@@ -585,6 +596,54 @@
           "key": "sri_missing",
           "location": "https://js-cdn.lab.test/",
           "why": "Mozilla HTTP Observatory 1.4.8 subresource-integrity test (CI header-truth run 45163435593, 2026-11-23): sri-not-implemented-but-external-scripts-loaded-securely; https://code.jquery.com/ui/1.12.1/jquery-ui.min.js without integrity. Missing from this manifest at first; the oracle surfaced it."
+        },
+        {
+          "target": "tp-cname",
+          "key": "sri_missing",
+          "location": "https://tp-cname.lab.test/",
+          "why": "https://widgets.tp-vendor.test/w.js is loaded from another site without integrity."
+        },
+        {
+          "target": "tp-delete",
+          "key": "sri_missing",
+          "location": "https://tp-delete.lab.test/",
+          "why": "https://cdn.tp-delete.test/w.js is loaded from another site without integrity."
+        },
+        {
+          "target": "tp-gone",
+          "key": "sri_missing",
+          "location": "https://tp-gone.lab.test/",
+          "why": "https://cdn.tp-gone.test/w.js is loaded from another site without integrity."
+        },
+        {
+          "target": "tp-live",
+          "key": "sri_missing",
+          "location": "https://tp-live.lab.test/",
+          "why": "https://cdn.tp-live.test/w.js is loaded from another site without integrity."
+        },
+        {
+          "target": "tp-nodns",
+          "key": "sri_missing",
+          "location": "https://tp-nodns.lab.test/",
+          "why": "https://cdn.tp-parked.test/w.js is loaded from another site without integrity."
+        },
+        {
+          "target": "tp-oldname",
+          "key": "sri_missing",
+          "location": "https://tp-oldname.lab.test/",
+          "why": "https://old.tp-live.test/w.js is loaded from another site without integrity."
+        },
+        {
+          "target": "tp-redeem",
+          "key": "sri_missing",
+          "location": "https://tp-redeem.lab.test/",
+          "why": "https://cdn.tp-redeem.test/w.js is loaded from another site without integrity."
+        },
+        {
+          "target": "tp-two",
+          "key": "sri_missing",
+          "location": "https://tp-two.lab.test/",
+          "why": "https://cdn.tp-gone.test/w.js is loaded from another site without integrity."
         }
       ],
       "false_positives": null,
@@ -592,8 +651,8 @@
     },
     {
       "check_id": "cookie_depth",
-      "targets": 250,
-      "clean_runs": 243,
+      "targets": 261,
+      "clean_runs": 254,
       "tp": 7,
       "fp": 0,
       "fn": 0,
@@ -676,8 +735,8 @@
     },
     {
       "check_id": "default_creds",
-      "targets": 250,
-      "clean_runs": 245,
+      "targets": 261,
+      "clean_runs": 256,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -957,8 +1016,8 @@
     },
     {
       "check_id": "dns_depth",
-      "targets": 250,
-      "clean_runs": 230,
+      "targets": 261,
+      "clean_runs": 241,
       "tp": 20,
       "fp": 0,
       "fn": 0,
@@ -1149,8 +1208,8 @@
     },
     {
       "check_id": "dns_email",
-      "targets": 250,
-      "clean_runs": 241,
+      "targets": 261,
+      "clean_runs": 252,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -1260,8 +1319,8 @@
     },
     {
       "check_id": "domain_registration",
-      "targets": 250,
-      "clean_runs": 245,
+      "targets": 261,
+      "clean_runs": 256,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -1333,8 +1392,8 @@
     },
     {
       "check_id": "exposed_env",
-      "targets": 250,
-      "clean_runs": 248,
+      "targets": 261,
+      "clean_runs": 259,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -1394,8 +1453,8 @@
     },
     {
       "check_id": "exposed_files",
-      "targets": 250,
-      "clean_runs": 236,
+      "targets": 261,
+      "clean_runs": 247,
       "tp": 14,
       "fp": 0,
       "fn": 0,
@@ -1545,8 +1604,8 @@
     },
     {
       "check_id": "exposed_services",
-      "targets": 250,
-      "clean_runs": 245,
+      "targets": 261,
+      "clean_runs": 256,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -1628,8 +1687,8 @@
     },
     {
       "check_id": "form_security",
-      "targets": 250,
-      "clean_runs": 238,
+      "targets": 261,
+      "clean_runs": 249,
       "tp": 12,
       "fp": 0,
       "fn": 0,
@@ -1737,8 +1796,8 @@
     },
     {
       "check_id": "graphql_exposure",
-      "targets": 250,
-      "clean_runs": 245,
+      "targets": 261,
+      "clean_runs": 256,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -1830,8 +1889,8 @@
     },
     {
       "check_id": "header_quality",
-      "targets": 250,
-      "clean_runs": 225,
+      "targets": 261,
+      "clean_runs": 236,
       "tp": 46,
       "fp": 0,
       "fn": 0,
@@ -2163,8 +2222,8 @@
     },
     {
       "check_id": "http_hardening",
-      "targets": 250,
-      "clean_runs": 241,
+      "targets": 261,
+      "clean_runs": 252,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -2264,8 +2323,8 @@
     },
     {
       "check_id": "info_leak",
-      "targets": 250,
-      "clean_runs": 241,
+      "targets": 261,
+      "clean_runs": 252,
       "tp": 13,
       "fp": 0,
       "fn": 0,
@@ -2397,8 +2456,8 @@
     },
     {
       "check_id": "js_libraries",
-      "targets": 250,
-      "clean_runs": 241,
+      "targets": 261,
+      "clean_runs": 252,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -2496,8 +2555,8 @@
     },
     {
       "check_id": "js_secrets",
-      "targets": 250,
-      "clean_runs": 242,
+      "targets": 261,
+      "clean_runs": 253,
       "tp": 24,
       "fp": 0,
       "fn": 0,
@@ -2672,8 +2731,8 @@
     },
     {
       "check_id": "oidc_config",
-      "targets": 250,
-      "clean_runs": 243,
+      "targets": 261,
+      "clean_runs": 254,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -2762,8 +2821,8 @@
     },
     {
       "check_id": "open_admin",
-      "targets": 250,
-      "clean_runs": 240,
+      "targets": 261,
+      "clean_runs": 251,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -3009,8 +3068,8 @@
     },
     {
       "check_id": "security_headers",
-      "targets": 250,
-      "clean_runs": 235,
+      "targets": 261,
+      "clean_runs": 246,
       "tp": 31,
       "fp": 0,
       "fn": 0,
@@ -3237,9 +3296,9 @@
     },
     {
       "check_id": "security_txt",
-      "targets": 250,
+      "targets": 261,
       "clean_runs": 157,
-      "tp": 94,
+      "tp": 105,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
@@ -3272,7 +3331,7 @@
           "fn": 0
         },
         "security_txt_missing": {
-          "tp": 81,
+          "tp": 92,
           "fp": 0,
           "fn": 0
         }
@@ -3831,6 +3890,72 @@
           "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
         },
         {
+          "target": "tp-cname",
+          "key": "security_txt_missing",
+          "location": "https://tp-cname.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "tp-delete",
+          "key": "security_txt_missing",
+          "location": "https://tp-delete.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "tp-gone",
+          "key": "security_txt_missing",
+          "location": "https://tp-gone.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "tp-inert",
+          "key": "security_txt_missing",
+          "location": "https://tp-inert.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "tp-live",
+          "key": "security_txt_missing",
+          "location": "https://tp-live.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "tp-nodns",
+          "key": "security_txt_missing",
+          "location": "https://tp-nodns.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "tp-oldname",
+          "key": "security_txt_missing",
+          "location": "https://tp-oldname.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "tp-own",
+          "key": "security_txt_missing",
+          "location": "https://tp-own.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "tp-redeem",
+          "key": "security_txt_missing",
+          "location": "https://tp-redeem.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "tp-sri",
+          "key": "security_txt_missing",
+          "location": "https://tp-sri.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "tp-two",
+          "key": "security_txt_missing",
+          "location": "https://tp-two.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
           "target": "webgoat",
           "key": "security_txt_missing",
           "location": "http://webgoat.lab.test:8080/.well-known/security.txt",
@@ -3848,8 +3973,8 @@
     },
     {
       "check_id": "source_maps",
-      "targets": 250,
-      "clean_runs": 240,
+      "targets": 261,
+      "clean_runs": 251,
       "tp": 14,
       "fp": 0,
       "fn": 0,
@@ -3959,8 +4084,8 @@
     },
     {
       "check_id": "ssh_config",
-      "targets": 250,
-      "clean_runs": 246,
+      "targets": 261,
+      "clean_runs": 257,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -4026,8 +4151,8 @@
     },
     {
       "check_id": "subdomain_takeover",
-      "targets": 250,
-      "clean_runs": 244,
+      "targets": 261,
+      "clean_runs": 255,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -4093,9 +4218,77 @@
       "false_negatives": null
     },
     {
+      "check_id": "third_party_scripts",
+      "targets": 261,
+      "clean_runs": 256,
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "fn_outside": 0,
+      "tolerated": 0,
+      "errors": 0,
+      "max_requests": 7,
+      "precision": 1,
+      "recall": 1,
+      "recall_all": 1,
+      "meets_gate": true,
+      "by_key": {
+        "script_domain_lapsing": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0
+        },
+        "script_domain_unregistered": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "true_positives": [
+        {
+          "target": "tp-cname",
+          "key": "script_domain_unregistered",
+          "location": "tp-lost.test",
+          "why": "tp-lost.test does not exist in DNS (NXDOMAIN) and the registry answers 404."
+        },
+        {
+          "target": "tp-delete",
+          "key": "script_domain_lapsing",
+          "location": "tp-delete.test",
+          "why": "tp-delete.test does not exist in DNS (NXDOMAIN) and the registry lists it for deletion."
+        },
+        {
+          "target": "tp-gone",
+          "key": "script_domain_unregistered",
+          "location": "tp-gone.test",
+          "why": "tp-gone.test does not exist in DNS (NXDOMAIN) and the registry answers 404."
+        },
+        {
+          "target": "tp-redeem",
+          "key": "script_domain_lapsing",
+          "location": "tp-redeem.test",
+          "why": "tp-redeem.test does not exist in DNS (NXDOMAIN) and the registry lists it for deletion."
+        },
+        {
+          "target": "tp-two",
+          "key": "script_domain_unregistered",
+          "location": "tp-gone.test",
+          "why": "tp-gone.test does not exist in DNS (NXDOMAIN) and the registry answers 404."
+        },
+        {
+          "target": "tp-two",
+          "key": "script_domain_unregistered",
+          "location": "tp-lost.test",
+          "why": "tp-lost.test does not exist in DNS (NXDOMAIN) and the registry answers 404."
+        }
+      ],
+      "false_positives": null,
+      "false_negatives": null
+    },
+    {
       "check_id": "tls_cert",
-      "targets": 250,
-      "clean_runs": 180,
+      "targets": 261,
+      "clean_runs": 191,
       "tp": 70,
       "fp": 0,
       "fn": 0,
@@ -4566,8 +4759,8 @@
     },
     {
       "check_id": "tls_config",
-      "targets": 250,
-      "clean_runs": 244,
+      "targets": 261,
+      "clean_runs": 255,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -4672,8 +4865,8 @@
     },
     {
       "check_id": "tls_depth",
-      "targets": 250,
-      "clean_runs": 245,
+      "targets": 261,
+      "clean_runs": 256,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -4749,8 +4942,8 @@
     },
     {
       "check_id": "weak_signing_keys",
-      "targets": 250,
-      "clean_runs": 239,
+      "targets": 261,
+      "clean_runs": 250,
       "tp": 11,
       "fp": 0,
       "fn": 0,
