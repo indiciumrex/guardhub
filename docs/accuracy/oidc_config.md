@@ -1,0 +1,36 @@
+# `oidc_config` accuracy
+
+Lab source revision `689405b294e3`. Verdict: **meets the gate**.
+
+| Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 100.0% | 100.0% | 100.0% | 8 | 0 | 0 | 0 | 0 | 233 | 226 | 0 |
+
+## By finding
+
+| Finding key | TP | FP | FN |
+|---|---|---|---|
+| `oidc_endpoint_insecure` | 2 | 0 | 0 |
+| `oidc_pkce_s256_missing` | 1 | 0 | 0 |
+| `oidc_private_key_published` | 3 | 0 | 0 |
+| `oidc_weak_signing_key` | 2 | 0 | 0 |
+
+## False positives (0)
+
+None.
+
+## False negatives (0)
+
+None.
+
+## True positives (8)
+
+- `oi-dexhttp` / `oidc_endpoint_insecure` at `https://oi-dexhttp.lab.test/.well-known/openid-configuration`: Dex builds every address from its issuer, so all of them are http:// in a document served over https.
+- `oi-oauth` / `oidc_endpoint_insecure` at `https://oi-oauth.lab.test/.well-known/oauth-authorization-server`: token_endpoint and revocation_endpoint are http:// addresses in a document served over https.
+- `oi-oauth` / `oidc_weak_signing_key` at `https://oi-oauth.lab.test/keys`: the signing key has 1024 bits (OpenSSL's key size).
+- `oi-oct` / `oidc_private_key_published` at `https://oi-oct.lab.test/keys`: a key of type oct is the signing secret itself (RFC 7518 section 6.4).
+- `oi-plain` / `oidc_pkce_s256_missing` at `https://oi-plain.lab.test/.well-known/openid-configuration`: code_challenge_methods_supported lists plain and not S256 (RFC 7636 section 4.2).
+- `oi-priv` / `oidc_private_key_published` at `https://oi-priv.lab.test/keys`: the second key carries the private exponent that belongs to it (jwcrypto signs with it and the public half verifies).
+- `oi-privec` / `oidc_private_key_published` at `https://oi-privec.lab.test/keys`: the only key carries its private value (jwcrypto signs with it and the public half verifies).
+- `oi-weak` / `oidc_weak_signing_key` at `https://oi-weak.lab.test/keys`: the signing key has 1024 bits (OpenSSL's key size); RFC 7518 section 3.3 requires 2048.
+
