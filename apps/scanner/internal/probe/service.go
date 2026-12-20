@@ -2,7 +2,8 @@ package probe
 
 // Service hello: one connection to a fixed, well-known port, one fixed
 // read-only message, the first answer, close. Used by exposed_services to learn
-// whether a data store or the Docker API answers anyone. The messages and ports
+// whether a data store or the Docker API answers anyone, and by ssh_config to read
+// what an SSH server offers before a login. The messages and ports
 // are constants of this file, not parameters: no caller can send anything else
 // to a non-HTTP port. No login is tried, nothing is written, no stored data is
 // asked for. Same IP guard, budget and rate limit as every other probe; no
@@ -32,6 +33,7 @@ const (
 	ServiceMongoDB       Service = "mongodb"
 	ServiceElasticsearch Service = "elasticsearch"
 	ServiceDocker        Service = "docker"
+	ServiceSSH           Service = "ssh"
 )
 
 const (
@@ -63,6 +65,9 @@ var serviceSpecs = map[Service]serviceSpec{
 	ServiceElasticsearch: {"9200", httpHello("/"), httpDone},
 	// The Engine API's version document; the API has no login of its own.
 	ServiceDocker: {"2375", httpHello("/version"), httpDone},
+	// The client's name (RFC 4253 §4.2). The server sends its own and then its
+	// list of algorithms without being asked; a login would come much later.
+	ServiceSSH: {"22", fixedHello("SSH-2.0-GuardHub_Scanner_1.0\r\n"), sshDone},
 }
 
 // ServicePort is the port ServiceHello connects to for s.
@@ -170,6 +175,48 @@ func ParseHTTPAnswer(b []byte) (HTTPAnswer, bool) {
 		return HTTPAnswer{}, false
 	}
 	return HTTPAnswer{resp.StatusCode, body, resp.ContentLength >= 0 || len(resp.TransferEncoding) > 0}, true
+}
+
+// SSHName finds the server's name line ("SSH-2.0-...") and returns it with the
+// bytes after it. A server may send other lines first (RFC 4253 §4.2); an HTTP
+// response is not such a greeting.
+func SSHName(b []byte) (name string, rest []byte, ok bool) {
+	if bytes.HasPrefix(b, []byte("HTTP/")) {
+		return "", nil, false
+	}
+	for range 50 {
+		line, after, found := bytes.Cut(b, []byte("\n"))
+		if !found {
+			return "", nil, false
+		}
+		if bytes.HasPrefix(line, []byte("SSH-")) {
+			return strings.TrimSuffix(string(line), "\r"), after, true
+		}
+		b = after
+	}
+	return "", nil, false
+}
+
+// SSHPacket returns the first unencrypted packet in b without its length field
+// (RFC 4253 §6; 35000 bytes is the size every implementation must accept).
+func SSHPacket(b []byte) ([]byte, bool) {
+	if len(b) < 4 {
+		return nil, false
+	}
+	n := int64(binary.BigEndian.Uint32(b))
+	if n < 2 || n > 35000 || n > int64(len(b)-4) {
+		return nil, false
+	}
+	return b[4 : 4+n], true
+}
+
+func sshDone(b []byte) bool {
+	_, rest, ok := SSHName(b)
+	if !ok {
+		return false
+	}
+	_, ok = SSHPacket(rest)
+	return ok
 }
 
 const (

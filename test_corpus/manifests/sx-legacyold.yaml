@@ -2,7 +2,7 @@ target: sx-legacyold
 origin: https://sx-legacyold.lab.test
 description: >
   Hardened like clean.lab.test (nginx/sx.conf); only the old address, and the date passed in 2020.
-checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config]
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config]
 expect:
   - check: security_txt
     key: security_txt_legacy_location

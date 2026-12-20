@@ -3,7 +3,7 @@ origin: https://gx-suggest.lab.test
 description: >
   Hardened like clean.lab.test (nginx/gx.conf); /api/graphql passed to gqllab: introspection OFF
   (NoSchemaIntrospectionCustomRule) but graphql-core's own "Did you mean" suggestions ON, no IDE.
-checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config]
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config]
 expect:
   - check: graphql_exposure
     key: graphql_field_suggestions

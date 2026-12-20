@@ -2,6 +2,6 @@ target: oi-dexhttp
 origin: https://oi-dexhttp.lab.test
 description: >
   clean.lab.test's headers and TLS; Dex 2.46.1 behind HTTPS, with its issuer left at http:// (positive) (test_corpus/nginx/oi.conf).
-checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config]
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config]
 expect:
   - {check: oidc_config, key: oidc_endpoint_insecure, location: "https://oi-dexhttp.lab.test/.well-known/openid-configuration", why: "Dex builds every address from its issuer, so all of them are http:// in a document served over https."}

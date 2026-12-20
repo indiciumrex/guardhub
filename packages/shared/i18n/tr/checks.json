@@ -995,6 +995,30 @@
       }
     }
   },
+  "ssh_config": {
+    "name": "SSH sunucusu ayarları",
+    "description": "Sitenizin arkasındaki sunucu 22 numaralı portta SSH bağlantısı kabul ediyorsa, giriş yapılmadan önce sunduğu protokol sürümünü ve algoritmaları okur. SSH sürüm 1'i, Terrapin zayıflığını ve kullanımdan kaldırılmış algoritmaları arar. Giriş denenmez, anahtar değişimi yapılmaz. Yalnızca sahipliği doğrulanmış sitelerde çalışır.",
+    "findings": {
+      "ssh_protocol_1_enabled": {
+        "title": "Sunucunuz hâlâ SSH sürüm 1'i kabul ediyor",
+        "summary": "{port} numaralı porttaki SSH sunucusu {version} protokol sürümünü bildiriyor; bu, SSH sürüm 1'i de kapsar.",
+        "why": "SSH sürüm 1, tasarımı kırık olduğu için 2006'da yenisiyle değiştirildi: ağ yolundaki biri oturuma komut ekleyebilir veya oturumu okuyabilir. Bunu hâlâ sunan bir sunucu ayrıca çok eskidir ve artık güvenlik güncellemesi almıyordur.",
+        "fix": "1. SSH sunucusunu güncelleyin; OpenSSH sürüm 1'i 2017'de tamamen kaldırdı. İşletim sistemi artık güncelleme almıyorsa desteklenen bir sürüme geçin.\n2. O zamana kadar /etc/ssh/sshd_config dosyasında \"Protocol 2\" ayarını yapın ve SSH hizmetini yeniden başlatın.\n3. SSH'a her yerden erişilmesi gerekmiyorsa {port} numaralı porta yalnızca kendi adreslerinizden veya bir VPN'den izin verin."
+      },
+      "ssh_terrapin_vulnerable": {
+        "title": "SSH sunucunuz Terrapin saldırısına açık (CVE-2023-48795)",
+        "summary": "{port} numaralı porttaki SSH sunucusu {algorithms} sunuyor, ancak bu saldırıya karşı korumayı (strict key exchange) sunmuyor.",
+        "why": "Sizinle sunucu arasındaki trafiği değiştirebilen biri, bağlantının ilk mesajlarını fark edilmeden silebilir ve böylece bazı korumalarını kapatabilir. Saldırı tek başına oturumunuzu okuyamaz veya komut çalıştıramaz. Bunun için ağ yolunda olmak gerekir, örneğin halka açık bir Wi-Fi'de.",
+        "fix": "1. SSH sunucusunu güncelleyin: OpenSSH 9.6 ve sonrası ile büyük Linux dağıtımlarının güvenlik güncellemeleri bu korumayı içerir. SSH istemcilerinizi de güncelleyin, çünkü iki tarafın da desteklemesi gerekir.\n2. Henüz güncelleyemiyorsanız etkilenen algoritmaları /etc/ssh/sshd_config dosyasında kapatın: \"Ciphers -chacha20-poly1305@openssh.com,*-cbc\" satırını ekleyin ve SSH hizmetini yeniden başlatın. Yeni bir giriş çalışana kadar mevcut oturumunuzu açık tutun."
+      },
+      "ssh_weak_algorithms": {
+        "title": "SSH sunucunuz kullanımdan kaldırılmış algoritmaları kabul ediyor",
+        "summary": "{port} numaralı porttaki SSH sunucusu kullanımdan kaldırılmış {count} algoritmayı hâlâ kabul ediyor: {algorithms}.",
+        "why": "Güncel SSH programları bu algoritmaları seçmez; bu yüzden kendi oturumlarınız normalde etkilenmez. Eski veya yanlış ayarlanmış bir program yine de bunları kullanabilir ve o zaman bağlantıyı kırmak kolaylaşır.",
+        "fix": "1. /etc/ssh/sshd_config dosyasını (ve sshd_config.d içindeki dosyaları) açın; KexAlgorithms, HostKeyAlgorithms, Ciphers ve MACs satırlarını arayın.\n2. Listelenen algoritmaları çıkarın veya bu satırları tümüyle silin: güncel OpenSSH'ın varsayılanlarında bunların hiçbiri yoktur.\n3. \"sshd -t\" ile test edin, SSH hizmetini yeniden başlatın ve yeni bir giriş çalışana kadar mevcut oturumunuzu açık tutun."
+      }
+    }
+  },
   "active_xss": {
     "name": "Yansıyan siteler arası betik çalıştırma (aktif test)",
     "description": "İzninizle sayfalarınızın URL parametrelerine zararsız bir işaret metni gönderir ve sitenizin bunu düz metin yerine HTML olarak sayfaya geri koyup koymadığını kontrol eder.",

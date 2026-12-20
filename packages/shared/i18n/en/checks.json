@@ -995,6 +995,30 @@
       }
     }
   },
+  "ssh_config": {
+    "name": "SSH server settings",
+    "description": "If the server behind your site accepts SSH connections on port 22, reads the protocol version and the algorithms it offers before anyone logs in. It looks for SSH version 1, the Terrapin weakness and retired algorithms. No login is tried and no key is exchanged. It runs only on sites whose ownership is verified.",
+    "findings": {
+      "ssh_protocol_1_enabled": {
+        "title": "Your server still accepts SSH version 1",
+        "summary": "The SSH server on port {port} announces protocol version {version}, which includes SSH version 1.",
+        "why": "SSH version 1 was replaced in 2006 because its design is broken: someone on the network path can insert commands into a session or read it. A server that still offers it is also many years old and no longer gets security updates.",
+        "fix": "1. Update the SSH server; OpenSSH removed version 1 completely in 2017. If the operating system no longer gets updates, move to a supported one.\n2. Until then, set \"Protocol 2\" in /etc/ssh/sshd_config and restart the SSH service.\n3. If SSH does not need to be reachable from everywhere, allow port {port} only from your own addresses or a VPN."
+      },
+      "ssh_terrapin_vulnerable": {
+        "title": "Your SSH server is open to the Terrapin attack (CVE-2023-48795)",
+        "summary": "The SSH server on port {port} offers {algorithms} without the protection against this attack (strict key exchange).",
+        "why": "Someone who can change the traffic between you and the server can silently remove the first messages of a connection and so switch off some of its protections. The attack cannot read your session or run commands by itself. It needs a position on the network path, for example in a public Wi-Fi.",
+        "fix": "1. Update the SSH server: OpenSSH 9.6 and later, and the security updates of the major Linux distributions, contain the protection. Update your SSH clients too, because both sides must support it.\n2. If you cannot update yet, switch off the affected algorithms in /etc/ssh/sshd_config: add the line \"Ciphers -chacha20-poly1305@openssh.com,*-cbc\" and restart the SSH service. Keep your current session open until a new login works."
+      },
+      "ssh_weak_algorithms": {
+        "title": "Your SSH server accepts retired algorithms",
+        "summary": "The SSH server on port {port} still accepts {count} retired algorithm(s): {algorithms}.",
+        "why": "Current SSH programs do not choose these algorithms, so your own sessions are normally not affected. An old or wrongly configured program can still end up using them, and then the connection is easier to break.",
+        "fix": "1. Open /etc/ssh/sshd_config (and the files in sshd_config.d) and look for the lines KexAlgorithms, HostKeyAlgorithms, Ciphers and MACs.\n2. Remove the listed algorithms, or remove those lines completely: the defaults of a current OpenSSH contain none of them.\n3. Test with \"sshd -t\", restart the SSH service and keep your current session open until a new login works."
+      }
+    }
+  },
   "active_xss": {
     "name": "Reflected cross-site scripting (active test)",
     "description": "With your consent, sends harmless marker text in your pages' URL parameters and checks whether your site puts it back into the page as HTML instead of plain text.",

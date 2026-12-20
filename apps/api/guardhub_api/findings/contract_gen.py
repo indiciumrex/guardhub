@@ -221,6 +221,11 @@ CHECK_FINDING_KEYS: dict[str, dict[str, Severity]] = {
         'oidc_endpoint_insecure': 'medium',
         'oidc_pkce_s256_missing': 'low',
     },
+    'ssh_config': {
+        'ssh_protocol_1_enabled': 'high',
+        'ssh_terrapin_vulnerable': 'medium',
+        'ssh_weak_algorithms': 'low',
+    },
     'active_xss': {
         'reflected_xss': 'medium',
     },

@@ -1,0 +1,6 @@
+target: ss-hard
+origin: https://ss-hard.lab.test
+description: >
+  clean.lab.test's headers and TLS; OpenSSH 8.6 without strict key exchange, but limited to AES-GCM and AES-CTR, which Terrapin cannot attack (negative) (test_corpus/nginx/ss.conf, test_corpus/ss/).
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config]
+expect: []

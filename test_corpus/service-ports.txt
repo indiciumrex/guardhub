@@ -7,3 +7,10 @@ xs-multi 11211 6379
 xs-search 9200
 xs-safe 6379 27017 9200 2375 11211
 xs-refuse 6379 9200 2375
+ss-old 22
+ss-legacy 22
+ss-weak 22
+ss-v1 22
+ss-safe 22
+ss-hard 22
+ss-alike 22

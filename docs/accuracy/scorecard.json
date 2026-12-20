@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "689405b294e3",
+  "source": "e54e2e15f149",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -186,6 +186,13 @@
     "rp-secrets-traps",
     "rp-uv",
     "spark",
+    "ss-alike",
+    "ss-hard",
+    "ss-legacy",
+    "ss-old",
+    "ss-safe",
+    "ss-v1",
+    "ss-weak",
     "st-azure",
     "st-bitbucket",
     "st-chain",
@@ -256,8 +263,8 @@
   "checks": [
     {
       "check_id": "baas_config",
-      "targets": 233,
-      "clean_runs": 228,
+      "targets": 240,
+      "clean_runs": 235,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -318,8 +325,8 @@
     },
     {
       "check_id": "cloud_storage",
-      "targets": 232,
-      "clean_runs": 231,
+      "targets": 239,
+      "clean_runs": 238,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -368,8 +375,8 @@
     },
     {
       "check_id": "cms_exposure",
-      "targets": 233,
-      "clean_runs": 229,
+      "targets": 240,
+      "clean_runs": 236,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -458,8 +465,8 @@
     },
     {
       "check_id": "compute_console",
-      "targets": 233,
-      "clean_runs": 230,
+      "targets": 240,
+      "clean_runs": 237,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -508,8 +515,8 @@
     },
     {
       "check_id": "content_signals",
-      "targets": 233,
-      "clean_runs": 228,
+      "targets": 240,
+      "clean_runs": 235,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -575,8 +582,8 @@
     },
     {
       "check_id": "cookie_depth",
-      "targets": 233,
-      "clean_runs": 226,
+      "targets": 240,
+      "clean_runs": 233,
       "tp": 7,
       "fp": 0,
       "fn": 0,
@@ -659,8 +666,8 @@
     },
     {
       "check_id": "default_creds",
-      "targets": 233,
-      "clean_runs": 228,
+      "targets": 240,
+      "clean_runs": 235,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -940,8 +947,8 @@
     },
     {
       "check_id": "dns_depth",
-      "targets": 233,
-      "clean_runs": 213,
+      "targets": 240,
+      "clean_runs": 220,
       "tp": 20,
       "fp": 0,
       "fn": 0,
@@ -1132,8 +1139,8 @@
     },
     {
       "check_id": "dns_email",
-      "targets": 233,
-      "clean_runs": 224,
+      "targets": 240,
+      "clean_runs": 231,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -1243,8 +1250,8 @@
     },
     {
       "check_id": "exposed_env",
-      "targets": 233,
-      "clean_runs": 231,
+      "targets": 240,
+      "clean_runs": 238,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -1304,15 +1311,15 @@
     },
     {
       "check_id": "exposed_files",
-      "targets": 233,
-      "clean_runs": 219,
+      "targets": 240,
+      "clean_runs": 226,
       "tp": 14,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
       "tolerated": 0,
       "errors": 0,
-      "max_requests": 53,
+      "max_requests": 52,
       "precision": 1,
       "recall": 1,
       "recall_all": 1,
@@ -1455,8 +1462,8 @@
     },
     {
       "check_id": "exposed_services",
-      "targets": 233,
-      "clean_runs": 228,
+      "targets": 240,
+      "clean_runs": 235,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -1538,8 +1545,8 @@
     },
     {
       "check_id": "form_security",
-      "targets": 233,
-      "clean_runs": 221,
+      "targets": 240,
+      "clean_runs": 228,
       "tp": 12,
       "fp": 0,
       "fn": 0,
@@ -1647,8 +1654,8 @@
     },
     {
       "check_id": "graphql_exposure",
-      "targets": 233,
-      "clean_runs": 228,
+      "targets": 240,
+      "clean_runs": 235,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -1740,8 +1747,8 @@
     },
     {
       "check_id": "header_quality",
-      "targets": 233,
-      "clean_runs": 208,
+      "targets": 240,
+      "clean_runs": 215,
       "tp": 46,
       "fp": 0,
       "fn": 0,
@@ -2073,8 +2080,8 @@
     },
     {
       "check_id": "http_hardening",
-      "targets": 233,
-      "clean_runs": 224,
+      "targets": 240,
+      "clean_runs": 231,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -2174,8 +2181,8 @@
     },
     {
       "check_id": "info_leak",
-      "targets": 233,
-      "clean_runs": 224,
+      "targets": 240,
+      "clean_runs": 231,
       "tp": 13,
       "fp": 0,
       "fn": 0,
@@ -2307,8 +2314,8 @@
     },
     {
       "check_id": "js_libraries",
-      "targets": 233,
-      "clean_runs": 224,
+      "targets": 240,
+      "clean_runs": 231,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -2406,8 +2413,8 @@
     },
     {
       "check_id": "js_secrets",
-      "targets": 233,
-      "clean_runs": 225,
+      "targets": 240,
+      "clean_runs": 232,
       "tp": 24,
       "fp": 0,
       "fn": 0,
@@ -2582,8 +2589,8 @@
     },
     {
       "check_id": "oidc_config",
-      "targets": 233,
-      "clean_runs": 226,
+      "targets": 240,
+      "clean_runs": 233,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -2672,8 +2679,8 @@
     },
     {
       "check_id": "open_admin",
-      "targets": 233,
-      "clean_runs": 223,
+      "targets": 240,
+      "clean_runs": 230,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -2919,8 +2926,8 @@
     },
     {
       "check_id": "security_headers",
-      "targets": 233,
-      "clean_runs": 218,
+      "targets": 240,
+      "clean_runs": 225,
       "tp": 31,
       "fp": 0,
       "fn": 0,
@@ -3147,8 +3154,8 @@
     },
     {
       "check_id": "security_txt",
-      "targets": 233,
-      "clean_runs": 140,
+      "targets": 240,
+      "clean_runs": 147,
       "tp": 94,
       "fp": 0,
       "fn": 0,
@@ -3758,8 +3765,8 @@
     },
     {
       "check_id": "source_maps",
-      "targets": 233,
-      "clean_runs": 223,
+      "targets": 240,
+      "clean_runs": 230,
       "tp": 14,
       "fp": 0,
       "fn": 0,
@@ -3868,9 +3875,76 @@
       "false_negatives": null
     },
     {
+      "check_id": "ssh_config",
+      "targets": 240,
+      "clean_runs": 236,
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "fn_outside": 0,
+      "tolerated": 0,
+      "errors": 0,
+      "max_requests": 1,
+      "precision": 1,
+      "recall": 1,
+      "recall_all": 1,
+      "meets_gate": true,
+      "by_key": {
+        "ssh_protocol_1_enabled": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "ssh_terrapin_vulnerable": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0
+        },
+        "ssh_weak_algorithms": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "true_positives": [
+        {
+          "target": "ss-legacy",
+          "key": "ssh_terrapin_vulnerable",
+          "location": "ss-legacy.lab.test:22",
+          "why": "offers CBC ciphers and an encrypt-then-MAC without strict key exchange (ssh-audit: CVE-2023-48795)."
+        },
+        {
+          "target": "ss-legacy",
+          "key": "ssh_weak_algorithms",
+          "location": "ss-legacy.lab.test:22",
+          "why": "accepts diffie-hellman-group1-sha1, 3des-cbc and hmac-md5, which ssh-audit fails."
+        },
+        {
+          "target": "ss-old",
+          "key": "ssh_terrapin_vulnerable",
+          "location": "ss-old.lab.test:22",
+          "why": "offers chacha20-poly1305@openssh.com without strict key exchange (ssh-audit: CVE-2023-48795)."
+        },
+        {
+          "target": "ss-v1",
+          "key": "ssh_protocol_1_enabled",
+          "location": "ss-v1.lab.test:22",
+          "why": "its name line says protocol 1.99, which means versions 2 and 1 (RFC 4253 section 5.1)."
+        },
+        {
+          "target": "ss-weak",
+          "key": "ssh_weak_algorithms",
+          "location": "ss-weak.lab.test:22",
+          "why": "accepts two SHA-1 key exchanges, 3des-cbc and hmac-md5, which ssh-audit fails; it has the Terrapin fix."
+        }
+      ],
+      "false_positives": null,
+      "false_negatives": null
+    },
+    {
       "check_id": "subdomain_takeover",
-      "targets": 233,
-      "clean_runs": 227,
+      "targets": 240,
+      "clean_runs": 234,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -3937,8 +4011,8 @@
     },
     {
       "check_id": "tls_cert",
-      "targets": 233,
-      "clean_runs": 163,
+      "targets": 240,
+      "clean_runs": 170,
       "tp": 70,
       "fp": 0,
       "fn": 0,
@@ -4409,8 +4483,8 @@
     },
     {
       "check_id": "tls_config",
-      "targets": 233,
-      "clean_runs": 227,
+      "targets": 240,
+      "clean_runs": 234,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -4515,8 +4589,8 @@
     },
     {
       "check_id": "tls_depth",
-      "targets": 233,
-      "clean_runs": 228,
+      "targets": 240,
+      "clean_runs": 235,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -4592,8 +4666,8 @@
     },
     {
       "check_id": "weak_signing_keys",
-      "targets": 233,
-      "clean_runs": 222,
+      "targets": 240,
+      "clean_runs": 229,
       "tp": 11,
       "fp": 0,
       "fn": 0,

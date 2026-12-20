@@ -158,6 +158,13 @@ services:
       - oi-dex.lab.test:valid
       - oi-dexhttp.lab.test:valid
       - oi-spa.lab.test:valid
+      - ss-old.lab.test:valid
+      - ss-legacy.lab.test:valid
+      - ss-weak.lab.test:valid
+      - ss-v1.lab.test:valid
+      - ss-safe.lab.test:valid
+      - ss-hard.lab.test:valid
+      - ss-alike.lab.test:valid
       - cs-script.lab.test:valid
       - cs-style.lab.test:valid
       - cs-img.lab.test:valid
@@ -795,6 +802,71 @@ services:
       oi-dexhttp-app: { condition: service_started }
     volumes: [./nginx/oi.conf:/etc/nginx/conf.d/default.conf:ro, ./nginx:/etc/nginx/lab:ro, ./site:/usr/share/nginx/html:ro, oi:/srv/oi:ro, pki:/pki:ro]
     networks: { lab: { aliases: [oi-priv.lab.test, oi-privec.lab.test, oi-oct.lab.test, oi-weak.lab.test, oi-oauth.lab.test, oi-plain.lab.test, oi-foreign.lab.test, oi-alike.lab.test, oi-dex.lab.test, oi-dexhttp.lab.test, oi-spa.lab.test] } }
+  # ---- ssh_config: clean's headers, an SSH server on the same address (nginx/ss.conf, ss/) ----
+  ss-old:
+    <<: *nginx
+    volumes: [./nginx/ss.conf:/etc/nginx/conf.d/default.conf:ro, ./nginx:/etc/nginx/lab:ro, ./site:/usr/share/nginx/html:ro, pki:/pki:ro]
+    networks: { lab: { aliases: [ss-old.lab.test] } }
+  ss-old-sshd:
+    image: linuxserver/openssh-server:version-8.6_p1-r3@sha256:1fdd0889f7c789c81d254b267e1c77cd2467db2b587fd2bbc09c8d2dded9863f
+    network_mode: "service:ss-old"
+    depends_on: [ss-old]
+    entrypoint: ["sh", "/ss/sshd.sh"]
+    volumes: [./ss:/ss:ro]
+  ss-legacy:
+    <<: *nginx
+    volumes: [./nginx/ss.conf:/etc/nginx/conf.d/default.conf:ro, ./nginx:/etc/nginx/lab:ro, ./site:/usr/share/nginx/html:ro, pki:/pki:ro]
+    networks: { lab: { aliases: [ss-legacy.lab.test] } }
+  ss-legacy-sshd:
+    image: linuxserver/openssh-server:version-8.6_p1-r3@sha256:1fdd0889f7c789c81d254b267e1c77cd2467db2b587fd2bbc09c8d2dded9863f
+    network_mode: "service:ss-legacy"
+    depends_on: [ss-legacy]
+    entrypoint: ["sh", "/ss/sshd.sh", "KexAlgorithms=curve25519-sha256,diffie-hellman-group1-sha1", "Ciphers=aes256-ctr,aes128-cbc,3des-cbc", "MACs=hmac-sha2-256-etm@openssh.com,hmac-md5"]
+    volumes: [./ss:/ss:ro]
+  ss-weak:
+    <<: *nginx
+    volumes: [./nginx/ss.conf:/etc/nginx/conf.d/default.conf:ro, ./nginx:/etc/nginx/lab:ro, ./site:/usr/share/nginx/html:ro, pki:/pki:ro]
+    networks: { lab: { aliases: [ss-weak.lab.test] } }
+  ss-weak-sshd:
+    image: linuxserver/openssh-server:version-10.3_p1-r2@sha256:8cdd15198d23b44b2d5f2c229927f02f02a4cdce2e11cb430d0ef406160fb210
+    network_mode: "service:ss-weak"
+    depends_on: [ss-weak]
+    entrypoint: ["sh", "/ss/sshd.sh", "PerSourcePenalties=no", "KexAlgorithms=+diffie-hellman-group1-sha1,diffie-hellman-group-exchange-sha1", "Ciphers=+3des-cbc", "MACs=+hmac-md5"]
+    volumes: [./ss:/ss:ro]
+  ss-v1:
+    <<: *nginx
+    volumes: [./nginx/ss.conf:/etc/nginx/conf.d/default.conf:ro, ./nginx:/etc/nginx/lab:ro, ./site:/usr/share/nginx/html:ro, pki:/pki:ro]
+    networks: { lab: { aliases: [ss-v1.lab.test] } }
+  ss-v1-sshd:
+    image: python:3.12-alpine3.22@sha256:a190708a2dec1bd18b1decb539f8e8f5407abaa9bf39cacda583f7f8c11db322
+    network_mode: "service:ss-v1"
+    depends_on: [ss-v1]
+    command: [python3, /ss/sshv1.py]
+    volumes: [./ss:/ss:ro]
+  ss-safe:
+    <<: *nginx
+    volumes: [./nginx/ss.conf:/etc/nginx/conf.d/default.conf:ro, ./nginx:/etc/nginx/lab:ro, ./site:/usr/share/nginx/html:ro, pki:/pki:ro]
+    networks: { lab: { aliases: [ss-safe.lab.test] } }
+  ss-safe-sshd:
+    image: linuxserver/openssh-server:version-10.3_p1-r2@sha256:8cdd15198d23b44b2d5f2c229927f02f02a4cdce2e11cb430d0ef406160fb210
+    network_mode: "service:ss-safe"
+    depends_on: [ss-safe]
+    entrypoint: ["sh", "/ss/sshd.sh", "PerSourcePenalties=no"]
+    volumes: [./ss:/ss:ro]
+  ss-hard:
+    <<: *nginx
+    volumes: [./nginx/ss.conf:/etc/nginx/conf.d/default.conf:ro, ./nginx:/etc/nginx/lab:ro, ./site:/usr/share/nginx/html:ro, pki:/pki:ro]
+    networks: { lab: { aliases: [ss-hard.lab.test] } }
+  ss-hard-sshd:
+    image: linuxserver/openssh-server:version-8.6_p1-r3@sha256:1fdd0889f7c789c81d254b267e1c77cd2467db2b587fd2bbc09c8d2dded9863f
+    network_mode: "service:ss-hard"
+    depends_on: [ss-hard]
+    entrypoint: ["sh", "/ss/sshd.sh", "Ciphers=aes256-gcm@openssh.com,aes256-ctr"]
+    volumes: [./ss:/ss:ro]
+  ss-alike:
+    <<: *nginx
+    volumes: [./nginx/ss.conf:/etc/nginx/conf.d/default.conf:ro, ./nginx/ss-alike-port.conf:/etc/nginx/conf.d/port.conf:ro, ./nginx:/etc/nginx/lab:ro, ./site:/usr/share/nginx/html:ro, pki:/pki:ro]
+    networks: { lab: { aliases: [ss-alike.lab.test] } }
   # ---- the measurement (docker compose --profile run run --rm runner) ----
   runner:
     image: guardhub-lab-tools:local
@@ -831,7 +903,8 @@ services:
         wk-flask.lab.test,wk-flasklogin.lab.test,wk-django.lab.test,wk-jwt256.lab.test,wk-jwt384.lab.test,wk-jwt512.lab.test,wk-safe.lab.test,wk-docs.lab.test,wk-express.lab.test,wk-parser.lab.test,wk-explogin.lab.test,wk-cookiesess.lab.test,wk-expsafe.lab.test,wk-cssafe.lab.test,
         cw-open.lab.test,cw-old.lab.test,cw-log.lab.test,cw-hard.lab.test,cw-joomla.lab.test,cw-docs.lab.test,
         fs-post.lab.test,fs-login.lab.test,fs-get.lab.test,fs-default.lab.test,fs-news.lab.test,fs-base.lab.test,fs-good.lab.test,fs-upgrade.lab.test,fs-refused.lab.test,fs-script.lab.test,fs-inert.lab.test,
-        oi-priv.lab.test,oi-privec.lab.test,oi-oct.lab.test,oi-weak.lab.test,oi-oauth.lab.test,oi-plain.lab.test,oi-foreign.lab.test,oi-alike.lab.test,oi-dex.lab.test,oi-dexhttp.lab.test,oi-spa.lab.test
+        oi-priv.lab.test,oi-privec.lab.test,oi-oct.lab.test,oi-weak.lab.test,oi-oauth.lab.test,oi-plain.lab.test,oi-foreign.lab.test,oi-alike.lab.test,oi-dex.lab.test,oi-dexhttp.lab.test,oi-spa.lab.test,
+        ss-old.lab.test,ss-legacy.lab.test,ss-weak.lab.test,ss-v1.lab.test,ss-safe.lab.test,ss-hard.lab.test,ss-alike.lab.test
       SCANNER_STORAGE_ENDPOINTS: s3=http://s3lab.lab.test:8333,azure=http://azurite.lab.test:10000/devstoreaccount1
       SCANNER_DNS_SERVER: dns-res.lab.test:53
       SCANNER_CT_URL: http://ct.lab.test/

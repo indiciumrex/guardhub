@@ -1,7 +1,7 @@
-"""exposed_services connects to ports other than the site's own, so it must never reach a host whose
+"""exposed_services and ssh_config connect to ports other than the site's own, so they must never reach a host whose
 ownership is not proven (§9.2; the founder's condition for non-HTTP ports).
 
-With the module switched on, every way to start a site scan is tried without a proof: a saved
+With each module switched on, every way to start a site scan is tried without a proof: a saved
 project, its schedule, the one-time public scan and the super-admin observe scan. Nothing may be
 queued. The same project and public scan then run it once the proof is there, so the refusals are
 not just a module that never runs.
@@ -27,29 +27,30 @@ from .conftest import FakeScanner, new_client, signed_in
 from .test_observe import OBSERVE, _body, _me, _queued_kinds
 from .test_trusted_domains import make_admin
 
-CHECK = "exposed_services"
+CHECKS = ("exposed_services", "ssh_config")
 
 
-async def _switch(on: bool) -> None:
+async def _switch(check: str, on: bool) -> None:
     async with db_session(DbContext.system()) as session:
-        await session.execute(update(Module).where(Module.key == CHECK).values(enabled_global=on))
+        await session.execute(update(Module).where(Module.key == check).values(enabled_global=on))
 
 
-@pytest.fixture
-async def module_on() -> AsyncIterator[None]:
+@pytest.fixture(params=CHECKS)
+async def module_on(request: pytest.FixtureRequest) -> AsyncIterator[str]:
+    check: str = request.param
     async with db_session(DbContext.system()) as session:
-        shipped = (await session.execute(select(Module.enabled_global).where(Module.key == CHECK))).scalar()
-    assert shipped is False  # migration 0057 ships it switched off
-    await _switch(True)
-    yield
-    await _switch(False)
+        shipped = (await session.execute(select(Module.enabled_global).where(Module.key == check))).scalar()
+    assert shipped is False  # its migration ships it switched off
+    await _switch(check, True)
+    yield check
+    await _switch(check, False)
 
 
 def _error(r: httpx.Response) -> tuple[int, str]:
     return r.status_code, r.json()["error"]["code"]
 
 
-async def test_a_project_needs_the_proof(module_on: None, redis: Redis, scanner: FakeScanner) -> None:
+async def test_a_project_needs_the_proof(module_on: str, redis: Redis, scanner: FakeScanner) -> None:
     async with new_client("198.51.100.231") as client:
         await signed_in(client)
         r = await client.post("/api/v1/projects", json={"name": "S", "target_url": "services.example.com"})
@@ -82,10 +83,10 @@ async def test_a_project_needs_the_proof(module_on: None, redis: Redis, scanner:
         scanner.verify_ok = True
         assert (await client.post(f"{path}/scans")).status_code == 202
         (job,) = await _queued_kinds(redis)
-        assert job[0] == "scan" and CHECK in job[1]
+        assert job[0] == "scan" and module_on in job[1]
 
 
-async def test_a_public_scan_needs_the_proof(module_on: None, redis: Redis, scanner: FakeScanner) -> None:
+async def test_a_public_scan_needs_the_proof(module_on: str, redis: Redis, scanner: FakeScanner) -> None:
     async with new_client("198.51.100.232") as anon:
         r = await anon.post("/api/v1/public/challenges", json={"target_url": "services-once.example.com"})
         assert r.status_code == 201, r.text
@@ -97,22 +98,22 @@ async def test_a_public_scan_needs_the_proof(module_on: None, redis: Redis, scan
         r = await anon.post(path)
         assert r.status_code == 202, r.text
         (job,) = await _queued_kinds(redis)
-        assert job[0] == "scan" and CHECK in job[1]
+        assert job[0] == "scan" and module_on in job[1]
 
 
 async def test_an_observe_scan_never_runs_it(
-    module_on: None, client: httpx.AsyncClient, redis: Redis, monkeypatch: pytest.MonkeyPatch
+    module_on: str, client: httpx.AsyncClient, redis: Redis, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    assert CHECK in SITE_CHECK_IDS and CHECK not in OBSERVE_CHECK_IDS
+    assert module_on in SITE_CHECK_IDS and module_on not in OBSERVE_CHECK_IDS
     await make_admin(client)
     monkeypatch.setattr(get_settings(), "super_admin_ids", str(await _me(client)))
     monkeypatch.setattr(get_settings(), "observe_scan_enabled", True)
     ready = (await client.get(OBSERVE)).json()
-    assert CHECK in ready["needs_verified_site"] and CHECK not in ready["checks"]
-    for checks in ([CHECK], ["tls_cert", CHECK]):
+    assert module_on in ready["needs_verified_site"] and module_on not in ready["checks"]
+    for checks in ([module_on], ["tls_cert", module_on]):
         r = await client.post(OBSERVE, json=_body(checks=checks))
         assert _error(r) == (422, "ownership_required")
     assert await _queued_kinds(redis) == []
     assert (await client.post(OBSERVE, json=_body())).status_code == 202  # every observe-only check
     (job,) = await _queued_kinds(redis)
-    assert job[0] == "observe_scan" and CHECK not in job[1]
+    assert job[0] == "observe_scan" and module_on not in job[1]
