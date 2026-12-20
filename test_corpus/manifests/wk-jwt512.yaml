@@ -1,0 +1,10 @@
+target: wk-jwt512
+origin: https://wk-jwt512.lab.test
+description: >
+  Hardened like clean.lab.test (nginx/wk.conf); a JWT (HS512) signed with the default key of Supabase's local setup.
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys]
+expect:
+  - check: weak_signing_keys
+    key: jwt_key_known
+    location: "https://wk-jwt512.lab.test/#set-cookie=access_token"
+    why: 'HS512 with the default key of Supabase''s local setup.'

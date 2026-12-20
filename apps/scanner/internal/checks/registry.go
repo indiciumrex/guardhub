@@ -95,6 +95,7 @@ func DefaultWith(o Options) *Registry {
 		GraphQLExposure{},
 		SecurityTxt{},
 		ExposedServices{},
+		WeakSigningKeys{},
 	)
 }
 

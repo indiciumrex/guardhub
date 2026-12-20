@@ -869,6 +869,30 @@
       }
     }
   },
+  "weak_signing_keys": {
+    "name": "Sign-in cookies signed with a known key",
+    "description": "Checks whether the cookies your home page and login page set are signed with a key that is published in a framework's documentation or is a common placeholder. It compares signatures on our side: no login is tried and nothing is sent to your site except one normal visit to each page.",
+    "findings": {
+      "jwt_key_known": {
+        "title": "Your login token is signed with a publicly known key",
+        "summary": "The cookie \"{cookie_name}\" holds a {framework} signed with a key anyone can look up.",
+        "why": "The signature is what proves that your site issued the token. Because the key is public, anyone can write their own token, for example one that says they are another user or an administrator, and your site may accept it.",
+        "fix": "1. Create a new random key: `openssl rand -hex 32`.\n2. Store it in an environment variable or your host's secret settings, not in the code.\n3. Use it to sign and to check tokens, then restart the site. Everyone has to sign in again, which also cancels any forged token.\n4. Check your logs for sign-ins or changes you cannot explain."
+      },
+      "session_key_known": {
+        "title": "Your login sessions are signed with a publicly known key",
+        "summary": "The {framework} session cookie \"{cookie_name}\" is signed with a key anyone can look up.",
+        "why": "This kind of session keeps its content in the cookie and trusts it because of the signature. With a public key, anyone can write a session of their own and may be treated as another user or an administrator.",
+        "fix": "1. Create a new random key: `openssl rand -hex 32`.\n2. Set it as the secret key of your site (Flask and Django: `SECRET_KEY`; cookie-session: `keys`), read from an environment variable instead of the code.\n3. Remove the old key completely, also from any list of fallback keys, and restart the site. Everyone has to sign in again.\n4. Check your logs for sign-ins or changes you cannot explain."
+      },
+      "session_id_key_known": {
+        "title": "Your cookie signing key is publicly known",
+        "summary": "The {framework} cookie \"{cookie_name}\" is signed with a key anyone can look up.",
+        "why": "This alone usually does not let anyone into an account, because a session still needs an id that cannot be guessed. But the signature no longer protects this cookie, and the same key is often used for other things.",
+        "fix": "1. Create a new random key: `openssl rand -hex 32`.\n2. Set it as the `secret` of express-session or cookie-parser, read from an environment variable instead of the code.\n3. Remove the old key from the list of secrets and restart the site. Everyone has to sign in again.\n4. If the same key is used anywhere else, replace it there too."
+      }
+    }
+  },
   "active_xss": {
     "name": "Reflected cross-site scripting (active test)",
     "description": "With your consent, sends harmless marker text in your pages' URL parameters and checks whether your site puts it back into the page as HTML instead of plain text.",
