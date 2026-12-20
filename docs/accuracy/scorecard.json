@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "60e2455dfdb4",
+  "source": "b74cb4186399",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -138,6 +138,15 @@
     "jupyter-open",
     "jupyter-pw",
     "jupyter-token",
+    "ks-baas-anon",
+    "ks-baas-bundle",
+    "ks-baas-docs",
+    "ks-baas-firebase",
+    "ks-baas-inline",
+    "ks-baas-jwts",
+    "ks-baas-secret",
+    "ks-baas-smap",
+    "ks-baas-token",
     "ks-github",
     "ks-inline",
     "ks-kinds",
@@ -235,9 +244,71 @@
   ],
   "checks": [
     {
+      "check_id": "baas_config",
+      "targets": 222,
+      "clean_runs": 217,
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "fn_outside": 0,
+      "tolerated": 0,
+      "errors": 0,
+      "max_requests": 0,
+      "precision": 1,
+      "recall": 1,
+      "recall_all": 1,
+      "meets_gate": true,
+      "by_key": {
+        "supabase_access_token_exposed": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "supabase_service_role_key_exposed": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "true_positives": [
+        {
+          "target": "ks-baas-bundle",
+          "key": "supabase_service_role_key_exposed",
+          "location": "https://ks-baas-bundle.lab.test/static/app.js#supabase_service_role_jwt",
+          "why": "/static/app.js line 2: a JWT whose payload has iss 'supabase', role 'service_role', exp 2033 (oracles/baas (Supabase API-keys and JWT-claims docs, PyJWT decode))."
+        },
+        {
+          "target": "ks-baas-inline",
+          "key": "supabase_service_role_key_exposed",
+          "location": "https://ks-baas-inline.lab.test/#supabase_service_role_jwt",
+          "why": "the home page's inline script: iss 'supabase', role 'service_role', exp 2033 (oracles/baas (Supabase API-keys and JWT-claims docs, PyJWT decode))."
+        },
+        {
+          "target": "ks-baas-secret",
+          "key": "supabase_service_role_key_exposed",
+          "location": "https://ks-baas-secret.lab.test/static/app.js#supabase_secret_key",
+          "why": "/static/app.js line 2: an sb_secret_ key, Supabase's documented secret-key prefix (oracles/baas (Supabase API-keys and JWT-claims docs, PyJWT decode))."
+        },
+        {
+          "target": "ks-baas-smap",
+          "key": "supabase_service_role_key_exposed",
+          "location": "https://ks-baas-smap.lab.test/static/app.min.js.map#supabase_service_role_jwt",
+          "why": "../src/admin.ts in the source map: iss 'supabase', role 'service_role', exp 2033 (oracles/baas (Supabase's published key formats, PyJWT))."
+        },
+        {
+          "target": "ks-baas-token",
+          "key": "supabase_access_token_exposed",
+          "location": "https://ks-baas-token.lab.test/static/app.js#supabase_access_token",
+          "why": "/static/app.js line 2: sbp_ and 40 hexadecimal characters, the shape Supabase's CLI checks (oracles/baas (Supabase's published key formats, PyJWT))."
+        }
+      ],
+      "false_positives": null,
+      "false_negatives": null
+    },
+    {
       "check_id": "cloud_storage",
-      "targets": 212,
-      "clean_runs": 211,
+      "targets": 221,
+      "clean_runs": 220,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -286,8 +357,8 @@
     },
     {
       "check_id": "cms_exposure",
-      "targets": 213,
-      "clean_runs": 209,
+      "targets": 222,
+      "clean_runs": 218,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -376,8 +447,8 @@
     },
     {
       "check_id": "compute_console",
-      "targets": 213,
-      "clean_runs": 210,
+      "targets": 222,
+      "clean_runs": 219,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -426,8 +497,8 @@
     },
     {
       "check_id": "content_signals",
-      "targets": 213,
-      "clean_runs": 208,
+      "targets": 222,
+      "clean_runs": 217,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -493,8 +564,8 @@
     },
     {
       "check_id": "cookie_depth",
-      "targets": 213,
-      "clean_runs": 206,
+      "targets": 222,
+      "clean_runs": 215,
       "tp": 7,
       "fp": 0,
       "fn": 0,
@@ -577,8 +648,8 @@
     },
     {
       "check_id": "default_creds",
-      "targets": 213,
-      "clean_runs": 208,
+      "targets": 222,
+      "clean_runs": 217,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -858,8 +929,8 @@
     },
     {
       "check_id": "dns_depth",
-      "targets": 213,
-      "clean_runs": 193,
+      "targets": 222,
+      "clean_runs": 202,
       "tp": 20,
       "fp": 0,
       "fn": 0,
@@ -1050,8 +1121,8 @@
     },
     {
       "check_id": "dns_email",
-      "targets": 213,
-      "clean_runs": 204,
+      "targets": 222,
+      "clean_runs": 213,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -1161,8 +1232,8 @@
     },
     {
       "check_id": "exposed_env",
-      "targets": 213,
-      "clean_runs": 211,
+      "targets": 222,
+      "clean_runs": 220,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -1222,8 +1293,8 @@
     },
     {
       "check_id": "exposed_files",
-      "targets": 213,
-      "clean_runs": 199,
+      "targets": 222,
+      "clean_runs": 208,
       "tp": 14,
       "fp": 0,
       "fn": 0,
@@ -1373,8 +1444,8 @@
     },
     {
       "check_id": "exposed_services",
-      "targets": 213,
-      "clean_runs": 208,
+      "targets": 222,
+      "clean_runs": 217,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -1456,8 +1527,8 @@
     },
     {
       "check_id": "form_security",
-      "targets": 213,
-      "clean_runs": 201,
+      "targets": 222,
+      "clean_runs": 210,
       "tp": 12,
       "fp": 0,
       "fn": 0,
@@ -1565,8 +1636,8 @@
     },
     {
       "check_id": "graphql_exposure",
-      "targets": 213,
-      "clean_runs": 208,
+      "targets": 222,
+      "clean_runs": 217,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -1658,9 +1729,9 @@
     },
     {
       "check_id": "header_quality",
-      "targets": 213,
-      "clean_runs": 189,
-      "tp": 45,
+      "targets": 222,
+      "clean_runs": 197,
+      "tp": 46,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
@@ -1693,7 +1764,7 @@
           "fn": 0
         },
         "csp_trusted_types_missing": {
-          "tp": 6,
+          "tp": 7,
           "fp": 0,
           "fn": 0
         },
@@ -1878,6 +1949,12 @@
           "why": "Header oracle (CI header-truth, 2026-12): HTML 200 at http://jupyter-token.lab.test:8888/login?next=%2Flab without a Permissions-Policy header, as Jupyter ships."
         },
         {
+          "target": "ks-baas-inline",
+          "key": "csp_trusted_types_missing",
+          "location": "https://ks-baas-inline.lab.test/",
+          "why": "The headers oracle (independent raw CSP3 parse) confirms this nonce-based strict policy has no `require-trusted-types-for 'script'`; scanner and oracle agree (clean.lab.test, hq-tt: negative)."
+        },
+        {
           "target": "ks-inline",
           "key": "csp_trusted_types_missing",
           "location": "https://ks-inline.lab.test/",
@@ -1985,8 +2062,8 @@
     },
     {
       "check_id": "http_hardening",
-      "targets": 213,
-      "clean_runs": 204,
+      "targets": 222,
+      "clean_runs": 213,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -2086,8 +2163,8 @@
     },
     {
       "check_id": "info_leak",
-      "targets": 213,
-      "clean_runs": 204,
+      "targets": 222,
+      "clean_runs": 213,
       "tp": 13,
       "fp": 0,
       "fn": 0,
@@ -2219,8 +2296,8 @@
     },
     {
       "check_id": "js_libraries",
-      "targets": 213,
-      "clean_runs": 204,
+      "targets": 222,
+      "clean_runs": 213,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -2318,8 +2395,8 @@
     },
     {
       "check_id": "js_secrets",
-      "targets": 213,
-      "clean_runs": 205,
+      "targets": 222,
+      "clean_runs": 214,
       "tp": 24,
       "fp": 0,
       "fn": 0,
@@ -2494,8 +2571,8 @@
     },
     {
       "check_id": "open_admin",
-      "targets": 213,
-      "clean_runs": 203,
+      "targets": 222,
+      "clean_runs": 212,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -2741,8 +2818,8 @@
     },
     {
       "check_id": "security_headers",
-      "targets": 213,
-      "clean_runs": 198,
+      "targets": 222,
+      "clean_runs": 207,
       "tp": 31,
       "fp": 0,
       "fn": 0,
@@ -2969,9 +3046,9 @@
     },
     {
       "check_id": "security_txt",
-      "targets": 213,
+      "targets": 222,
       "clean_runs": 129,
-      "tp": 85,
+      "tp": 94,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
@@ -3004,7 +3081,7 @@
           "fn": 0
         },
         "security_txt_missing": {
-          "tp": 72,
+          "tp": 81,
           "fp": 0,
           "fn": 0
         }
@@ -3317,6 +3394,60 @@
           "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
         },
         {
+          "target": "ks-baas-anon",
+          "key": "security_txt_missing",
+          "location": "https://ks-baas-anon.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ks-baas-bundle",
+          "key": "security_txt_missing",
+          "location": "https://ks-baas-bundle.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ks-baas-docs",
+          "key": "security_txt_missing",
+          "location": "https://ks-baas-docs.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ks-baas-firebase",
+          "key": "security_txt_missing",
+          "location": "https://ks-baas-firebase.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ks-baas-inline",
+          "key": "security_txt_missing",
+          "location": "https://ks-baas-inline.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ks-baas-jwts",
+          "key": "security_txt_missing",
+          "location": "https://ks-baas-jwts.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ks-baas-secret",
+          "key": "security_txt_missing",
+          "location": "https://ks-baas-secret.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ks-baas-smap",
+          "key": "security_txt_missing",
+          "location": "https://ks-baas-smap.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ks-baas-token",
+          "key": "security_txt_missing",
+          "location": "https://ks-baas-token.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
           "target": "ks-github",
           "key": "security_txt_missing",
           "location": "https://ks-github.lab.test/.well-known/security.txt",
@@ -3526,9 +3657,9 @@
     },
     {
       "check_id": "source_maps",
-      "targets": 213,
-      "clean_runs": 204,
-      "tp": 13,
+      "targets": 222,
+      "clean_runs": 212,
+      "tp": 14,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
@@ -3541,7 +3672,7 @@
       "meets_gate": true,
       "by_key": {
         "source_map_exposed": {
-          "tp": 13,
+          "tp": 14,
           "fp": 0,
           "fn": 0
         }
@@ -3582,6 +3713,12 @@
           "key": "source_map_exposed",
           "location": "http://grafana.lab.test:3000/public/build/runtime.a83631aa5c22ce7c0887.js.map",
           "why": "Files oracle (curl + Python html.parser, local run of the pinned image, 2026-11-23): / -\u003e same-host redirect -\u003e /login (200), whose script runtime.a83631aa5c22ce7c0887.js maps to this file: HTTP 200, version 3, 21 sources, 21 embedded (sourcesContent), served without authentication as Grafana ships. Missing from this manifest at first; CI's accuracy run 45116314006 surfaced it as a false positive."
+        },
+        {
+          "target": "ks-baas-smap",
+          "key": "source_map_exposed",
+          "location": "https://ks-baas-smap.lab.test/static/app.min.js.map",
+          "why": "/static/app.min.js names its map, which is version 3 and embeds 2 sources."
         },
         {
           "target": "ks-smap-clean",
@@ -3631,8 +3768,8 @@
     },
     {
       "check_id": "subdomain_takeover",
-      "targets": 213,
-      "clean_runs": 207,
+      "targets": 222,
+      "clean_runs": 216,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -3699,8 +3836,8 @@
     },
     {
       "check_id": "tls_cert",
-      "targets": 213,
-      "clean_runs": 143,
+      "targets": 222,
+      "clean_runs": 152,
       "tp": 70,
       "fp": 0,
       "fn": 0,
@@ -4171,8 +4308,8 @@
     },
     {
       "check_id": "tls_config",
-      "targets": 213,
-      "clean_runs": 207,
+      "targets": 222,
+      "clean_runs": 216,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -4277,8 +4414,8 @@
     },
     {
       "check_id": "tls_depth",
-      "targets": 213,
-      "clean_runs": 208,
+      "targets": 222,
+      "clean_runs": 217,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -4354,8 +4491,8 @@
     },
     {
       "check_id": "weak_signing_keys",
-      "targets": 213,
-      "clean_runs": 202,
+      "targets": 222,
+      "clean_runs": 211,
       "tp": 11,
       "fp": 0,
       "fn": 0,

@@ -211,6 +211,10 @@ CHECK_FINDING_KEYS: dict[str, dict[str, Severity]] = {
         'password_in_url': 'medium',
         'form_action_insecure': 'medium',
     },
+    'baas_config': {
+        'supabase_service_role_key_exposed': 'critical',
+        'supabase_access_token_exposed': 'critical',
+    },
     'active_xss': {
         'reflected_xss': 'medium',
     },

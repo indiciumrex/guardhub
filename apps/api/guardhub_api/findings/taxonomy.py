@@ -106,6 +106,9 @@ _BY_CHECK: dict[str, _Entry] = {
     "compute_console/jupyter_login_exposed": _Entry(
         (1188,), "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:N", 4.8
     ),
+    # Supabase service_role / secret key in browser code: bypasses Row Level Security (full read,
+    # write and delete of the project's data); an account access token controls every project.
+    "baas_config": _Entry((798, 540), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", 9.8),
     "cloud_storage": _Entry((732, 200), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N", 7.5),
     "cloud_storage/bucket_listing_public_empty": _Entry(
         (732,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N", 5.3

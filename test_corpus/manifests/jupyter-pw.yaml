@@ -2,7 +2,7 @@ target: jupyter-pw
 origin: http://jupyter-pw.lab.test:8888
 description: >
   JupyterLab 4.6.6 (quay.io/jupyter/base-notebook, pinned) protected by a password (no token): the API needs a login; the login page is reachable.
-checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security]
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config]
 expect:
   - check: form_security
     key: password_sent_unencrypted

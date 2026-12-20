@@ -296,6 +296,14 @@
       ]
     },
     {
+      "id": "baas_config",
+      "category": "exposure",
+      "finding_keys": [
+        { "key": "supabase_service_role_key_exposed", "severity": "critical", "params": ["key_format", "script", "count"] },
+        { "key": "supabase_access_token_exposed", "severity": "critical", "params": ["script", "count"] }
+      ]
+    },
+    {
       "id": "active_xss",
       "category": "active",
       "target": "active",

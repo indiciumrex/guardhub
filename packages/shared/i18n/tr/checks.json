@@ -947,6 +947,24 @@
       }
     }
   },
+  "baas_config": {
+    "name": "Web sitesi kodundaki Supabase yönetici anahtarları",
+    "description": "Yalnızca sunucuda durması gereken Supabase anahtarlarını arar: service_role ya da gizli anahtar (sb_secret_) ve hesap erişim belirteci (sbp_). Ana sayfanın HTML'ini ve sitenin kendi JavaScript dosyalarını okur. Supabase ve Firebase'in tarayıcılar için tasarladığı herkese açık anahtarlar (anon anahtarı, sb_publishable_ anahtarları, Firebase web yapılandırması) raporlanmaz; bu hizmetlerin hiçbirine bağlanılmaz.",
+    "findings": {
+      "supabase_service_role_key_exposed": {
+        "title": "Web sitenizin kodunda bir Supabase yönetici anahtarı ({key_format}) görünüyor",
+        "summary": "{script} bir Supabase {key_format} anahtarı içeriyor ({count} değer). Her ziyaretçinin tarayıcısı onu indirir. Anahtarı kullanmadık ve Supabase projenize bağlanmadık.",
+        "why": "Supabase'in service_role ve gizli anahtarları yönetici anahtarlarıdır: bunlarla yapılan istekler Satır Düzeyi Güvenliği (RLS) atlar; bu yüzden birini ele geçiren, güvenlik politikalarınız ne derse desin veritabanınızdaki her satırı ve depolamanızdaki her dosyayı okuyabilir, değiştirebilir ve silebilir. Bir sayfadaki ya da betikteki her şey herkese açıktır ve botlar bu tür anahtarları web sitelerinden otomatik olarak toplar. Supabase'in belgeleri bu anahtarların asla tarayıcıda olmaması gerektiğini söyler.",
+        "fix": "1. Supabase panelinde (Project Settings, API Keys) yeni bir gizli anahtar oluşturun ve açığa çıkanı silin; eski tip bir service_role anahtarı için projenin JWT gizli anahtarını yenileyin ya da eski anahtarları devre dışı bırakın. Kodunuzdan silmek yetmez: kopyaları zaten var.\n2. Tarayıcıda yalnızca yayımlanabilir anahtarı (sb_publishable_) ya da anon anahtarını kullanın ve her tabloda Satır Düzeyi Güvenliğin açık olduğundan emin olun.\n3. Yönetici yetkisi gereken kodu sunucunuza ya da bir Supabase Edge Function'a taşıyın. Derlemenizi kontrol edin: ön yüz araçları herkese açık önekli her ortam değişkenini (NEXT_PUBLIC_, VITE_, REACT_APP_) pakete koyar.\n4. Veritabanınızda ve depolamanızda tanımadığınız değişikliklere bakın, sonra taramayı tekrar çalıştırın."
+      },
+      "supabase_access_token_exposed": {
+        "title": "Web sitenizin kodunda bir Supabase hesap erişim belirteci görünüyor",
+        "summary": "{script}, sbp_ ile başlayan bir Supabase erişim belirteci içeriyor ({count} değer). Her ziyaretçinin tarayıcısı onu indirir. Belirteci kullanmadık ve Supabase'e bağlanmadık.",
+        "why": "Bu belirteç, kendisine verilen yetkiler içinde Supabase hesabınız gibi davranır. Tam yetkiliyse, onu ele geçiren projelerinizi değiştirebilir ya da silebilir, anahtarlarını ve verilerini okuyabilir. Bir sayfadaki ya da betikteki her şey herkese açıktır ve botlar bu tür belirteçleri otomatik toplar.",
+        "fix": "1. Supabase panelinde Account, Access Tokens bölümünü açın ve bu belirteci silin. Kodunuzdan silmek yetmez: kopyaları zaten var.\n2. Erişim belirteçlerini yalnızca kendi bilgisayarınızda, sunucunuzda ya da derleme sisteminizde, tarayıcıya gönderilmeyen bir ortam değişkeninde kullanın.\n3. Siteyi yeniden derleyip yayınlayın, sonra belirtecin betiklerinizden ve kaynak haritalarınızdan çıktığını kontrol edin.\n4. Supabase projelerinizde sizin yapmadığınız değişiklikler olup olmadığına bakın ve gizli anahtarlarını yenileyin."
+      }
+    }
+  },
   "active_xss": {
     "name": "Yansıyan siteler arası betik çalıştırma (aktif test)",
     "description": "İzninizle sayfalarınızın URL parametrelerine zararsız bir işaret metni gönderir ve sitenizin bunu düz metin yerine HTML olarak sayfaya geri koyup koymadığını kontrol eder.",

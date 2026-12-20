@@ -1,10 +1,10 @@
 # `header_quality` accuracy
 
-Lab source revision `60e2455dfdb4`. Verdict: **meets the gate**.
+Lab source revision `b74cb4186399`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 45 | 0 | 0 | 0 | 0 | 213 | 189 | 0 |
+| 100.0% | 100.0% | 100.0% | 46 | 0 | 0 | 0 | 0 | 222 | 197 | 0 |
 
 ## By finding
 
@@ -14,7 +14,7 @@ Lab source revision `60e2455dfdb4`. Verdict: **meets the gate**.
 | `coop_missing` | 16 | 0 | 0 |
 | `csp_base_uri_missing` | 1 | 0 | 0 |
 | `csp_object_src_unrestricted` | 4 | 0 | 0 |
-| `csp_trusted_types_missing` | 6 | 0 | 0 |
+| `csp_trusted_types_missing` | 7 | 0 | 0 |
 | `csp_unsafe_eval` | 2 | 0 | 0 |
 | `permissions_policy_missing` | 15 | 0 | 0 |
 
@@ -26,7 +26,7 @@ None.
 
 None.
 
-## True positives (45)
+## True positives (46)
 
 - `airflow` / `coop_missing` at `http://airflow.lab.test:8080/login/?next=http://airflow.lab.test:8080/home`: Header oracle (CI header-truth, 2026-12): HTML 200 at http://airflow.lab.test:8080/login/?next=http://airflow.lab.test:8080/home without a Cross-Origin-Opener-Policy header, as Airflow ships.
 - `airflow` / `permissions_policy_missing` at `http://airflow.lab.test:8080/login/?next=http://airflow.lab.test:8080/home`: Header oracle (CI header-truth, 2026-12): HTML 200 at http://airflow.lab.test:8080/login/?next=http://airflow.lab.test:8080/home without a Permissions-Policy header, as Airflow ships.
@@ -56,6 +56,7 @@ None.
 - `jupyter-token` / `coop_missing` at `http://jupyter-token.lab.test:8888/login?next=%2Flab%3F`: Header oracle (CI header-truth, 2026-12): HTML 200 at http://jupyter-token.lab.test:8888/login?next=%2Flab without a Cross-Origin-Opener-Policy header, as Jupyter ships.
 - `jupyter-token` / `csp_object_src_unrestricted` at `http://jupyter-token.lab.test:8888/login?next=%2Flab%3F`: Mozilla HTTP Observatory 1.4.8 (the header oracle with its port fix, local run against the image's exact jupyter_server 2.21.1 / jupyterlab 4.6.6, 2026-12-05): policy.unsafeObjects=true for "frame-ancestors 'self'; report-uri /api/security/csp-report" on the login page. CI's header-truth run could not say: Observatory's scan() dropped the port and read :80 ("The site seems to be down").
 - `jupyter-token` / `permissions_policy_missing` at `http://jupyter-token.lab.test:8888/login?next=%2Flab%3F`: Header oracle (CI header-truth, 2026-12): HTML 200 at http://jupyter-token.lab.test:8888/login?next=%2Flab without a Permissions-Policy header, as Jupyter ships.
+- `ks-baas-inline` / `csp_trusted_types_missing` at `https://ks-baas-inline.lab.test/`: The headers oracle (independent raw CSP3 parse) confirms this nonce-based strict policy has no `require-trusted-types-for 'script'`; scanner and oracle agree (clean.lab.test, hq-tt: negative).
 - `ks-inline` / `csp_trusted_types_missing` at `https://ks-inline.lab.test/`: The headers oracle (independent raw CSP3 parse) confirms this nonce-based strict policy has no `require-trusted-types-for 'script'`; scanner and oracle agree (clean.lab.test, hq-tt: negative).
 - `ks-public` / `csp_trusted_types_missing` at `https://ks-public.lab.test/`: The headers oracle (independent raw CSP3 parse) confirms this nonce-based strict policy has no `require-trusted-types-for 'script'`; scanner and oracle agree (clean.lab.test, hq-tt: negative).
 - `leaky` / `coop_missing` at `http://leaky.lab.test/`: Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://leaky.lab.test/ without a Cross-Origin-Opener-Policy header, as the app ships.

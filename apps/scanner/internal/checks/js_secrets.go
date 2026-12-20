@@ -49,46 +49,12 @@ func (JSSecrets) ID() string { return evidence.CheckJsSecrets }
 // Run implements Check.
 func (c JSSecrets) Run(ctx context.Context, t Target) ([]evidence.Finding, error) {
 	f := newFetcher(t)
-	root, err := f.get(ctx, "/")
+	sources, err := pageSources(ctx, f)
 	if err != nil {
 		return nil, err
 	}
-	if root == nil || root.StatusCode != 200 || root.RedirectRefused || !isHTMLDocument(root) {
+	if sources == nil {
 		return nil, f.done()
-	}
-	type source struct {
-		url     string
-		body    []byte
-		fromMap bool
-	}
-	sources := []source{{url: root.URL.String(), body: root.Body}}
-	fetched := 0
-	for i, m := range scriptSrcRe.FindAllSubmatch(root.Body, -1) {
-		if i == jsMaxScripts || fetched == jsMaxFetches {
-			break
-		}
-		js, ok := sameOrigin(root.URL, string(m[1]))
-		if !ok {
-			continue
-		}
-		fetched++
-		resp, err := f.getURL(ctx, js.String())
-		if err != nil {
-			return nil, err
-		}
-		if resp == nil || resp.StatusCode != 200 || resp.RedirectRefused || isHTMLDocument(resp) {
-			continue // an HTML answer is an error page or a catch-all, not the script
-		}
-		sources = append(sources, source{url: js.String(), body: resp.Body})
-		// Reconstruct the original source from the script's source map: a
-		// credential stripped by minification is still shipped in the map.
-		mapURL, orig, ok, err := sourceMapReconstruct(ctx, f, js, resp)
-		if err != nil {
-			return nil, err
-		}
-		if ok {
-			sources = append(sources, source{url: mapURL, body: orig, fromMap: true})
-		}
 	}
 	var out []evidence.Finding
 	for _, s := range sources {
@@ -121,6 +87,59 @@ func (c JSSecrets) Run(ctx context.Context, t Target) ([]evidence.Finding, error
 	}
 	sort.SliceStable(out, func(i, j int) bool { return strings.Compare(out[i].Evidence.Location, out[j].Evidence.Location) < 0 })
 	return out, f.done()
+}
+
+// pageSource is one body a browser receives from the site: the home page, a
+// same-origin script, or the original source a script's source map embeds.
+type pageSource struct {
+	url     string
+	body    []byte
+	fromMap bool
+}
+
+// pageSources is the fetch surface js_secrets and baas_config share:
+// the home page (a 200 HTML document), the first jsMaxScripts <script src>
+// tags of which at most jsMaxFetches same-origin scripts are fetched (an HTML
+// answer is an error page or a catch-all, not the script), and for each the
+// original source its source map embeds (sourceMapReconstruct). nil, nil when
+// the home page is not a document.
+func pageSources(ctx context.Context, f *fetcher) ([]pageSource, error) {
+	root, err := f.get(ctx, "/")
+	if err != nil {
+		return nil, err
+	}
+	if root == nil || root.StatusCode != 200 || root.RedirectRefused || !isHTMLDocument(root) {
+		return nil, nil
+	}
+	sources := []pageSource{{url: root.URL.String(), body: root.Body}}
+	fetched := 0
+	for i, m := range scriptSrcRe.FindAllSubmatch(root.Body, -1) {
+		if i == jsMaxScripts || fetched == jsMaxFetches {
+			break
+		}
+		js, ok := sameOrigin(root.URL, string(m[1]))
+		if !ok {
+			continue
+		}
+		fetched++
+		resp, err := f.getURL(ctx, js.String())
+		if err != nil {
+			return nil, err
+		}
+		if resp == nil || resp.StatusCode != 200 || resp.RedirectRefused || isHTMLDocument(resp) {
+			continue
+		}
+		sources = append(sources, pageSource{url: js.String(), body: resp.Body})
+		// A credential stripped by minification is still shipped in the map.
+		mapURL, orig, ok, err := sourceMapReconstruct(ctx, f, js, resp)
+		if err != nil {
+			return nil, err
+		}
+		if ok {
+			sources = append(sources, pageSource{url: mapURL, body: orig, fromMap: true})
+		}
+	}
+	return sources, nil
 }
 
 // sourceMapReconstruct follows a fetched same-origin script to its source map

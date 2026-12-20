@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lab site</title></head>
+<body><h1>Connecting to Supabase</h1>
+<p>Never put the <code>service_role</code> key in browser code: it bypasses Row Level Security.</p>
+<pre>SUPABASE_SERVICE_ROLE_KEY=eyJ...
+SUPABASE_SECRET_KEY=sb_secret_...
+SUPABASE_SECRET_KEY=sb_secret_xxxxxxxxxxxxxxxxxxxxxxxxxxxx
+SUPABASE_SECRET_KEY=sb_secret_your_secret_key_here</pre>
+<p>Use the publishable key (<code>sb_publishable_...</code>) or the anon key in the browser, with <code>role: "service_role"</code> only on the server.</p>
+</body></html>
