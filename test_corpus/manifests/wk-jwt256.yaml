@@ -2,7 +2,7 @@ target: wk-jwt256
 origin: https://wk-jwt256.lab.test
 description: >
   Hardened like clean.lab.test (nginx/wk.conf); a JWT (HS256, PyJWT 2.15.1) signed with a placeholder key.
-checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration]
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration, third_party_scripts]
 expect:
   - check: weak_signing_keys
     key: jwt_key_known

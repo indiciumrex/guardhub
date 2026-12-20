@@ -1,0 +1,9 @@
+target: tp-redeem
+origin: https://tp-redeem.lab.test
+description: >
+  clean.lab.test's headers and TLS; a script from a domain in its redemption period (positive) (test_corpus/nginx/tp.conf, test_corpus/tp/tp-redeem).
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration, third_party_scripts]
+expect:
+  - {check: security_txt, key: security_txt_missing, location: "https://tp-redeem.lab.test/.well-known/security.txt", why: "Neither /.well-known/security.txt nor /security.txt is on this site."}
+  - {check: third_party_scripts, key: script_domain_lapsing, location: "tp-redeem.test", why: "tp-redeem.test does not exist in DNS (NXDOMAIN) and the registry lists it for deletion."}
+  - {check: content_signals, key: sri_missing, location: "https://tp-redeem.lab.test/", why: "https://cdn.tp-redeem.test/w.js is loaded from another site without integrity."}

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Ground truth for header_quality, cookie_depth, exposed_files (oracles/files) js_libraries (oracles/js), content_signals (oracles/content + Observatory), js_secrets (oracles/secrets), graphql_exposure (oracles/graphql), security_txt (oracles/securitytxt) exposed_services (oracles/services), weak_signing_keys (oracles/signing), cms_exposure (oracles/cms), form_security (oracles/forms), baas_config (oracles/baas), oidc_config (oracles/oidc), ssh_config (oracles/ssh) and domain_registration (oracles/registry) on every lab site target, from Mozilla's HTTP
+# Ground truth for header_quality, cookie_depth, exposed_files (oracles/files) js_libraries (oracles/js), content_signals (oracles/content + Observatory), js_secrets (oracles/secrets), graphql_exposure (oracles/graphql), security_txt (oracles/securitytxt) exposed_services (oracles/services), weak_signing_keys (oracles/signing), cms_exposure (oracles/cms), form_security (oracles/forms), baas_config (oracles/baas), oidc_config (oracles/oidc), ssh_config (oracles/ssh), domain_registration and third_party_scripts (oracles/registry) on every lab site target, from Mozilla's HTTP
 # Observatory and Google's CSP Evaluator (oracle_headers.mjs), then a comparison
 # with the manifests (compare.py). Used by CI's header-truth job.
 #
@@ -104,7 +104,7 @@ ssh_oracle() { # ssh_oracle OUTFILE origins...   (ssh_config truth, ssh-audit)
   local out=$1; shift
   docker run --rm --network "$NET" -v "$PWD/service-ports.txt:/o/service-ports.txt:ro" gh-oracle-ssh "$@" > "$out"
 }
-registry_oracle() { # registry_oracle OUTFILE origins...   (domain_registration truth, whoisit)
+registry_oracle() { # registry_oracle OUTFILE origins...   (domain_registration truth, whoisit; third_party_scripts truth, html5lib + dig + whoisit)
   local out=$1; shift
   docker run --rm --network "$NET" gh-oracle-registry "$@" > "$out"
 }

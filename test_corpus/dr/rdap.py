@@ -1,7 +1,7 @@
 """The lab's domain registry: an RDAP server (RFC 9083) in the shape Verisign's .com server answers.
 
-Dates are relative to now, so a target keeps its distance to the expiration. Every other <name>.lab.test is a
-registered, locked domain with a year left; a name listed in GONE is not registered.
+Dates are relative to now, so a target keeps its distance to the expiration. Every other domain is registered and
+locked with a year left; a name listed in GONE is not registered.
 """
 
 import json
@@ -21,11 +21,13 @@ DOMAINS = {
     "dr-registry.lab.test": (300, ["server transfer prohibited"]),
     "dr-nodate.lab.test": (None, [LOCK]),
 }
-GONE = {"dr-unknown.lab.test"}
+# third_party_scripts: domains of scripts
+DOMAINS |= {"tp-redeem.test": (-40, ["redemption period"]), "tp-delete.test": (-75, ["pending delete"])}
+GONE = {"dr-unknown.lab.test", "tp-gone.test", "tp-lost.test"}
 
 
 def entry(name: str) -> dict | None:
-    if name in GONE or not name.endswith(".lab.test"):
+    if name in GONE:
         return None
     days, status = DOMAINS.get(name, (365, [LOCK]))
     now = datetime.now(UTC)

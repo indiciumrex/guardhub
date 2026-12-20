@@ -1,0 +1,5 @@
+; tp-vendor.test: a vendor whose widget host still points to a domain it gave up.
+$TTL 300
+@        IN SOA ns.dns.lab.test. hostmaster.dns.lab.test. 1 7200 3600 1209600 300
+@        IN NS  ns.dns.lab.test.
+widgets  IN CNAME edge.tp-lost.test.

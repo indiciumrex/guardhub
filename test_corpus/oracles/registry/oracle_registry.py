@@ -1,4 +1,4 @@
-"""Independent ground truth for domain_registration (Gate L, CI header-truth). Lab origins only.
+"""Independent ground truth for domain_registration and third_party_scripts (Gate L, CI header-truth). Lab origins only.
 
     python3 oracle_registry.py ORIGIN [ORIGIN ...] > registry.json
 
@@ -9,25 +9,39 @@ published rules to the fields it returns.
     domain_expiring_soon          expiration_date at most 14 days away
     domain_transfer_lock_missing  no "client/server transfer prohibited" among the status values (RFC 8056)
 
-In the lab every <name>.lab.test is a registered domain, so a host's domain is its last three labels.
+third_party_scripts: html5lib (a browser-grade parser, scripting on) finds the <script src> elements of the home page
+that a browser would run; BIND's dig asks the lab's resolver. For a script on another domain without integrity whose
+name, followed through its aliases, does not exist (NXDOMAIN), and whose domain does not exist either:
 
-Output (merged by oracles/headers/compare.py): {origin: {"domain_keys": ["<key>:<domain>"], "notes": [...]}}.
+    script_domain_unregistered    the registry answers 404
+    script_domain_lapsing         the registry's status is "redemption period" or "pending delete"
+
+In the lab every <name>.lab.test is a registered domain, so a host's domain is its last three labels there and its
+last two elsewhere.
+
+Output (merged by oracles/headers/compare.py):
+{origin: {"domain_keys": ["<key>:<domain>"], "script_keys": ["<key>:<domain>"], "notes": [...]}}.
 """
 
 from __future__ import annotations
 
 import json
 import os
+import re
+import subprocess
 import sys
 import time
 import urllib.error
 import urllib.request
 from datetime import UTC, datetime, timedelta
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
+import html5lib
 import whoisit
 
 REGISTRY = os.environ.get("REGISTRY_URL", "http://rdap.lab.test")
+RESOLVER = os.environ.get("REGISTRY_DNS", "dns-res.lab.test")
+JS_TYPE = re.compile(r"(module|(text|application)/(x-)?(java|ecma)script|text/(jscript|livescript|javascript1\.\d))?")
 
 
 def fetch(domain: str) -> dict | None:
@@ -59,8 +73,94 @@ def judge(raw: dict, domain: str, now: datetime) -> tuple[set[str], str]:
     return keys, f"expires {until:%Y-%m-%d}, {sorted(status)}" if until else f"no expiration date, {sorted(status)}"
 
 
+def domain_of(host: str) -> str:
+    return ".".join(host.split(".")[-3 if host.endswith(".lab.test") else -2 :])
+
+
+def run(*args: str) -> str:
+    return subprocess.run(args, capture_output=True, text=True, errors="replace", timeout=60).stdout
+
+
+def page_of(origin: str) -> tuple[str, str]:
+    """(final URL, HTML) of the home page; redirects only within the host."""
+    url = origin + "/"
+    for _ in range(4):
+        meta, _, body = run("curl", "-sk", "--max-time", "15", "-D", "-", url).partition("\n\n")  # text mode: \r\n is \n
+        if not meta.startswith("HTTP/"):
+            raise OSError(f"no answer from {url}")  # an unread page must not pass for one without scripts
+        code = meta.split(" ")[1]
+        loc = re.search(r"(?im)^location:\s*(\S+)", meta)
+        if code in ("301", "302", "303", "307", "308") and loc:
+            url = urljoin(url, loc[1])
+            if urlsplit(url).hostname != urlsplit(origin).hostname:
+                return url, ""
+            continue
+        html = code == "200" and re.search(r"(?im)^content-type:\s*(text/html|application/xhtml)", meta)
+        return url, body if html else ""
+    return url, ""
+
+
+def script_hosts(url: str, html: str) -> set[str]:
+    """Hosts of the scripts a browser would fetch and run without checking them."""
+    doc = html5lib.HTMLParser(namespaceHTMLElements=False).parse(html, scripting=True)
+    inert = {id(e) for t in doc.iter("template") for e in t.iter()}
+    base = next((urljoin(url, b.get("href")) for b in doc.iter("base") if b.get("href")), url)
+    out = set()
+    for s in doc.iter("script"):
+        src = urlsplit(urljoin(base, (s.get("src") or "").strip()))
+        kind = (s.get("type") or "").strip().lower().split(";")[0]
+        if id(s) in inert or not s.get("src") or s.get("integrity") or not JS_TYPE.fullmatch(kind):
+            continue
+        if src.hostname and src.scheme in ("http", "https") and not (url.startswith("https:") and src.scheme == "http"):
+            out.add(src.hostname.lower().rstrip("."))
+    return out
+
+
+def dig(name: str) -> tuple[str, str]:
+    """(status, the name at the end of the alias chain)."""
+    for _ in range(5):
+        out = run("dig", f"@{RESOLVER}", "+tries=2", "+time=3", "+noall", "+comments", "+answer", name, "A")
+        status = (re.search(r"status: (\w+)", out) or ["", "FAILED"])[1]
+        alias = {m[1].lower().rstrip("."): m[2].lower().rstrip(".") for m in re.finditer(r"(?m)^(\S+)\s+\d+\s+IN\s+CNAME\s+(\S+)", out)}
+        before = name
+        while name in alias:
+            name = alias[name]
+        if status != "NOERROR" or name == before or re.search(r"\sIN\s+A\s", out):
+            break
+    return status, name
+
+
+def judge_scripts(origin: str) -> tuple[set[str], list[str]]:
+    own, keys, notes = domain_of(urlsplit(origin).hostname or ""), set(), []
+    for host in sorted(script_hosts(*page_of(origin))):
+        if re.fullmatch(r"[\d.]+|.*:.*|[^.]+", host) or domain_of(host) == own:
+            continue
+        status, end = dig(host)
+        domain = domain_of(end)
+        if status != "NXDOMAIN" or domain == own or dig(domain)[0] != "NXDOMAIN":
+            notes.append(f"script host {host}: {status}")
+            continue
+        raw = fetch(domain)
+        state = {s.lower() for s in whoisit.parse(whoisit._bootstrap, "domain", domain, raw)["status"]} if raw else set()
+        if raw is None:
+            keys.add(f"script_domain_unregistered:{domain}")
+        elif state & {"redemption period", "pending delete"}:
+            keys.add(f"script_domain_lapsing:{domain}")
+        notes.append(f"script host {host}: NXDOMAIN, {domain} " + (f"is registered, {sorted(state)}" if raw else "is not registered"))
+    return keys, notes
+
+
 def truth(origin: str) -> dict:
-    domain = ".".join((urlsplit(origin).hostname or "").split(".")[-3:])
+    try:
+        keys, notes = judge_scripts(origin)
+    except (OSError, ValueError, subprocess.TimeoutExpired) as e:
+        keys, notes = set(), [f"fetch failed (registry oracle): scripts of {origin}: {e}"]
+    t = registration(origin)
+    return {"domain_keys": t["domain_keys"], "script_keys": sorted(keys), "notes": t["notes"] + notes}
+
+
+def registration(origin: str) -> dict:
+    domain = domain_of(urlsplit(origin).hostname or "")
     try:
         raw = fetch(domain)
     except (OSError, ValueError) as e:

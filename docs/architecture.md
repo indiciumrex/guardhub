@@ -97,7 +97,7 @@ never creates the `gh-api` group; the API owns it.
 |---|---|
 | Methods | **GET and HEAD only**; anything else is refused by the client |
 | Service ports | `exposed_services` (2375, 6379, 9200, 11211, 27017) and `ssh_config` (22) only: one connection to each port on the verified host, one fixed read-only message from `probe/service.go`, 4s, 64 KiB, no retries, no login, no writes |
-| Domain registries | `domain_registration` only: one GET per scan to the registry of the site's own domain (RDAP). Servers come from IANA's list embedded in `internal/rdap`, never from the site; certificates verified, no redirects. Only the domain name is sent (ADR-0005, addendum) |
+| Domain registries | `domain_registration` (the site's own domain, one GET per scan) and `third_party_scripts` (domains of its scripts that do not exist in DNS, at most 10) only, over RDAP. Servers come from IANA's list embedded in `internal/rdap`, never from the site; certificates verified, no redirects. Only the domain name is sent (ADR-0005, addendum) |
 | User-Agent | `GuardHub-Scanner/1.0 (+https://guardhub.dev/scanner)` |
 | Per-request timeout | 10s (`SCANNER_REQUEST_TIMEOUT`) |
 | Per-host rate | 4 req/s, burst 2 (`SCANNER_HOST_RPS`) |

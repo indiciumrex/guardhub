@@ -1043,6 +1043,24 @@
       }
     }
   },
+  "third_party_scripts": {
+    "name": "Terk edilmiş alan adlarından gelen betikler",
+    "description": "Ana sayfanızın, artık kayıtlı olmayan veya serbest kalmak üzere olan bir alan adından yüklediği betikleri bulur. Alan adı herkese açık DNS'e ve herkese açık alan adı kayıt sistemine sorulur; betiğin sunucusuyla hiçbir zaman iletişim kurulmaz.",
+    "findings": {
+      "script_domain_unregistered": {
+        "title": "Sayfanız, herkesin kaydedebileceği bir alan adından betik yüklüyor",
+        "summary": "Ana sayfanız {script} betiğini yüklüyor, ancak {domain} alan adı kayıtlı değil.",
+        "why": "{domain} alan adını birkaç euroya kaydeden kişi bu betiğin ne yapacağına karar verir. Betik her ziyaretçinin tarayıcısında sitenizin bir parçasıymış gibi çalışır: formları, parolaları ve ödeme bilgilerini okuyabilir veya ziyaretçileri başka bir siteye gönderebilir. Unutulmuş eklentiler yüzünden bu birçok sitenin başına geldi.",
+        "fix": "1. Betiğin eklendiği yeri bulun: sayfa şablonu, bir eklenti veya etiket yöneticisi. Oradan kaldırın; şu anda zaten çalışmıyor.\n2. İşleve hâlâ ihtiyacınız varsa betiği sağlayıcının güncel adresinden alın veya dosyayı kendi sitenizde barındırın.\n3. Aynı alan adını diğer sayfalarınızda ve Content-Security-Policy içinde de arayıp kaldırın."
+      },
+      "script_domain_lapsing": {
+        "title": "Sayfanız, serbest kalmak üzere olan bir alan adından betik yüklüyor",
+        "summary": "Ana sayfanız {script} betiğini yüklüyor. {domain} kaydının süresi doldu ve kayıt sistemi onu serbest bırakacak.",
+        "why": "{domain} serbest kalınca herkes onu kaydedebilir ve bu betiğin her ziyaretçinin tarayıcısında ne yapacağına karar verebilir: formları, parolaları ve ödeme bilgilerini okumak veya ziyaretçileri başka bir siteye göndermek gibi.",
+        "fix": "1. Betiği sayfalarınızdan kaldırın (sayfa şablonu, eklenti veya etiket yöneticisi). Şu anda çalışmıyor.\n2. Alan adı size aitse bugün kayıt firmasıyla iletişime geçin: geri almak genellikle hâlâ mümkündür, çoğu zaman ek ücretle.\n3. Bir sağlayıcıya aitse güncel adresi isteyin veya dosyayı kendi sitenizde barındırın."
+      }
+    }
+  },
   "active_xss": {
     "name": "Yansıyan siteler arası betik çalıştırma (aktif test)",
     "description": "İzninizle sayfalarınızın URL parametrelerine zararsız bir işaret metni gönderir ve sitenizin bunu düz metin yerine HTML olarak sayfaya geri koyup koymadığını kontrol eder.",

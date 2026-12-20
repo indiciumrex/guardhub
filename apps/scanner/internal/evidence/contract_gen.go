@@ -76,6 +76,7 @@ const (
 	CheckOidcConfig          = "oidc_config"
 	CheckSshConfig           = "ssh_config"
 	CheckDomainRegistration  = "domain_registration"
+	CheckThirdPartyScripts   = "third_party_scripts"
 	CheckActiveXss           = "active_xss"
 	CheckActiveSqli          = "active_sqli"
 	CheckActivePathTraversal = "active_path_traversal"
@@ -289,6 +290,10 @@ var FindingKeys = map[string]map[string]Severity{
 		"domain_expired":               SeverityHigh,
 		"domain_expiring_soon":         SeverityMedium,
 		"domain_transfer_lock_missing": SeverityLow,
+	},
+	"third_party_scripts": {
+		"script_domain_unregistered": SeverityCritical,
+		"script_domain_lapsing":      SeverityHigh,
 	},
 	"active_xss": {
 		"reflected_xss": SeverityMedium,

@@ -2,7 +2,7 @@ target: ks-baas-inline
 origin: https://ks-baas-inline.lab.test
 description: >
   clean.lab.test's headers and TLS; a Supabase service_role key (legacy JWT) in an inline script of the home page (positive) (test_corpus/ks/baas-inline).
-checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration]
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration, third_party_scripts]
 expect:
   - {check: security_txt, key: security_txt_missing, location: "https://ks-baas-inline.lab.test/.well-known/security.txt", why: "Neither /.well-known/security.txt nor /security.txt is on this site."}
   - {check: baas_config, key: supabase_service_role_key_exposed, location: "https://ks-baas-inline.lab.test/#supabase_service_role_jwt", why: "the home page's inline script: iss 'supabase', role 'service_role', exp 2033 (oracles/baas (Supabase API-keys and JWT-claims docs, PyJWT decode))."}

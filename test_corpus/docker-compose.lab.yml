@@ -175,6 +175,17 @@ services:
       - dr-registry.lab.test:valid
       - dr-nodate.lab.test:valid
       - dr-unknown.lab.test:valid
+      - tp-gone.lab.test:valid
+      - tp-cname.lab.test:valid
+      - tp-two.lab.test:valid
+      - tp-redeem.lab.test:valid
+      - tp-delete.lab.test:valid
+      - tp-live.lab.test:valid
+      - tp-oldname.lab.test:valid
+      - tp-nodns.lab.test:valid
+      - tp-sri.lab.test:valid
+      - tp-inert.lab.test:valid
+      - tp-own.lab.test:valid
       - cs-script.lab.test:valid
       - cs-style.lab.test:valid
       - cs-img.lab.test:valid
@@ -887,6 +898,11 @@ services:
     command: [python3, /dr/rdap.py]
     volumes: [./dr:/dr:ro]
     networks: { lab: { aliases: [rdap.lab.test] } }
+  # ---- third_party_scripts: pages naming scripts on vendors' domains (tp/, dns/Corefile.res, dr/rdap.py) ----
+  tp:
+    <<: *nginx
+    volumes: [./nginx/tp.conf:/etc/nginx/conf.d/default.conf:ro, ./tp:/srv/tp:ro, pki:/pki:ro]
+    networks: { lab: { aliases: [tp-gone.lab.test, tp-cname.lab.test, tp-two.lab.test, tp-redeem.lab.test, tp-delete.lab.test, tp-live.lab.test, tp-oldname.lab.test, tp-nodns.lab.test, tp-sri.lab.test, tp-inert.lab.test, tp-own.lab.test] } }
   # ---- the measurement (docker compose --profile run run --rm runner) ----
   runner:
     image: guardhub-lab-tools:local
@@ -925,7 +941,8 @@ services:
         fs-post.lab.test,fs-login.lab.test,fs-get.lab.test,fs-default.lab.test,fs-news.lab.test,fs-base.lab.test,fs-good.lab.test,fs-upgrade.lab.test,fs-refused.lab.test,fs-script.lab.test,fs-inert.lab.test,
         oi-priv.lab.test,oi-privec.lab.test,oi-oct.lab.test,oi-weak.lab.test,oi-oauth.lab.test,oi-plain.lab.test,oi-foreign.lab.test,oi-alike.lab.test,oi-dex.lab.test,oi-dexhttp.lab.test,oi-spa.lab.test,
         ss-old.lab.test,ss-legacy.lab.test,ss-weak.lab.test,ss-v1.lab.test,ss-safe.lab.test,ss-hard.lab.test,ss-alike.lab.test,
-        rdap.lab.test,dr-expired.lab.test,dr-soon.lab.test,www.dr-sub.lab.test,dr-unlocked.lab.test,dr-both.lab.test,dr-good.lab.test,dr-month.lab.test,dr-registry.lab.test,dr-nodate.lab.test,dr-unknown.lab.test
+        rdap.lab.test,dr-expired.lab.test,dr-soon.lab.test,www.dr-sub.lab.test,dr-unlocked.lab.test,dr-both.lab.test,dr-good.lab.test,dr-month.lab.test,dr-registry.lab.test,dr-nodate.lab.test,dr-unknown.lab.test,
+        tp-gone.lab.test,tp-cname.lab.test,tp-two.lab.test,tp-redeem.lab.test,tp-delete.lab.test,tp-live.lab.test,tp-oldname.lab.test,tp-nodns.lab.test,tp-sri.lab.test,tp-inert.lab.test,tp-own.lab.test
       SCANNER_STORAGE_ENDPOINTS: s3=http://s3lab.lab.test:8333,azure=http://azurite.lab.test:10000/devstoreaccount1
       SCANNER_DNS_SERVER: dns-res.lab.test:53
       SCANNER_CT_URL: http://ct.lab.test/
