@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "e54e2e15f149",
+  "source": "fb94d4088680",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -64,6 +64,16 @@
     "dns-pnone",
     "dns-toomany",
     "dns-twospf",
+    "dr-both",
+    "dr-expired",
+    "dr-good",
+    "dr-month",
+    "dr-nodate",
+    "dr-registry",
+    "dr-soon",
+    "dr-sub",
+    "dr-unknown",
+    "dr-unlocked",
     "drupal",
     "dvwa",
     "ef-apishell",
@@ -263,8 +273,8 @@
   "checks": [
     {
       "check_id": "baas_config",
-      "targets": 240,
-      "clean_runs": 235,
+      "targets": 250,
+      "clean_runs": 245,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -325,8 +335,8 @@
     },
     {
       "check_id": "cloud_storage",
-      "targets": 239,
-      "clean_runs": 238,
+      "targets": 249,
+      "clean_runs": 248,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -375,8 +385,8 @@
     },
     {
       "check_id": "cms_exposure",
-      "targets": 240,
-      "clean_runs": 236,
+      "targets": 250,
+      "clean_runs": 246,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -465,8 +475,8 @@
     },
     {
       "check_id": "compute_console",
-      "targets": 240,
-      "clean_runs": 237,
+      "targets": 250,
+      "clean_runs": 247,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -515,8 +525,8 @@
     },
     {
       "check_id": "content_signals",
-      "targets": 240,
-      "clean_runs": 235,
+      "targets": 250,
+      "clean_runs": 245,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -582,8 +592,8 @@
     },
     {
       "check_id": "cookie_depth",
-      "targets": 240,
-      "clean_runs": 233,
+      "targets": 250,
+      "clean_runs": 243,
       "tp": 7,
       "fp": 0,
       "fn": 0,
@@ -666,8 +676,8 @@
     },
     {
       "check_id": "default_creds",
-      "targets": 240,
-      "clean_runs": 235,
+      "targets": 250,
+      "clean_runs": 245,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -947,8 +957,8 @@
     },
     {
       "check_id": "dns_depth",
-      "targets": 240,
-      "clean_runs": 220,
+      "targets": 250,
+      "clean_runs": 230,
       "tp": 20,
       "fp": 0,
       "fn": 0,
@@ -1139,8 +1149,8 @@
     },
     {
       "check_id": "dns_email",
-      "targets": 240,
-      "clean_runs": 231,
+      "targets": 250,
+      "clean_runs": 241,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -1249,9 +1259,82 @@
       "false_negatives": null
     },
     {
+      "check_id": "domain_registration",
+      "targets": 250,
+      "clean_runs": 245,
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "fn_outside": 0,
+      "tolerated": 0,
+      "errors": 0,
+      "max_requests": 0,
+      "precision": 1,
+      "recall": 1,
+      "recall_all": 1,
+      "meets_gate": true,
+      "by_key": {
+        "domain_expired": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "domain_expiring_soon": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        "domain_transfer_lock_missing": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "true_positives": [
+        {
+          "target": "dr-both",
+          "key": "domain_expiring_soon",
+          "location": "dr-both.lab.test",
+          "why": "the expiration date is three days away."
+        },
+        {
+          "target": "dr-both",
+          "key": "domain_transfer_lock_missing",
+          "location": "dr-both.lab.test",
+          "why": "its status list has neither client nor server transfer prohibited."
+        },
+        {
+          "target": "dr-expired",
+          "key": "domain_expired",
+          "location": "dr-expired.lab.test",
+          "why": "the expiration date is nine days in the past."
+        },
+        {
+          "target": "dr-soon",
+          "key": "domain_expiring_soon",
+          "location": "dr-soon.lab.test",
+          "why": "the expiration date is six days away."
+        },
+        {
+          "target": "dr-sub",
+          "key": "domain_expiring_soon",
+          "location": "dr-sub.lab.test",
+          "why": "the expiration date of dr-sub.lab.test, the registered domain, is ten days away."
+        },
+        {
+          "target": "dr-unlocked",
+          "key": "domain_transfer_lock_missing",
+          "location": "dr-unlocked.lab.test",
+          "why": "its status list has neither client nor server transfer prohibited."
+        }
+      ],
+      "false_positives": null,
+      "false_negatives": null
+    },
+    {
       "check_id": "exposed_env",
-      "targets": 240,
-      "clean_runs": 238,
+      "targets": 250,
+      "clean_runs": 248,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -1311,8 +1394,8 @@
     },
     {
       "check_id": "exposed_files",
-      "targets": 240,
-      "clean_runs": 226,
+      "targets": 250,
+      "clean_runs": 236,
       "tp": 14,
       "fp": 0,
       "fn": 0,
@@ -1462,8 +1545,8 @@
     },
     {
       "check_id": "exposed_services",
-      "targets": 240,
-      "clean_runs": 235,
+      "targets": 250,
+      "clean_runs": 245,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -1545,8 +1628,8 @@
     },
     {
       "check_id": "form_security",
-      "targets": 240,
-      "clean_runs": 228,
+      "targets": 250,
+      "clean_runs": 238,
       "tp": 12,
       "fp": 0,
       "fn": 0,
@@ -1654,8 +1737,8 @@
     },
     {
       "check_id": "graphql_exposure",
-      "targets": 240,
-      "clean_runs": 235,
+      "targets": 250,
+      "clean_runs": 245,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -1747,8 +1830,8 @@
     },
     {
       "check_id": "header_quality",
-      "targets": 240,
-      "clean_runs": 215,
+      "targets": 250,
+      "clean_runs": 225,
       "tp": 46,
       "fp": 0,
       "fn": 0,
@@ -2080,8 +2163,8 @@
     },
     {
       "check_id": "http_hardening",
-      "targets": 240,
-      "clean_runs": 231,
+      "targets": 250,
+      "clean_runs": 241,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -2181,8 +2264,8 @@
     },
     {
       "check_id": "info_leak",
-      "targets": 240,
-      "clean_runs": 231,
+      "targets": 250,
+      "clean_runs": 241,
       "tp": 13,
       "fp": 0,
       "fn": 0,
@@ -2314,8 +2397,8 @@
     },
     {
       "check_id": "js_libraries",
-      "targets": 240,
-      "clean_runs": 231,
+      "targets": 250,
+      "clean_runs": 241,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -2413,8 +2496,8 @@
     },
     {
       "check_id": "js_secrets",
-      "targets": 240,
-      "clean_runs": 232,
+      "targets": 250,
+      "clean_runs": 242,
       "tp": 24,
       "fp": 0,
       "fn": 0,
@@ -2589,8 +2672,8 @@
     },
     {
       "check_id": "oidc_config",
-      "targets": 240,
-      "clean_runs": 233,
+      "targets": 250,
+      "clean_runs": 243,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -2679,8 +2762,8 @@
     },
     {
       "check_id": "open_admin",
-      "targets": 240,
-      "clean_runs": 230,
+      "targets": 250,
+      "clean_runs": 240,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -2926,8 +3009,8 @@
     },
     {
       "check_id": "security_headers",
-      "targets": 240,
-      "clean_runs": 225,
+      "targets": 250,
+      "clean_runs": 235,
       "tp": 31,
       "fp": 0,
       "fn": 0,
@@ -3154,8 +3237,8 @@
     },
     {
       "check_id": "security_txt",
-      "targets": 240,
-      "clean_runs": 147,
+      "targets": 250,
+      "clean_runs": 157,
       "tp": 94,
       "fp": 0,
       "fn": 0,
@@ -3765,8 +3848,8 @@
     },
     {
       "check_id": "source_maps",
-      "targets": 240,
-      "clean_runs": 230,
+      "targets": 250,
+      "clean_runs": 240,
       "tp": 14,
       "fp": 0,
       "fn": 0,
@@ -3876,8 +3959,8 @@
     },
     {
       "check_id": "ssh_config",
-      "targets": 240,
-      "clean_runs": 236,
+      "targets": 250,
+      "clean_runs": 246,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -3943,8 +4026,8 @@
     },
     {
       "check_id": "subdomain_takeover",
-      "targets": 240,
-      "clean_runs": 234,
+      "targets": 250,
+      "clean_runs": 244,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -4011,8 +4094,8 @@
     },
     {
       "check_id": "tls_cert",
-      "targets": 240,
-      "clean_runs": 170,
+      "targets": 250,
+      "clean_runs": 180,
       "tp": 70,
       "fp": 0,
       "fn": 0,
@@ -4483,8 +4566,8 @@
     },
     {
       "check_id": "tls_config",
-      "targets": 240,
-      "clean_runs": 234,
+      "targets": 250,
+      "clean_runs": 244,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -4589,8 +4672,8 @@
     },
     {
       "check_id": "tls_depth",
-      "targets": 240,
-      "clean_runs": 235,
+      "targets": 250,
+      "clean_runs": 245,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -4666,8 +4749,8 @@
     },
     {
       "check_id": "weak_signing_keys",
-      "targets": 240,
-      "clean_runs": 229,
+      "targets": 250,
+      "clean_runs": 239,
       "tp": 11,
       "fp": 0,
       "fn": 0,

@@ -1,10 +1,10 @@
 # `source_maps` accuracy
 
-Lab source revision `e54e2e15f149`. Verdict: **meets the gate**.
+Lab source revision `fb94d4088680`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 14 | 0 | 0 | 0 | 0 | 240 | 230 | 0 |
+| 100.0% | 100.0% | 100.0% | 14 | 0 | 0 | 0 | 0 | 250 | 240 | 0 |
 
 ## By finding
 
