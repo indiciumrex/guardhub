@@ -18,6 +18,21 @@ cleanup() { "${LAB[@]}" --profile run down -v --remove-orphans >/dev/null 2>&1 |
 trap cleanup EXIT
 cleanup
 
+# Heavy-app image pulls: a dropped registry download ("short read ... unexpected EOF") is
+# retried up to 3 times, 20 s apart. The heavy apps use registry images pinned by digest
+# (xs-search: the nginx:1.27-alpine tag the light set also uses), so a retry fetches the
+# same image and never changes what is measured; a persistent failure still fails. The
+# light set is left as it was: some of its services share a locally built image.
+pull() {
+  local n
+  for n in 1 2 3; do
+    "${LAB[@]}" pull --quiet "$@" && return 0
+    echo "image pull failed (attempt $n/3): $*" >&2
+    ((n < 3)) && sleep 20
+  done
+  return 1
+}
+
 # app manifest -> its services (start order), from test_corpus/heavy-apps.txt
 declare -A HEAVY=()
 HEAVY_ORDER=()
@@ -159,6 +174,7 @@ for app in "${HEAVY_ORDER[@]}"; do
   read -r -a svcs <<< "${HEAVY[$app]}"
   o=$(origin_of "$app")
   echo "== $app (${svcs[*]}) $o"
+  pull "${svcs[@]}"
   "${LAB[@]}" up -d --quiet-pull "${svcs[@]}"
   wait_ready "$o"
   oracle "$OUT/app-$app.json" -- "$o"
