@@ -111,6 +111,9 @@ func Secret(kind, seed string) (string, error) {
 		g, ok = baasGenerators[kind]
 	}
 	if !ok {
+		g, ok = oidcGenerators[kind]
+	}
+	if !ok {
 		return "", fmt.Errorf("labfixture: unknown secret kind %q", kind)
 	}
 	return g(seed), nil

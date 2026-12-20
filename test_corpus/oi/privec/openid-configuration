@@ -1,0 +1,19 @@
+{
+  "issuer": "https://oi-privec.lab.test",
+  "authorization_endpoint": "https://oi-privec.lab.test/auth",
+  "token_endpoint": "https://oi-privec.lab.test/token",
+  "userinfo_endpoint": "https://oi-privec.lab.test/userinfo",
+  "jwks_uri": "https://oi-privec.lab.test/keys",
+  "response_types_supported": [
+    "code"
+  ],
+  "subject_types_supported": [
+    "public"
+  ],
+  "id_token_signing_alg_values_supported": [
+    "ES256"
+  ],
+  "code_challenge_methods_supported": [
+    "S256"
+  ]
+}

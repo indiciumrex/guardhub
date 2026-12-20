@@ -1,0 +1,6 @@
+# Dex for oi-dex.lab.test (oidc_config). Lab only: in-memory storage, no real accounts.
+issuer: https://oi-dex.lab.test
+storage: { type: memory }
+web: { http: 0.0.0.0:5556 }
+connectors: [{ type: mockCallback, id: mock, name: Lab }]
+signer: { type: local, config: { keysRotationPeriod: 6h, algorithm: RS256 } }

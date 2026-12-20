@@ -215,6 +215,12 @@ CHECK_FINDING_KEYS: dict[str, dict[str, Severity]] = {
         'supabase_service_role_key_exposed': 'critical',
         'supabase_access_token_exposed': 'critical',
     },
+    'oidc_config': {
+        'oidc_private_key_published': 'critical',
+        'oidc_weak_signing_key': 'high',
+        'oidc_endpoint_insecure': 'medium',
+        'oidc_pkce_s256_missing': 'low',
+    },
     'active_xss': {
         'reflected_xss': 'medium',
     },

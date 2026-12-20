@@ -17,6 +17,7 @@ x-nginx: &nginx
 volumes:
   pki: {}
   ks: {}
+  oi: {}
   ef: {}
   ddkeys: {}
   leak: {}
@@ -146,6 +147,17 @@ services:
       - ks-baas-docs.lab.test:valid
       - ks-baas-token.lab.test:valid
       - ks-baas-smap.lab.test:valid
+      - oi-priv.lab.test:valid
+      - oi-privec.lab.test:valid
+      - oi-oct.lab.test:valid
+      - oi-weak.lab.test:valid
+      - oi-oauth.lab.test:valid
+      - oi-plain.lab.test:valid
+      - oi-foreign.lab.test:valid
+      - oi-alike.lab.test:valid
+      - oi-dex.lab.test:valid
+      - oi-dexhttp.lab.test:valid
+      - oi-spa.lab.test:valid
       - cs-script.lab.test:valid
       - cs-style.lab.test:valid
       - cs-img.lab.test:valid
@@ -757,6 +769,32 @@ services:
       wk-js: { condition: service_healthy }
     volumes: [./nginx/wk.conf:/etc/nginx/conf.d/default.conf:ro, ./nginx:/etc/nginx/lab:ro, pki:/pki:ro]
     networks: { lab: { aliases: [wk-flask.lab.test, wk-flasklogin.lab.test, wk-django.lab.test, wk-jwt256.lab.test, wk-jwt384.lab.test, wk-jwt512.lab.test, wk-safe.lab.test, wk-docs.lab.test, wk-express.lab.test, wk-parser.lab.test, wk-explogin.lab.test, wk-cookiesess.lab.test, wk-expsafe.lab.test, wk-cssafe.lab.test] } }
+  # ---- oidc_config: clean's headers, one login server's published settings each (nginx/oi.conf) ----
+  oi-init: # fills the key templates of oi/ with keys generated now
+    image: guardhub-lab-tools:local
+    depends_on: { pki: { condition: service_completed_successfully } }
+    command: ["labrepo", "materialize", "--repos", "/corpus/oi", "--out", "/srv/oi"]
+    volumes: [./oi:/corpus/oi:ro, oi:/srv/oi]
+    network_mode: none
+  oi-dex-app: # Dex 2.46.1 (a real OpenID Connect server) set up correctly behind HTTPS (negative)
+    image: ghcr.io/dexidp/dex:v2.46.1@sha256:65b72ca0f4b0bf6d4ada84ec21da8851782563404ac7b8f926923d27ceced9ab
+    command: [dex, serve, /lab/dex.yaml]
+    volumes: [./oi-dex:/lab:ro]
+    networks: [lab]
+  oi-dexhttp-app: # Dex 2.46.1 behind HTTPS, with its issuer left at http:// (positive)
+    image: ghcr.io/dexidp/dex:v2.46.1@sha256:65b72ca0f4b0bf6d4ada84ec21da8851782563404ac7b8f926923d27ceced9ab
+    command: [dex, serve, /lab/dexhttp.yaml]
+    volumes: [./oi-dex:/lab:ro]
+    networks: [lab]
+  oi:
+    <<: *nginx
+    depends_on:
+      pki: { condition: service_completed_successfully }
+      oi-init: { condition: service_completed_successfully }
+      oi-dex-app: { condition: service_started }
+      oi-dexhttp-app: { condition: service_started }
+    volumes: [./nginx/oi.conf:/etc/nginx/conf.d/default.conf:ro, ./nginx:/etc/nginx/lab:ro, ./site:/usr/share/nginx/html:ro, oi:/srv/oi:ro, pki:/pki:ro]
+    networks: { lab: { aliases: [oi-priv.lab.test, oi-privec.lab.test, oi-oct.lab.test, oi-weak.lab.test, oi-oauth.lab.test, oi-plain.lab.test, oi-foreign.lab.test, oi-alike.lab.test, oi-dex.lab.test, oi-dexhttp.lab.test, oi-spa.lab.test] } }
   # ---- the measurement (docker compose --profile run run --rm runner) ----
   runner:
     image: guardhub-lab-tools:local
@@ -792,7 +830,8 @@ services:
         xs-redis.lab.test,xs-mongo.lab.test,xs-docker.lab.test,xs-multi.lab.test,xs-search.lab.test,xs-safe.lab.test,xs-refuse.lab.test,
         wk-flask.lab.test,wk-flasklogin.lab.test,wk-django.lab.test,wk-jwt256.lab.test,wk-jwt384.lab.test,wk-jwt512.lab.test,wk-safe.lab.test,wk-docs.lab.test,wk-express.lab.test,wk-parser.lab.test,wk-explogin.lab.test,wk-cookiesess.lab.test,wk-expsafe.lab.test,wk-cssafe.lab.test,
         cw-open.lab.test,cw-old.lab.test,cw-log.lab.test,cw-hard.lab.test,cw-joomla.lab.test,cw-docs.lab.test,
-        fs-post.lab.test,fs-login.lab.test,fs-get.lab.test,fs-default.lab.test,fs-news.lab.test,fs-base.lab.test,fs-good.lab.test,fs-upgrade.lab.test,fs-refused.lab.test,fs-script.lab.test,fs-inert.lab.test
+        fs-post.lab.test,fs-login.lab.test,fs-get.lab.test,fs-default.lab.test,fs-news.lab.test,fs-base.lab.test,fs-good.lab.test,fs-upgrade.lab.test,fs-refused.lab.test,fs-script.lab.test,fs-inert.lab.test,
+        oi-priv.lab.test,oi-privec.lab.test,oi-oct.lab.test,oi-weak.lab.test,oi-oauth.lab.test,oi-plain.lab.test,oi-foreign.lab.test,oi-alike.lab.test,oi-dex.lab.test,oi-dexhttp.lab.test,oi-spa.lab.test
       SCANNER_STORAGE_ENDPOINTS: s3=http://s3lab.lab.test:8333,azure=http://azurite.lab.test:10000/devstoreaccount1
       SCANNER_DNS_SERVER: dns-res.lab.test:53
       SCANNER_CT_URL: http://ct.lab.test/
