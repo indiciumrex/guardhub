@@ -2,7 +2,7 @@ target: js-current
 origin: https://js-current.lab.test
 description: >
   clean.lab.test's headers and TLS; jQuery 3.7.1, current (negative) (test_corpus/jslab).
-checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config]
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration]
 # JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local lab run 2026-11-23): jquery 3.7.1 by its content, 0 vulnerabilities.
 expect:
   - {check: security_txt, key: security_txt_missing, location: "https://js-current.lab.test/.well-known/security.txt", why: "Neither /.well-known/security.txt nor /security.txt is on this site."}

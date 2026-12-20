@@ -226,6 +226,11 @@ CHECK_FINDING_KEYS: dict[str, dict[str, Severity]] = {
         'ssh_terrapin_vulnerable': 'medium',
         'ssh_weak_algorithms': 'low',
     },
+    'domain_registration': {
+        'domain_expired': 'high',
+        'domain_expiring_soon': 'medium',
+        'domain_transfer_lock_missing': 'low',
+    },
     'active_xss': {
         'reflected_xss': 'medium',
     },

@@ -323,6 +323,15 @@
       ]
     },
     {
+      "id": "domain_registration",
+      "category": "dns",
+      "finding_keys": [
+        { "key": "domain_expired", "severity": "high", "params": ["domain", "expired_on"] },
+        { "key": "domain_expiring_soon", "severity": "medium", "params": ["domain", "expires_on", "days_left"] },
+        { "key": "domain_transfer_lock_missing", "severity": "low", "params": ["domain"] }
+      ]
+    },
+    {
       "id": "active_xss",
       "category": "active",
       "target": "active",

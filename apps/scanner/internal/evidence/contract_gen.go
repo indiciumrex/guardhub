@@ -75,6 +75,7 @@ const (
 	CheckBaasConfig          = "baas_config"
 	CheckOidcConfig          = "oidc_config"
 	CheckSshConfig           = "ssh_config"
+	CheckDomainRegistration  = "domain_registration"
 	CheckActiveXss           = "active_xss"
 	CheckActiveSqli          = "active_sqli"
 	CheckActivePathTraversal = "active_path_traversal"
@@ -283,6 +284,11 @@ var FindingKeys = map[string]map[string]Severity{
 		"ssh_protocol_1_enabled":  SeverityHigh,
 		"ssh_terrapin_vulnerable": SeverityMedium,
 		"ssh_weak_algorithms":     SeverityLow,
+	},
+	"domain_registration": {
+		"domain_expired":               SeverityHigh,
+		"domain_expiring_soon":         SeverityMedium,
+		"domain_transfer_lock_missing": SeverityLow,
 	},
 	"active_xss": {
 		"reflected_xss": SeverityMedium,

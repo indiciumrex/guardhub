@@ -4,7 +4,7 @@ description: >
   clean.lab.test's headers and TLS; a minified bundle whose version-3 source map embeds the
   original source, and that source holds a Stripe live secret key (positive: source_map_exposed +
   secret_in_javascript via source-map reconstruction) (test_corpus/ks/smap-live).
-checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config]
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration]
 expect:
   - {check: security_txt, key: security_txt_missing, location: "https://ks-smap-live.lab.test/.well-known/security.txt", why: "Neither /.well-known/security.txt nor /security.txt is on this site."}
   - {check: source_maps, key: source_map_exposed, location: "https://ks-smap-live.lab.test/static/app.min.js.map", why: "Files oracle (curl + Python html.parser, lab run 2026-12-03): /static/app.min.js -> /static/app.min.js.map, HTTP 200, version 3, 2 embedded sources (sourcesContent)."}
