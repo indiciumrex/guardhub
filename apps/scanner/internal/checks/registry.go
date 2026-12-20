@@ -97,6 +97,7 @@ func DefaultWith(o Options) *Registry {
 		ExposedServices{},
 		WeakSigningKeys{},
 		CMSExposure{},
+		FormSecurity{},
 	)
 }
 

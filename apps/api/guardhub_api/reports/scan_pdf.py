@@ -112,6 +112,7 @@ CHECK_GROUP: dict[str, str] = {
     "exposed_files": "exposure",
     "js_libraries": "webcontent",
     "content_signals": "webcontent",
+    "form_security": "webcontent",
     "js_secrets": "webcontent",
     "compute_console": "exposure",
     "source_maps": "exposure",

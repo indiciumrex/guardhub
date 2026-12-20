@@ -923,6 +923,30 @@
       }
     }
   },
+  "form_security": {
+    "name": "Verileri güvensiz gönderen formlar",
+    "description": "Ana sayfanızdaki ve giriş sayfanızdaki formların, ziyaretçilerin yazdıklarını nereye göndereceğine bakar: şifrelenmemiş bir bağlantıyla mı, yoksa parola web adresinin içinde mi. Yalnızca sayfaları okur; hiçbir form doldurulmaz veya gönderilmez.",
+    "findings": {
+      "password_sent_unencrypted": {
+        "title": "Giriş formunuz parolaları şifrelemeden gönderiyor",
+        "summary": "Parola alanı olan bir form, parolayı HTTPS ile korunmayan {action} adresine gönderiyor.",
+        "why": "Aynı ağdaki herkes, örneğin herkese açık bir Wi-Fi'de, parolayı okuyabilir. Birçok kişi aynı parolayı birden fazla sitede kullandığı için zarar sitenizle sınırlı kalmayabilir.",
+        "fix": "1. Sitenizin geçerli bir HTTPS sertifikası olduğundan emin olun (çoğu barındırma sağlayıcısı ücretsiz sunar).\n2. Formun `action` değerini `https://` ile başlayacak ya da `/login` gibi göreli bir adres olacak şekilde değiştirin.\n3. Sayfanın kendisi de korunsun diye tüm http:// adreslerini https:// adresine yönlendirin.\n4. Çalıştığını görmek için bir kez giriş yapın."
+      },
+      "password_in_url": {
+        "title": "Giriş formunuz parolayı web adresine yazıyor",
+        "summary": "Parola alanı olan bir form, parolayı GET yöntemiyle {action} adresine gönderiyor.",
+        "why": "Web adresindeki her şey tarayıcı geçmişinde ve sunucu kayıtlarında saklanır, başka sitelere de aktarılabilir. Bunlardan birini gören herkes parolayı okuyabilir.",
+        "fix": "1. Forma `method=\"post\"` ekleyin.\n2. Formu alan sayfanın parolayı gönderilen veriden okumasını ve adresteki parolayı reddetmesini sağlayın.\n3. Parola içeren eski sunucu kayıtlarını silin ve etkilenen kullanıcılardan parolalarını değiştirmelerini isteyin."
+      },
+      "form_action_insecure": {
+        "title": "Sitenizdeki bir form verileri şifrelemeden gönderiyor",
+        "summary": "HTTPS ile açılan bir sayfadaki form, yazılanları HTTPS ile korunmayan {action} adresine gönderiyor.",
+        "why": "Ziyaretçiler güvenli bir sayfa görür, ama yazdıkları açık biçimde iletilir ve yolda okunabilir veya değiştirilebilir. Tarayıcılar da bir uyarı gösterebilir.",
+        "fix": "1. Formun `action` değerini `https://` ile başlayacak şekilde değiştirin.\n2. Form bülten gibi başka bir hizmete aitse, güncel kodunu o hizmetten yeniden kopyalayın.\n3. Çalıştığını görmek için formu bir kez gönderin."
+      }
+    }
+  },
   "active_xss": {
     "name": "Yansıyan siteler arası betik çalıştırma (aktif test)",
     "description": "İzninizle sayfalarınızın URL parametrelerine zararsız bir işaret metni gönderir ve sitenizin bunu düz metin yerine HTML olarak sayfaya geri koyup koymadığını kontrol eder.",

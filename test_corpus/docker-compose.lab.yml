@@ -101,6 +101,17 @@ services:
       - cw-hard.lab.test:valid
       - cw-joomla.lab.test:valid
       - cw-docs.lab.test:valid
+      - fs-post.lab.test:valid
+      - fs-login.lab.test:valid
+      - fs-get.lab.test:valid
+      - fs-default.lab.test:valid
+      - fs-news.lab.test:valid
+      - fs-base.lab.test:valid
+      - fs-good.lab.test:valid
+      - fs-upgrade.lab.test:valid
+      - fs-refused.lab.test:valid
+      - fs-script.lab.test:valid
+      - fs-inert.lab.test:valid
       - hq-eval.lab.test:valid
       - hq-wasm.lab.test:valid
       - hq-nonce.lab.test:valid
@@ -623,6 +634,11 @@ services:
     volumes: [./repos:/corpus/repos:ro, ./osv:/corpus/osv:ro]
     networks: { lab: { aliases: [github.lab.test, osv.lab.test] } }
 
+  # ---- form_security: clean's headers, one page with forms each (nginx/fs.conf, fs/) ----
+  fs:
+    <<: *nginx
+    volumes: [./nginx/fs.conf:/etc/nginx/conf.d/default.conf:ro, ./fs:/srv/fs:ro, pki:/pki:ro]
+    networks: { lab: { aliases: [fs-post.lab.test, fs-login.lab.test, fs-get.lab.test, fs-default.lab.test, fs-news.lab.test, fs-base.lab.test, fs-good.lab.test, fs-upgrade.lab.test, fs-refused.lab.test, fs-script.lab.test, fs-inert.lab.test] } }
   # ---- cms_exposure: clean's headers in front of real WordPress and Joomla sites (nginx/cw.conf, cw/) ----
   cw-db:
     image: mariadb:10.11.8@sha256:75f6e61397758489d1dccf95db33b6b49ebfc7ec1253d40060fdf8ceb7f938a3
@@ -766,7 +782,8 @@ services:
         sx-good.lab.test,sx-redirect.lab.test,sx-forbidden.lab.test,sx-catchall.lab.test,sx-expired.lab.test,sx-signed.lab.test,sx-legacyold.lab.test,sx-legacy.lab.test,sx-legacyspa.lab.test,sx-nocontact.lab.test,sx-emptycontact.lab.test,sx-typo.lab.test,sx-noexpires.lab.test,sx-baddate.lab.test,sx-twodates.lab.test,
         xs-redis.lab.test,xs-mongo.lab.test,xs-docker.lab.test,xs-multi.lab.test,xs-search.lab.test,xs-safe.lab.test,xs-refuse.lab.test,
         wk-flask.lab.test,wk-flasklogin.lab.test,wk-django.lab.test,wk-jwt256.lab.test,wk-jwt384.lab.test,wk-jwt512.lab.test,wk-safe.lab.test,wk-docs.lab.test,wk-express.lab.test,wk-parser.lab.test,wk-explogin.lab.test,wk-cookiesess.lab.test,wk-expsafe.lab.test,wk-cssafe.lab.test,
-        cw-open.lab.test,cw-old.lab.test,cw-log.lab.test,cw-hard.lab.test,cw-joomla.lab.test,cw-docs.lab.test
+        cw-open.lab.test,cw-old.lab.test,cw-log.lab.test,cw-hard.lab.test,cw-joomla.lab.test,cw-docs.lab.test,
+        fs-post.lab.test,fs-login.lab.test,fs-get.lab.test,fs-default.lab.test,fs-news.lab.test,fs-base.lab.test,fs-good.lab.test,fs-upgrade.lab.test,fs-refused.lab.test,fs-script.lab.test,fs-inert.lab.test
       SCANNER_STORAGE_ENDPOINTS: s3=http://s3lab.lab.test:8333,azure=http://azurite.lab.test:10000/devstoreaccount1
       SCANNER_DNS_SERVER: dns-res.lab.test:53
       SCANNER_CT_URL: http://ct.lab.test/

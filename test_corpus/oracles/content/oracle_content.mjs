@@ -8,6 +8,8 @@
 //   - MixedContentBlocked                 -> mixed_content_active
 //   - MixedContentAutomaticallyUpgraded,
 //     MixedContentWarning                 -> mixed_content_passive
+// Resource type Form is left out: a form's http:// action is where it would submit, not something
+// the page loads (form_security's subject, judged by oracles/forms).
 // A home page that ends on another host (cross-host redirect) is not judged: the scanner never
 // follows one.
 import { chromium } from 'playwright';
@@ -46,6 +48,7 @@ for (const raw of process.argv.slice(2)) {
         if (seen.has(k)) continue; // Chromium reports some issues twice
         seen.add(k);
         notes.push(`chromium mixed content: ${d.resolutionStatus} ${d.resourceType || '-'} ${d.insecureURL}`);
+        if (d.resourceType === 'Form') continue;
         if (d.resolutionStatus === 'MixedContentBlocked') keys.add('mixed_content_active');
         else keys.add('mixed_content_passive');
       }
