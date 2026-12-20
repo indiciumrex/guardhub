@@ -1,10 +1,10 @@
 # `subdomain_takeover` accuracy
 
-Lab source revision `b74cb4186399`. Verdict: **meets the gate**.
+Lab source revision `689405b294e3`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 6 | 0 | 0 | 0 | 0 | 222 | 216 | 0 |
+| 100.0% | 100.0% | 100.0% | 6 | 0 | 0 | 0 | 0 | 233 | 227 | 0 |
 
 ## By finding
 

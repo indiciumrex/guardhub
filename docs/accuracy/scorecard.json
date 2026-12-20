@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "b74cb4186399",
+  "source": "689405b294e3",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -160,6 +160,17 @@
     "ks-testkey",
     "leaky",
     "mongo-express",
+    "oi-alike",
+    "oi-dex",
+    "oi-dexhttp",
+    "oi-foreign",
+    "oi-oauth",
+    "oi-oct",
+    "oi-plain",
+    "oi-priv",
+    "oi-privec",
+    "oi-spa",
+    "oi-weak",
     "phpmyadmin",
     "portainer",
     "rabbitmq",
@@ -245,8 +256,8 @@
   "checks": [
     {
       "check_id": "baas_config",
-      "targets": 222,
-      "clean_runs": 217,
+      "targets": 233,
+      "clean_runs": 228,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -307,8 +318,8 @@
     },
     {
       "check_id": "cloud_storage",
-      "targets": 221,
-      "clean_runs": 220,
+      "targets": 232,
+      "clean_runs": 231,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -357,8 +368,8 @@
     },
     {
       "check_id": "cms_exposure",
-      "targets": 222,
-      "clean_runs": 218,
+      "targets": 233,
+      "clean_runs": 229,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -447,8 +458,8 @@
     },
     {
       "check_id": "compute_console",
-      "targets": 222,
-      "clean_runs": 219,
+      "targets": 233,
+      "clean_runs": 230,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -497,8 +508,8 @@
     },
     {
       "check_id": "content_signals",
-      "targets": 222,
-      "clean_runs": 217,
+      "targets": 233,
+      "clean_runs": 228,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -564,8 +575,8 @@
     },
     {
       "check_id": "cookie_depth",
-      "targets": 222,
-      "clean_runs": 215,
+      "targets": 233,
+      "clean_runs": 226,
       "tp": 7,
       "fp": 0,
       "fn": 0,
@@ -648,8 +659,8 @@
     },
     {
       "check_id": "default_creds",
-      "targets": 222,
-      "clean_runs": 217,
+      "targets": 233,
+      "clean_runs": 228,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -929,8 +940,8 @@
     },
     {
       "check_id": "dns_depth",
-      "targets": 222,
-      "clean_runs": 202,
+      "targets": 233,
+      "clean_runs": 213,
       "tp": 20,
       "fp": 0,
       "fn": 0,
@@ -1121,8 +1132,8 @@
     },
     {
       "check_id": "dns_email",
-      "targets": 222,
-      "clean_runs": 213,
+      "targets": 233,
+      "clean_runs": 224,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -1232,8 +1243,8 @@
     },
     {
       "check_id": "exposed_env",
-      "targets": 222,
-      "clean_runs": 220,
+      "targets": 233,
+      "clean_runs": 231,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -1293,15 +1304,15 @@
     },
     {
       "check_id": "exposed_files",
-      "targets": 222,
-      "clean_runs": 208,
+      "targets": 233,
+      "clean_runs": 219,
       "tp": 14,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
       "tolerated": 0,
       "errors": 0,
-      "max_requests": 57,
+      "max_requests": 53,
       "precision": 1,
       "recall": 1,
       "recall_all": 1,
@@ -1444,8 +1455,8 @@
     },
     {
       "check_id": "exposed_services",
-      "targets": 222,
-      "clean_runs": 217,
+      "targets": 233,
+      "clean_runs": 228,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -1527,8 +1538,8 @@
     },
     {
       "check_id": "form_security",
-      "targets": 222,
-      "clean_runs": 210,
+      "targets": 233,
+      "clean_runs": 221,
       "tp": 12,
       "fp": 0,
       "fn": 0,
@@ -1636,8 +1647,8 @@
     },
     {
       "check_id": "graphql_exposure",
-      "targets": 222,
-      "clean_runs": 217,
+      "targets": 233,
+      "clean_runs": 228,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -1729,8 +1740,8 @@
     },
     {
       "check_id": "header_quality",
-      "targets": 222,
-      "clean_runs": 197,
+      "targets": 233,
+      "clean_runs": 208,
       "tp": 46,
       "fp": 0,
       "fn": 0,
@@ -2062,8 +2073,8 @@
     },
     {
       "check_id": "http_hardening",
-      "targets": 222,
-      "clean_runs": 213,
+      "targets": 233,
+      "clean_runs": 224,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -2163,8 +2174,8 @@
     },
     {
       "check_id": "info_leak",
-      "targets": 222,
-      "clean_runs": 213,
+      "targets": 233,
+      "clean_runs": 224,
       "tp": 13,
       "fp": 0,
       "fn": 0,
@@ -2296,8 +2307,8 @@
     },
     {
       "check_id": "js_libraries",
-      "targets": 222,
-      "clean_runs": 213,
+      "targets": 233,
+      "clean_runs": 224,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -2395,8 +2406,8 @@
     },
     {
       "check_id": "js_secrets",
-      "targets": 222,
-      "clean_runs": 214,
+      "targets": 233,
+      "clean_runs": 225,
       "tp": 24,
       "fp": 0,
       "fn": 0,
@@ -2570,9 +2581,99 @@
       "false_negatives": null
     },
     {
+      "check_id": "oidc_config",
+      "targets": 233,
+      "clean_runs": 226,
+      "tp": 8,
+      "fp": 0,
+      "fn": 0,
+      "fn_outside": 0,
+      "tolerated": 0,
+      "errors": 0,
+      "max_requests": 4,
+      "precision": 1,
+      "recall": 1,
+      "recall_all": 1,
+      "meets_gate": true,
+      "by_key": {
+        "oidc_endpoint_insecure": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0
+        },
+        "oidc_pkce_s256_missing": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "oidc_private_key_published": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        "oidc_weak_signing_key": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "true_positives": [
+        {
+          "target": "oi-dexhttp",
+          "key": "oidc_endpoint_insecure",
+          "location": "https://oi-dexhttp.lab.test/.well-known/openid-configuration",
+          "why": "Dex builds every address from its issuer, so all of them are http:// in a document served over https."
+        },
+        {
+          "target": "oi-oauth",
+          "key": "oidc_endpoint_insecure",
+          "location": "https://oi-oauth.lab.test/.well-known/oauth-authorization-server",
+          "why": "token_endpoint and revocation_endpoint are http:// addresses in a document served over https."
+        },
+        {
+          "target": "oi-oauth",
+          "key": "oidc_weak_signing_key",
+          "location": "https://oi-oauth.lab.test/keys",
+          "why": "the signing key has 1024 bits (OpenSSL's key size)."
+        },
+        {
+          "target": "oi-oct",
+          "key": "oidc_private_key_published",
+          "location": "https://oi-oct.lab.test/keys",
+          "why": "a key of type oct is the signing secret itself (RFC 7518 section 6.4)."
+        },
+        {
+          "target": "oi-plain",
+          "key": "oidc_pkce_s256_missing",
+          "location": "https://oi-plain.lab.test/.well-known/openid-configuration",
+          "why": "code_challenge_methods_supported lists plain and not S256 (RFC 7636 section 4.2)."
+        },
+        {
+          "target": "oi-priv",
+          "key": "oidc_private_key_published",
+          "location": "https://oi-priv.lab.test/keys",
+          "why": "the second key carries the private exponent that belongs to it (jwcrypto signs with it and the public half verifies)."
+        },
+        {
+          "target": "oi-privec",
+          "key": "oidc_private_key_published",
+          "location": "https://oi-privec.lab.test/keys",
+          "why": "the only key carries its private value (jwcrypto signs with it and the public half verifies)."
+        },
+        {
+          "target": "oi-weak",
+          "key": "oidc_weak_signing_key",
+          "location": "https://oi-weak.lab.test/keys",
+          "why": "the signing key has 1024 bits (OpenSSL's key size); RFC 7518 section 3.3 requires 2048."
+        }
+      ],
+      "false_positives": null,
+      "false_negatives": null
+    },
+    {
       "check_id": "open_admin",
-      "targets": 222,
-      "clean_runs": 212,
+      "targets": 233,
+      "clean_runs": 223,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -2818,8 +2919,8 @@
     },
     {
       "check_id": "security_headers",
-      "targets": 222,
-      "clean_runs": 207,
+      "targets": 233,
+      "clean_runs": 218,
       "tp": 31,
       "fp": 0,
       "fn": 0,
@@ -3046,8 +3147,8 @@
     },
     {
       "check_id": "security_txt",
-      "targets": 222,
-      "clean_runs": 129,
+      "targets": 233,
+      "clean_runs": 140,
       "tp": 94,
       "fp": 0,
       "fn": 0,
@@ -3657,8 +3758,8 @@
     },
     {
       "check_id": "source_maps",
-      "targets": 222,
-      "clean_runs": 212,
+      "targets": 233,
+      "clean_runs": 223,
       "tp": 14,
       "fp": 0,
       "fn": 0,
@@ -3768,8 +3869,8 @@
     },
     {
       "check_id": "subdomain_takeover",
-      "targets": 222,
-      "clean_runs": 216,
+      "targets": 233,
+      "clean_runs": 227,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -3836,8 +3937,8 @@
     },
     {
       "check_id": "tls_cert",
-      "targets": 222,
-      "clean_runs": 152,
+      "targets": 233,
+      "clean_runs": 163,
       "tp": 70,
       "fp": 0,
       "fn": 0,
@@ -4308,8 +4409,8 @@
     },
     {
       "check_id": "tls_config",
-      "targets": 222,
-      "clean_runs": 216,
+      "targets": 233,
+      "clean_runs": 227,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -4414,8 +4515,8 @@
     },
     {
       "check_id": "tls_depth",
-      "targets": 222,
-      "clean_runs": 217,
+      "targets": 233,
+      "clean_runs": 228,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -4491,8 +4592,8 @@
     },
     {
       "check_id": "weak_signing_keys",
-      "targets": 222,
-      "clean_runs": 211,
+      "targets": 233,
+      "clean_runs": 222,
       "tp": 11,
       "fp": 0,
       "fn": 0,
