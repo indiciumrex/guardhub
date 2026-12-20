@@ -99,6 +99,7 @@ func DefaultWith(o Options) *Registry {
 		CMSExposure{},
 		FormSecurity{},
 		BaaSConfig{},
+		OIDCConfig{},
 	)
 }
 

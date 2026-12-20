@@ -52,7 +52,9 @@ _RULE_ID = re.compile(r"^[a-z][a-z0-9_]{1,47}$")
 
 # Finding kinds that expose a usable secret (check_id, or check_id/finding_key). Test-mode keys
 # (repo_secrets/test_mode_secret, js_secrets/test_secret_in_javascript) are deliberately left out.
-SECRET_KINDS: Final[frozenset[str]] = frozenset({"repo_secrets", "js_secrets", "exposed_env", "baas_config"})
+SECRET_KINDS: Final[frozenset[str]] = frozenset(
+    {"repo_secrets", "js_secrets", "exposed_env", "baas_config", "oidc_config/oidc_private_key_published"}
+)
 SECRET_EXCLUDED: Final[frozenset[str]] = frozenset(
     {"repo_secrets/test_mode_secret", "js_secrets/test_secret_in_javascript"}
 )

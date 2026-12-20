@@ -965,6 +965,36 @@
       }
     }
   },
+  "oidc_config": {
+    "name": "Login server settings (OpenID Connect)",
+    "description": "If your site runs its own login server (OpenID Connect or OAuth 2.0), reads the settings and public keys it publishes for apps. It checks that no private key is among them, that the keys are long enough, that login addresses are encrypted and that the PKCE protection is offered properly. No login is started.",
+    "findings": {
+      "oidc_private_key_published": {
+        "title": "Your login server publishes a private signing key ({key_type})",
+        "summary": "The public key list of your login server contains {count} private key(s). Anyone can download it. We only read the published list and did not sign anything with the key.",
+        "why": "Apps trust a login because it is signed with this key. Whoever has the private part can sign their own login for any user, administrators included, and every app that uses your login server will accept it. No password is needed, and nothing shows up in your login server's logs.",
+        "fix": "1. Create a new signing key in your login server now and remove the published one. Taking it out of the list is not enough: copies may already exist.\n2. Publish only the public part. For RSA and EC keys the list must not contain the field \"d\" (or \"p\", \"q\", \"dp\", \"dq\", \"qi\"); keys of type \"oct\" must not be listed at all.\n3. End all sessions and make users sign in again, so that no login signed with the old key stays valid.\n4. Check recent activity of administrator accounts in the apps that use this login."
+      },
+      "oidc_weak_signing_key": {
+        "title": "Your login server signs logins with a key that is too short ({bits} bits)",
+        "summary": "{count} RSA key(s) in your login server's public key list are shorter than 2048 bits; the shortest has {bits} bits.",
+        "why": "The standard for these signatures requires at least 2048 bits. Shorter RSA keys can be broken with enough computing power; 512-bit keys already cost very little to break and 1024-bit keys are considered within reach of well-funded attackers. Whoever breaks the key can sign in as any user.",
+        "fix": "1. Create a new RSA key of at least 2048 bits, or an EC key (P-256), in your login server's key settings.\n2. Let the server sign with the new key, and keep the old one listed only until existing logins have expired.\n3. Then remove the short key."
+      },
+      "oidc_endpoint_insecure": {
+        "title": "Your login server sends apps to unencrypted addresses",
+        "summary": "The published settings contain {count} address(es) starting with http:// ({endpoints}).",
+        "why": "Apps and browsers read these settings and use the addresses as they are. Over http://, anyone on the same network, such as public Wi-Fi, can read or change what is sent there: login codes, tokens or an app's secret.",
+        "fix": "1. Set your login server's public address (often called issuer, base URL or hostname) to the https:// address.\n2. If the server runs behind a proxy that handles HTTPS, make the proxy send the X-Forwarded-Proto header and let the login server trust it.\n3. Open /.well-known/openid-configuration again and check that every address starts with https://."
+      },
+      "oidc_pkce_s256_missing": {
+        "title": "Your login server does not offer the safe PKCE method",
+        "summary": "The published settings list these PKCE methods: {methods}. S256 is missing.",
+        "why": "PKCE stops someone who intercepts a login code from using it. With the plain method the secret travels with the login request itself, so whoever can read that request can still use the code. The standard requires servers that support PKCE to support S256.",
+        "fix": "1. Enable S256 in your login server's PKCE settings, or update the server if it does not know this method.\n2. Set your apps to use S256.\n3. When no app uses plain any more, switch it off."
+      }
+    }
+  },
   "active_xss": {
     "name": "Reflected cross-site scripting (active test)",
     "description": "With your consent, sends harmless marker text in your pages' URL parameters and checks whether your site puts it back into the page as HTML instead of plain text.",

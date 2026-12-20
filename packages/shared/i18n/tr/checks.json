@@ -965,6 +965,36 @@
       }
     }
   },
+  "oidc_config": {
+    "name": "Giriş sunucusu ayarları (OpenID Connect)",
+    "description": "Siteniz kendi giriş sunucusunu (OpenID Connect veya OAuth 2.0) çalıştırıyorsa, bu sunucunun uygulamalar için yayımladığı ayarları ve açık anahtarları okur. Aralarında özel anahtar olmadığını, anahtarların yeterince uzun olduğunu, giriş adreslerinin şifreli olduğunu ve PKCE korumasının doğru sunulduğunu denetler. Hiçbir giriş işlemi başlatılmaz.",
+    "findings": {
+      "oidc_private_key_published": {
+        "title": "Giriş sunucunuz özel imza anahtarını yayımlıyor ({key_type})",
+        "summary": "Giriş sunucunuzun açık anahtar listesinde {count} özel anahtar var. Listeyi herkes indirebilir. Yalnızca yayımlanan listeyi okuduk; anahtarla hiçbir şey imzalamadık.",
+        "why": "Uygulamalar bir girişe, bu anahtarla imzalandığı için güvenir. Özel bölümü ele geçiren kişi, yöneticiler dahil herhangi bir kullanıcı için kendi girişini imzalayabilir ve giriş sunucunuzu kullanan her uygulama bunu kabul eder. Parola gerekmez ve giriş sunucunuzun kayıtlarında iz kalmaz.",
+        "fix": "1. Giriş sunucunuzda hemen yeni bir imza anahtarı oluşturun ve yayımlanan anahtarı kaldırın. Listeden çıkarmak yetmez: kopyaları alınmış olabilir.\n2. Yalnızca açık bölümü yayımlayın. RSA ve EC anahtarlarında listede \"d\" alanı (ve \"p\", \"q\", \"dp\", \"dq\", \"qi\") bulunmamalıdır; \"oct\" türündeki anahtarlar hiç listelenmemelidir.\n3. Eski anahtarla imzalanmış hiçbir giriş geçerli kalmasın diye tüm oturumları sonlandırın ve kullanıcıların yeniden giriş yapmasını sağlayın.\n4. Bu girişi kullanan uygulamalarda yönetici hesaplarının son etkinliklerini kontrol edin."
+      },
+      "oidc_weak_signing_key": {
+        "title": "Giriş sunucunuz girişleri çok kısa bir anahtarla imzalıyor ({bits} bit)",
+        "summary": "Giriş sunucunuzun açık anahtar listesindeki {count} RSA anahtarı 2048 bitten kısa; en kısası {bits} bit.",
+        "why": "Bu imzaların standardı en az 2048 bit ister. Daha kısa RSA anahtarları yeterli işlem gücüyle kırılabilir; 512 bitlik anahtarları kırmak bugün çok ucuzdur, 1024 bitlik anahtarların ise büyük kaynaklara sahip saldırganlarca kırılabileceği kabul edilir. Anahtarı kıran kişi herhangi bir kullanıcı olarak giriş yapabilir.",
+        "fix": "1. Giriş sunucunuzun anahtar ayarlarında en az 2048 bitlik yeni bir RSA anahtarı veya bir EC anahtarı (P-256) oluşturun.\n2. Sunucunun yeni anahtarla imzalamasını sağlayın; eski anahtarı yalnızca mevcut girişlerin süresi dolana kadar listede tutun.\n3. Ardından kısa anahtarı kaldırın."
+      },
+      "oidc_endpoint_insecure": {
+        "title": "Giriş sunucunuz uygulamaları şifresiz adreslere yönlendiriyor",
+        "summary": "Yayımlanan ayarlarda http:// ile başlayan {count} adres var ({endpoints}).",
+        "why": "Uygulamalar ve tarayıcılar bu ayarları okur ve adresleri olduğu gibi kullanır. http:// üzerinden gönderilenleri, örneğin halka açık bir Wi-Fi'de aynı ağdaki herkes okuyabilir veya değiştirebilir: giriş kodları, belirteçler veya bir uygulamanın gizli anahtarı.",
+        "fix": "1. Giriş sunucunuzun genel adresini (çoğunlukla issuer, base URL veya hostname adıyla geçer) https:// adresi olarak ayarlayın.\n2. Sunucu, HTTPS'i üstlenen bir vekil sunucunun (proxy) arkasındaysa, vekil sunucunun X-Forwarded-Proto başlığını göndermesini ve giriş sunucusunun buna güvenmesini sağlayın.\n3. /.well-known/openid-configuration adresini yeniden açın ve her adresin https:// ile başladığını kontrol edin."
+      },
+      "oidc_pkce_s256_missing": {
+        "title": "Giriş sunucunuz güvenli PKCE yöntemini sunmuyor",
+        "summary": "Yayımlanan ayarlarda şu PKCE yöntemleri listeleniyor: {methods}. S256 eksik.",
+        "why": "PKCE, bir giriş kodunu ele geçiren kişinin onu kullanmasını engeller. plain yönteminde gizli değer giriş isteğiyle birlikte gönderilir; bu yüzden isteği okuyabilen kişi kodu yine kullanabilir. Standart, PKCE destekleyen sunucuların S256'yı da desteklemesini zorunlu tutar.",
+        "fix": "1. Giriş sunucunuzun PKCE ayarlarında S256'yı etkinleştirin; sunucu bu yöntemi tanımıyorsa güncelleyin.\n2. Uygulamalarınızı S256 kullanacak şekilde ayarlayın.\n3. Hiçbir uygulama plain kullanmadığında bu yöntemi kapatın."
+      }
+    }
+  },
   "active_xss": {
     "name": "Yansıyan siteler arası betik çalıştırma (aktif test)",
     "description": "İzninizle sayfalarınızın URL parametrelerine zararsız bir işaret metni gönderir ve sitenizin bunu düz metin yerine HTML olarak sayfaya geri koyup koymadığını kontrol eder.",

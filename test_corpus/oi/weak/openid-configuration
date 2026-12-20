@@ -1,0 +1,19 @@
+{
+  "issuer": "https://oi-weak.lab.test",
+  "authorization_endpoint": "https://oi-weak.lab.test/auth",
+  "token_endpoint": "https://oi-weak.lab.test/token",
+  "userinfo_endpoint": "https://oi-weak.lab.test/userinfo",
+  "jwks_uri": "https://oi-weak.lab.test/keys",
+  "response_types_supported": [
+    "code"
+  ],
+  "subject_types_supported": [
+    "public"
+  ],
+  "id_token_signing_alg_values_supported": [
+    "RS256"
+  ],
+  "code_challenge_methods_supported": [
+    "S256"
+  ]
+}

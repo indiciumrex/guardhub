@@ -2,7 +2,7 @@ target: ef-phpinfo
 origin: https://ef-phpinfo.lab.test
 description: >
   clean.lab.test's headers and TLS; phpinfo() output at /phpinfo.php (positive: phpinfo_exposed) (test_corpus/ef-init.sh).
-checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config]
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config]
 expect:
   - {check: security_txt, key: security_txt_missing, location: "https://ef-phpinfo.lab.test/.well-known/security.txt", why: "Neither /.well-known/security.txt nor /security.txt is on this site."}
   - {check: exposed_files, key: phpinfo_exposed, location: "https://ef-phpinfo.lab.test/phpinfo.php", params: {path: "/phpinfo.php"}, why: "Files oracle (curl): /phpinfo.php: phpinfo() output signature (<title>phpinfo(), 'PHP Version' and 'Zend Engine')."}

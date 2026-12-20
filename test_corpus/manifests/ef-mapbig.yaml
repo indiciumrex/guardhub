@@ -2,7 +2,7 @@ target: ef-mapbig
 origin: https://ef-mapbig.lab.test
 description: >
   clean.lab.test's headers and TLS; source map larger than the scanner's read cap whose first embedded source alone exceeds it (positive: source_map_exposed) (test_corpus/ef-init.sh).
-checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config]
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config]
 expect:
   - {check: security_txt, key: security_txt_missing, location: "https://ef-mapbig.lab.test/.well-known/security.txt", why: "Neither /.well-known/security.txt nor /security.txt is on this site."}
   - {check: source_maps, key: source_map_exposed, location: "https://ef-mapbig.lab.test/static/app.js.map", why: "Files oracle (curl + Python json, whole map read): /static/app.js -> /static/app.js.map: HTTP 200, version 3, 2 sources, 2 embedded; the map (~400 KiB) is larger than a page (256 KiB) and is read whole (up to 16 MiB)."}
