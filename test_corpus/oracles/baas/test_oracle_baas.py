@@ -76,3 +76,12 @@ def test_access_token_and_lookalikes():
     sample = "".join(f"{i:02d}" for i in range(1, 21))  # the CLI's sbp_0102...1920
     for fake in ("sbp_" + sample, "sbp_" + "0" * 40, "sbp_" + hexes[:39], "sbp_" + hexes + "0", "my_sbp_" + hexes):
         assert found(f'k="{fake}"') == set(), fake
+
+
+def test_hasura_admin_secret() -> None:
+    real = "".join(random.Random(7).choice(string.ascii_letters + string.digits) for _ in range(32))
+    assert o.hasura_secrets('{"x-hasura-admin-secret": "%s"}' % real) == [real]
+    assert o.hasura_secrets("h.set('X-Hasura-Admin-Secret', '%s')" % real) == [real]
+    for fake in ('"myadminsecretkey"', "process.env.HASURA_SECRET", '`${s}`', '"short1"', '"aaaaaaaaaaaaaaaa"'):
+        assert o.hasura_secrets('{"x-hasura-admin-secret": %s}' % fake) == []
+    assert o.hasura_secrets('{"x-hasura-role": "%s"}' % real) == []

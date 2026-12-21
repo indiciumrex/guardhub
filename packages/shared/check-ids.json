@@ -300,7 +300,8 @@
       "category": "exposure",
       "finding_keys": [
         { "key": "supabase_service_role_key_exposed", "severity": "critical", "params": ["key_format", "script", "count"] },
-        { "key": "supabase_access_token_exposed", "severity": "critical", "params": ["script", "count"] }
+        { "key": "supabase_access_token_exposed", "severity": "critical", "params": ["script", "count"] },
+        { "key": "hasura_admin_secret_exposed", "severity": "critical", "params": ["script", "count"] }
       ]
     },
     {

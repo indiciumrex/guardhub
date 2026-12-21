@@ -28,6 +28,8 @@ var baasGenerators = map[string]func(seed string) string{
 	"firebase_api_key":                   func(s string) string { return "AI" + "za" + Chars(s, alnum+"_-", 35) },
 	"supabase_access_token":              func(s string) string { return "sb" + "p_" + Chars(s, hexLower, 40) },
 	"supabase_service_role_jwt_noexpiry": func(s string) string { return supabaseKeyJWT(s, "service_role", baasIAT, 0) },
+	// Hasura's admin secret is any string the owner picks: a random one here.
+	"hasura_admin_secret": func(s string) string { return Chars(s+"hasura", alnum, 32) },
 }
 
 const (

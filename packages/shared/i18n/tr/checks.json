@@ -962,6 +962,12 @@
         "summary": "{script}, sbp_ ile başlayan bir Supabase erişim belirteci içeriyor ({count} değer). Her ziyaretçinin tarayıcısı onu indirir. Belirteci kullanmadık ve Supabase'e bağlanmadık.",
         "why": "Bu belirteç, kendisine verilen yetkiler içinde Supabase hesabınız gibi davranır. Tam yetkiliyse, onu ele geçiren projelerinizi değiştirebilir ya da silebilir, anahtarlarını ve verilerini okuyabilir. Bir sayfadaki ya da betikteki her şey herkese açıktır ve botlar bu tür belirteçleri otomatik toplar.",
         "fix": "1. Supabase panelinde Account, Access Tokens bölümünü açın ve bu belirteci silin. Kodunuzdan silmek yetmez: kopyaları zaten var.\n2. Erişim belirteçlerini yalnızca kendi bilgisayarınızda, sunucunuzda ya da derleme sisteminizde, tarayıcıya gönderilmeyen bir ortam değişkeninde kullanın.\n3. Siteyi yeniden derleyip yayınlayın, sonra belirtecin betiklerinizden ve kaynak haritalarınızdan çıktığını kontrol edin.\n4. Supabase projelerinizde sizin yapmadığınız değişiklikler olup olmadığına bakın ve gizli anahtarlarını yenileyin."
+      },
+      "hasura_admin_secret_exposed": {
+        "title": "Hasura yönetici gizli anahtarınız web sitenizin kodunda",
+        "summary": "{script}, Hasura'nın yönetici gizli anahtarı olarak sabit bir değer gönderiyor ({count} bulundu).",
+        "why": "Hasura'nın yönetici gizli anahtarı tüm izin kurallarını atlar: ona sahip olan herkes GraphQL API'nizdeki tüm verileri okuyabilir, değiştirebilir ve silebilir. Hasura'nın kendi belgeleri, her ziyaretçinin tarayıcısı bu kodu aldığı için anahtarın ön yüz kodunda asla kullanılmaması gerektiğini söyler.",
+        "fix": "1. Hasura ayarlarınızdaki yönetici gizli anahtarını hemen değiştirin (HASURA_GRAPHQL_ADMIN_SECRET); eskisini herkese açık kabul edin.\n2. Web sitenizin kodundan kaldırın ve yeniden derleyin.\n3. Ziyaretçilerin oturum açıp kendi JWT'lerini göndermesini veya bir webhook kullanmasını sağlayın, böylece Hasura rol izinlerini uygular; yönetici anahtarını yalnızca sunucularınızda tutun."
       }
     }
   },

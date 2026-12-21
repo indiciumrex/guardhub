@@ -50,6 +50,13 @@ import jwt  # PyJWT
 
 KEY = "supabase_service_role_key_exposed"
 TOKEN_KEY = "supabase_access_token_exposed"
+HASURA_KEY = "hasura_admin_secret_exposed"
+# Hasura (docs: auth/authentication/admin-secret-access): the admin secret bypasses every permission and must never
+# be in front-end code. A literal given to its header in code a browser runs: name, then ":" or ",", then a quoted
+# value without spaces or template syntax, 12 to 256 characters.
+HASURA_HEADER = "x-hasura-admin-secret"
+HASURA_FAKE = ("your", "secret", "admin", "example", "change", "xxx", "placeholder", "replace", "password", "hasura",
+               "insert", "todo", "dummy", "sample", "test", "<", ">", "{", "}", "$", "process.env", "import.meta")
 MAX_TAGS, MAX_FETCHES = 10, 6  # docs/checks/baas_config.md (the js_secrets surface)
 BODY_CAP = 256 * 1024
 # characters that can belong to a JWT or an sb_ key; everything else separates tokens
@@ -99,12 +106,23 @@ class Scripts(HTMLParser):
     def __init__(self) -> None:
         super().__init__()
         self.src: list[str] = []
+        self.inline: list[str] = []  # text of the inline <script> elements (code a browser runs, not page text)
+        self._script = False
 
     def handle_starttag(self, tag, attrs):
         if tag == "script":
+            self._script = True
             for k, v in attrs:
                 if k == "src" and v:
                     self.src.append(v)
+
+    def handle_endtag(self, tag):
+        if tag == "script":
+            self._script = False
+
+    def handle_data(self, data):
+        if self._script:
+            self.inline.append(data)
 
 
 def b64url(seg: str) -> bytes | None:
@@ -177,6 +195,40 @@ def scan(text: str, url: str, keys: set, notes: list) -> None:
                 keys.add(f"{KEY}:{url}#supabase_service_role_jwt")
 
 
+def hasura_secrets(code: str) -> list[str]:
+    """Literal values given to Hasura's admin-secret header in JavaScript, found by walking the text (not a regex)."""
+    out, low, i = [], code.lower(), 0
+    while (i := low.find(HASURA_HEADER, i)) >= 0:
+        j = i + len(HASURA_HEADER)
+        i = j
+        if i - len(HASURA_HEADER) == 0 or code[i - len(HASURA_HEADER) - 1] not in "\"'`" or j >= len(code) or code[j] not in "\"'`":
+            continue
+        k = j + 1
+        while k < len(code) and code[k] in " \t\r\n":
+            k += 1
+        if k >= len(code) or code[k] not in ":,":
+            continue
+        k += 1
+        while k < len(code) and code[k] in " \t\r\n":
+            k += 1
+        if k >= len(code) or code[k] not in "\"'`":
+            continue
+        end = k + 1
+        while end < len(code) and code[end] not in "\"'`" and not code[end].isspace() and code[end] != "\\":
+            end += 1
+        value = code[k + 1:end]
+        if end < len(code) and code[end] in "\"'`" and 12 <= len(value) <= 256:
+            lv = value.lower()
+            if not any(w in lv for w in HASURA_FAKE) and len(set(value)) >= 8 and entropy(value) >= 3:
+                out.append(value)
+    return out
+
+
+def entropy(s: str) -> float:
+    import math
+    return -sum(s.count(c) / len(s) * math.log2(s.count(c) / len(s)) for c in set(s))
+
+
 def source_map_text(scratch: str, tag: str, body: bytes, script_url: str, headers: dict, notes: list) -> tuple[str, str] | None:
     ref = headers.get("sourcemap") or headers.get("x-sourcemap") or ""
     if not ref:
@@ -222,6 +274,8 @@ def truth(origin: str) -> dict:
         scan(html.decode("utf-8", "replace"), page, keys, notes)
         p = Scripts()
         p.feed(html.decode("utf-8", "replace"))
+        if hasura_secrets("\n".join(p.inline)):
+            keys.add(f"{HASURA_KEY}:{page}#hasura_admin_secret")
         base = urlparse(page)
         fetched = 0
         for i, src in enumerate(p.src[:MAX_TAGS], 1):
@@ -239,9 +293,13 @@ def truth(origin: str) -> dict:
             with open(path, "rb") as f:
                 body = f.read()
             scan(body.decode("utf-8", "replace"), u, keys, notes)
+            if hasura_secrets(body.decode("utf-8", "replace")):
+                keys.add(f"{HASURA_KEY}:{u}#hasura_admin_secret")
             sm = source_map_text(scratch, f"f{i}", body, final, hdrs, notes)
             if sm:
                 scan(sm[1], sm[0], keys, notes)
+                if hasura_secrets(sm[1]):
+                    keys.add(f"{HASURA_KEY}:{sm[0]}#hasura_admin_secret")
         return {"baas_keys": sorted(keys), "notes": sorted(set(notes), key=notes.index)}
     finally:
         shutil.rmtree(scratch, ignore_errors=True)

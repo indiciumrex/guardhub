@@ -962,6 +962,12 @@
         "summary": "{script} contains a Supabase access token, which starts with sbp_ ({count} value(s)). Every visitor's browser downloads it. We did not use the token or contact Supabase.",
         "why": "This token acts as your Supabase account, within whatever access it was given. With full access, whoever holds it can change or delete your projects and read their keys and data. Anything in a page or script is public, and bots collect such tokens automatically.",
         "fix": "1. In the Supabase dashboard, open Account, Access Tokens and delete this token. Deleting it from your code is not enough: copies already exist.\n2. Use access tokens only on your own computer, your server or your build system, in an environment variable that is not sent to the browser.\n3. Rebuild and publish the site, then check that the token is gone from your scripts and source maps.\n4. Check your Supabase projects for changes you did not make, and replace their secret keys."
+      },
+      "hasura_admin_secret_exposed": {
+        "title": "Your Hasura admin secret is in your website's code",
+        "summary": "{script} sends a fixed value as Hasura's admin secret ({count} found).",
+        "why": "Hasura's admin secret skips every permission rule: whoever has it can read, change and delete all data in your GraphQL API. Hasura's own documentation says it must never be used in front-end code, because every visitor's browser receives that code.",
+        "fix": "1. Change the admin secret in your Hasura settings now (HASURA_GRAPHQL_ADMIN_SECRET); the old one must be treated as public.\n2. Remove it from your website's code and rebuild.\n3. Let visitors sign in and send their own JWT or use a webhook, so Hasura applies its role permissions; keep the admin secret on your servers only."
       }
     }
   },

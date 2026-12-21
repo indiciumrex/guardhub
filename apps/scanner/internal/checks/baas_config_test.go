@@ -248,3 +248,27 @@ func TestBaaSLabFixtures(t *testing.T) {
 		}
 	}
 }
+
+func TestBaaSHasuraAdminSecret(t *testing.T) {
+	const real = "k7Qz2Lp9Xv4Rm8Tn3Wb6"
+	pos := site(t, false, map[string]http.HandlerFunc{
+		"/": html(`<!doctype html><title>App</title><script>window.cfg={headers:{"x-hasura-admin-secret":"` + real + `"}}</script>
+<script src="/static/app.js"></script>`),
+		"/static/app.js": text(`const c=new ApolloClient({headers:{'X-Hasura-Admin-Secret':'` + real + `'}});h.set("x-hasura-admin-secret", "Zr5Nq8Ws2Kd7Fy4Hm9Pc")`),
+	})
+	fs := run(t, BaaSConfig{}, pos.URL)
+	requireKeys(t, fs, "hasura_admin_secret_exposed", "hasura_admin_secret_exposed")
+	for _, f := range fs {
+		if strings.Contains(f.Evidence.RedactedPayload, real) {
+			t.Fatalf("evidence holds the secret: %s", f.Evidence.RedactedPayload)
+		}
+	}
+	neg := site(t, false, map[string]http.HandlerFunc{
+		"/": html(`<!doctype html><title>Docs</title><pre>headers: {"x-hasura-admin-secret": "` + real + `"}</pre>
+<script src="/static/app.js"></script>`),
+		"/static/app.js": text(`a={"x-hasura-admin-secret":"myadminsecretkey"};b={"x-hasura-admin-secret":process.env.HASURA_SECRET};` +
+			"c={'x-hasura-admin-secret':`${secret}`};d={'x-hasura-admin-secret':'short1'};e={'x-hasura-admin-secret':'aaaaaaaaaaaaaaaa'};" +
+			`f={"x-hasura-role":"` + real + `"};g={"x-hasura-admin-secret":"<YOUR_ADMIN_SECRET>"}`),
+	})
+	requireKeys(t, run(t, BaaSConfig{}, neg.URL))
+}

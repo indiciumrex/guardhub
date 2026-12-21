@@ -274,6 +274,7 @@ var FindingKeys = map[string]map[string]Severity{
 	"baas_config": {
 		"supabase_service_role_key_exposed": SeverityCritical,
 		"supabase_access_token_exposed":     SeverityCritical,
+		"hasura_admin_secret_exposed":       SeverityCritical,
 	},
 	"oidc_config": {
 		"oidc_private_key_published": SeverityCritical,
