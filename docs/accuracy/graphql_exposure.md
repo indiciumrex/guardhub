@@ -1,10 +1,10 @@
 # `graphql_exposure` accuracy
 
-Lab source revision `f3a880c89603`. Verdict: **meets the gate**.
+Lab source revision `5a21b2d4c51d`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 88.9% | 8 | 0 | 0 | 1 | 0 | 263 | 258 | 0 |
+| 100.0% | 100.0% | 88.9% | 8 | 0 | 0 | 1 | 0 | 264 | 259 | 0 |
 
 ## By finding
 

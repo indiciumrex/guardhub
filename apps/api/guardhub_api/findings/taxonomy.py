@@ -175,6 +175,14 @@ _BY_CHECK: dict[str, _Entry] = {
     "third_party_scripts/script_domain_lapsing": _Entry(
         (829, 672), "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:C/C:H/I:H/A:N", 8.0
     ),
+    # A stylesheet or frame cannot run script in the page: it rewrites what visitors see and reads
+    # parts of it through CSS, or shows a fake form inside the page.
+    "third_party_scripts/resource_domain_unregistered": _Entry(
+        (829, 672), "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N", 6.1
+    ),
+    "third_party_scripts/resource_domain_lapsing": _Entry(
+        (829, 672), "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:C/C:L/I:L/A:N", 4.7
+    ),
     "active_xss": _Entry((79,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N", 6.1),
     "active_sqli": _Entry((89,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", 9.8),
     "active_path_traversal": _Entry((22,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N", 7.5),
