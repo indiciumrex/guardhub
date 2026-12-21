@@ -1,10 +1,10 @@
 # `exposed_services` accuracy
 
-Lab source revision `8ddb81bee939`. Verdict: **meets the gate**.
+Lab source revision `ecddf4e80edb`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 6 | 0 | 0 | 0 | 0 | 261 | 256 | 0 |
+| 100.0% | 100.0% | 100.0% | 6 | 0 | 0 | 0 | 0 | 265 | 260 | 0 |
 
 ## By finding
 

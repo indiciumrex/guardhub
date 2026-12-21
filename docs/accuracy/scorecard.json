@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "8ddb81bee939",
+  "source": "ecddf4e80edb",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -87,9 +87,13 @@
     "ef-hg",
     "ef-jenkins",
     "ef-mapbig",
+    "ef-mapcss",
     "ef-mapguess",
     "ef-mapguessnames",
+    "ef-mapinline",
+    "ef-mapmany",
     "ef-mapnames",
+    "ef-mapneg",
     "ef-mapspa",
     "ef-phpbak",
     "ef-phpinfo",
@@ -284,8 +288,8 @@
   "checks": [
     {
       "check_id": "baas_config",
-      "targets": 261,
-      "clean_runs": 256,
+      "targets": 265,
+      "clean_runs": 260,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -346,8 +350,8 @@
     },
     {
       "check_id": "cloud_storage",
-      "targets": 260,
-      "clean_runs": 259,
+      "targets": 264,
+      "clean_runs": 263,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -396,8 +400,8 @@
     },
     {
       "check_id": "cms_exposure",
-      "targets": 261,
-      "clean_runs": 257,
+      "targets": 265,
+      "clean_runs": 261,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -486,8 +490,8 @@
     },
     {
       "check_id": "compute_console",
-      "targets": 261,
-      "clean_runs": 258,
+      "targets": 265,
+      "clean_runs": 262,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -536,8 +540,8 @@
     },
     {
       "check_id": "content_signals",
-      "targets": 261,
-      "clean_runs": 248,
+      "targets": 265,
+      "clean_runs": 252,
       "tp": 13,
       "fp": 0,
       "fn": 0,
@@ -651,8 +655,8 @@
     },
     {
       "check_id": "cookie_depth",
-      "targets": 261,
-      "clean_runs": 254,
+      "targets": 265,
+      "clean_runs": 258,
       "tp": 7,
       "fp": 0,
       "fn": 0,
@@ -735,8 +739,8 @@
     },
     {
       "check_id": "default_creds",
-      "targets": 261,
-      "clean_runs": 256,
+      "targets": 265,
+      "clean_runs": 260,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -1016,8 +1020,8 @@
     },
     {
       "check_id": "dns_depth",
-      "targets": 261,
-      "clean_runs": 241,
+      "targets": 265,
+      "clean_runs": 245,
       "tp": 20,
       "fp": 0,
       "fn": 0,
@@ -1208,8 +1212,8 @@
     },
     {
       "check_id": "dns_email",
-      "targets": 261,
-      "clean_runs": 252,
+      "targets": 265,
+      "clean_runs": 256,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -1319,8 +1323,8 @@
     },
     {
       "check_id": "domain_registration",
-      "targets": 261,
-      "clean_runs": 256,
+      "targets": 265,
+      "clean_runs": 260,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -1392,8 +1396,8 @@
     },
     {
       "check_id": "exposed_env",
-      "targets": 261,
-      "clean_runs": 259,
+      "targets": 265,
+      "clean_runs": 263,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -1453,15 +1457,15 @@
     },
     {
       "check_id": "exposed_files",
-      "targets": 261,
-      "clean_runs": 247,
+      "targets": 265,
+      "clean_runs": 251,
       "tp": 14,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
       "tolerated": 0,
       "errors": 0,
-      "max_requests": 52,
+      "max_requests": 44,
       "precision": 1,
       "recall": 1,
       "recall_all": 1,
@@ -1604,8 +1608,8 @@
     },
     {
       "check_id": "exposed_services",
-      "targets": 261,
-      "clean_runs": 256,
+      "targets": 265,
+      "clean_runs": 260,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -1687,8 +1691,8 @@
     },
     {
       "check_id": "form_security",
-      "targets": 261,
-      "clean_runs": 249,
+      "targets": 265,
+      "clean_runs": 253,
       "tp": 12,
       "fp": 0,
       "fn": 0,
@@ -1796,8 +1800,8 @@
     },
     {
       "check_id": "graphql_exposure",
-      "targets": 261,
-      "clean_runs": 256,
+      "targets": 265,
+      "clean_runs": 260,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -1889,8 +1893,8 @@
     },
     {
       "check_id": "header_quality",
-      "targets": 261,
-      "clean_runs": 236,
+      "targets": 265,
+      "clean_runs": 240,
       "tp": 46,
       "fp": 0,
       "fn": 0,
@@ -2222,8 +2226,8 @@
     },
     {
       "check_id": "http_hardening",
-      "targets": 261,
-      "clean_runs": 252,
+      "targets": 265,
+      "clean_runs": 256,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -2323,8 +2327,8 @@
     },
     {
       "check_id": "info_leak",
-      "targets": 261,
-      "clean_runs": 252,
+      "targets": 265,
+      "clean_runs": 256,
       "tp": 13,
       "fp": 0,
       "fn": 0,
@@ -2456,8 +2460,8 @@
     },
     {
       "check_id": "js_libraries",
-      "targets": 261,
-      "clean_runs": 252,
+      "targets": 265,
+      "clean_runs": 256,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -2555,8 +2559,8 @@
     },
     {
       "check_id": "js_secrets",
-      "targets": 261,
-      "clean_runs": 253,
+      "targets": 265,
+      "clean_runs": 257,
       "tp": 24,
       "fp": 0,
       "fn": 0,
@@ -2731,8 +2735,8 @@
     },
     {
       "check_id": "oidc_config",
-      "targets": 261,
-      "clean_runs": 254,
+      "targets": 265,
+      "clean_runs": 258,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -2821,8 +2825,8 @@
     },
     {
       "check_id": "open_admin",
-      "targets": 261,
-      "clean_runs": 251,
+      "targets": 265,
+      "clean_runs": 255,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -3068,8 +3072,8 @@
     },
     {
       "check_id": "security_headers",
-      "targets": 261,
-      "clean_runs": 246,
+      "targets": 265,
+      "clean_runs": 250,
       "tp": 31,
       "fp": 0,
       "fn": 0,
@@ -3296,9 +3300,9 @@
     },
     {
       "check_id": "security_txt",
-      "targets": 261,
+      "targets": 265,
       "clean_runs": 157,
-      "tp": 105,
+      "tp": 109,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
@@ -3331,7 +3335,7 @@
           "fn": 0
         },
         "security_txt_missing": {
-          "tp": 92,
+          "tp": 96,
           "fp": 0,
           "fn": 0
         }
@@ -3488,6 +3492,12 @@
           "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
         },
         {
+          "target": "ef-mapcss",
+          "key": "security_txt_missing",
+          "location": "https://ef-mapcss.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
           "target": "ef-mapguess",
           "key": "security_txt_missing",
           "location": "https://ef-mapguess.lab.test/.well-known/security.txt",
@@ -3500,9 +3510,27 @@
           "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
         },
         {
+          "target": "ef-mapinline",
+          "key": "security_txt_missing",
+          "location": "https://ef-mapinline.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ef-mapmany",
+          "key": "security_txt_missing",
+          "location": "https://ef-mapmany.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
           "target": "ef-mapnames",
           "key": "security_txt_missing",
           "location": "https://ef-mapnames.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ef-mapneg",
+          "key": "security_txt_missing",
+          "location": "https://ef-mapneg.lab.test/.well-known/security.txt",
           "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
         },
         {
@@ -3973,27 +4001,33 @@
     },
     {
       "check_id": "source_maps",
-      "targets": 261,
-      "clean_runs": 251,
-      "tp": 14,
+      "targets": 265,
+      "clean_runs": 248,
+      "tp": 28,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
       "tolerated": 0,
       "errors": 0,
-      "max_requests": 6,
+      "max_requests": 16,
       "precision": 1,
       "recall": 1,
       "recall_all": 1,
       "meets_gate": true,
       "by_key": {
         "source_map_exposed": {
-          "tp": 14,
+          "tp": 28,
           "fp": 0,
           "fn": 0
         }
       },
       "true_positives": [
+        {
+          "target": "airflow",
+          "key": "source_map_exposed",
+          "location": "http://airflow.lab.test:8080/static/appbuilder/css/bootstrap.min.css.map",
+          "why": "Files oracle (curl + Python html.parser + json, CI header-truth run 50845104779, 2026-12-21): the login page stylesheet bootstrap.min.css -\u003e this map: HTTP 200, version 3, 67 sources, 67 embedded (Bootstrap's own source, as Airflow ships it). In reach since source_maps reads 5 scripts and 2 stylesheets."
+        },
         {
           "target": "ef-mapbig",
           "key": "source_map_exposed",
@@ -4001,10 +4035,28 @@
           "why": "Files oracle (curl + Python json, whole map read): /static/app.js -\u003e /static/app.js.map: HTTP 200, version 3, 2 sources, 2 embedded; the map (~400 KiB) is larger than a page (256 KiB) and is read whole (up to 16 MiB)."
         },
         {
+          "target": "ef-mapcss",
+          "key": "source_map_exposed",
+          "location": "https://ef-mapcss.lab.test/static/app.css.map",
+          "why": "Files oracle (curl + Python html.parser + json): home page stylesheet /static/app.css -\u003e /static/app.css.map: HTTP 200, version 3, 1 source, 1 embedded."
+        },
+        {
           "target": "ef-mapguess",
           "key": "source_map_exposed",
           "location": "https://ef-mapguess.lab.test/static/app.js.map",
           "why": "Files oracle: /static/app.js has no sourceMappingURL; /static/app.js.map: HTTP 200, version 3, 1 source, 1 embedded."
+        },
+        {
+          "target": "ef-mapinline",
+          "key": "source_map_exposed",
+          "location": "https://ef-mapinline.lab.test/static/app.js",
+          "why": "Files oracle (curl + Python html.parser + base64 + json): /static/app.js ends with an inline data: map, version 3, 1 source, 1 embedded (sourcesContent)."
+        },
+        {
+          "target": "ef-mapmany",
+          "key": "source_map_exposed",
+          "location": "https://ef-mapmany.lab.test/static/5.js.map",
+          "why": "Files oracle (curl + Python html.parser + json): fifth home page script /static/5.js -\u003e /static/5.js.map: HTTP 200, version 3, 1 source, 1 embedded. The sixth script's map is beyond the documented 5-script reach."
         },
         {
           "target": "ef-sourcemap",
@@ -4027,8 +4079,44 @@
         {
           "target": "grafana",
           "key": "source_map_exposed",
+          "location": "http://grafana.lab.test:3000/public/build/78.e23f5de6c80448422166.js.map",
+          "why": "Files oracle (curl + Python html.parser + json, CI header-truth run 50845104779, 2026-12-21): the login page's fourth script 78.e23f5de6c80448422166.js -\u003e this map: HTTP 200, version 3, 1204 sources, 1204 embedded. In reach since source_maps reads 5 scripts and 2 stylesheets."
+        },
+        {
+          "target": "grafana",
+          "key": "source_map_exposed",
+          "location": "http://grafana.lab.test:3000/public/build/7836.7e2f7180984229d69bc9.js.map",
+          "why": "Files oracle (curl + Python html.parser + json, CI header-truth run 50845104779, 2026-12-21): the login page's fifth script 7836.7e2f7180984229d69bc9.js -\u003e this map: HTTP 200, version 3, 141 sources, 141 embedded. In reach since source_maps reads 5 scripts and 2 stylesheets."
+        },
+        {
+          "target": "grafana",
+          "key": "source_map_exposed",
           "location": "http://grafana.lab.test:3000/public/build/runtime.a83631aa5c22ce7c0887.js.map",
           "why": "Files oracle (curl + Python html.parser, local run of the pinned image, 2026-11-23): / -\u003e same-host redirect -\u003e /login (200), whose script runtime.a83631aa5c22ce7c0887.js maps to this file: HTTP 200, version 3, 21 sources, 21 embedded (sourcesContent), served without authentication as Grafana ships. Missing from this manifest at first; CI's accuracy run 45116314006 surfaced it as a false positive."
+        },
+        {
+          "target": "jupyter-pw",
+          "key": "source_map_exposed",
+          "location": "http://jupyter-pw.lab.test:8888/static/style/bootstrap-theme.min.css.map",
+          "why": "Files oracle (curl + Python html.parser + json, CI header-truth run 50845104779, 2026-12-21): the login page stylesheet bootstrap-theme.min.css -\u003e this map: HTTP 200, version 3, 6 sources, 6 embedded. In reach since source_maps reads 5 scripts and 2 stylesheets."
+        },
+        {
+          "target": "jupyter-pw",
+          "key": "source_map_exposed",
+          "location": "http://jupyter-pw.lab.test:8888/static/style/bootstrap.min.css.map",
+          "why": "Files oracle (curl + Python html.parser + json, CI header-truth run 50845104779, 2026-12-21): the login page stylesheet bootstrap.min.css -\u003e this map: HTTP 200, version 3, 67 sources, 67 embedded. In reach since source_maps reads 5 scripts and 2 stylesheets."
+        },
+        {
+          "target": "jupyter-token",
+          "key": "source_map_exposed",
+          "location": "http://jupyter-token.lab.test:8888/static/style/bootstrap-theme.min.css.map",
+          "why": "Files oracle (curl + Python html.parser + json, CI header-truth run 50845104779, 2026-12-21): the login page stylesheet bootstrap-theme.min.css -\u003e this map: HTTP 200, version 3, 6 sources, 6 embedded. In reach since source_maps reads 5 scripts and 2 stylesheets."
+        },
+        {
+          "target": "jupyter-token",
+          "key": "source_map_exposed",
+          "location": "http://jupyter-token.lab.test:8888/static/style/bootstrap.min.css.map",
+          "why": "Files oracle (curl + Python html.parser + json, CI header-truth run 50845104779, 2026-12-21): the login page stylesheet bootstrap.min.css -\u003e this map: HTTP 200, version 3, 67 sources, 67 embedded. In reach since source_maps reads 5 scripts and 2 stylesheets."
         },
         {
           "target": "ks-baas-smap",
@@ -4061,6 +4149,24 @@
           "why": "Files oracle (curl + Python html.parser, lab run 2026-12-03): /static/app.min.js -\u003e /static/app.min.js.map, HTTP 200, version 3, 1 embedded source (sourcesContent)."
         },
         {
+          "target": "mongo-express",
+          "key": "source_map_exposed",
+          "location": "http://mongo-express.lab.test:8081/public/css/bootstrap-theme.min.css.map",
+          "why": "Files oracle (curl + Python html.parser + json, CI header-truth run 50845104779, 2026-12-21): the home page stylesheet bootstrap-theme.min.css -\u003e this map: HTTP 200, version 3, 6 sources, 6 embedded. In reach since source_maps reads 5 scripts and 2 stylesheets."
+        },
+        {
+          "target": "mongo-express",
+          "key": "source_map_exposed",
+          "location": "http://mongo-express.lab.test:8081/public/css/bootstrap.min.css.map",
+          "why": "Files oracle (curl + Python html.parser + json, CI header-truth run 50845104779, 2026-12-21): the home page stylesheet bootstrap.min.css -\u003e this map: HTTP 200, version 3, 67 sources, 67 embedded. In reach since source_maps reads 5 scripts and 2 stylesheets."
+        },
+        {
+          "target": "portainer",
+          "key": "source_map_exposed",
+          "location": "http://portainer.lab.test:9000/main.150bb0f2229ac5d2fbbe.css.map",
+          "why": "Files oracle (curl + Python html.parser + json, CI header-truth run 50845104779, 2026-12-21): the home page stylesheet main.150bb0f2229ac5d2fbbe.css -\u003e this map: HTTP 200, version 3, 63 sources, 63 embedded. In reach since source_maps reads 5 scripts and 2 stylesheets."
+        },
+        {
           "target": "portainer",
           "key": "source_map_exposed",
           "location": "http://portainer.lab.test:9000/main.8723740b28f9085709b1.js.map",
@@ -4077,6 +4183,12 @@
           "key": "source_map_exposed",
           "location": "http://portainer.lab.test:9000/vendor.21cefab7228e04e3f0a8.js.map",
           "why": "Larger than the scanner's 16 MiB map read: the scanner reports it from what it read (version 3, sources, an embedded source within the first 16 MiB; source_count ends in \"+\"). Full-lab run 49067328318 (2026-12-13) surfaced it as a false positive because the files oracle then stopped at 16 MiB too (\"not JSON\"); the oracle now reads maps whole (up to 256 MiB) and header-truth checks this expectation against it."
+        },
+        {
+          "target": "portainer",
+          "key": "source_map_exposed",
+          "location": "http://portainer.lab.test:9000/vendor.e1ef2dedb0960c0baf98.css.map",
+          "why": "Files oracle (curl + Python html.parser + json, CI header-truth run 50845104779, 2026-12-21): the home page stylesheet vendor.e1ef2dedb0960c0baf98.css -\u003e this map: HTTP 200, version 3, 81 sources, 81 embedded. In reach since source_maps reads 5 scripts and 2 stylesheets."
         }
       ],
       "false_positives": null,
@@ -4084,8 +4196,8 @@
     },
     {
       "check_id": "ssh_config",
-      "targets": 261,
-      "clean_runs": 257,
+      "targets": 265,
+      "clean_runs": 261,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -4151,8 +4263,8 @@
     },
     {
       "check_id": "subdomain_takeover",
-      "targets": 261,
-      "clean_runs": 255,
+      "targets": 265,
+      "clean_runs": 259,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -4219,8 +4331,8 @@
     },
     {
       "check_id": "third_party_scripts",
-      "targets": 261,
-      "clean_runs": 256,
+      "targets": 265,
+      "clean_runs": 260,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -4287,8 +4399,8 @@
     },
     {
       "check_id": "tls_cert",
-      "targets": 261,
-      "clean_runs": 191,
+      "targets": 265,
+      "clean_runs": 195,
       "tp": 70,
       "fp": 0,
       "fn": 0,
@@ -4759,8 +4871,8 @@
     },
     {
       "check_id": "tls_config",
-      "targets": 261,
-      "clean_runs": 255,
+      "targets": 265,
+      "clean_runs": 259,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -4865,8 +4977,8 @@
     },
     {
       "check_id": "tls_depth",
-      "targets": 261,
-      "clean_runs": 256,
+      "targets": 265,
+      "clean_runs": 260,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -4942,8 +5054,8 @@
     },
     {
       "check_id": "weak_signing_keys",
-      "targets": 261,
-      "clean_runs": 250,
+      "targets": 265,
+      "clean_runs": 254,
       "tp": 11,
       "fp": 0,
       "fn": 0,
