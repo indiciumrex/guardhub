@@ -1,10 +1,10 @@
 # `tls_cert` accuracy
 
-Lab source revision `8ddb81bee939`. Verdict: **meets the gate**.
+Lab source revision `ad8fce913c27`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 70 | 0 | 0 | 0 | 0 | 261 | 191 | 0 |
+| 100.0% | 100.0% | 100.0% | 72 | 0 | 0 | 0 | 0 | 263 | 191 | 0 |
 
 ## By finding
 
@@ -14,7 +14,7 @@ Lab source revision `8ddb81bee939`. Verdict: **meets the gate**.
 | `cert_hostname_mismatch` | 1 | 0 | 0 |
 | `cert_untrusted` | 3 | 0 | 0 |
 | `http_not_redirected` | 1 | 0 | 0 |
-| `https_unavailable` | 63 | 0 | 0 |
+| `https_unavailable` | 65 | 0 | 0 |
 | `legacy_tls_supported` | 1 | 0 | 0 |
 
 ## False positives (0)
@@ -25,7 +25,7 @@ None.
 
 None.
 
-## True positives (70)
+## True positives (72)
 
 - `airflow` / `https_unavailable` at `airflow.lab.test:443`: Nothing listens on 443: the standalone web server serves plain HTTP on :8080.
 - `dd-broken` / `https_unavailable` at `broken.dd.lab.test:443`: Plain HTTP only (dns-web): nothing listens on 443.
@@ -36,6 +36,8 @@ None.
 - `dd-nomail` / `https_unavailable` at `nomail.dd.lab.test:443`: Plain HTTP only (dns-web): nothing listens on 443.
 - `dd-nosts` / `https_unavailable` at `nosts.dd.lab.test:443`: Plain HTTP only (dns-web): nothing listens on 443.
 - `dd-notlsrpt` / `https_unavailable` at `notlsrpt.dd.lab.test:443`: Plain HTTP only (dns-web): nothing listens on 443.
+- `dd-rsasha1` / `https_unavailable` at `rsasha1.dd.lab.test:443`: Plain HTTP only (dns-web): nothing listens on 443.
+- `dd-sha1ds` / `https_unavailable` at `sha1ds.dd.lab.test:443`: Plain HTTP only (dns-web): nothing listens on 443.
 - `dd-stsbroken` / `https_unavailable` at `stsbroken.dd.lab.test:443`: Plain HTTP only (dns-web): nothing listens on 443.
 - `dd-stsmismatch` / `https_unavailable` at `stsmismatch.dd.lab.test:443`: Plain HTTP only (dns-web): nothing listens on 443.
 - `dd-ststesting` / `https_unavailable` at `ststesting.dd.lab.test:443`: Plain HTTP only (dns-web): nothing listens on 443.
