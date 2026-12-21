@@ -310,7 +310,8 @@
         { "key": "oidc_private_key_published", "severity": "critical", "params": ["key_type", "count"] },
         { "key": "oidc_weak_signing_key", "severity": "high", "params": ["bits", "count"] },
         { "key": "oidc_endpoint_insecure", "severity": "medium", "params": ["endpoints", "count"] },
-        { "key": "oidc_pkce_s256_missing", "severity": "low", "params": ["methods"] }
+        { "key": "oidc_pkce_s256_missing", "severity": "low", "params": ["methods"] },
+        { "key": "oidc_alg_none_advertised", "severity": "medium", "params": ["fields"] }
       ]
     },
     {

@@ -2,8 +2,7 @@ package checks
 
 // oidc_config: what a site's own login server (OpenID Connect / OAuth 2.0)
 // publishes about itself (docs/checks/oidc_config.md). It reads the discovery
-// document and, when that is served by the same origin, the key set it names:
-// at most three GETs. No login is started and no token is requested.
+// document and, when that is served by the same origin, the key set it names. No login is started and no token is requested.
 //
 //   - oidc_private_key_published: the public key set holds a private key. For
 //     RSA, EC and Ed25519 keys this is proved offline: the private part must
@@ -13,6 +12,11 @@ package checks
 //     apps to http:// addresses (OpenID Connect Discovery 1.0 §3, RFC 8414 §2).
 //   - oidc_pkce_s256_missing: PKCE methods are listed without S256, which every
 //     server that supports PKCE must implement (RFC 7636 §4.2).
+//   - oidc_alg_none_advertised: "none" is listed for client authentication
+//     (Discovery §3, RFC 8414 §2: it must not be).
+//
+// The document is looked for at the two standard addresses, then at Keycloak's
+// default realm: at most five GETs.
 //
 // A document whose issuer is another host describes somebody else's server and
 // is ignored.
@@ -47,9 +51,24 @@ const (
 	oidcMinRSABits = 2048
 )
 
-// oidcPaths: OpenID Connect Discovery 1.0 §4 and RFC 8414 §3. The second is
-// asked for only when the first has no usable document.
-var oidcPaths = []string{"/.well-known/openid-configuration", "/.well-known/oauth-authorization-server"}
+// oidcPaths: OpenID Connect Discovery 1.0 §4 and RFC 8414 §3, then Keycloak's
+// default realm (its current and its pre-17 "/auth" address). Each is asked
+// for only when the ones before it have no usable document.
+var oidcPaths = []string{
+	"/.well-known/openid-configuration", "/.well-known/oauth-authorization-server",
+	"/realms/master/.well-known/openid-configuration", "/auth/realms/master/.well-known/openid-configuration",
+}
+
+// oidcClientAuthAlgs list the algorithms a client may sign its own
+// authentication with (private_key_jwt, client_secret_jwt). "none" must not be
+// among them (OpenID Connect Discovery 1.0 §3, RFC 8414 §2): an unsigned
+// assertion would let anyone authenticate as any client. "none" in the ID token
+// or request object lists is allowed by the same documents and not reported.
+var oidcClientAuthAlgs = []string{
+	"token_endpoint_auth_signing_alg_values_supported",
+	"introspection_endpoint_auth_signing_alg_values_supported",
+	"revocation_endpoint_auth_signing_alg_values_supported",
+}
 
 // oidcEndpoints are the addresses browsers and apps send logins, codes,
 // tokens or client secrets to, or fetch keys from. The issuer is a name, not
@@ -80,6 +99,7 @@ func (c OIDCConfig) Run(ctx context.Context, t Target) ([]evidence.Finding, erro
 			continue
 		}
 		out := append(c.insecureEndpoints(resp, doc), c.pkce(resp, doc)...)
+		out = append(out, c.noneAlg(resp, doc)...)
 		keysURL, ok := sameOrigin(resp.URL, oidcString(doc, "jwks_uri"))
 		if !ok || oidcString(doc, "jwks_uri") == "" {
 			return out, nil
@@ -163,6 +183,33 @@ func (c OIDCConfig) pkce(r *probe.Response, doc map[string]json.RawMessage) []ev
 	list := evidence.Truncate(strings.Join(methods, ", "), 80)
 	return []evidence.Finding{evidence.New(c.ID(), "oidc_pkce_s256_missing", map[string]string{"methods": list},
 		evidence.KindHttpResponse, r.URL.String(), "code_challenge_methods_supported: "+list)}
+}
+
+// noneAlg: the server lists "none" for client authentication.
+func (c OIDCConfig) noneAlg(r *probe.Response, doc map[string]json.RawMessage) []evidence.Finding {
+	var fields []string
+	for _, name := range oidcClientAuthAlgs {
+		var algs []string
+		if json.Unmarshal(doc[name], &algs) != nil {
+			continue
+		}
+		for _, a := range algs {
+			if a == "none" {
+				fields = append(fields, name)
+				break
+			}
+		}
+	}
+	if fields == nil {
+		return nil
+	}
+	lines := make([]string, len(fields))
+	for i, f := range fields {
+		lines[i] = fmt.Sprintf("%s lists \"none\"", f)
+	}
+	return []evidence.Finding{evidence.New(c.ID(), "oidc_alg_none_advertised",
+		map[string]string{"fields": strings.Join(fields, ", ")},
+		evidence.KindHttpResponse, r.URL.String(), strings.Join(lines, "\n"))}
 }
 
 // keys judges the published key set. Private values never reach the evidence.

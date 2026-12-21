@@ -992,6 +992,12 @@
         "summary": "The published settings list these PKCE methods: {methods}. S256 is missing.",
         "why": "PKCE stops someone who intercepts a login code from using it. With the plain method the secret travels with the login request itself, so whoever can read that request can still use the code. The standard requires servers that support PKCE to support S256.",
         "fix": "1. Enable S256 in your login server's PKCE settings, or update the server if it does not know this method.\n2. Set your apps to use S256.\n3. When no app uses plain any more, switch it off."
+      },
+      "oidc_alg_none_advertised": {
+        "title": "Your login server lists unsigned client logins as allowed",
+        "summary": "Your login server's settings list \"none\" as an allowed signature for client authentication ({fields}).",
+        "why": "Apps prove who they are to your login server with a signed token. \"none\" means no signature at all, and the standards forbid it here. If the server really accepts it, anyone can claim to be one of your apps and ask for tokens in its name.",
+        "fix": "1. Remove \"none\" from the listed signing algorithms ({fields}) in your login server's configuration.\n2. Keep only the algorithms your apps use, for example RS256 or ES256.\n3. Check that the token endpoint rejects a client assertion with \"alg\": \"none\" after the change."
       }
     }
   },

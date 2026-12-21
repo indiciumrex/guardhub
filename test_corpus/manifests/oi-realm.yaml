@@ -1,0 +1,7 @@
+target: oi-realm
+origin: https://oi-realm.lab.test
+description: >
+  clean.lab.test's headers and TLS; Keycloak-style document at the default realm only, with its userinfo address over http (positive: oidc_endpoint_insecure, found at the realm address) (test_corpus/nginx/oi.conf).
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration, third_party_scripts]
+expect:
+  - {check: oidc_config, key: oidc_endpoint_insecure, location: "https://oi-realm.lab.test/realms/master/.well-known/openid-configuration", why: "OIDC oracle: the document is only at Keycloak's default realm address; userinfo_endpoint is an http:// address in a document served over https."}
