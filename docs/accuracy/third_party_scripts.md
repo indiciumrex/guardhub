@@ -1,15 +1,17 @@
 # `third_party_scripts` accuracy
 
-Lab source revision `8ddb81bee939`. Verdict: **meets the gate**.
+Lab source revision `5a21b2d4c51d`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 6 | 0 | 0 | 0 | 0 | 261 | 256 | 0 |
+| 100.0% | 100.0% | 100.0% | 8 | 0 | 0 | 0 | 0 | 264 | 257 | 0 |
 
 ## By finding
 
 | Finding key | TP | FP | FN |
 |---|---|---|---|
+| `resource_domain_lapsing` | 1 | 0 | 0 |
+| `resource_domain_unregistered` | 1 | 0 | 0 |
 | `script_domain_lapsing` | 2 | 0 | 0 |
 | `script_domain_unregistered` | 4 | 0 | 0 |
 
@@ -21,10 +23,12 @@ None.
 
 None.
 
-## True positives (6)
+## True positives (8)
 
 - `tp-cname` / `script_domain_unregistered` at `tp-lost.test`: tp-lost.test does not exist in DNS (NXDOMAIN) and the registry answers 404.
+- `tp-css` / `resource_domain_unregistered` at `tp-css.test`: Registry oracle (html5lib + dig + whoisit): the stylesheet https://cdn.tp-css.test/site.css; tp-css.test does not exist in DNS (NXDOMAIN) and the registry answers 404.
 - `tp-delete` / `script_domain_lapsing` at `tp-delete.test`: tp-delete.test does not exist in DNS (NXDOMAIN) and the registry lists it for deletion.
+- `tp-frame` / `resource_domain_lapsing` at `tp-frame.test`: Registry oracle (html5lib + dig + whoisit): the frame https://w.tp-frame.test/embed; tp-frame.test does not exist in DNS (NXDOMAIN) and the registry lists it as pending delete.
 - `tp-gone` / `script_domain_unregistered` at `tp-gone.test`: tp-gone.test does not exist in DNS (NXDOMAIN) and the registry answers 404.
 - `tp-redeem` / `script_domain_lapsing` at `tp-redeem.test`: tp-redeem.test does not exist in DNS (NXDOMAIN) and the registry lists it for deletion.
 - `tp-two` / `script_domain_unregistered` at `tp-gone.test`: tp-gone.test does not exist in DNS (NXDOMAIN) and the registry answers 404.
