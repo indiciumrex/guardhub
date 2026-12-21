@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "8ddb81bee939",
+  "source": "3dba9bc1fa5c",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -152,6 +152,8 @@
     "ks-baas-bundle",
     "ks-baas-docs",
     "ks-baas-firebase",
+    "ks-baas-hasura",
+    "ks-baas-hasuradocs",
     "ks-baas-inline",
     "ks-baas-jwts",
     "ks-baas-secret",
@@ -284,9 +286,9 @@
   "checks": [
     {
       "check_id": "baas_config",
-      "targets": 261,
-      "clean_runs": 256,
-      "tp": 5,
+      "targets": 263,
+      "clean_runs": 257,
+      "tp": 6,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
@@ -298,6 +300,11 @@
       "recall_all": 1,
       "meets_gate": true,
       "by_key": {
+        "hasura_admin_secret_exposed": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
         "supabase_access_token_exposed": {
           "tp": 1,
           "fp": 0,
@@ -315,6 +322,12 @@
           "key": "supabase_service_role_key_exposed",
           "location": "https://ks-baas-bundle.lab.test/static/app.js#supabase_service_role_jwt",
           "why": "/static/app.js line 2: a JWT whose payload has iss 'supabase', role 'service_role', exp 2033 (oracles/baas (Supabase API-keys and JWT-claims docs, PyJWT decode))."
+        },
+        {
+          "target": "ks-baas-hasura",
+          "key": "hasura_admin_secret_exposed",
+          "location": "https://ks-baas-hasura.lab.test/static/app.js#hasura_admin_secret",
+          "why": "BaaS oracle (own tokeniser, written from Hasura's admin-secret docs): /static/app.js gives the x-hasura-admin-secret header a literal 32-character random value."
         },
         {
           "target": "ks-baas-inline",
@@ -346,8 +359,8 @@
     },
     {
       "check_id": "cloud_storage",
-      "targets": 260,
-      "clean_runs": 259,
+      "targets": 262,
+      "clean_runs": 261,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -396,8 +409,8 @@
     },
     {
       "check_id": "cms_exposure",
-      "targets": 261,
-      "clean_runs": 257,
+      "targets": 263,
+      "clean_runs": 259,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -486,8 +499,8 @@
     },
     {
       "check_id": "compute_console",
-      "targets": 261,
-      "clean_runs": 258,
+      "targets": 263,
+      "clean_runs": 260,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -536,8 +549,8 @@
     },
     {
       "check_id": "content_signals",
-      "targets": 261,
-      "clean_runs": 248,
+      "targets": 263,
+      "clean_runs": 250,
       "tp": 13,
       "fp": 0,
       "fn": 0,
@@ -651,8 +664,8 @@
     },
     {
       "check_id": "cookie_depth",
-      "targets": 261,
-      "clean_runs": 254,
+      "targets": 263,
+      "clean_runs": 256,
       "tp": 7,
       "fp": 0,
       "fn": 0,
@@ -735,8 +748,8 @@
     },
     {
       "check_id": "default_creds",
-      "targets": 261,
-      "clean_runs": 256,
+      "targets": 263,
+      "clean_runs": 258,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -1016,8 +1029,8 @@
     },
     {
       "check_id": "dns_depth",
-      "targets": 261,
-      "clean_runs": 241,
+      "targets": 263,
+      "clean_runs": 243,
       "tp": 20,
       "fp": 0,
       "fn": 0,
@@ -1208,8 +1221,8 @@
     },
     {
       "check_id": "dns_email",
-      "targets": 261,
-      "clean_runs": 252,
+      "targets": 263,
+      "clean_runs": 254,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -1319,8 +1332,8 @@
     },
     {
       "check_id": "domain_registration",
-      "targets": 261,
-      "clean_runs": 256,
+      "targets": 263,
+      "clean_runs": 258,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -1392,8 +1405,8 @@
     },
     {
       "check_id": "exposed_env",
-      "targets": 261,
-      "clean_runs": 259,
+      "targets": 263,
+      "clean_runs": 261,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -1453,8 +1466,8 @@
     },
     {
       "check_id": "exposed_files",
-      "targets": 261,
-      "clean_runs": 247,
+      "targets": 263,
+      "clean_runs": 249,
       "tp": 14,
       "fp": 0,
       "fn": 0,
@@ -1604,8 +1617,8 @@
     },
     {
       "check_id": "exposed_services",
-      "targets": 261,
-      "clean_runs": 256,
+      "targets": 263,
+      "clean_runs": 258,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -1687,8 +1700,8 @@
     },
     {
       "check_id": "form_security",
-      "targets": 261,
-      "clean_runs": 249,
+      "targets": 263,
+      "clean_runs": 251,
       "tp": 12,
       "fp": 0,
       "fn": 0,
@@ -1796,8 +1809,8 @@
     },
     {
       "check_id": "graphql_exposure",
-      "targets": 261,
-      "clean_runs": 256,
+      "targets": 263,
+      "clean_runs": 258,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -1889,8 +1902,8 @@
     },
     {
       "check_id": "header_quality",
-      "targets": 261,
-      "clean_runs": 236,
+      "targets": 263,
+      "clean_runs": 238,
       "tp": 46,
       "fp": 0,
       "fn": 0,
@@ -2222,8 +2235,8 @@
     },
     {
       "check_id": "http_hardening",
-      "targets": 261,
-      "clean_runs": 252,
+      "targets": 263,
+      "clean_runs": 254,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -2323,8 +2336,8 @@
     },
     {
       "check_id": "info_leak",
-      "targets": 261,
-      "clean_runs": 252,
+      "targets": 263,
+      "clean_runs": 254,
       "tp": 13,
       "fp": 0,
       "fn": 0,
@@ -2456,8 +2469,8 @@
     },
     {
       "check_id": "js_libraries",
-      "targets": 261,
-      "clean_runs": 252,
+      "targets": 263,
+      "clean_runs": 254,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -2555,8 +2568,8 @@
     },
     {
       "check_id": "js_secrets",
-      "targets": 261,
-      "clean_runs": 253,
+      "targets": 263,
+      "clean_runs": 255,
       "tp": 24,
       "fp": 0,
       "fn": 0,
@@ -2731,8 +2744,8 @@
     },
     {
       "check_id": "oidc_config",
-      "targets": 261,
-      "clean_runs": 254,
+      "targets": 263,
+      "clean_runs": 256,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -2821,8 +2834,8 @@
     },
     {
       "check_id": "open_admin",
-      "targets": 261,
-      "clean_runs": 251,
+      "targets": 263,
+      "clean_runs": 253,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -3068,8 +3081,8 @@
     },
     {
       "check_id": "security_headers",
-      "targets": 261,
-      "clean_runs": 246,
+      "targets": 263,
+      "clean_runs": 248,
       "tp": 31,
       "fp": 0,
       "fn": 0,
@@ -3296,9 +3309,9 @@
     },
     {
       "check_id": "security_txt",
-      "targets": 261,
+      "targets": 263,
       "clean_runs": 157,
-      "tp": 105,
+      "tp": 107,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
@@ -3331,7 +3344,7 @@
           "fn": 0
         },
         "security_txt_missing": {
-          "tp": 92,
+          "tp": 94,
           "fp": 0,
           "fn": 0
         }
@@ -3668,6 +3681,18 @@
           "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
         },
         {
+          "target": "ks-baas-hasura",
+          "key": "security_txt_missing",
+          "location": "https://ks-baas-hasura.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ks-baas-hasuradocs",
+          "key": "security_txt_missing",
+          "location": "https://ks-baas-hasuradocs.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
           "target": "ks-baas-inline",
           "key": "security_txt_missing",
           "location": "https://ks-baas-inline.lab.test/.well-known/security.txt",
@@ -3973,8 +3998,8 @@
     },
     {
       "check_id": "source_maps",
-      "targets": 261,
-      "clean_runs": 251,
+      "targets": 263,
+      "clean_runs": 253,
       "tp": 14,
       "fp": 0,
       "fn": 0,
@@ -4084,8 +4109,8 @@
     },
     {
       "check_id": "ssh_config",
-      "targets": 261,
-      "clean_runs": 257,
+      "targets": 263,
+      "clean_runs": 259,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -4151,8 +4176,8 @@
     },
     {
       "check_id": "subdomain_takeover",
-      "targets": 261,
-      "clean_runs": 255,
+      "targets": 263,
+      "clean_runs": 257,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -4219,8 +4244,8 @@
     },
     {
       "check_id": "third_party_scripts",
-      "targets": 261,
-      "clean_runs": 256,
+      "targets": 263,
+      "clean_runs": 258,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -4287,8 +4312,8 @@
     },
     {
       "check_id": "tls_cert",
-      "targets": 261,
-      "clean_runs": 191,
+      "targets": 263,
+      "clean_runs": 193,
       "tp": 70,
       "fp": 0,
       "fn": 0,
@@ -4759,8 +4784,8 @@
     },
     {
       "check_id": "tls_config",
-      "targets": 261,
-      "clean_runs": 255,
+      "targets": 263,
+      "clean_runs": 257,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -4865,8 +4890,8 @@
     },
     {
       "check_id": "tls_depth",
-      "targets": 261,
-      "clean_runs": 256,
+      "targets": 263,
+      "clean_runs": 258,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -4942,8 +4967,8 @@
     },
     {
       "check_id": "weak_signing_keys",
-      "targets": 261,
-      "clean_runs": 250,
+      "targets": 263,
+      "clean_runs": 252,
       "tp": 11,
       "fp": 0,
       "fn": 0,

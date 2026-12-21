@@ -1,10 +1,10 @@
 # `security_txt` accuracy
 
-Lab source revision `8ddb81bee939`. Verdict: **meets the gate**.
+Lab source revision `3dba9bc1fa5c`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 105 | 0 | 0 | 0 | 0 | 261 | 157 | 0 |
+| 100.0% | 100.0% | 100.0% | 107 | 0 | 0 | 0 | 0 | 263 | 157 | 0 |
 
 ## By finding
 
@@ -14,7 +14,7 @@ Lab source revision `8ddb81bee939`. Verdict: **meets the gate**.
 | `security_txt_expired` | 3 | 0 | 0 |
 | `security_txt_expires_invalid` | 4 | 0 | 0 |
 | `security_txt_legacy_location` | 3 | 0 | 0 |
-| `security_txt_missing` | 92 | 0 | 0 |
+| `security_txt_missing` | 94 | 0 | 0 |
 
 ## False positives (0)
 
@@ -24,7 +24,7 @@ None.
 
 None.
 
-## True positives (105)
+## True positives (107)
 
 - `airflow` / `security_txt_missing` at `http://airflow.lab.test:8080/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
 - `cs-img` / `security_txt_missing` at `https://cs-img.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
@@ -81,6 +81,8 @@ None.
 - `ks-baas-bundle` / `security_txt_missing` at `https://ks-baas-bundle.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
 - `ks-baas-docs` / `security_txt_missing` at `https://ks-baas-docs.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
 - `ks-baas-firebase` / `security_txt_missing` at `https://ks-baas-firebase.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `ks-baas-hasura` / `security_txt_missing` at `https://ks-baas-hasura.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `ks-baas-hasuradocs` / `security_txt_missing` at `https://ks-baas-hasuradocs.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
 - `ks-baas-inline` / `security_txt_missing` at `https://ks-baas-inline.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
 - `ks-baas-jwts` / `security_txt_missing` at `https://ks-baas-jwts.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
 - `ks-baas-secret` / `security_txt_missing` at `https://ks-baas-secret.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
