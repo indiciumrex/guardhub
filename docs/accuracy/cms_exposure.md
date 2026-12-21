@@ -1,10 +1,10 @@
 # `cms_exposure` accuracy
 
-Lab source revision `5a21b2d4c51d`. Verdict: **meets the gate**.
+Lab source revision `a372a02c51bd`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 8 | 0 | 0 | 0 | 0 | 264 | 260 | 0 |
+| 100.0% | 100.0% | 100.0% | 8 | 0 | 0 | 0 | 0 | 266 | 262 | 0 |
 
 ## By finding
 

@@ -1,10 +1,10 @@
 # `open_admin` accuracy
 
-Lab source revision `5a21b2d4c51d`. Verdict: **meets the gate**.
+Lab source revision `a372a02c51bd`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 10 | 0 | 0 | 0 | 0 | 264 | 254 | 0 |
+| 100.0% | 100.0% | 100.0% | 10 | 0 | 0 | 0 | 0 | 266 | 256 | 0 |
 
 ## By finding
 
