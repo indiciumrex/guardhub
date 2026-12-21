@@ -96,6 +96,8 @@ services:
       - wk-cookiesess.lab.test:valid
       - wk-expsafe.lab.test:valid
       - wk-cssafe.lab.test:valid
+      - wk-rack.lab.test:valid
+      - wk-racksafe.lab.test:valid
       - cw-open.lab.test:valid
       - cw-old.lab.test:valid
       - cw-log.lab.test:valid
@@ -789,14 +791,21 @@ services:
     read_only: true
     networks: { lab: { aliases: [wk-js.lab.test] } }
     healthcheck: { test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:9006/"], interval: 2s, retries: 60 }
+  wk-rb:
+    build: { context: ./wk/rb }
+    image: guardhub-lab-wk-rb:local
+    read_only: true
+    networks: { lab: { aliases: [wk-rb.lab.test] } }
+    healthcheck: { test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:9101/"], interval: 2s, retries: 60 }
   wk:
     <<: *nginx
     depends_on:
       pki: { condition: service_completed_successfully }
       wk-py: { condition: service_healthy }
       wk-js: { condition: service_healthy }
+      wk-rb: { condition: service_healthy }
     volumes: [./nginx/wk.conf:/etc/nginx/conf.d/default.conf:ro, ./nginx:/etc/nginx/lab:ro, pki:/pki:ro]
-    networks: { lab: { aliases: [wk-flask.lab.test, wk-flasklogin.lab.test, wk-django.lab.test, wk-jwt256.lab.test, wk-jwt384.lab.test, wk-jwt512.lab.test, wk-safe.lab.test, wk-docs.lab.test, wk-express.lab.test, wk-parser.lab.test, wk-explogin.lab.test, wk-cookiesess.lab.test, wk-expsafe.lab.test, wk-cssafe.lab.test] } }
+    networks: { lab: { aliases: [wk-flask.lab.test, wk-rack.lab.test, wk-racksafe.lab.test, wk-flasklogin.lab.test, wk-django.lab.test, wk-jwt256.lab.test, wk-jwt384.lab.test, wk-jwt512.lab.test, wk-safe.lab.test, wk-docs.lab.test, wk-express.lab.test, wk-parser.lab.test, wk-explogin.lab.test, wk-cookiesess.lab.test, wk-expsafe.lab.test, wk-cssafe.lab.test] } }
   # ---- oidc_config: clean's headers, one login server's published settings each (nginx/oi.conf) ----
   oi-init: # fills the key templates of oi/ with keys generated now
     image: guardhub-lab-tools:local
@@ -936,7 +945,7 @@ services:
         gx-gqlopen.lab.test,gx-playground.lab.test,gx-suggest.lab.test,gx-suggest2.lab.test,gx-masked.lab.test,gx-postonly.lab.test,gx-docs.lab.test,
         sx-good.lab.test,sx-redirect.lab.test,sx-forbidden.lab.test,sx-catchall.lab.test,sx-expired.lab.test,sx-signed.lab.test,sx-legacyold.lab.test,sx-legacy.lab.test,sx-legacyspa.lab.test,sx-nocontact.lab.test,sx-emptycontact.lab.test,sx-typo.lab.test,sx-noexpires.lab.test,sx-baddate.lab.test,sx-twodates.lab.test,
         xs-redis.lab.test,xs-mongo.lab.test,xs-docker.lab.test,xs-multi.lab.test,xs-search.lab.test,xs-safe.lab.test,xs-refuse.lab.test,
-        wk-flask.lab.test,wk-flasklogin.lab.test,wk-django.lab.test,wk-jwt256.lab.test,wk-jwt384.lab.test,wk-jwt512.lab.test,wk-safe.lab.test,wk-docs.lab.test,wk-express.lab.test,wk-parser.lab.test,wk-explogin.lab.test,wk-cookiesess.lab.test,wk-expsafe.lab.test,wk-cssafe.lab.test,
+        wk-flask.lab.test,wk-rack.lab.test,wk-racksafe.lab.test,wk-flasklogin.lab.test,wk-django.lab.test,wk-jwt256.lab.test,wk-jwt384.lab.test,wk-jwt512.lab.test,wk-safe.lab.test,wk-docs.lab.test,wk-express.lab.test,wk-parser.lab.test,wk-explogin.lab.test,wk-cookiesess.lab.test,wk-expsafe.lab.test,wk-cssafe.lab.test,
         cw-open.lab.test,cw-old.lab.test,cw-log.lab.test,cw-hard.lab.test,cw-joomla.lab.test,cw-docs.lab.test,
         fs-post.lab.test,fs-login.lab.test,fs-get.lab.test,fs-default.lab.test,fs-news.lab.test,fs-base.lab.test,fs-good.lab.test,fs-upgrade.lab.test,fs-refused.lab.test,fs-script.lab.test,fs-inert.lab.test,
         oi-priv.lab.test,oi-privec.lab.test,oi-oct.lab.test,oi-weak.lab.test,oi-oauth.lab.test,oi-plain.lab.test,oi-foreign.lab.test,oi-alike.lab.test,oi-dex.lab.test,oi-dexhttp.lab.test,oi-spa.lab.test,

@@ -3,7 +3,8 @@
     python3 oracle_signing.py ORIGIN [ORIGIN ...] > signing.json
 
 The judge is badsecrets (Black Lantern Security), unmodified: its own list of known keys and, underneath,
-the frameworks' own code (Django's signing module, flask-unsign/itsdangerous, PyJWT). Nothing here comes
+the frameworks' own code (Django's signing module, flask-unsign/itsdangerous, PyJWT); Rack 2 cookies through its
+rack2 verifier (see rack_signed). Nothing here comes
 from the scanner. Read: the cookies set by the home page and by the login page it links to, the check's
 declared scope.
 
@@ -20,13 +21,14 @@ import urllib.error
 import urllib.request
 from concurrent.futures import ProcessPoolExecutor
 from html.parser import HTMLParser
-from urllib.parse import urljoin, urlparse
+from urllib.parse import unquote_plus, urljoin, urlparse
 
 from badsecrets.modules.passive.django_signedcookies import DjangoSignedCookies
 from badsecrets.modules.passive.express_signedcookies_cs import ExpressSignedCookies_CS
 from badsecrets.modules.passive.express_signedcookies_es import ExpressSignedCookies_ES
 from badsecrets.modules.passive.flask_signedcookies import Flask_SignedCookies
 from badsecrets.modules.passive.generic_jwt import Generic_JWT
+from badsecrets.modules.passive.rack2_signedcookies import Rack2_SignedCookies
 
 TLS = ssl._create_unverified_context()  # noqa: S323 (cookies, not certificates, are judged)
 TLS.minimum_version = ssl.TLSVersion.TLSv1
@@ -87,11 +89,27 @@ def judge_cookies(raws: list[str]) -> dict[str, str]:
             found[name] = "session_key_known"
         elif ExpressSignedCookies_ES().check_secret(value):
             found[name] = "session_id_key_known"
+        elif rack_signed(value):
+            found[name] = "session_key_known"
         elif f"{name}.sig" in cookies and ExpressSignedCookies_CS().check_secret(
             f"{name}={value}", cookies[f"{name}.sig"]
         ):
             found[name] = "session_key_known"
     return found
+
+
+def rack_signed(value: str) -> bool:
+    """Rack 2 / Rails 3 "data--hexdigest" cookies, judged by badsecrets' own rack2() verifier and its own key files.
+    Its check_secret() is not used: its identify pattern accepts only the URL-escaped cookie, but Rack signs the
+    unescaped data, so the escaped value never verifies. The value is unescaped first (as a browser keeps it)."""
+    v = unquote_plus(value)
+    if "--" not in v or len(v.rsplit("--", 1)[1]) != 40:
+        return False
+    m = Rack2_SignedCookies()
+    return any(
+        m.rack2(v, line.rstrip())
+        for line in m.load_resources(["rails_secret_key_base.txt", "top_250000_passwords.txt", "rack_secret_keys.txt"])
+    )
 
 
 def judge(origin: str) -> dict:
