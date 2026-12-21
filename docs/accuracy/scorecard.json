@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "8ddb81bee939",
+  "source": "5a21b2d4c51d",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -247,13 +247,16 @@
     "tls-weak",
     "tls-wronghost",
     "tp-cname",
+    "tp-css",
     "tp-delete",
+    "tp-frame",
     "tp-gone",
     "tp-inert",
     "tp-live",
     "tp-nodns",
     "tp-oldname",
     "tp-own",
+    "tp-preload",
     "tp-redeem",
     "tp-sri",
     "tp-two",
@@ -284,8 +287,8 @@
   "checks": [
     {
       "check_id": "baas_config",
-      "targets": 261,
-      "clean_runs": 256,
+      "targets": 264,
+      "clean_runs": 259,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -346,8 +349,8 @@
     },
     {
       "check_id": "cloud_storage",
-      "targets": 260,
-      "clean_runs": 259,
+      "targets": 263,
+      "clean_runs": 262,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -396,8 +399,8 @@
     },
     {
       "check_id": "cms_exposure",
-      "targets": 261,
-      "clean_runs": 257,
+      "targets": 264,
+      "clean_runs": 260,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -486,8 +489,8 @@
     },
     {
       "check_id": "compute_console",
-      "targets": 261,
-      "clean_runs": 258,
+      "targets": 264,
+      "clean_runs": 261,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -536,8 +539,8 @@
     },
     {
       "check_id": "content_signals",
-      "targets": 261,
-      "clean_runs": 248,
+      "targets": 264,
+      "clean_runs": 251,
       "tp": 13,
       "fp": 0,
       "fn": 0,
@@ -651,8 +654,8 @@
     },
     {
       "check_id": "cookie_depth",
-      "targets": 261,
-      "clean_runs": 254,
+      "targets": 264,
+      "clean_runs": 257,
       "tp": 7,
       "fp": 0,
       "fn": 0,
@@ -735,8 +738,8 @@
     },
     {
       "check_id": "default_creds",
-      "targets": 261,
-      "clean_runs": 256,
+      "targets": 264,
+      "clean_runs": 259,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -1016,8 +1019,8 @@
     },
     {
       "check_id": "dns_depth",
-      "targets": 261,
-      "clean_runs": 241,
+      "targets": 264,
+      "clean_runs": 244,
       "tp": 20,
       "fp": 0,
       "fn": 0,
@@ -1208,8 +1211,8 @@
     },
     {
       "check_id": "dns_email",
-      "targets": 261,
-      "clean_runs": 252,
+      "targets": 264,
+      "clean_runs": 255,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -1319,8 +1322,8 @@
     },
     {
       "check_id": "domain_registration",
-      "targets": 261,
-      "clean_runs": 256,
+      "targets": 264,
+      "clean_runs": 259,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -1392,8 +1395,8 @@
     },
     {
       "check_id": "exposed_env",
-      "targets": 261,
-      "clean_runs": 259,
+      "targets": 264,
+      "clean_runs": 262,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -1453,8 +1456,8 @@
     },
     {
       "check_id": "exposed_files",
-      "targets": 261,
-      "clean_runs": 247,
+      "targets": 264,
+      "clean_runs": 250,
       "tp": 14,
       "fp": 0,
       "fn": 0,
@@ -1604,8 +1607,8 @@
     },
     {
       "check_id": "exposed_services",
-      "targets": 261,
-      "clean_runs": 256,
+      "targets": 264,
+      "clean_runs": 259,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -1687,8 +1690,8 @@
     },
     {
       "check_id": "form_security",
-      "targets": 261,
-      "clean_runs": 249,
+      "targets": 264,
+      "clean_runs": 252,
       "tp": 12,
       "fp": 0,
       "fn": 0,
@@ -1796,8 +1799,8 @@
     },
     {
       "check_id": "graphql_exposure",
-      "targets": 261,
-      "clean_runs": 256,
+      "targets": 264,
+      "clean_runs": 259,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -1889,8 +1892,8 @@
     },
     {
       "check_id": "header_quality",
-      "targets": 261,
-      "clean_runs": 236,
+      "targets": 264,
+      "clean_runs": 239,
       "tp": 46,
       "fp": 0,
       "fn": 0,
@@ -2222,8 +2225,8 @@
     },
     {
       "check_id": "http_hardening",
-      "targets": 261,
-      "clean_runs": 252,
+      "targets": 264,
+      "clean_runs": 255,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -2323,8 +2326,8 @@
     },
     {
       "check_id": "info_leak",
-      "targets": 261,
-      "clean_runs": 252,
+      "targets": 264,
+      "clean_runs": 255,
       "tp": 13,
       "fp": 0,
       "fn": 0,
@@ -2456,8 +2459,8 @@
     },
     {
       "check_id": "js_libraries",
-      "targets": 261,
-      "clean_runs": 252,
+      "targets": 264,
+      "clean_runs": 255,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -2555,8 +2558,8 @@
     },
     {
       "check_id": "js_secrets",
-      "targets": 261,
-      "clean_runs": 253,
+      "targets": 264,
+      "clean_runs": 256,
       "tp": 24,
       "fp": 0,
       "fn": 0,
@@ -2731,8 +2734,8 @@
     },
     {
       "check_id": "oidc_config",
-      "targets": 261,
-      "clean_runs": 254,
+      "targets": 264,
+      "clean_runs": 257,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -2821,8 +2824,8 @@
     },
     {
       "check_id": "open_admin",
-      "targets": 261,
-      "clean_runs": 251,
+      "targets": 264,
+      "clean_runs": 254,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -3068,8 +3071,8 @@
     },
     {
       "check_id": "security_headers",
-      "targets": 261,
-      "clean_runs": 246,
+      "targets": 264,
+      "clean_runs": 249,
       "tp": 31,
       "fp": 0,
       "fn": 0,
@@ -3296,9 +3299,9 @@
     },
     {
       "check_id": "security_txt",
-      "targets": 261,
+      "targets": 264,
       "clean_runs": 157,
-      "tp": 105,
+      "tp": 108,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
@@ -3331,7 +3334,7 @@
           "fn": 0
         },
         "security_txt_missing": {
-          "tp": 92,
+          "tp": 95,
           "fp": 0,
           "fn": 0
         }
@@ -3896,9 +3899,21 @@
           "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
         },
         {
+          "target": "tp-css",
+          "key": "security_txt_missing",
+          "location": "https://tp-css.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
           "target": "tp-delete",
           "key": "security_txt_missing",
           "location": "https://tp-delete.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "tp-frame",
+          "key": "security_txt_missing",
+          "location": "https://tp-frame.lab.test/.well-known/security.txt",
           "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
         },
         {
@@ -3938,6 +3953,12 @@
           "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
         },
         {
+          "target": "tp-preload",
+          "key": "security_txt_missing",
+          "location": "https://tp-preload.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
           "target": "tp-redeem",
           "key": "security_txt_missing",
           "location": "https://tp-redeem.lab.test/.well-known/security.txt",
@@ -3973,8 +3994,8 @@
     },
     {
       "check_id": "source_maps",
-      "targets": 261,
-      "clean_runs": 251,
+      "targets": 264,
+      "clean_runs": 254,
       "tp": 14,
       "fp": 0,
       "fn": 0,
@@ -4084,8 +4105,8 @@
     },
     {
       "check_id": "ssh_config",
-      "targets": 261,
-      "clean_runs": 257,
+      "targets": 264,
+      "clean_runs": 260,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -4151,8 +4172,8 @@
     },
     {
       "check_id": "subdomain_takeover",
-      "targets": 261,
-      "clean_runs": 255,
+      "targets": 264,
+      "clean_runs": 258,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -4219,9 +4240,9 @@
     },
     {
       "check_id": "third_party_scripts",
-      "targets": 261,
-      "clean_runs": 256,
-      "tp": 6,
+      "targets": 264,
+      "clean_runs": 257,
+      "tp": 8,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
@@ -4233,6 +4254,16 @@
       "recall_all": 1,
       "meets_gate": true,
       "by_key": {
+        "resource_domain_lapsing": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "resource_domain_unregistered": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
         "script_domain_lapsing": {
           "tp": 2,
           "fp": 0,
@@ -4252,10 +4283,22 @@
           "why": "tp-lost.test does not exist in DNS (NXDOMAIN) and the registry answers 404."
         },
         {
+          "target": "tp-css",
+          "key": "resource_domain_unregistered",
+          "location": "tp-css.test",
+          "why": "Registry oracle (html5lib + dig + whoisit): the stylesheet https://cdn.tp-css.test/site.css; tp-css.test does not exist in DNS (NXDOMAIN) and the registry answers 404."
+        },
+        {
           "target": "tp-delete",
           "key": "script_domain_lapsing",
           "location": "tp-delete.test",
           "why": "tp-delete.test does not exist in DNS (NXDOMAIN) and the registry lists it for deletion."
+        },
+        {
+          "target": "tp-frame",
+          "key": "resource_domain_lapsing",
+          "location": "tp-frame.test",
+          "why": "Registry oracle (html5lib + dig + whoisit): the frame https://w.tp-frame.test/embed; tp-frame.test does not exist in DNS (NXDOMAIN) and the registry lists it as pending delete."
         },
         {
           "target": "tp-gone",
@@ -4287,8 +4330,8 @@
     },
     {
       "check_id": "tls_cert",
-      "targets": 261,
-      "clean_runs": 191,
+      "targets": 264,
+      "clean_runs": 194,
       "tp": 70,
       "fp": 0,
       "fn": 0,
@@ -4759,8 +4802,8 @@
     },
     {
       "check_id": "tls_config",
-      "targets": 261,
-      "clean_runs": 255,
+      "targets": 264,
+      "clean_runs": 258,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -4865,8 +4908,8 @@
     },
     {
       "check_id": "tls_depth",
-      "targets": 261,
-      "clean_runs": 256,
+      "targets": 264,
+      "clean_runs": 259,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -4942,8 +4985,8 @@
     },
     {
       "check_id": "weak_signing_keys",
-      "targets": 261,
-      "clean_runs": 250,
+      "targets": 264,
+      "clean_runs": 253,
       "tp": 11,
       "fp": 0,
       "fn": 0,
