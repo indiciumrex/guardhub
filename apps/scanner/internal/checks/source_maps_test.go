@@ -1,7 +1,9 @@
 package checks
 
 import (
+	"encoding/base64"
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/hksolutions/guardhub/apps/scanner/internal/evidence"
@@ -45,5 +47,77 @@ func TestOwnershipReportsAMovedFindingOnce(t *testing.T) {
 	}
 	if len(all) != 3 || all[0].CheckID != legacy.CheckID {
 		t.Fatal("the input slice was modified")
+	}
+}
+
+const mapNamesOnly = `{"version":3,"sources":["src/app.ts"],"mappings":"AAAA"}`
+
+func inlineJS(body, mapJSON string) string {
+	return body + "\n//# sourceMappingURL=data:application/json;charset=utf-8;base64," +
+		base64.StdEncoding.EncodeToString([]byte(mapJSON)) + "\n"
+}
+
+func TestSourceMapsDepth(t *testing.T) {
+	srv := site(t, false, map[string]http.HandlerFunc{
+		"/": html(`<!doctype html><title>x</title>
+<link href="/s/app.css" rel="stylesheet"><link rel='stylesheet' href='/s/names.css'><link rel="stylesheet" href="/s/third.css">
+<script src="/1.js"></script><script src="/2.js"></script><script src="/3.js"></script>
+<script type="module" src="/4.js"></script><script src="/5.js"></script><script src="/6.js"></script>`),
+		"/1.js":            text("a()\n"),
+		"/2.js":            text("b()\n"),
+		"/3.js":            text(inlineJS("c()", mapNamesOnly)),  // inline, file names only
+		"/4.js":            text(inlineJS("d()", mapWithSource)), // inline with source: reported at the script
+		"/5.js":            text("e()\n//# sourceMappingURL=5.js.map\n"),
+		"/5.js.map":        bin("application/json", []byte(mapWithSource)), // 5th script: reported
+		"/6.js":            text("f()\n//# sourceMappingURL=6.js.map\n"),
+		"/6.js.map":        bin("application/json", []byte(mapWithSource)), // beyond sourceMapScripts
+		"/s/app.css":       text("a{}\n/*# sourceMappingURL=app.css.map */\n"),
+		"/s/app.css.map":   bin("application/json", []byte(mapWithSource)), // stylesheet map: reported
+		"/s/names.css":     text("b{}\n/*# sourceMappingURL=names.css.map */\n"),
+		"/s/names.css.map": bin("application/json", []byte(mapNamesOnly)),
+		"/s/third.css":     text("c{}\n/*# sourceMappingURL=third.css.map */\n"),
+		"/s/third.css.map": bin("application/json", []byte(mapWithSource)), // beyond sourceMapStyles
+	})
+	fs := run(t, SourceMaps{}, srv.URL)
+	got := map[string]bool{}
+	for _, f := range fs {
+		got[f.Params["path"]] = true
+	}
+	for _, p := range []string{"/4.js", "/5.js.map", "/s/app.css.map"} {
+		if !got[p] {
+			t.Errorf("missing %s: %v", p, got)
+		}
+	}
+	if len(fs) != 3 {
+		t.Fatalf("want 3 findings, got %v", got)
+	}
+	// exposed_files keeps its original reach: three scripts, external maps only
+	ef := run(t, ExposedFiles{}, srv.URL)
+	for _, f := range ef {
+		if f.FindingKey == "source_map_exposed" {
+			t.Fatalf("exposed_files reported %s", f.Params["path"])
+		}
+	}
+}
+
+func TestInlineSourceMapCutOffByReadCap(t *testing.T) {
+	big := strings.Repeat("x", 300)
+	m := `{"version":3,"sources":["src/a.ts"],"sourcesContent":["` + strings.Repeat("const a = 1;", 40000) + `"],"mappings":"` + big + `"}`
+	srv := site(t, false, map[string]http.HandlerFunc{
+		"/":     html(`<!doctype html><script src="/a.js"></script>`),
+		"/a.js": text(inlineJS("a()", m)),
+	})
+	fs := run(t, SourceMaps{}, srv.URL)
+	if len(fs) != 1 || !strings.HasSuffix(fs[0].Params["source_count"], "+") {
+		t.Fatalf("want one capped finding, got %+v", fs)
+	}
+	// a cut-off map whose sources were never read in full is not reported
+	m2 := `{"version":3,"mappings":"` + strings.Repeat("A", 400000) + `","sources":["a.ts"],"sourcesContent":["x"]}`
+	srv2 := site(t, false, map[string]http.HandlerFunc{
+		"/":     html(`<!doctype html><script src="/a.js"></script>`),
+		"/a.js": text(inlineJS("a()", m2)),
+	})
+	if fs := run(t, SourceMaps{}, srv2.URL); len(fs) != 0 {
+		t.Fatalf("want none, got %+v", fs)
 	}
 }
