@@ -80,6 +80,10 @@ _BY_CHECK: dict[str, _Entry] = {
     "dns_email/open_resolver": _Entry((406,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:N/I:N/A:L", 5.8),
     "dns_email/zone_transfer_open": _Entry((200,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N", 5.3),
     "dns_depth": _Entry((350, 290), "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:N/I:L/A:N", 3.1),
+    # RFC 8624: SHA-1 is retired for DNSSEC signing and delegation; forging needs a chosen-prefix collision.
+    "dns_depth/dnssec_weak_algorithm": _Entry(
+        (327,), "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:N/I:L/A:N", 3.1
+    ),
     "subdomain_takeover": _Entry((350,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N", 6.1),
     "dependency_vulns": _Entry((1395,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:L", 7.3),
     "js_libraries": _Entry((1395,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N", 6.1),

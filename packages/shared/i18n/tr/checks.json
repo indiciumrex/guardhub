@@ -519,6 +519,12 @@
         "why": "DNSSEC, bölgenizi bir DS kaydıyla üst bölgeye bağlar. DS kaydı bölgenizin artık kullanmadığı bir anahtarı gösteriyorsa ya da anahtarlarınızın üzerindeki imza geçersizse veya süresi dolmuşsa, doğrulama yapan her çözümleyici (Google Public DNS, Cloudflare 1.1.1.1, Quad9 ve birçok internet sağlayıcısı) alan adınızı sahte sayar ve hata döndürür. Bu ziyaretçiler için web siteniz ve e-postanız düpedüz çalışmaz. Genellikle DS kaydı güncellenmeden DNS sağlayıcısı değiştirildiğinde ya da anahtarlar yenilendiğinde olur.",
         "fix": "1. Alan adınızın nerede kayıtlı olduğunu (kayıt şirketi) ve DNS'inin nerede barındırıldığını bulun.\n2. DNSSEC'i artık istemiyorsanız (örneğin DNS sağlayıcısını değiştirdiyseniz) kayıt şirketindeki DS kaydını silin. Eski kaydın TTL süresinin dolmasını bekleyin.\n3. DNSSEC istiyorsanız, şu anki DNS sağlayıcınızda etkinleştirin, size gösterdiği DS kaydını kopyalayın ve kayıt şirketindeki eski DS kaydını bununla değiştirin.\n4. Sonucu dnsviz.net üzerinden kontrol edin, sonra taramayı tekrar çalıştırın."
       },
+      "dnssec_weak_algorithm": {
+        "title": "Alan adınızın DNSSEC'i emekliye ayrılmış SHA-1 kriptografisine dayanıyor",
+        "summary": "{domain} için DNSSEC güven zinciri geçerli, ancak yalnızca SHA-1'e dayanıyor ({reason}).",
+        "why": "DNSSEC, DNS yanıtlarınızın gerçek olduğunu kanıtlar. RFC 8624'e göre SHA-1 çakışmaları pratikte üretilebildiği için RSASHA1 anahtarlarıyla bölge imzalanmamalı ve SHA-1 DS kayıtlarıyla güven devredilmemelidir. Bazı doğrulayıcı çözümleyiciler bu tür bölgeleri şimdiden imzasız sayıyor; böylece koruma o kullanıcılar için sessizce ortadan kalkıyor.",
+        "fix": "1. DNS sağlayıcınızın DNSSEC ayarlarında bölgeyi güncel bir algoritmaya geçirin: ECDSA P-256 (13) veya Ed25519 (15) ya da RSASHA256 (8).\n2. Kayıt firmanızda SHA-256 özetli bir DS kaydı yayımlayın ve yeni anahtar etkin olduktan sonra SHA-1 olanı kaldırın.\n3. Eski anahtarı kaldırmadan önce sonucu bir DNSSEC analiz aracıyla kontrol edin."
+      },
       "caa_missing": {
         "title": "{domain} için sertifikayı kimin verebileceğini sınırlayan bir CAA kaydı yok",
         "summary": "Ne {domain} ne de üst alan adı bir CAA kaydı yayımlıyor; bu yüzden her genel sertifika otoritesi bu alan adı için sertifika verebilir.",

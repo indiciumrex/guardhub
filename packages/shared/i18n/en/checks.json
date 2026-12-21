@@ -519,6 +519,12 @@
         "why": "DNSSEC links your zone to its parent through a DS record. When the DS record names a key your zone no longer uses, or the signature over your keys is invalid or expired, every validating resolver (Google Public DNS, Cloudflare 1.1.1.1, Quad9 and many internet providers) treats your domain as forged and returns an error. For those visitors your website and e-mail simply stop working. This usually happens after changing DNS host or rotating keys without updating the DS record.",
         "fix": "1. Find where your domain is registered (the registrar) and where its DNS is hosted.\n2. If you no longer want DNSSEC (for example after moving DNS hosts), remove the DS record at the registrar. Wait for the old record's TTL to expire.\n3. If you want DNSSEC, enable it at your current DNS host, copy the DS record it shows you, and replace the old DS record at the registrar with it.\n4. Check the result at dnsviz.net, then run the scan again."
       },
+      "dnssec_weak_algorithm": {
+        "title": "Your domain's DNSSEC relies on retired SHA-1 cryptography",
+        "summary": "The DNSSEC chain of trust for {domain} is valid, but rests only on SHA-1 ({reason}).",
+        "why": "DNSSEC proves that your DNS answers are genuine. RFC 8624 says RSASHA1 keys must no longer be used to sign zones and SHA-1 DS records must no longer be used to delegate trust, because SHA-1 collisions are practical. Some validating resolvers already treat such zones as unsigned, so the protection quietly disappears for their users.",
+        "fix": "1. In your DNS provider's DNSSEC settings, roll the zone to a current algorithm: ECDSA P-256 (13) or Ed25519 (15), or RSASHA256 (8).\n2. Publish a DS record with a SHA-256 digest at your registrar and remove the SHA-1 one once the new key is active.\n3. Check the result with a DNSSEC analyser before removing the old key."
+      },
       "caa_missing": {
         "title": "No CAA record limits who may issue certificates for {domain}",
         "summary": "Neither {domain} nor its parent domain publishes a CAA record, so every public certificate authority is allowed to issue certificates for it.",

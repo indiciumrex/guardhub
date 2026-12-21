@@ -125,6 +125,7 @@ CHECK_FINDING_KEYS: dict[str, dict[str, Severity]] = {
     },
     'dns_depth': {
         'dnssec_broken': 'medium',
+        'dnssec_weak_algorithm': 'low',
         'caa_missing': 'info',
         'mta_sts_missing': 'low',
         'mta_sts_policy_broken': 'low',

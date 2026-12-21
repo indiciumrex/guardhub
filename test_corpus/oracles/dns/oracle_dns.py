@@ -6,7 +6,7 @@ manifests (CI's dns-truth job).
 Nothing here shares code with the scanner. The DNS data comes from BIND's dig, DNSSEC validation
 from BIND's delv (with the parent's DS records as the only trust anchor), DKIM key sizes from
 OpenSSL, and the MTA-STS policy from curl (lab CA, no redirects). This script only applies the
-published rules (RFC 8659 CAA, RFC 8461 MTA-STS, RFC 8460 TLS-RPT, RFC 7672 DANE, RFC 8301 DKIM
+published rules (RFC 8624 DNSSEC algorithms, RFC 8659 CAA, RFC 8461 MTA-STS, RFC 8460 TLS-RPT, RFC 7672 DANE, RFC 8301 DKIM
 key sizes) to what those tools return. The DKIM selectors probed are the scanner's documented
 list (docs/checks/dns_depth.md), since the truth is per selector.
 
@@ -143,6 +143,18 @@ def dnssec_broken(d: Dig, zone: str, notes: list[str]) -> bool:
     first = next((ln for ln in text.splitlines() if ln.startswith(";")), text[:120])
     notes.append(f"delv {zone} (anchor = parent DS): {first}")
     return "fully validated" not in text
+
+
+def dnssec_weak(d: Dig, zone: str, notes: list[str]) -> bool:
+    """A chain delv fully validates (dnssec_broken is false) that rests only on what RFC 8624 retires: every DS
+    record at the parent names algorithm 5 or 7 (RSASHA1), or every DS record is a SHA-1 digest (type 1)."""
+    st, recs = d.q(zone, "DS", cd=True)
+    ds = rr(recs, "DS", zone)
+    if st == "UNKNOWN" or not ds:
+        return False
+    algs, digests = {f[1] for f in ds}, {f[2] for f in ds}
+    notes.append(f"DNSSEC {zone}: DS algorithms {sorted(algs)}, digest types {sorted(digests)}")
+    return algs <= {"5", "7"} or digests == {"1"}
 
 
 def registrable(host: str) -> str:
@@ -291,6 +303,8 @@ def truth(host: str) -> tuple[set[str], list[str], bool]:
     zone = zone_of(d, host)
     if zone and dnssec_broken(d, zone, notes):
         keys.add("dnssec_broken")
+    elif zone and dnssec_weak(d, zone, notes):
+        keys.add("dnssec_weak_algorithm")
     if caa_missing(d, host, notes):
         keys.add("caa_missing")
     st, recs = d.q(host, "MX")
