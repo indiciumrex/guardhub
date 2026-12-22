@@ -16,3 +16,11 @@ expect:
     key: wp_xmlrpc_reachable
     location: "https://cw-old.lab.test/xmlrpc.php"
     why: "xmlrpc.php answers, as WordPress ships."
+  - check: cms_exposure
+    key: wp_core_vulnerable
+    location: "https://cw-old.lab.test/"
+    why: "WordPress 5.4.1 is shown in the generator tag; OSV's CVE records list it (5.4 branch fixed in 5.4.18)."
+  - check: cms_exposure
+    key: wp_plugin_vulnerable
+    location: "https://cw-old.lab.test/wp-content/plugins/contact-form-7/readme.txt"
+    why: "Lab copy of contact-form-7 5.3.1: readme Stable tag and the script's ?ver= agree; OSV lists 5.3.1."

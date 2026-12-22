@@ -29,8 +29,43 @@ func Compare(eco, a, b string) (int, bool) {
 			return 0, false
 		}
 		return va.compare(vb), true
+	case EcosystemWPPlugin, EcosystemWPTheme, EcosystemWPCore:
+		va, ok1 := parseDotted(a)
+		vb, ok2 := parseDotted(b)
+		if !ok1 || !ok2 {
+			return 0, false
+		}
+		for i := range va {
+			if c := cmpUint(va[i], vb[i]); c != 0 {
+				return c, true
+			}
+		}
+		return 0, true
 	}
 	return 0, false
+}
+
+// ---------------------------------------------------------------- dotted
+
+// dottedRe: WordPress plugin, theme and core versions as their readme,
+// style.css and generator tag write them: one to four numbers ("6.8",
+// "1.8.1.3"). Anything else ("2.0-beta", "trunk") does not parse.
+var dottedRe = regexp.MustCompile(`^(0|[1-9]\d{0,8})(?:\.(0|[1-9]\d{0,8})){0,3}$`)
+
+// parseDotted reads a dotted version; missing parts are zero ("6.8" = "6.8.0").
+func parseDotted(s string) ([4]uint64, bool) {
+	var v [4]uint64
+	if !dottedRe.MatchString(s) {
+		return v, false
+	}
+	for i, part := range strings.Split(s, ".") {
+		n, err := strconv.ParseUint(part, 10, 64)
+		if err != nil {
+			return v, false
+		}
+		v[i] = n
+	}
+	return v, true
 }
 
 // ---------------------------------------------------------------- semver

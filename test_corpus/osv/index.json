@@ -1,5 +1,5 @@
 {
-  "source": "https://api.osv.dev recorded 2026-11-21; new queries https://api.osv.dev recorded 2026-11-23; new queries https://api.osv.dev recorded 2026-12-05",
+  "source": "https://api.osv.dev recorded 2026-11-21; new queries https://api.osv.dev recorded 2026-11-23; new queries https://api.osv.dev recorded 2026-12-05; new queries https://api.osv.dev recorded 2026-12-22",
   "queries": {
     "PyPI|anyio|4.4.0": [
       "GHSA-5p39-cfhj-2xmp",
@@ -208,6 +208,55 @@
       "PYSEC-2026-1999",
       "PYSEC-2026-4175",
       "PYSEC-2026-4177"
+    ],
+    "WordPress:Core|wordpress|": [
+      "CVE-2022-3590",
+      "CVE-2023-5561",
+      "CVE-2025-58246",
+      "CVE-2025-58674",
+      "CVE-2026-60137",
+      "CVE-2026-63030"
+    ],
+    "WordPress:Plugin|contact-form-7|": [
+      "CVE-2023-6449",
+      "CVE-2024-2242",
+      "CVE-2025-14842",
+      "CVE-2025-3247"
+    ],
+    "WordPress:Plugin|wpforms-lite|": [
+      "CVE-2023-30500",
+      "CVE-2024-10593",
+      "CVE-2024-11205",
+      "CVE-2024-13403",
+      "CVE-2024-3649",
+      "CVE-2024-56276",
+      "CVE-2025-3794",
+      "CVE-2026-101921",
+      "CVE-2026-12127",
+      "CVE-2026-126342",
+      "CVE-2026-150867",
+      "CVE-2026-15782",
+      "CVE-2026-25339",
+      "CVE-2026-32446",
+      "CVE-2026-40764",
+      "CVE-2026-48835",
+      "CVE-2026-54851",
+      "CVE-2026-7792",
+      "CVE-2026-88996"
+    ],
+    "WordPress:Theme|twentytwentyfive|": [],
+    "WordPress:Theme|twentytwenty|": [],
+    "WordPress|wordpress|": [
+      "CVE-2022-3590",
+      "CVE-2023-38000",
+      "CVE-2023-39999",
+      "CVE-2023-5561",
+      "CVE-2024-31111",
+      "CVE-2024-32111",
+      "CVE-2025-58246",
+      "CVE-2025-58674",
+      "CVE-2026-60137",
+      "CVE-2026-63030"
     ],
     "npm|bootstrap|3.3.7": [
       "GHSA-3mgp-fx93-9xv5",

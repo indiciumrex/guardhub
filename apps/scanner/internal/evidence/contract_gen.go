@@ -266,6 +266,9 @@ var FindingKeys = map[string]map[string]Severity{
 		"wp_users_listed":       SeverityLow,
 		"wp_xmlrpc_reachable":   SeverityLow,
 		"cms_version_disclosed": SeverityLow,
+		"wp_core_vulnerable":    SeverityMedium,
+		"wp_plugin_vulnerable":  SeverityMedium,
+		"wp_theme_vulnerable":   SeverityMedium,
 	},
 	"form_security": {
 		"password_sent_unencrypted": SeverityHigh,

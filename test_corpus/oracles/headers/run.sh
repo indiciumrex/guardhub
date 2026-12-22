@@ -101,7 +101,7 @@ signing_oracle() { # signing_oracle OUTFILE origins...   (weak_signing_keys trut
 }
 cms_oracle() { # cms_oracle OUTFILE origins...   (cms_exposure truth, the products' own interfaces)
   local out=$1; shift
-  docker run --rm --network "$NET" gh-oracle-cms "$@" > "$out"
+  docker run --rm --network "$NET" -v "$HERE/../../osv:/osv:ro" gh-oracle-cms "$@" > "$out"
 }
 forms_oracle() { # forms_oracle OUTFILE origins...   (form_security truth, Chromium submits, nothing arrives)
   local out=$1; shift

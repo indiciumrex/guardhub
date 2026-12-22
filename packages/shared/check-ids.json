@@ -284,7 +284,10 @@
         { "key": "wp_debug_log_exposed", "severity": "medium", "params": ["path"] },
         { "key": "wp_users_listed", "severity": "low", "params": ["count"] },
         { "key": "wp_xmlrpc_reachable", "severity": "low", "params": ["path"] },
-        { "key": "cms_version_disclosed", "severity": "low", "params": ["product", "version"] }
+        { "key": "cms_version_disclosed", "severity": "low", "params": ["product", "version"] },
+        { "key": "wp_core_vulnerable", "severity": "medium", "params": ["version", "advisories", "count", "fixed_version"] },
+        { "key": "wp_plugin_vulnerable", "severity": "medium", "params": ["plugin", "version", "advisories", "count", "fixed_version"] },
+        { "key": "wp_theme_vulnerable", "severity": "medium", "params": ["theme", "version", "advisories", "count", "fixed_version"] }
       ]
     },
     {
