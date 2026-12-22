@@ -13,6 +13,10 @@
 //	         plugin) and a DS that matches it
 //	broken   the same key, but the DS published at the parent is that of ANOTHER
 //	         key: validating resolvers reject the zone (dnssec_broken)
+//	rsasha1  a 2048-bit RSASHA1 (algorithm 5) key with a SHA-256 DS: a valid chain
+//	         on an algorithm RFC 8624 retires (dnssec_weak_algorithm)
+//	sha1ds   the ECDSA key of "signed", delegated by a SHA-1 DS only
+//	         (dnssec_weak_algorithm)
 package main
 
 import (
@@ -61,9 +65,16 @@ func run(dir, parentTmpl string, specs []string) error {
 	for _, spec := range specs {
 		zone, kind, ok := strings.Cut(spec, ":")
 		if !ok || !dns.IsSubDomain(dns.Fqdn(parentZone), dns.Fqdn(zone)) || zone == parentZone {
-			return fmt.Errorf("bad spec %q (want <child of %s>:<signed|broken>)", spec, parentZone)
+			return fmt.Errorf("bad spec %q (want <child of %s>:<signed|broken|rsasha1|sha1ds>)", spec, parentZone)
 		}
-		key, priv, err := newKey(zone)
+		alg, digest := dns.ECDSAP256SHA256, dns.SHA256
+		switch kind {
+		case "rsasha1":
+			alg = dns.RSASHA1
+		case "sha1ds":
+			digest = dns.SHA1
+		}
+		key, priv, err := newKey(zone, alg)
 		if err != nil {
 			return err
 		}
@@ -72,25 +83,29 @@ func run(dir, parentTmpl string, specs []string) error {
 		}
 		published := key
 		switch kind {
-		case "signed":
+		case "signed", "rsasha1", "sha1ds":
 		case "broken":
-			if published, _, err = newKey(zone); err != nil {
+			if published, _, err = newKey(zone, alg); err != nil {
 				return err
 			}
 		default:
 			return fmt.Errorf("%s: unknown kind %q", spec, kind)
 		}
-		ds.WriteString(published.ToDS(dns.SHA256).String() + "\n")
+		ds.WriteString(published.ToDS(digest).String() + "\n")
 	}
 	return os.WriteFile(parentOut, append(tmpl, ds.String()...), 0o644) //nolint:gosec // public zone data
 }
 
-func newKey(zone string) (*dns.DNSKEY, crypto.PrivateKey, error) {
+func newKey(zone string, alg uint8) (*dns.DNSKEY, crypto.PrivateKey, error) {
 	k := &dns.DNSKEY{
 		Hdr:   dns.RR_Header{Name: dns.Fqdn(zone), Rrtype: dns.TypeDNSKEY, Class: dns.ClassINET, Ttl: 300},
-		Flags: 257, Protocol: 3, Algorithm: dns.ECDSAP256SHA256,
+		Flags: 257, Protocol: 3, Algorithm: alg,
 	}
-	priv, err := k.Generate(256)
+	bits := 256
+	if alg == dns.RSASHA1 {
+		bits = 2048
+	}
+	priv, err := k.Generate(bits)
 	return k, priv, err
 }
 

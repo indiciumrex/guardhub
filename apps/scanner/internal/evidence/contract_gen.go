@@ -185,6 +185,7 @@ var FindingKeys = map[string]map[string]Severity{
 	},
 	"dns_depth": {
 		"dnssec_broken":         SeverityMedium,
+		"dnssec_weak_algorithm": SeverityLow,
 		"caa_missing":           SeverityInfo,
 		"mta_sts_missing":       SeverityLow,
 		"mta_sts_policy_broken": SeverityLow,

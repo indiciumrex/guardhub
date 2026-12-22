@@ -1,0 +1,8 @@
+target: dd-rsasha1
+origin: http://rsasha1.dd.lab.test
+description: >
+  null MX and SPF -all (receives no mail), CAA; signed with an RSASHA1 key (test_corpus/dns/dd/).
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration, third_party_scripts]
+expect:
+  - {check: tls_cert, key: https_unavailable, why: "Plain HTTP only (dns-web): nothing listens on 443."}
+  - {check: dns_depth, key: dnssec_weak_algorithm, why: "DNS oracle (BIND dig/delv; test_corpus/oracles/dns): the DS-matched DNSKEY is algorithm 5 (RSASHA1); delv validates the chain; RFC 8624 retires the algorithm for signing."}

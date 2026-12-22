@@ -7,6 +7,8 @@ package checks
 // https://mta-sts.<host>/.well-known/mta-sts.txt, the file every sending mail
 // server fetches (RFC 8461). Nothing is sent to the domain's mail servers.
 //
+//   - dnssec_weak_algorithm: the chain is valid but rests only on RSASHA1 keys
+//     or SHA-1 DS digests, which RFC 8624 says must no longer be used.
 //   - dnssec_broken: the parent publishes DS records for the host's zone, but
 //     no DNSKEY matches them, or no matching key validly signs the DNSKEY set.
 //     Validating resolvers (Google, Cloudflare, most ISPs) then refuse to
@@ -99,12 +101,15 @@ func (c DNSDepth) Run(ctx context.Context, t Target) ([]evidence.Finding, error)
 	if zone, err := d.zoneOf(ctx, host); err != nil {
 		return nil, err
 	} else if zone != "" {
-		reason, payload, err := c.dnssec(ctx, d, zone)
+		reason, weak, payload, err := c.dnssec(ctx, d, zone)
 		if err != nil {
 			return nil, err
 		}
 		if reason != "" {
 			add("dnssec_broken", map[string]string{"domain": zone, "reason": reason}, "DNSKEY "+zone, payload)
+		}
+		if weak != "" {
+			add("dnssec_weak_algorithm", map[string]string{"domain": zone, "reason": weak}, "DNSKEY "+zone, payload)
 		}
 	}
 
@@ -197,11 +202,14 @@ var (
 )
 
 // dnssec returns a reason when zone's chain of trust from its parent is
-// broken; "" when it is fine, unsigned, or cannot be judged.
-func (c DNSDepth) dnssec(ctx context.Context, d *dnsLookups, zone string) (reason, payload string, err error) {
+// broken; "" when it is fine, unsigned, or cannot be judged. weak is set when
+// the chain is valid but rests only on what RFC 8624 §3 says must no longer be
+// used to sign or delegate: "rsasha1" (every DS-matched key is algorithm 5 or
+// 7) or "sha1_ds" (every DS record that matches a key is a SHA-1 digest).
+func (c DNSDepth) dnssec(ctx context.Context, d *dnsLookups, zone string) (reason, weak, payload string, err error) {
 	dsResp, st, err := d.queryCD(ctx, zone, dns.TypeDS)
 	if err != nil || st != lookupOK {
-		return "", "", err
+		return "", "", "", err
 	}
 	var dss []*dns.DS
 	for _, rr := range dsResp.Answer {
@@ -211,11 +219,11 @@ func (c DNSDepth) dnssec(ctx context.Context, d *dnsLookups, zone string) (reaso
 		}
 	}
 	if len(dss) == 0 {
-		return "", "", nil // unsigned (or only algorithms we cannot check)
+		return "", "", "", nil // unsigned (or only algorithms we cannot check)
 	}
 	keyResp, st, err := d.queryCD(ctx, zone, dns.TypeDNSKEY)
 	if err != nil || st == lookupUnknown || keyResp == nil {
-		return "", "", err
+		return "", "", "", err
 	}
 	var keys []dns.RR
 	var sigs []*dns.RRSIG
@@ -238,28 +246,35 @@ func (c DNSDepth) dnssec(ctx context.Context, d *dnsLookups, zone string) (reaso
 	}
 	base := fmt.Sprintf("Zone: %s\nDS records at the parent: %s", zone, strings.Join(dsText, "; "))
 	if len(keys) == 0 {
-		return "no_dnskey", base + "\nDNSKEY records in the zone: none", nil
+		return "no_dnskey", "", base + "\nDNSKEY records in the zone: none", nil
 	}
 	var matched []*dns.DNSKEY
 	var keyText []string
+	sha1Only := true // every DS record that matches a key is a SHA-1 digest
 	for _, rr := range keys {
 		k := rr.(*dns.DNSKEY)
 		keyText = append(keyText, fmt.Sprintf("DNSKEY flags %d alg %d tag %d", k.Flags, k.Algorithm, k.KeyTag()))
+		hit := false
 		for _, ds := range dss {
 			if k.KeyTag() == ds.KeyTag && k.Algorithm == ds.Algorithm {
 				if got := k.ToDS(ds.DigestType); got != nil && strings.EqualFold(got.Digest, ds.Digest) {
-					matched = append(matched, k)
-					break
+					hit = true
+					if ds.DigestType != dns.SHA1 {
+						sha1Only = false
+					}
 				}
 			}
+		}
+		if hit {
+			matched = append(matched, k)
 		}
 	}
 	base += "\nDNSKEY records in the zone: " + strings.Join(keyText, "; ")
 	if len(matched) == 0 {
-		return "ds_mismatch", base + "\nNo DNSKEY matches a DS record: validating resolvers reject the zone.", nil
+		return "ds_mismatch", "", base + "\nNo DNSKEY matches a DS record: validating resolvers reject the zone.", nil
 	}
 	if len(sigs) == 0 {
-		return "", "", nil // the resolver strips signatures: cannot judge
+		return "", "", "", nil // the resolver strips signatures: cannot judge
 	}
 	now := c.now()
 	expired := false
@@ -272,15 +287,30 @@ func (c DNSDepth) dnssec(ctx context.Context, d *dnsLookups, zone string) (reaso
 				continue
 			}
 			if sig.ValidityPeriod(now) {
-				return "", "", nil
+				return "", weakDNSSEC(matched, sha1Only), base + "\nThe chain of trust is valid.", nil
 			}
 			expired = true
 		}
 	}
 	if expired {
-		return "signature_expired", base + "\nThe DNSKEY set's signature by the DS-matched key is outside its validity period.", nil
+		return "signature_expired", "", base + "\nThe DNSKEY set's signature by the DS-matched key is outside its validity period.", nil
 	}
-	return "dnskey_not_signed", base + "\nNo valid signature over the DNSKEY set by a DS-matched key.", nil
+	return "dnskey_not_signed", "", base + "\nNo valid signature over the DNSKEY set by a DS-matched key.", nil
+}
+
+// weakDNSSEC: RFC 8624 §3.1 (RSASHA1 and RSASHA1-NSEC3-SHA1: MUST NOT sign)
+// and §3.3 (SHA-1 DS: MUST NOT delegate). A zone that also has a stronger
+// DS-matched key, or a stronger matching DS, is not reported.
+func weakDNSSEC(matched []*dns.DNSKEY, sha1Only bool) string {
+	for _, k := range matched {
+		if k.Algorithm != dns.RSASHA1 && k.Algorithm != dns.RSASHA1NSEC3SHA1 {
+			if sha1Only {
+				return "sha1_ds"
+			}
+			return ""
+		}
+	}
+	return "rsasha1"
 }
 
 // ---- CAA ----

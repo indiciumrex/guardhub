@@ -29,10 +29,20 @@ func runDepth(t *testing.T, f *fakeDNS, host string) ([]string, error) {
 // dsFromOtherKey) the matching DS. Returns nothing: it writes into f.
 func signedZone(t *testing.T, f *fakeDNS, zone string, dsFromOtherKey bool, inception, expiration time.Time) {
 	t.Helper()
+	signedZoneWith(t, f, zone, dsFromOtherKey, inception, expiration, dns.ECDSAP256SHA256, dns.SHA256)
+}
+
+// signedZoneWith is signedZone with the key's algorithm and the DS digest type.
+func signedZoneWith(t *testing.T, f *fakeDNS, zone string, dsFromOtherKey bool, inception, expiration time.Time, alg, digest uint8) {
+	t.Helper()
+	bits := 256
+	if alg != dns.ECDSAP256SHA256 {
+		bits = 2048
+	}
 	newKey := func() (*dns.DNSKEY, crypto.Signer) {
 		k := &dns.DNSKEY{Hdr: dns.RR_Header{Name: zone + ".", Rrtype: dns.TypeDNSKEY, Class: dns.ClassINET, Ttl: 300},
-			Flags: 257, Protocol: 3, Algorithm: dns.ECDSAP256SHA256}
-		priv, err := k.Generate(256)
+			Flags: 257, Protocol: 3, Algorithm: alg}
+		priv, err := k.Generate(bits)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -50,7 +60,7 @@ func signedZone(t *testing.T, f *fakeDNS, zone string, dsFromOtherKey bool, ince
 	if dsFromOtherKey {
 		dsKey, _ = newKey()
 	}
-	ds := dsKey.ToDS(dns.SHA256)
+	ds := dsKey.ToDS(digest)
 	f.configure(func(f *fakeDNS) {
 		k := zone + ".|"
 		f.records[k+"DNSKEY"] = []dns.RR{key, sig}
@@ -145,6 +155,51 @@ func TestDNSDepthDNSSEC(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestDNSDepthWeakDNSSEC(t *testing.T) {
+	cases := []struct {
+		name        string
+		alg, digest uint8
+		want        string
+	}{
+		{"RSASHA1", dns.RSASHA1, dns.SHA256, "rsasha1"},
+		{"RSASHA1-NSEC3-SHA1 with a SHA-1 DS", dns.RSASHA1NSEC3SHA1, dns.SHA1, "rsasha1"},
+		{"SHA-1 DS only", dns.ECDSAP256SHA256, dns.SHA1, "sha1_ds"},
+		{"RSASHA256", dns.RSASHA256, dns.SHA256, ""},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			f := newFakeDNS(t)
+			f.configure(func(f *fakeDNS) {
+				apex(f, "sec.test")
+				f.add(`sec.test. 300 IN CAA 0 issue "letsencrypt.org"`)
+			})
+			signedZoneWith(t, f, "sec.test", false, ddNow.Add(-time.Hour), ddNow.Add(time.Hour), tc.alg, tc.digest)
+			fs, err := DNSDepth{Now: func() time.Time { return ddNow }}.Run(context.Background(), dnsCheckTarget(t, f, "sec.test"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			validateFindings(t, fs)
+			if tc.want == "" {
+				requireKeys(t, fs)
+				return
+			}
+			requireKeys(t, fs, "dnssec_weak_algorithm")
+			if got := findKey(t, fs, "dnssec_weak_algorithm").Params["reason"]; got != tc.want {
+				t.Fatalf("reason %q, want %q", got, tc.want)
+			}
+		})
+	}
+	// a broken chain is dnssec_broken only, whatever its algorithm
+	f := newFakeDNS(t)
+	f.configure(func(f *fakeDNS) { apex(f, "sec.test"); f.add(`sec.test. 300 IN CAA 0 issue "letsencrypt.org"`) })
+	signedZoneWith(t, f, "sec.test", true, ddNow.Add(-time.Hour), ddNow.Add(time.Hour), dns.RSASHA1, dns.SHA1)
+	fs, err := DNSDepth{Now: func() time.Time { return ddNow }}.Run(context.Background(), dnsCheckTarget(t, f, "sec.test"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	requireKeys(t, fs, "dnssec_broken")
 }
 
 func TestDNSDepthUnsignedAndUnknownAreSilent(t *testing.T) {

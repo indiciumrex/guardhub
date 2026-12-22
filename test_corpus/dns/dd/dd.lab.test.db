@@ -11,6 +11,8 @@ unsigned    IN NS  ns.dns.lab.test.
 nocaa       IN NS  ns.dns.lab.test.
 nosts       IN NS  ns.dns.lab.test.
 nomail      IN NS  ns.dns.lab.test.
+rsasha1     IN NS  ns.dns.lab.test.
+sha1ds      IN NS  ns.dns.lab.test.
 ststesting  IN NS  ns.dns.lab.test.
 stsbroken   IN NS  ns.dns.lab.test.
 stsmismatch IN NS  ns.dns.lab.test.

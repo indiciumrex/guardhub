@@ -10,6 +10,7 @@
 | Finding key | Severity | Params | When |
 |---|---|---|---|
 | `dnssec_broken` | medium | `domain`, `reason` | the parent publishes DS records for the zone holding the host, but no DNSKEY matches them (`ds_mismatch`, `no_dnskey`), or no DS-matched key validly signs the DNSKEY set (`signature_expired`, `dnskey_not_signed`) |
+| `dnssec_weak_algorithm` | low | `domain`, `reason` | the chain of trust is valid, but rests only on what RFC 8624 §3 retires: every DS-matched key is RSASHA1 (algorithm 5 or 7, `rsasha1`), or every DS record that matches a key is a SHA-1 digest (`sha1_ds`). A zone that also has a stronger DS-matched key or matching DS is not reported; no extra lookup |
 | `caa_missing` | info | `domain` | no CAA record at the host or any parent up to the registrable domain (RFC 8659 tree climb) |
 | `mta_sts_missing` | low | `domain` | the host receives mail (MX, not null MX) and has no single valid `v=STSv1` record at `_mta-sts` (RFC 8461 §3.1) |
 | `mta_sts_policy_broken` | low | `domain`, `reason` | the record exists, but the policy cannot be used as senders require: no HTTPS or an invalid certificate for `mta-sts.<host>` (`https_unreachable`, `certificate_invalid`), not HTTP 200 (`http_status`), not `text/plain` (`content_type`) or not a valid policy (`policy_invalid`) |
@@ -29,6 +30,8 @@
   - A DKIM key under 1024 bits can be factored at modest cost. Forged signatures pass only at
     receivers that still accept such keys, which RFC 8301 forbids, hence medium rather than high.
 - **low**:
+  - DNSSEC on SHA-1 only (RFC 8624): forging needs a chosen-prefix SHA-1 collision, and some
+    validating resolvers already treat such zones as unsigned.
   - Missing or unusable MTA-STS: the downgrade attack needs an attacker on the path between
     mail servers.
   - A 1024-bit DKIM key: accepted everywhere, below the 2048-bit recommendation.

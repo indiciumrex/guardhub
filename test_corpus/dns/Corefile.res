@@ -63,6 +63,18 @@ nomail.dd.lab.test:53 {
         key file /ddkeys/Knomail.dd.lab.test
     }
 }
+rsasha1.dd.lab.test:53 {
+    file /zones/dd/rsasha1.db
+    dnssec {
+        key file /ddkeys/Krsasha1.dd.lab.test
+    }
+}
+sha1ds.dd.lab.test:53 {
+    file /zones/dd/sha1ds.db
+    dnssec {
+        key file /ddkeys/Ksha1ds.dd.lab.test
+    }
+}
 ststesting.dd.lab.test:53 {
     file /zones/dd/ststesting.db
     dnssec {

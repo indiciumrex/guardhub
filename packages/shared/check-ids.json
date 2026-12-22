@@ -149,6 +149,7 @@
       "observe": true,
       "finding_keys": [
         { "key": "dnssec_broken", "severity": "medium", "params": ["domain", "reason"] },
+        { "key": "dnssec_weak_algorithm", "severity": "low", "params": ["domain", "reason"] },
         { "key": "caa_missing", "severity": "info", "params": ["domain"] },
         { "key": "mta_sts_missing", "severity": "low", "params": ["domain"] },
         { "key": "mta_sts_policy_broken", "severity": "low", "params": ["domain", "reason"] },
