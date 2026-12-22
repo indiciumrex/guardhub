@@ -17,8 +17,10 @@ while read -r target ports; do
   [ -f "/corpus/manifests/$target.yaml" ] || continue # also skips the comments and, in a light lab, the heavy ones
   for port in $ports; do
     i=0
+    # 300 x 2 s: a database that creates its login on first start restarts itself, which on a
+    # runner starting the whole lab at once can take well over 3 minutes (main run 50896342744).
     while curl -s -o /dev/null --max-time 2 "http://$target.lab.test:$port/"; [ $? -eq 7 ]; do
-      i=$((i + 1)); [ "$i" -lt 90 ] || { echo "lab service $target:$port never answered" >&2; exit 1; }
+      i=$((i + 1)); [ "$i" -lt 300 ] || { echo "lab service $target:$port never answered" >&2; exit 1; }
       sleep 2
     done
     echo "up: $target:$port"

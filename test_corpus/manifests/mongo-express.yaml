@@ -38,3 +38,15 @@ expect:
       JS oracle (retire.js, CI header-truth, 2026-12): the bundle (131153 bytes, read from the pinned image's
       /app/build) contains bootstrap 3.4.1 (CVE-2024-6485, CVE-2025-1647) and jquery 3.6.3 (none), by file content.
       OSV (recorded, test_corpus/osv): npm bootstrap@3.4.1 has 2 advisories.
+  - check: source_maps
+    key: source_map_exposed
+    location: "http://mongo-express.lab.test:8081/public/css/bootstrap.min.css.map"
+    why: >-
+      Files oracle (curl + Python html.parser + json, CI header-truth run 50845104779, 2026-12-21): the home page stylesheet bootstrap.min.css -> this map: HTTP 200, version 3, 67 sources, 67 embedded.
+      In reach since source_maps reads 5 scripts and 2 stylesheets.
+  - check: source_maps
+    key: source_map_exposed
+    location: "http://mongo-express.lab.test:8081/public/css/bootstrap-theme.min.css.map"
+    why: >-
+      Files oracle (curl + Python html.parser + json, CI header-truth run 50845104779, 2026-12-21): the home page stylesheet bootstrap-theme.min.css -> this map: HTTP 200, version 3, 6 sources, 6 embedded.
+      In reach since source_maps reads 5 scripts and 2 stylesheets.

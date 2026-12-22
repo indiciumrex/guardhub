@@ -337,7 +337,9 @@
       "category": "exposure",
       "finding_keys": [
         { "key": "script_domain_unregistered", "severity": "critical", "params": ["domain", "script"] },
-        { "key": "script_domain_lapsing", "severity": "high", "params": ["domain", "script"] }
+        { "key": "script_domain_lapsing", "severity": "high", "params": ["domain", "script"] },
+        { "key": "resource_domain_unregistered", "severity": "high", "params": ["domain", "resource", "kind"] },
+        { "key": "resource_domain_lapsing", "severity": "medium", "params": ["domain", "resource", "kind"] }
       ]
     },
     {

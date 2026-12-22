@@ -1,10 +1,10 @@
 # `info_leak` accuracy
 
-Lab source revision `3dba9bc1fa5c`. Verdict: **meets the gate**.
+Lab source revision `9674bc80f31a`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 86.7% | 13 | 0 | 0 | 2 | 0 | 263 | 254 | 0 |
+| 100.0% | 100.0% | 86.7% | 13 | 0 | 0 | 2 | 0 | 270 | 261 | 0 |
 
 ## By finding
 

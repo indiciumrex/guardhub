@@ -293,8 +293,10 @@ var FindingKeys = map[string]map[string]Severity{
 		"domain_transfer_lock_missing": SeverityLow,
 	},
 	"third_party_scripts": {
-		"script_domain_unregistered": SeverityCritical,
-		"script_domain_lapsing":      SeverityHigh,
+		"script_domain_unregistered":   SeverityCritical,
+		"script_domain_lapsing":        SeverityHigh,
+		"resource_domain_unregistered": SeverityHigh,
+		"resource_domain_lapsing":      SeverityMedium,
 	},
 	"active_xss": {
 		"reflected_xss": SeverityMedium,

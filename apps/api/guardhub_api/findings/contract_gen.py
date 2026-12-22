@@ -235,6 +235,8 @@ CHECK_FINDING_KEYS: dict[str, dict[str, Severity]] = {
     'third_party_scripts': {
         'script_domain_unregistered': 'critical',
         'script_domain_lapsing': 'high',
+        'resource_domain_unregistered': 'high',
+        'resource_domain_lapsing': 'medium',
     },
     'active_xss': {
         'reflected_xss': 'medium',

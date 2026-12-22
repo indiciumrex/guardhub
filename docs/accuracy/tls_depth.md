@@ -1,10 +1,10 @@
 # `tls_depth` accuracy
 
-Lab source revision `3dba9bc1fa5c`. Verdict: **meets the gate**.
+Lab source revision `9674bc80f31a`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 5 | 0 | 0 | 0 | 0 | 263 | 258 | 0 |
+| 100.0% | 100.0% | 100.0% | 5 | 0 | 0 | 0 | 0 | 270 | 265 | 0 |
 
 ## By finding
 
