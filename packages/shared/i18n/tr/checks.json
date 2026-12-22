@@ -962,6 +962,12 @@
         "summary": "{script}, sbp_ ile başlayan bir Supabase erişim belirteci içeriyor ({count} değer). Her ziyaretçinin tarayıcısı onu indirir. Belirteci kullanmadık ve Supabase'e bağlanmadık.",
         "why": "Bu belirteç, kendisine verilen yetkiler içinde Supabase hesabınız gibi davranır. Tam yetkiliyse, onu ele geçiren projelerinizi değiştirebilir ya da silebilir, anahtarlarını ve verilerini okuyabilir. Bir sayfadaki ya da betikteki her şey herkese açıktır ve botlar bu tür belirteçleri otomatik toplar.",
         "fix": "1. Supabase panelinde Account, Access Tokens bölümünü açın ve bu belirteci silin. Kodunuzdan silmek yetmez: kopyaları zaten var.\n2. Erişim belirteçlerini yalnızca kendi bilgisayarınızda, sunucunuzda ya da derleme sisteminizde, tarayıcıya gönderilmeyen bir ortam değişkeninde kullanın.\n3. Siteyi yeniden derleyip yayınlayın, sonra belirtecin betiklerinizden ve kaynak haritalarınızdan çıktığını kontrol edin.\n4. Supabase projelerinizde sizin yapmadığınız değişiklikler olup olmadığına bakın ve gizli anahtarlarını yenileyin."
+      },
+      "hasura_admin_secret_exposed": {
+        "title": "Hasura yönetici gizli anahtarınız web sitenizin kodunda",
+        "summary": "{script}, Hasura'nın yönetici gizli anahtarı olarak sabit bir değer gönderiyor ({count} bulundu).",
+        "why": "Hasura'nın yönetici gizli anahtarı tüm izin kurallarını atlar: ona sahip olan herkes GraphQL API'nizdeki tüm verileri okuyabilir, değiştirebilir ve silebilir. Hasura'nın kendi belgeleri, her ziyaretçinin tarayıcısı bu kodu aldığı için anahtarın ön yüz kodunda asla kullanılmaması gerektiğini söyler.",
+        "fix": "1. Hasura ayarlarınızdaki yönetici gizli anahtarını hemen değiştirin (HASURA_GRAPHQL_ADMIN_SECRET); eskisini herkese açık kabul edin.\n2. Web sitenizin kodundan kaldırın ve yeniden derleyin.\n3. Ziyaretçilerin oturum açıp kendi JWT'lerini göndermesini veya bir webhook kullanmasını sağlayın, böylece Hasura rol izinlerini uygular; yönetici anahtarını yalnızca sunucularınızda tutun."
       }
     }
   },
@@ -1050,8 +1056,8 @@
     }
   },
   "third_party_scripts": {
-    "name": "Terk edilmiş alan adlarından gelen betikler",
-    "description": "Ana sayfanızın, artık kayıtlı olmayan veya serbest kalmak üzere olan bir alan adından yüklediği betikleri bulur. Alan adı herkese açık DNS'e ve herkese açık alan adı kayıt sistemine sorulur; betiğin sunucusuyla hiçbir zaman iletişim kurulmaz.",
+    "name": "Terk edilmiş alan adlarından gelen betikler ve gömülü içerikler",
+    "description": "Ana sayfanızın, artık kayıtlı olmayan veya serbest kalmak üzere olan bir alan adından yüklediği betikleri, stil dosyalarını ve çerçeveleri bulur. Alan adı herkese açık DNS'e ve herkese açık alan adı kayıt sistemine sorulur; dosyanın sunucusuyla hiçbir zaman iletişim kurulmaz.",
     "findings": {
       "script_domain_unregistered": {
         "title": "Sayfanız, herkesin kaydedebileceği bir alan adından betik yüklüyor",
@@ -1064,6 +1070,18 @@
         "summary": "Ana sayfanız {script} betiğini yüklüyor. {domain} kaydının süresi doldu ve kayıt sistemi onu serbest bırakacak.",
         "why": "{domain} serbest kalınca herkes onu kaydedebilir ve bu betiğin her ziyaretçinin tarayıcısında ne yapacağına karar verebilir: formları, parolaları ve ödeme bilgilerini okumak veya ziyaretçileri başka bir siteye göndermek gibi.",
         "fix": "1. Betiği sayfalarınızdan kaldırın (sayfa şablonu, eklenti veya etiket yöneticisi). Şu anda çalışmıyor.\n2. Alan adı size aitse bugün kayıt firmasıyla iletişime geçin: geri almak genellikle hâlâ mümkündür, çoğu zaman ek ücretle.\n3. Bir sağlayıcıya aitse güncel adresi isteyin veya dosyayı kendi sitenizde barındırın."
+      },
+      "resource_domain_unregistered": {
+        "title": "Sayfanız, herkesin kaydedebileceği bir alan adından stil dosyası veya çerçeve yüklüyor",
+        "summary": "Ana sayfanız {resource} dosyasını yüklüyor, ancak {domain} alan adı kayıtlı değil.",
+        "why": "{domain} alan adını kaydeden kişi bu dosyanın içeriğine karar verir. Bir stil dosyası ziyaretçilerin gördüğünü gizleyebilir, taşıyabilir veya değiştirebilir ve CSS hileleriyle sayfanın bazı kısımlarını okuyabilir; bir çerçeve sayfanızın içinde sahte bir giriş veya ödeme formu gösterebilir. Ziyaretçiler bunu kendi içeriğinizden ayırt edemez.",
+        "fix": "1. Bu dosyanın nereye eklendiğini bulun: sayfa şablonu, bir eklenti veya etiket yöneticisi. Kaldırın; zaten şu anda çalışmıyor.\n2. Hâlâ gerekiyorsa sağlayıcının güncel adresinden alın veya dosyayı kendi sitenizde barındırın.\n3. Aynı alan adını diğer sayfalarınızda ve Content-Security-Policy içinde arayın ve oradan da kaldırın."
+      },
+      "resource_domain_lapsing": {
+        "title": "Sayfanız, yakında serbest bırakılacak bir alan adından stil dosyası veya çerçeve yüklüyor",
+        "summary": "Ana sayfanız {resource} dosyasını yüklüyor. {domain} alan adının kaydı sona erdi ve kayıt kuruluşu onu serbest bırakacak.",
+        "why": "{domain} serbest bırakıldığında herkes onu kaydedip bu dosyanın sayfanızın içinde ne göstereceğine karar verebilir: gizlenmiş veya değiştirilmiş içerik ya da sahte bir giriş veya ödeme formu.",
+        "fix": "1. Bu dosyayı sayfalarınızdan kaldırın (sayfa şablonu, eklenti veya etiket yöneticisi). Şu anda çalışmıyor.\n2. Alan adı sizinse bugün kayıt firmanızla iletişime geçin: geri alma genellikle hâlâ mümkündür, çoğu zaman ek ücretle.\n3. Bir sağlayıcıya aitse onlardan güncel bir adres isteyin veya dosyayı kendi sitenizde barındırın."
       }
     }
   },

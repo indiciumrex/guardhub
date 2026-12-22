@@ -214,6 +214,7 @@ CHECK_FINDING_KEYS: dict[str, dict[str, Severity]] = {
     'baas_config': {
         'supabase_service_role_key_exposed': 'critical',
         'supabase_access_token_exposed': 'critical',
+        'hasura_admin_secret_exposed': 'critical',
     },
     'oidc_config': {
         'oidc_private_key_published': 'critical',
@@ -235,6 +236,8 @@ CHECK_FINDING_KEYS: dict[str, dict[str, Severity]] = {
     'third_party_scripts': {
         'script_domain_unregistered': 'critical',
         'script_domain_lapsing': 'high',
+        'resource_domain_unregistered': 'high',
+        'resource_domain_lapsing': 'medium',
     },
     'active_xss': {
         'reflected_xss': 'medium',

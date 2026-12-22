@@ -300,7 +300,8 @@
       "category": "exposure",
       "finding_keys": [
         { "key": "supabase_service_role_key_exposed", "severity": "critical", "params": ["key_format", "script", "count"] },
-        { "key": "supabase_access_token_exposed", "severity": "critical", "params": ["script", "count"] }
+        { "key": "supabase_access_token_exposed", "severity": "critical", "params": ["script", "count"] },
+        { "key": "hasura_admin_secret_exposed", "severity": "critical", "params": ["script", "count"] }
       ]
     },
     {
@@ -337,7 +338,9 @@
       "category": "exposure",
       "finding_keys": [
         { "key": "script_domain_unregistered", "severity": "critical", "params": ["domain", "script"] },
-        { "key": "script_domain_lapsing", "severity": "high", "params": ["domain", "script"] }
+        { "key": "script_domain_lapsing", "severity": "high", "params": ["domain", "script"] },
+        { "key": "resource_domain_unregistered", "severity": "high", "params": ["domain", "resource", "kind"] },
+        { "key": "resource_domain_lapsing", "severity": "medium", "params": ["domain", "resource", "kind"] }
       ]
     },
     {

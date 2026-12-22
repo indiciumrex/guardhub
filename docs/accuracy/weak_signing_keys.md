@@ -1,10 +1,10 @@
 # `weak_signing_keys` accuracy
 
-Lab source revision `62d014acd859`. Verdict: **meets the gate**.
+Lab source revision `ee858e99ffec`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 11 | 0 | 0 | 0 | 0 | 264 | 253 | 0 |
+| 100.0% | 100.0% | 100.0% | 12 | 0 | 0 | 0 | 0 | 272 | 260 | 0 |
 
 ## By finding
 
@@ -12,7 +12,7 @@ Lab source revision `62d014acd859`. Verdict: **meets the gate**.
 |---|---|---|---|
 | `jwt_key_known` | 3 | 0 | 0 |
 | `session_id_key_known` | 4 | 0 | 0 |
-| `session_key_known` | 4 | 0 | 0 |
+| `session_key_known` | 5 | 0 | 0 |
 
 ## False positives (0)
 
@@ -22,7 +22,7 @@ None.
 
 None.
 
-## True positives (11)
+## True positives (12)
 
 - `mongo-express` / `session_id_key_known` at `http://mongo-express.lab.test:8081/#set-cookie=mongo-express`: Signing oracle (badsecrets 1.3.0, CI header-truth run 50530887949, 2026-12-19): the express-session cookie is signed with 'sessionsecret', the image's documented default for ME_CONFIG_SITE_SESSIONSECRET.
 - `wk-cookiesess` / `session_key_known` at `https://wk-cookiesess.lab.test/#set-cookie=notes`: cookie-session keys is ["secret"]; the session lives in the cookie.
@@ -35,4 +35,5 @@ None.
 - `wk-jwt384` / `jwt_key_known` at `https://wk-jwt384.lab.test/#set-cookie=access_token`: HS384 with the example key of jwt.io.
 - `wk-jwt512` / `jwt_key_known` at `https://wk-jwt512.lab.test/#set-cookie=access_token`: HS512 with the default key of Supabase's local setup.
 - `wk-parser` / `session_id_key_known` at `https://wk-parser.lab.test/#set-cookie=theme`: cookie-parser secret is "secret".
+- `wk-rack` / `session_key_known` at `https://wk-rack.lab.test/#set-cookie=rack.session`: Rack 2.2 Rack::Session::Cookie secret is "change_me", the example of its documentation (badsecrets rack2 verifier, its own key lists).
 

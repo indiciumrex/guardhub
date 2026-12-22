@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "62d014acd859",
+  "source": "ee858e99ffec",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -87,9 +87,13 @@
     "ef-hg",
     "ef-jenkins",
     "ef-mapbig",
+    "ef-mapcss",
     "ef-mapguess",
     "ef-mapguessnames",
+    "ef-mapinline",
+    "ef-mapmany",
     "ef-mapnames",
+    "ef-mapneg",
     "ef-mapspa",
     "ef-phpbak",
     "ef-phpinfo",
@@ -152,6 +156,8 @@
     "ks-baas-bundle",
     "ks-baas-docs",
     "ks-baas-firebase",
+    "ks-baas-hasura",
+    "ks-baas-hasuradocs",
     "ks-baas-inline",
     "ks-baas-jwts",
     "ks-baas-secret",
@@ -174,14 +180,11 @@
     "oi-dex",
     "oi-dexhttp",
     "oi-foreign",
-    "oi-none",
-    "oi-noneok",
     "oi-oauth",
     "oi-oct",
     "oi-plain",
     "oi-priv",
     "oi-privec",
-    "oi-realm",
     "oi-spa",
     "oi-weak",
     "phpmyadmin",
@@ -250,13 +253,16 @@
     "tls-weak",
     "tls-wronghost",
     "tp-cname",
+    "tp-css",
     "tp-delete",
+    "tp-frame",
     "tp-gone",
     "tp-inert",
     "tp-live",
     "tp-nodns",
     "tp-oldname",
     "tp-own",
+    "tp-preload",
     "tp-redeem",
     "tp-sri",
     "tp-two",
@@ -274,6 +280,8 @@
     "wk-jwt384",
     "wk-jwt512",
     "wk-parser",
+    "wk-rack",
+    "wk-racksafe",
     "wk-safe",
     "wordpress",
     "xs-docker",
@@ -287,9 +295,9 @@
   "checks": [
     {
       "check_id": "baas_config",
-      "targets": 264,
-      "clean_runs": 259,
-      "tp": 5,
+      "targets": 272,
+      "clean_runs": 266,
+      "tp": 6,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
@@ -301,6 +309,11 @@
       "recall_all": 1,
       "meets_gate": true,
       "by_key": {
+        "hasura_admin_secret_exposed": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
         "supabase_access_token_exposed": {
           "tp": 1,
           "fp": 0,
@@ -318,6 +331,12 @@
           "key": "supabase_service_role_key_exposed",
           "location": "https://ks-baas-bundle.lab.test/static/app.js#supabase_service_role_jwt",
           "why": "/static/app.js line 2: a JWT whose payload has iss 'supabase', role 'service_role', exp 2033 (oracles/baas (Supabase API-keys and JWT-claims docs, PyJWT decode))."
+        },
+        {
+          "target": "ks-baas-hasura",
+          "key": "hasura_admin_secret_exposed",
+          "location": "https://ks-baas-hasura.lab.test/static/app.js#hasura_admin_secret",
+          "why": "BaaS oracle (own tokeniser, written from Hasura's admin-secret docs): /static/app.js gives the x-hasura-admin-secret header a literal 32-character random value."
         },
         {
           "target": "ks-baas-inline",
@@ -349,8 +368,8 @@
     },
     {
       "check_id": "cloud_storage",
-      "targets": 263,
-      "clean_runs": 262,
+      "targets": 271,
+      "clean_runs": 270,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -399,8 +418,8 @@
     },
     {
       "check_id": "cms_exposure",
-      "targets": 264,
-      "clean_runs": 260,
+      "targets": 272,
+      "clean_runs": 268,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -489,8 +508,8 @@
     },
     {
       "check_id": "compute_console",
-      "targets": 264,
-      "clean_runs": 261,
+      "targets": 272,
+      "clean_runs": 269,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -539,8 +558,8 @@
     },
     {
       "check_id": "content_signals",
-      "targets": 264,
-      "clean_runs": 251,
+      "targets": 272,
+      "clean_runs": 259,
       "tp": 13,
       "fp": 0,
       "fn": 0,
@@ -654,8 +673,8 @@
     },
     {
       "check_id": "cookie_depth",
-      "targets": 264,
-      "clean_runs": 257,
+      "targets": 272,
+      "clean_runs": 265,
       "tp": 7,
       "fp": 0,
       "fn": 0,
@@ -738,8 +757,8 @@
     },
     {
       "check_id": "default_creds",
-      "targets": 264,
-      "clean_runs": 259,
+      "targets": 272,
+      "clean_runs": 267,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -1019,8 +1038,8 @@
     },
     {
       "check_id": "dns_depth",
-      "targets": 264,
-      "clean_runs": 244,
+      "targets": 272,
+      "clean_runs": 252,
       "tp": 20,
       "fp": 0,
       "fn": 0,
@@ -1211,8 +1230,8 @@
     },
     {
       "check_id": "dns_email",
-      "targets": 264,
-      "clean_runs": 255,
+      "targets": 272,
+      "clean_runs": 263,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -1322,8 +1341,8 @@
     },
     {
       "check_id": "domain_registration",
-      "targets": 264,
-      "clean_runs": 259,
+      "targets": 272,
+      "clean_runs": 267,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -1395,8 +1414,8 @@
     },
     {
       "check_id": "exposed_env",
-      "targets": 264,
-      "clean_runs": 262,
+      "targets": 272,
+      "clean_runs": 270,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -1456,15 +1475,15 @@
     },
     {
       "check_id": "exposed_files",
-      "targets": 264,
-      "clean_runs": 250,
+      "targets": 272,
+      "clean_runs": 258,
       "tp": 14,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
       "tolerated": 0,
       "errors": 0,
-      "max_requests": 50,
+      "max_requests": 44,
       "precision": 1,
       "recall": 1,
       "recall_all": 1,
@@ -1607,8 +1626,8 @@
     },
     {
       "check_id": "exposed_services",
-      "targets": 264,
-      "clean_runs": 259,
+      "targets": 272,
+      "clean_runs": 267,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -1690,8 +1709,8 @@
     },
     {
       "check_id": "form_security",
-      "targets": 264,
-      "clean_runs": 252,
+      "targets": 272,
+      "clean_runs": 260,
       "tp": 12,
       "fp": 0,
       "fn": 0,
@@ -1799,8 +1818,8 @@
     },
     {
       "check_id": "graphql_exposure",
-      "targets": 264,
-      "clean_runs": 259,
+      "targets": 272,
+      "clean_runs": 267,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -1892,8 +1911,8 @@
     },
     {
       "check_id": "header_quality",
-      "targets": 264,
-      "clean_runs": 239,
+      "targets": 272,
+      "clean_runs": 247,
       "tp": 46,
       "fp": 0,
       "fn": 0,
@@ -2225,8 +2244,8 @@
     },
     {
       "check_id": "http_hardening",
-      "targets": 264,
-      "clean_runs": 255,
+      "targets": 272,
+      "clean_runs": 263,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -2326,8 +2345,8 @@
     },
     {
       "check_id": "info_leak",
-      "targets": 264,
-      "clean_runs": 255,
+      "targets": 272,
+      "clean_runs": 263,
       "tp": 13,
       "fp": 0,
       "fn": 0,
@@ -2459,8 +2478,8 @@
     },
     {
       "check_id": "js_libraries",
-      "targets": 264,
-      "clean_runs": 255,
+      "targets": 272,
+      "clean_runs": 263,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -2558,8 +2577,8 @@
     },
     {
       "check_id": "js_secrets",
-      "targets": 264,
-      "clean_runs": 256,
+      "targets": 272,
+      "clean_runs": 264,
       "tp": 24,
       "fp": 0,
       "fn": 0,
@@ -2734,27 +2753,22 @@
     },
     {
       "check_id": "oidc_config",
-      "targets": 264,
-      "clean_runs": 255,
-      "tp": 10,
+      "targets": 272,
+      "clean_runs": 265,
+      "tp": 8,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
       "tolerated": 0,
       "errors": 0,
-      "max_requests": 8,
+      "max_requests": 4,
       "precision": 1,
       "recall": 1,
       "recall_all": 1,
       "meets_gate": true,
       "by_key": {
-        "oidc_alg_none_advertised": {
-          "tp": 1,
-          "fp": 0,
-          "fn": 0
-        },
         "oidc_endpoint_insecure": {
-          "tp": 3,
+          "tp": 2,
           "fp": 0,
           "fn": 0
         },
@@ -2780,12 +2794,6 @@
           "key": "oidc_endpoint_insecure",
           "location": "https://oi-dexhttp.lab.test/.well-known/openid-configuration",
           "why": "Dex builds every address from its issuer, so all of them are http:// in a document served over https."
-        },
-        {
-          "target": "oi-none",
-          "key": "oidc_alg_none_advertised",
-          "location": "https://oi-none.lab.test/.well-known/openid-configuration",
-          "why": "OIDC oracle: token_endpoint_auth_signing_alg_values_supported lists none (Discovery section 3, RFC 8414 section 2)."
         },
         {
           "target": "oi-oauth",
@@ -2824,12 +2832,6 @@
           "why": "the only key carries its private value (jwcrypto signs with it and the public half verifies)."
         },
         {
-          "target": "oi-realm",
-          "key": "oidc_endpoint_insecure",
-          "location": "https://oi-realm.lab.test/realms/master/.well-known/openid-configuration",
-          "why": "OIDC oracle: the document is only at Keycloak's default realm address; userinfo_endpoint is an http:// address in a document served over https."
-        },
-        {
           "target": "oi-weak",
           "key": "oidc_weak_signing_key",
           "location": "https://oi-weak.lab.test/keys",
@@ -2841,8 +2843,8 @@
     },
     {
       "check_id": "open_admin",
-      "targets": 264,
-      "clean_runs": 254,
+      "targets": 272,
+      "clean_runs": 262,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -3088,8 +3090,8 @@
     },
     {
       "check_id": "security_headers",
-      "targets": 264,
-      "clean_runs": 249,
+      "targets": 272,
+      "clean_runs": 257,
       "tp": 31,
       "fp": 0,
       "fn": 0,
@@ -3316,9 +3318,9 @@
     },
     {
       "check_id": "security_txt",
-      "targets": 264,
-      "clean_runs": 160,
-      "tp": 105,
+      "targets": 272,
+      "clean_runs": 159,
+      "tp": 114,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
@@ -3351,7 +3353,7 @@
           "fn": 0
         },
         "security_txt_missing": {
-          "tp": 92,
+          "tp": 101,
           "fp": 0,
           "fn": 0
         }
@@ -3508,6 +3510,12 @@
           "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
         },
         {
+          "target": "ef-mapcss",
+          "key": "security_txt_missing",
+          "location": "https://ef-mapcss.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
           "target": "ef-mapguess",
           "key": "security_txt_missing",
           "location": "https://ef-mapguess.lab.test/.well-known/security.txt",
@@ -3520,9 +3528,27 @@
           "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
         },
         {
+          "target": "ef-mapinline",
+          "key": "security_txt_missing",
+          "location": "https://ef-mapinline.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ef-mapmany",
+          "key": "security_txt_missing",
+          "location": "https://ef-mapmany.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
           "target": "ef-mapnames",
           "key": "security_txt_missing",
           "location": "https://ef-mapnames.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ef-mapneg",
+          "key": "security_txt_missing",
+          "location": "https://ef-mapneg.lab.test/.well-known/security.txt",
           "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
         },
         {
@@ -3685,6 +3711,18 @@
           "target": "ks-baas-firebase",
           "key": "security_txt_missing",
           "location": "https://ks-baas-firebase.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ks-baas-hasura",
+          "key": "security_txt_missing",
+          "location": "https://ks-baas-hasura.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ks-baas-hasuradocs",
+          "key": "security_txt_missing",
+          "location": "https://ks-baas-hasuradocs.lab.test/.well-known/security.txt",
           "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
         },
         {
@@ -3916,9 +3954,21 @@
           "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
         },
         {
+          "target": "tp-css",
+          "key": "security_txt_missing",
+          "location": "https://tp-css.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
           "target": "tp-delete",
           "key": "security_txt_missing",
           "location": "https://tp-delete.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "tp-frame",
+          "key": "security_txt_missing",
+          "location": "https://tp-frame.lab.test/.well-known/security.txt",
           "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
         },
         {
@@ -3958,6 +4008,12 @@
           "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
         },
         {
+          "target": "tp-preload",
+          "key": "security_txt_missing",
+          "location": "https://tp-preload.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
           "target": "tp-redeem",
           "key": "security_txt_missing",
           "location": "https://tp-redeem.lab.test/.well-known/security.txt",
@@ -3993,27 +4049,33 @@
     },
     {
       "check_id": "source_maps",
-      "targets": 264,
-      "clean_runs": 254,
-      "tp": 14,
+      "targets": 272,
+      "clean_runs": 255,
+      "tp": 28,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
       "tolerated": 0,
       "errors": 0,
-      "max_requests": 6,
+      "max_requests": 16,
       "precision": 1,
       "recall": 1,
       "recall_all": 1,
       "meets_gate": true,
       "by_key": {
         "source_map_exposed": {
-          "tp": 14,
+          "tp": 28,
           "fp": 0,
           "fn": 0
         }
       },
       "true_positives": [
+        {
+          "target": "airflow",
+          "key": "source_map_exposed",
+          "location": "http://airflow.lab.test:8080/static/appbuilder/css/bootstrap.min.css.map",
+          "why": "Files oracle (curl + Python html.parser + json, CI header-truth run 50845104779, 2026-12-21): the login page stylesheet bootstrap.min.css -\u003e this map: HTTP 200, version 3, 67 sources, 67 embedded (Bootstrap's own source, as Airflow ships it). In reach since source_maps reads 5 scripts and 2 stylesheets."
+        },
         {
           "target": "ef-mapbig",
           "key": "source_map_exposed",
@@ -4021,10 +4083,28 @@
           "why": "Files oracle (curl + Python json, whole map read): /static/app.js -\u003e /static/app.js.map: HTTP 200, version 3, 2 sources, 2 embedded; the map (~400 KiB) is larger than a page (256 KiB) and is read whole (up to 16 MiB)."
         },
         {
+          "target": "ef-mapcss",
+          "key": "source_map_exposed",
+          "location": "https://ef-mapcss.lab.test/static/app.css.map",
+          "why": "Files oracle (curl + Python html.parser + json): home page stylesheet /static/app.css -\u003e /static/app.css.map: HTTP 200, version 3, 1 source, 1 embedded."
+        },
+        {
           "target": "ef-mapguess",
           "key": "source_map_exposed",
           "location": "https://ef-mapguess.lab.test/static/app.js.map",
           "why": "Files oracle: /static/app.js has no sourceMappingURL; /static/app.js.map: HTTP 200, version 3, 1 source, 1 embedded."
+        },
+        {
+          "target": "ef-mapinline",
+          "key": "source_map_exposed",
+          "location": "https://ef-mapinline.lab.test/static/app.js",
+          "why": "Files oracle (curl + Python html.parser + base64 + json): /static/app.js ends with an inline data: map, version 3, 1 source, 1 embedded (sourcesContent)."
+        },
+        {
+          "target": "ef-mapmany",
+          "key": "source_map_exposed",
+          "location": "https://ef-mapmany.lab.test/static/5.js.map",
+          "why": "Files oracle (curl + Python html.parser + json): fifth home page script /static/5.js -\u003e /static/5.js.map: HTTP 200, version 3, 1 source, 1 embedded. The sixth script's map is beyond the documented 5-script reach."
         },
         {
           "target": "ef-sourcemap",
@@ -4047,8 +4127,44 @@
         {
           "target": "grafana",
           "key": "source_map_exposed",
+          "location": "http://grafana.lab.test:3000/public/build/78.e23f5de6c80448422166.js.map",
+          "why": "Files oracle (curl + Python html.parser + json, CI header-truth run 50845104779, 2026-12-21): the login page's fourth script 78.e23f5de6c80448422166.js -\u003e this map: HTTP 200, version 3, 1204 sources, 1204 embedded. In reach since source_maps reads 5 scripts and 2 stylesheets."
+        },
+        {
+          "target": "grafana",
+          "key": "source_map_exposed",
+          "location": "http://grafana.lab.test:3000/public/build/7836.7e2f7180984229d69bc9.js.map",
+          "why": "Files oracle (curl + Python html.parser + json, CI header-truth run 50845104779, 2026-12-21): the login page's fifth script 7836.7e2f7180984229d69bc9.js -\u003e this map: HTTP 200, version 3, 141 sources, 141 embedded. In reach since source_maps reads 5 scripts and 2 stylesheets."
+        },
+        {
+          "target": "grafana",
+          "key": "source_map_exposed",
           "location": "http://grafana.lab.test:3000/public/build/runtime.a83631aa5c22ce7c0887.js.map",
           "why": "Files oracle (curl + Python html.parser, local run of the pinned image, 2026-11-23): / -\u003e same-host redirect -\u003e /login (200), whose script runtime.a83631aa5c22ce7c0887.js maps to this file: HTTP 200, version 3, 21 sources, 21 embedded (sourcesContent), served without authentication as Grafana ships. Missing from this manifest at first; CI's accuracy run 45116314006 surfaced it as a false positive."
+        },
+        {
+          "target": "jupyter-pw",
+          "key": "source_map_exposed",
+          "location": "http://jupyter-pw.lab.test:8888/static/style/bootstrap-theme.min.css.map",
+          "why": "Files oracle (curl + Python html.parser + json, CI header-truth run 50845104779, 2026-12-21): the login page stylesheet bootstrap-theme.min.css -\u003e this map: HTTP 200, version 3, 6 sources, 6 embedded. In reach since source_maps reads 5 scripts and 2 stylesheets."
+        },
+        {
+          "target": "jupyter-pw",
+          "key": "source_map_exposed",
+          "location": "http://jupyter-pw.lab.test:8888/static/style/bootstrap.min.css.map",
+          "why": "Files oracle (curl + Python html.parser + json, CI header-truth run 50845104779, 2026-12-21): the login page stylesheet bootstrap.min.css -\u003e this map: HTTP 200, version 3, 67 sources, 67 embedded. In reach since source_maps reads 5 scripts and 2 stylesheets."
+        },
+        {
+          "target": "jupyter-token",
+          "key": "source_map_exposed",
+          "location": "http://jupyter-token.lab.test:8888/static/style/bootstrap-theme.min.css.map",
+          "why": "Files oracle (curl + Python html.parser + json, CI header-truth run 50845104779, 2026-12-21): the login page stylesheet bootstrap-theme.min.css -\u003e this map: HTTP 200, version 3, 6 sources, 6 embedded. In reach since source_maps reads 5 scripts and 2 stylesheets."
+        },
+        {
+          "target": "jupyter-token",
+          "key": "source_map_exposed",
+          "location": "http://jupyter-token.lab.test:8888/static/style/bootstrap.min.css.map",
+          "why": "Files oracle (curl + Python html.parser + json, CI header-truth run 50845104779, 2026-12-21): the login page stylesheet bootstrap.min.css -\u003e this map: HTTP 200, version 3, 67 sources, 67 embedded. In reach since source_maps reads 5 scripts and 2 stylesheets."
         },
         {
           "target": "ks-baas-smap",
@@ -4081,6 +4197,24 @@
           "why": "Files oracle (curl + Python html.parser, lab run 2026-12-03): /static/app.min.js -\u003e /static/app.min.js.map, HTTP 200, version 3, 1 embedded source (sourcesContent)."
         },
         {
+          "target": "mongo-express",
+          "key": "source_map_exposed",
+          "location": "http://mongo-express.lab.test:8081/public/css/bootstrap-theme.min.css.map",
+          "why": "Files oracle (curl + Python html.parser + json, CI header-truth run 50845104779, 2026-12-21): the home page stylesheet bootstrap-theme.min.css -\u003e this map: HTTP 200, version 3, 6 sources, 6 embedded. In reach since source_maps reads 5 scripts and 2 stylesheets."
+        },
+        {
+          "target": "mongo-express",
+          "key": "source_map_exposed",
+          "location": "http://mongo-express.lab.test:8081/public/css/bootstrap.min.css.map",
+          "why": "Files oracle (curl + Python html.parser + json, CI header-truth run 50845104779, 2026-12-21): the home page stylesheet bootstrap.min.css -\u003e this map: HTTP 200, version 3, 67 sources, 67 embedded. In reach since source_maps reads 5 scripts and 2 stylesheets."
+        },
+        {
+          "target": "portainer",
+          "key": "source_map_exposed",
+          "location": "http://portainer.lab.test:9000/main.150bb0f2229ac5d2fbbe.css.map",
+          "why": "Files oracle (curl + Python html.parser + json, CI header-truth run 50845104779, 2026-12-21): the home page stylesheet main.150bb0f2229ac5d2fbbe.css -\u003e this map: HTTP 200, version 3, 63 sources, 63 embedded. In reach since source_maps reads 5 scripts and 2 stylesheets."
+        },
+        {
           "target": "portainer",
           "key": "source_map_exposed",
           "location": "http://portainer.lab.test:9000/main.8723740b28f9085709b1.js.map",
@@ -4097,6 +4231,12 @@
           "key": "source_map_exposed",
           "location": "http://portainer.lab.test:9000/vendor.21cefab7228e04e3f0a8.js.map",
           "why": "Larger than the scanner's 16 MiB map read: the scanner reports it from what it read (version 3, sources, an embedded source within the first 16 MiB; source_count ends in \"+\"). Full-lab run 49067328318 (2026-12-13) surfaced it as a false positive because the files oracle then stopped at 16 MiB too (\"not JSON\"); the oracle now reads maps whole (up to 256 MiB) and header-truth checks this expectation against it."
+        },
+        {
+          "target": "portainer",
+          "key": "source_map_exposed",
+          "location": "http://portainer.lab.test:9000/vendor.e1ef2dedb0960c0baf98.css.map",
+          "why": "Files oracle (curl + Python html.parser + json, CI header-truth run 50845104779, 2026-12-21): the home page stylesheet vendor.e1ef2dedb0960c0baf98.css -\u003e this map: HTTP 200, version 3, 81 sources, 81 embedded. In reach since source_maps reads 5 scripts and 2 stylesheets."
         }
       ],
       "false_positives": null,
@@ -4104,8 +4244,8 @@
     },
     {
       "check_id": "ssh_config",
-      "targets": 264,
-      "clean_runs": 260,
+      "targets": 272,
+      "clean_runs": 268,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -4171,8 +4311,8 @@
     },
     {
       "check_id": "subdomain_takeover",
-      "targets": 264,
-      "clean_runs": 258,
+      "targets": 272,
+      "clean_runs": 266,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -4239,9 +4379,9 @@
     },
     {
       "check_id": "third_party_scripts",
-      "targets": 264,
-      "clean_runs": 259,
-      "tp": 6,
+      "targets": 272,
+      "clean_runs": 265,
+      "tp": 8,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
@@ -4253,6 +4393,16 @@
       "recall_all": 1,
       "meets_gate": true,
       "by_key": {
+        "resource_domain_lapsing": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "resource_domain_unregistered": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
         "script_domain_lapsing": {
           "tp": 2,
           "fp": 0,
@@ -4272,10 +4422,22 @@
           "why": "tp-lost.test does not exist in DNS (NXDOMAIN) and the registry answers 404."
         },
         {
+          "target": "tp-css",
+          "key": "resource_domain_unregistered",
+          "location": "tp-css.test",
+          "why": "Registry oracle (html5lib + dig + whoisit): the stylesheet https://cdn.tp-css.test/site.css; tp-css.test does not exist in DNS (NXDOMAIN) and the registry answers 404."
+        },
+        {
           "target": "tp-delete",
           "key": "script_domain_lapsing",
           "location": "tp-delete.test",
           "why": "tp-delete.test does not exist in DNS (NXDOMAIN) and the registry lists it for deletion."
+        },
+        {
+          "target": "tp-frame",
+          "key": "resource_domain_lapsing",
+          "location": "tp-frame.test",
+          "why": "Registry oracle (html5lib + dig + whoisit): the frame https://w.tp-frame.test/embed; tp-frame.test does not exist in DNS (NXDOMAIN) and the registry lists it as pending delete."
         },
         {
           "target": "tp-gone",
@@ -4307,8 +4469,8 @@
     },
     {
       "check_id": "tls_cert",
-      "targets": 264,
-      "clean_runs": 194,
+      "targets": 272,
+      "clean_runs": 202,
       "tp": 70,
       "fp": 0,
       "fn": 0,
@@ -4779,8 +4941,8 @@
     },
     {
       "check_id": "tls_config",
-      "targets": 264,
-      "clean_runs": 258,
+      "targets": 272,
+      "clean_runs": 266,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -4885,8 +5047,8 @@
     },
     {
       "check_id": "tls_depth",
-      "targets": 264,
-      "clean_runs": 259,
+      "targets": 272,
+      "clean_runs": 267,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -4962,9 +5124,9 @@
     },
     {
       "check_id": "weak_signing_keys",
-      "targets": 264,
-      "clean_runs": 253,
-      "tp": 11,
+      "targets": 272,
+      "clean_runs": 260,
+      "tp": 12,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
@@ -4987,7 +5149,7 @@
           "fn": 0
         },
         "session_key_known": {
-          "tp": 4,
+          "tp": 5,
           "fp": 0,
           "fn": 0
         }
@@ -5058,6 +5220,12 @@
           "key": "session_id_key_known",
           "location": "https://wk-parser.lab.test/#set-cookie=theme",
           "why": "cookie-parser secret is \"secret\"."
+        },
+        {
+          "target": "wk-rack",
+          "key": "session_key_known",
+          "location": "https://wk-rack.lab.test/#set-cookie=rack.session",
+          "why": "Rack 2.2 Rack::Session::Cookie secret is \"change_me\", the example of its documentation (badsecrets rack2 verifier, its own key lists)."
         }
       ],
       "false_positives": null,

@@ -1,10 +1,10 @@
 # `form_security` accuracy
 
-Lab source revision `62d014acd859`. Verdict: **meets the gate**.
+Lab source revision `ee858e99ffec`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 12 | 0 | 0 | 0 | 0 | 264 | 252 | 0 |
+| 100.0% | 100.0% | 100.0% | 12 | 0 | 0 | 0 | 0 | 272 | 260 | 0 |
 
 ## By finding
 
