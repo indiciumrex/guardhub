@@ -108,6 +108,10 @@ _BY_CHECK: dict[str, _Entry] = {
     ),
     # Supabase service_role / secret key in browser code: bypasses Row Level Security (full read,
     # write and delete of the project's data); an account access token controls every project.
+    # Hasura's admin secret bypasses every permission of the GraphQL API.
+    "baas_config/hasura_admin_secret_exposed": _Entry(
+        (798, 200), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", 9.8
+    ),
     "baas_config": _Entry((798, 540), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", 9.8),
     "cloud_storage": _Entry((732, 200), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N", 7.5),
     "cloud_storage/bucket_listing_public_empty": _Entry(
