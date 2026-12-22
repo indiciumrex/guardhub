@@ -162,6 +162,10 @@ _BY_CHECK: dict[str, _Entry] = {
     "oidc_config": _Entry((319,), "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:N/A:N", 5.3),
     # One protection fewer; the attacker must also get hold of the login request.
     "oidc_config/oidc_pkce_s256_missing": _Entry((757,), "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:N/A:N", 3.1),
+    # Listed, not proved accepted: whoever is accepted with an unsigned assertion acts as that client.
+    "oidc_config/oidc_alg_none_advertised": _Entry(
+        (347,), "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:N", 4.8
+    ),
     # Old algorithms: only a client that still asks for them gets them.
     "ssh_config": _Entry((327,), "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N", 3.7),
     "ssh_config/ssh_protocol_1_enabled": _Entry((327,), "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N", 7.4),

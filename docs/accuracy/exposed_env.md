@@ -1,10 +1,10 @@
 # `exposed_env` accuracy
 
-Lab source revision `ee858e99ffec`. Verdict: **meets the gate**.
+Lab source revision `b9ebad1e6992`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 4 | 0 | 0 | 0 | 0 | 272 | 270 | 0 |
+| 100.0% | 100.0% | 100.0% | 4 | 0 | 0 | 0 | 0 | 275 | 273 | 0 |
 
 ## By finding
 

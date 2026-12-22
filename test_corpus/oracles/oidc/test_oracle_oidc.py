@@ -46,3 +46,7 @@ def test_document():
     assert o.judge({"issuer": "http://x.lab.test", "jwks_uri": "http://localhost/k", "token_endpoint": "https://x.lab.test/t"}, U) == set()
     assert o.judge({"code_challenge_methods_supported": ["plain"]}, U) == {"oidc_pkce_s256_missing:/.well-known/openid-configuration"}
     assert o.judge({"code_challenge_methods_supported": ["plain", "S256"]}, U) == set()
+    assert o.judge({"token_endpoint_auth_signing_alg_values_supported": ["RS256", "none"]}, U) == {"oidc_alg_none_advertised:/.well-known/openid-configuration"}
+    assert o.judge({"revocation_endpoint_auth_signing_alg_values_supported": ["none"]}, U) == {"oidc_alg_none_advertised:/.well-known/openid-configuration"}
+    assert o.judge({"id_token_signing_alg_values_supported": ["none"], "request_object_signing_alg_values_supported": ["none"],
+                    "token_endpoint_auth_methods_supported": ["none"], "token_endpoint_auth_signing_alg_values_supported": ["None"]}, U) == set()

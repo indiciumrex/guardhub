@@ -282,6 +282,7 @@ var FindingKeys = map[string]map[string]Severity{
 		"oidc_weak_signing_key":      SeverityHigh,
 		"oidc_endpoint_insecure":     SeverityMedium,
 		"oidc_pkce_s256_missing":     SeverityLow,
+		"oidc_alg_none_advertised":   SeverityMedium,
 	},
 	"ssh_config": {
 		"ssh_protocol_1_enabled":  SeverityHigh,
