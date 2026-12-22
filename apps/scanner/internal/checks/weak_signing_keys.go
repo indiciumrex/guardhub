@@ -16,7 +16,8 @@ package checks
 //   - jwt_key_known: a JWT (HS256, HS384, HS512).
 //   - session_key_known: a cookie whose CONTENT is protected by the signature
 //     only (Flask, Django's signed_cookies sessions, Express cookie-session and
-//     Koa). Whoever knows the key writes their own session.
+//     Koa, Rack::Session::Cookie and Rails 3). Whoever knows the key writes
+//     their own session.
 //   - session_id_key_known: express-session and cookie-parser. The signature
 //     only protects a random id or a value, so this alone lets nobody in.
 //
@@ -29,6 +30,7 @@ import (
 	"crypto/sha256"
 	"crypto/sha512"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"hash"
 	"net/url"
@@ -217,7 +219,7 @@ func plainMAC(h func() hash.Hash) func(key, message []byte) []byte {
 // signedCookie recognises the signed formats by their shape and signature
 // length. sigCookie is the value of "<name>.sig" on the same response.
 func signedCookie(name, value, sigCookie string) (signed, bool) {
-	for _, parse := range []func(string) (signed, bool){jwtCookie, expressCookie, djangoCookie, flaskCookie} {
+	for _, parse := range []func(string) (signed, bool){jwtCookie, expressCookie, djangoCookie, flaskCookie, rackCookie} {
 		if s, ok := parse(value); ok {
 			return s, true
 		}
@@ -321,6 +323,30 @@ func flaskCookie(value string) (signed, bool) {
 	return signed{"session_key_known", "Flask", "HMAC SHA-1", []byte(value[:i]), sig, func(key, message []byte) []byte {
 		return hmacWith(sha1.New, hmacWith(sha1.New, key, []byte("cookie-session")), message)
 	}}, true
+}
+
+// rackCookie: Rack::Session::Cookie (Rack 2, Sinatra) and Rails 3's cookie
+// store: URL-escaped base64 session data + "--" + hex HMAC-SHA1 of that data
+// with the secret itself. The data is a Marshal or JSON dump of the session, so
+// whoever knows the secret writes their own (with Marshal, objects too).
+func rackCookie(value string) (signed, bool) {
+	v, err := url.QueryUnescape(value)
+	if err != nil {
+		return signed{}, false
+	}
+	i := strings.LastIndex(v, "--")
+	if i <= 0 || len(v)-i-2 != 2*sha1.Size {
+		return signed{}, false
+	}
+	sig, err := hex.DecodeString(v[i+2:])
+	if err != nil {
+		return signed{}, false
+	}
+	data := v[:i]
+	if _, err := base64.StdEncoding.DecodeString(strings.ReplaceAll(data, "\n", "")); err != nil {
+		return signed{}, false
+	}
+	return signed{"session_key_known", "Rack", "HMAC SHA-1", []byte(data), sig, plainMAC(sha1.New)}, true
 }
 
 // cookieSession: "<name>" holds base64(JSON), "<name>.sig" Keygrip's

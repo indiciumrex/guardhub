@@ -21,6 +21,7 @@ package checks
 // 32 bytes, and no exp in the past. Evidence holds masked values only.
 
 import (
+	"bytes"
 	"context"
 	"encoding/base64"
 	"encoding/json"
@@ -29,6 +30,8 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	htmlx "golang.org/x/net/html"
 
 	"github.com/hksolutions/guardhub/apps/scanner/internal/evidence"
 )
@@ -46,12 +49,14 @@ const (
 	baasRuleJWT    = "supabase_service_role_jwt"
 	baasRuleSecret = "supabase_secret_key"
 	baasRuleToken  = "supabase_access_token"
+	baasRuleHasura = "hasura_admin_secret"
 )
 
 var baasFormats = map[string]string{
 	baasRuleJWT:    "service_role JWT",
 	baasRuleSecret: "sb_secret_",
 	baasRuleToken:  "access token",
+	baasRuleHasura: "admin secret",
 }
 
 var (
@@ -63,7 +68,17 @@ var (
 	baasSecretRe = regexp.MustCompile(`sb_secret_[A-Za-z0-9_-]{20,128}`)
 	// An account access token (github.com/supabase/cli, auth/access-token.ts).
 	baasTokenRe = regexp.MustCompile(`sbp_(?:oauth_|v0_)?([a-f0-9]{40})`)
+	// Hasura's admin secret given as a literal to its header: an object member
+	// ("x-hasura-admin-secret": "...") or a call (set("x-hasura-admin-secret", "...")).
+	// Hasura: the secret bypasses every permission and must never reach a
+	// front-end client (docs: auth/authentication/admin-secret-access).
+	baasHasuraRe = regexp.MustCompile("(?i)[\"'`]x-hasura-admin-secret[\"'`]\\s*[:,]\\s*([\"'`])([^\"'`\\s\\\\]{12,256})[\"'`]")
 )
+
+// baasHasuraPlaceholder: words of the values docs and tutorials print instead
+// of a real secret (Hasura's own example is "myadminsecretkey").
+var baasHasuraPlaceholder = []string{"your", "secret", "admin", "example", "change", "xxx", "placeholder", "replace",
+	"password", "hasura", "insert", "todo", "dummy", "sample", "test", "<", ">", "{", "}", "$", "process.env", "import.meta"}
 
 // baasSupabaseIssuers: the iss of Supabase's API-key JWTs (jwt-fields: hosted
 // projects use "supabase"). The self-hosted setup's published demo keys
@@ -86,7 +101,7 @@ func (c BaaSConfig) Run(ctx context.Context, t Target) ([]evidence.Finding, erro
 		now = c.now
 	}
 	var out []evidence.Finding
-	for _, s := range sources {
+	for i, s := range sources {
 		text := string(s.body)
 		hits := map[string][]string{} // rule -> distinct values, first-seen order
 		add := func(rule, v string) {
@@ -109,6 +124,11 @@ func (c BaaSConfig) Run(ctx context.Context, t Target) ([]evidence.Finding, erro
 				add(baasRuleSecret, v)
 			}
 		}
+		for _, m := range baasHasuraRe.FindAllStringSubmatch(scriptText(s, i), -1) {
+			if hasuraSecret(m[2]) {
+				add(baasRuleHasura, m[2])
+			}
+		}
 		for _, loc := range baasTokenRe.FindAllStringSubmatchIndex(text, -1) {
 			// entropy: not a made-up sample such as the CLI's own sbp_0102...1920
 			if baasBounded(text, loc[:2], "") && shannon(text[loc[2]:loc[3]]) >= 3 {
@@ -128,12 +148,16 @@ func (c BaaSConfig) Run(ctx context.Context, t Target) ([]evidence.Finding, erro
 			}
 			key, what := "supabase_service_role_key_exposed", " key"
 			params := map[string]string{"script": evidence.Truncate(s.url, 200), "count": fmt.Sprint(len(vals))}
-			if rule == baasRuleToken {
+			provider := "Supabase"
+			switch rule {
+			case baasRuleToken:
 				key, what = "supabase_access_token_exposed", ""
-			} else {
+			case baasRuleHasura:
+				key, what, provider = "hasura_admin_secret_exposed", "", "Hasura"
+			default:
 				params["key_format"] = baasFormats[rule]
 			}
-			payload := fmt.Sprintf("Supabase %s%s in %s: value %s", baasFormats[rule], what, where, evidence.MaskSecret(vals[0]))
+			payload := fmt.Sprintf("%s %s%s in %s: value %s", provider, baasFormats[rule], what, where, evidence.MaskSecret(vals[0]))
 			if rule == baasRuleJWT {
 				if ref := jwtClaim(vals[0], "ref"); ref != "" {
 					payload += " (project ref " + evidence.Truncate(ref, 40) + ")"
@@ -231,4 +255,44 @@ func jwtClaim(tok, claim string) string {
 func supabaseSecretKey(v string) bool {
 	rest := strings.TrimPrefix(v, "sb_secret_")
 	return !placeholderValue(rest, false) && shannon(rest) >= 3.5
+}
+
+// scriptText is what a browser runs from source i: a script or an embedded
+// original source as is, and only the inline <script> elements of the home
+// page (index 0), never its text, where code samples are shown.
+func scriptText(s pageSource, i int) string {
+	if i != 0 || s.fromMap {
+		return string(s.body)
+	}
+	var b strings.Builder
+	z := htmlx.NewTokenizer(bytes.NewReader(s.body))
+	in := false
+	for {
+		switch z.Next() {
+		case htmlx.ErrorToken:
+			return b.String()
+		case htmlx.StartTagToken:
+			name, _ := z.TagName()
+			in = string(name) == "script"
+		case htmlx.EndTagToken:
+			in = false
+		case htmlx.TextToken:
+			if in {
+				b.Write(z.Text())
+				b.WriteByte('\n')
+			}
+		}
+	}
+}
+
+// hasuraSecret: a value that is not a placeholder and is random enough to be a
+// real secret.
+func hasuraSecret(v string) bool {
+	low := strings.ToLower(v)
+	for _, w := range baasHasuraPlaceholder {
+		if strings.Contains(low, w) {
+			return false
+		}
+	}
+	return distinctBytes([]byte(v)) >= 8 && shannon(v) >= 3
 }

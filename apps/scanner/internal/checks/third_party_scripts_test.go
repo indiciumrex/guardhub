@@ -97,7 +97,14 @@ func TestThirdPartyScripts(t *testing.T) {
 		{"integrity", `<script src="http://cdn.gone.example/w.js" integrity="sha384-abc"></script>`, gone, nil, nil, nil},
 		{"not loaded", `<!-- ` + src("cdn.gone.example") + ` --><template>` + src("cdn.gone.example") + `</template><noscript>` + src("cdn.gone.example") +
 			`</noscript><script type="text/template" src="http://cdn.gone.example/w.js"></script><script>var s = '<script src="http://cdn.gone.example/w.js">'</script>`, gone, nil, nil, nil},
-		{"other elements", `<link rel="stylesheet" href="http://cdn.gone.example/x.css"><a href="http://cdn.gone.example/">x</a>`, gone, nil, nil, nil},
+		{"links and images are not loaded resources", `<a href="http://cdn.gone.example/">x</a><img src="http://cdn.gone.example/x.png"><link rel="icon" href="http://cdn.gone.example/f.ico">`, gone, nil, nil, nil},
+		{"stylesheet", `<link rel="stylesheet" href="http://cdn.gone.example/x.css">`, gone, nil, []string{"resource_domain_unregistered gone.example"}, []string{"gone.example"}},
+		{"frame", `<iframe src="http://w.gone.example/embed"></iframe>`, gone, nil, []string{"resource_domain_unregistered gone.example"}, []string{"gone.example"}},
+		{"lapsing stylesheet", `<link rel="stylesheet" href="http://cdn.gone.example/x.css">`, map[string]string{"gone.example": "pending delete"}, nil, []string{"resource_domain_lapsing gone.example"}, []string{"gone.example"}},
+		{"stylesheet with integrity", `<link rel="stylesheet" href="http://cdn.gone.example/x.css" integrity="sha384-abc">`, gone, nil, nil, nil},
+		{"a script on the same host wins", `<link rel="stylesheet" href="http://cdn.gone.example/x.css">` + src("cdn.gone.example"), gone, nil, []string{"script_domain_unregistered gone.example"}, []string{"gone.example"}},
+		{"preloads and import maps only name a script", `<link rel="preload" as="script" href="http://a.gone.example/p.js"><link rel="modulepreload" href="http://b.gone.example/m.js">` +
+			`<script type="importmap">{"imports":{"x":"http://c.gone.example/x.js"}}</script>`, gone, nil, nil, nil},
 		{"address and handed-out name", src("192.0.2.7", "someone.github.io"), gone, nil, nil, nil},
 		{"module", `<script type="module" src="http://cdn.gone.example/w.js"></script>`, gone, nil, []string{"script_domain_unregistered gone.example"}, []string{"gone.example"}},
 	}
@@ -110,6 +117,9 @@ func TestThirdPartyScripts(t *testing.T) {
 			var got []string
 			for _, f := range fs {
 				got = append(got, f.FindingKey+" "+f.Params["domain"])
+				if strings.HasPrefix(f.FindingKey, "resource_") && (f.Params["resource"] == "" || f.Params["kind"] == "") {
+					t.Errorf("resource finding without resource/kind: %+v", f.Params)
+				}
 			}
 			sort.Strings(got)
 			if strings.Join(got, ",") != strings.Join(tc.want, ",") {
@@ -146,5 +156,21 @@ func TestThirdPartyScriptsDNSFailure(t *testing.T) {
 	gone, err := domainGone(context.Background(), &dnsLookups{t: Target{Probe: client}}, "gone.example")
 	if gone || err != nil {
 		t.Errorf("gone %v, err %v", gone, err)
+	}
+}
+
+// The host cap keeps scripts: ten script hosts and a stylesheet host leave the stylesheet out.
+func TestThirdPartyScriptsCapKeepsScripts(t *testing.T) {
+	var b strings.Builder
+	b.WriteString(`<link rel="stylesheet" href="http://cdn.lost.example/x.css">`)
+	for i := range 10 {
+		b.WriteString(`<script src="http://h` + string(rune('a'+i)) + `.gone.example/w.js"></script>`)
+	}
+	fs, e, err := runScripts(t, b.String(), map[string]string{"gone.example": "404", "lost.example": "404"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(fs) != 1 || fs[0].FindingKey != "script_domain_unregistered" || strings.Join(e.asked, ",") != "gone.example" {
+		t.Fatalf("findings %+v, asked %q", fs, e.asked)
 	}
 }

@@ -166,7 +166,7 @@ tp-vendor.test:53 {
 tp-live.test:53 {
     file /zones/tp-live.db
 }
-tp-gone.test:53 tp-lost.test:53 tp-redeem.test:53 tp-delete.test:53 tp-parked.test:53 old.tp-own.lab.test:53 {
+tp-gone.test:53 tp-css.test:53 tp-frame.test:53 tp-preload.test:53 tp-lost.test:53 tp-redeem.test:53 tp-delete.test:53 tp-parked.test:53 old.tp-own.lab.test:53 {
     template IN ANY {
         rcode NXDOMAIN
     }

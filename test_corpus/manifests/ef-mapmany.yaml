@@ -1,0 +1,8 @@
+target: ef-mapmany
+origin: https://ef-mapmany.lab.test
+description: >
+  clean.lab.test's headers and TLS; six home page scripts, a source map only on the fifth, also one on the sixth (positive at the fifth: source_maps reads 5 scripts; the sixth is beyond its reach) (test_corpus/ef-init.sh).
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration, third_party_scripts]
+expect:
+  - {check: security_txt, key: security_txt_missing, location: "https://ef-mapmany.lab.test/.well-known/security.txt", why: "Neither /.well-known/security.txt nor /security.txt is on this site."}
+  - {check: source_maps, key: source_map_exposed, location: "https://ef-mapmany.lab.test/static/5.js.map", why: "Files oracle (curl + Python html.parser + json): fifth home page script /static/5.js -> /static/5.js.map: HTTP 200, version 3, 1 source, 1 embedded. The sixth script's map is beyond the documented 5-script reach."}

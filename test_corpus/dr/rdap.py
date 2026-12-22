@@ -22,8 +22,9 @@ DOMAINS = {
     "dr-nodate.lab.test": (None, [LOCK]),
 }
 # third_party_scripts: domains of scripts
-DOMAINS |= {"tp-redeem.test": (-40, ["redemption period"]), "tp-delete.test": (-75, ["pending delete"])}
-GONE = {"dr-unknown.lab.test", "tp-gone.test", "tp-lost.test"}
+DOMAINS |= {"tp-redeem.test": (-40, ["redemption period"]), "tp-delete.test": (-75, ["pending delete"]),
+            "tp-frame.test": (-70, ["pending delete"])}
+GONE = {"dr-unknown.lab.test", "tp-gone.test", "tp-lost.test", "tp-css.test", "tp-preload.test"}
 
 
 def entry(name: str) -> dict | None:

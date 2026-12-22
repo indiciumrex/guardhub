@@ -10,11 +10,13 @@ published rules to the fields it returns.
     domain_transfer_lock_missing  no "client/server transfer prohibited" among the status values (RFC 8056)
 
 third_party_scripts: html5lib (a browser-grade parser, scripting on) finds the <script src> elements of the home page
-that a browser would run; BIND's dig asks the lab's resolver. For a script on another domain without integrity whose
+that a browser would run, then its <link rel=stylesheet> and <iframe> loads; BIND's dig asks the lab's resolver. For a script on another domain without integrity whose
 name, followed through its aliases, does not exist (NXDOMAIN), and whose domain does not exist either:
 
     script_domain_unregistered    the registry answers 404
     script_domain_lapsing         the registry's status is "redemption period" or "pending delete"
+    resource_domain_unregistered / resource_domain_lapsing: the same for a stylesheet or frame (a script on the same
+                                  domain wins: one key per domain)
 
 In the lab every <name>.lab.test is a registered domain, so a host's domain is its last three labels there and its
 last two elsewhere.
@@ -100,19 +102,30 @@ def page_of(origin: str) -> tuple[str, str]:
     return url, ""
 
 
-def script_hosts(url: str, html: str) -> set[str]:
-    """Hosts of the scripts a browser would fetch and run without checking them."""
+def script_hosts(url: str, html: str) -> dict[str, str]:
+    """Hosts of the scripts a browser would fetch and run without checking them, then of the stylesheets and frames it
+    would load: host -> "script", "stylesheet" or "iframe" (a script wins for a host). Preloads and import maps only
+    fetch or name a script and are not counted."""
     doc = html5lib.HTMLParser(namespaceHTMLElements=False).parse(html, scripting=True)
     inert = {id(e) for t in doc.iter("template") for e in t.iter()}
     base = next((urljoin(url, b.get("href")) for b in doc.iter("base") if b.get("href")), url)
-    out = set()
-    for s in doc.iter("script"):
-        src = urlsplit(urljoin(base, (s.get("src") or "").strip()))
-        kind = (s.get("type") or "").strip().lower().split(";")[0]
-        if id(s) in inert or not s.get("src") or s.get("integrity") or not JS_TYPE.fullmatch(kind):
-            continue
+    out: dict[str, str] = {}
+
+    def add(el, ref: str, kind: str) -> None:
+        if id(el) in inert or not ref.strip() or el.get("integrity"):
+            return
+        src = urlsplit(urljoin(base, ref.strip()))
         if src.hostname and src.scheme in ("http", "https") and not (url.startswith("https:") and src.scheme == "http"):
-            out.add(src.hostname.lower().rstrip("."))
+            out.setdefault(src.hostname.lower().rstrip("."), kind)
+
+    for s in doc.iter("script"):
+        if JS_TYPE.fullmatch((s.get("type") or "").strip().lower().split(";")[0]):
+            add(s, s.get("src") or "", "script")
+    for link in doc.iter("link"):
+        if "stylesheet" in (link.get("rel") or "").lower().split():
+            add(link, link.get("href") or "", "stylesheet")
+    for frame in doc.iter("iframe"):
+        add(frame, frame.get("src") or "", "iframe")
     return out
 
 
@@ -131,22 +144,24 @@ def dig(name: str) -> tuple[str, str]:
 
 
 def judge_scripts(origin: str) -> tuple[set[str], list[str]]:
-    own, keys, notes = domain_of(urlsplit(origin).hostname or ""), set(), []
-    for host in sorted(script_hosts(*page_of(origin))):
+    own, notes = domain_of(urlsplit(origin).hostname or ""), []
+    found: dict[str, tuple[str, str]] = {}  # domain -> (kind, state): a script on the domain wins
+    for host, kind in sorted(script_hosts(*page_of(origin)).items(), key=lambda hk: (hk[1] != "script", hk[0])):
         if re.fullmatch(r"[\d.]+|.*:.*|[^.]+", host) or domain_of(host) == own:
             continue
         status, end = dig(host)
         domain = domain_of(end)
         if status != "NXDOMAIN" or domain == own or dig(domain)[0] != "NXDOMAIN":
-            notes.append(f"script host {host}: {status}")
+            notes.append(f"{kind} host {host}: {status}")
             continue
         raw = fetch(domain)
         state = {s.lower() for s in whoisit.parse(whoisit._bootstrap, "domain", domain, raw)["status"]} if raw else set()
         if raw is None:
-            keys.add(f"script_domain_unregistered:{domain}")
+            found.setdefault(domain, (kind, "unregistered"))
         elif state & {"redemption period", "pending delete"}:
-            keys.add(f"script_domain_lapsing:{domain}")
-        notes.append(f"script host {host}: NXDOMAIN, {domain} " + (f"is registered, {sorted(state)}" if raw else "is not registered"))
+            found.setdefault(domain, (kind, "lapsing"))
+        notes.append(f"{kind} host {host}: NXDOMAIN, {domain} " + (f"is registered, {sorted(state)}" if raw else "is not registered"))
+    keys = {f"{'script' if kind == 'script' else 'resource'}_domain_{st}:{d}" for d, (kind, st) in found.items()}
     return keys, notes
 
 

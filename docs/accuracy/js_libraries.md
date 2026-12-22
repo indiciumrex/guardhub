@@ -1,10 +1,10 @@
 # `js_libraries` accuracy
 
-Lab source revision `ad8fce913c27`. Verdict: **meets the gate**.
+Lab source revision `ee858e99ffec`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 54.5% | 6 | 0 | 0 | 5 | 0 | 263 | 254 | 0 |
+| 100.0% | 100.0% | 54.5% | 6 | 0 | 0 | 5 | 0 | 272 | 263 | 0 |
 
 ## By finding
 

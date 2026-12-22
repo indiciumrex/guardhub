@@ -1,10 +1,10 @@
 # `dns_depth` accuracy
 
-Lab source revision `ad8fce913c27`. Verdict: **meets the gate**.
+Lab source revision `ee858e99ffec`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 22 | 0 | 0 | 0 | 0 | 263 | 241 | 0 |
+| 100.0% | 100.0% | 100.0% | 20 | 0 | 0 | 0 | 0 | 272 | 252 | 0 |
 
 ## By finding
 
@@ -15,7 +15,6 @@ Lab source revision `ad8fce913c27`. Verdict: **meets the gate**.
 | `dkim_key_too_short` | 1 | 0 | 0 |
 | `dkim_weak_key` | 1 | 0 | 0 |
 | `dnssec_broken` | 1 | 0 | 0 |
-| `dnssec_weak_algorithm` | 2 | 0 | 0 |
 | `mta_sts_missing` | 11 | 0 | 0 |
 | `mta_sts_mx_mismatch` | 1 | 0 | 0 |
 | `mta_sts_policy_broken` | 1 | 0 | 0 |
@@ -30,7 +29,7 @@ None.
 
 None.
 
-## True positives (22)
+## True positives (20)
 
 - `dd-broken` / `dnssec_broken` at `DNSKEY broken.dd.lab.test`: DNS oracle (BIND dig/delv, OpenSSL, curl; test_corpus/oracles/dns, lab run 2026-11-23): delv broken.dd.lab.test (anchor = parent DS): ;; validating broken.dd.lab.test/DNSKEY: no valid signature found (DS)
 - `dd-dkim1024` / `dkim_weak_key` at `TXT default._domainkey.dkim1024.dd.lab.test`: DNS oracle (BIND dig/delv, OpenSSL, curl; test_corpus/oracles/dns, lab run 2026-11-23): DKIM default._domainkey.dkim1024.dd.lab.test: RSA 1024 bits (OpenSSL)
@@ -38,8 +37,6 @@ None.
 - `dd-nocaa` / `caa_missing` at `CAA nocaa.dd.lab.test`: DNS oracle (BIND dig/delv, OpenSSL, curl; test_corpus/oracles/dns, lab run 2026-11-23): CAA: none at nocaa.dd.lab.test, dd.lab.test, lab.test
 - `dd-nosts` / `mta_sts_missing` at `TXT _mta-sts.nosts.dd.lab.test`: DNS oracle (BIND dig/delv, OpenSSL, curl; test_corpus/oracles/dns, lab run 2026-11-23): MX: mx.nosts.dd.lab.test; _mta-sts: no single valid v=STSv1 record
 - `dd-notlsrpt` / `tlsrpt_missing` at `TXT _smtp._tls.notlsrpt.dd.lab.test`: DNS oracle (BIND dig/delv, OpenSSL, curl; test_corpus/oracles/dns, lab run 2026-11-23): MX: mx.notlsrpt.dd.lab.test; curl https://mta-sts.notlsrpt.dd.lab.test/.well-known/mta-sts.txt: HTTP 200 text/plain dig TXT _smtp._tls: no v=TLSRPTv1 record.
-- `dd-rsasha1` / `dnssec_weak_algorithm` at `DNSKEY rsasha1.dd.lab.test`: DNS oracle (BIND dig/delv; test_corpus/oracles/dns): the DS-matched DNSKEY is algorithm 5 (RSASHA1); delv validates the chain; RFC 8624 retires the algorithm for signing.
-- `dd-sha1ds` / `dnssec_weak_algorithm` at `DNSKEY sha1ds.dd.lab.test`: DNS oracle (BIND dig/delv; test_corpus/oracles/dns): the only DS record at the parent has digest type 1 (SHA-1) and matches the zone key; delv validates the chain; RFC 8624 retires SHA-1 DS for delegation.
 - `dd-stsbroken` / `mta_sts_policy_broken` at `https://mta-sts.stsbroken.dd.lab.test/.well-known/mta-sts.txt`: DNS oracle (BIND dig/delv, OpenSSL, curl; test_corpus/oracles/dns, lab run 2026-11-23): curl https://mta-sts.stsbroken.dd.lab.test/.well-known/mta-sts.txt: HTTP 404 text/html
 - `dd-stsmismatch` / `mta_sts_mx_mismatch` at `https://mta-sts.stsmismatch.dd.lab.test/.well-known/mta-sts.txt`: DNS oracle (BIND dig/delv, OpenSSL, curl; test_corpus/oracles/dns, lab run 2026-11-23): MX: mx.stsmismatch.dd.lab.test; curl https://mta-sts.stsmismatch.dd.lab.test/.well-known/mta-sts.txt: HTTP 200 text/plain Policy mx: mx.elsewhere.dd.lab.test only (dns/dd-sts/).
 - `dd-ststesting` / `mta_sts_testing` at `https://mta-sts.ststesting.dd.lab.test/.well-known/mta-sts.txt`: DNS oracle (BIND dig/delv, OpenSSL, curl; test_corpus/oracles/dns, lab run 2026-11-23): curl https://mta-sts.ststesting.dd.lab.test/.well-known/mta-sts.txt: HTTP 200 text/plain Policy mode: testing (dns/dd-sts/).

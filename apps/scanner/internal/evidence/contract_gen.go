@@ -275,6 +275,7 @@ var FindingKeys = map[string]map[string]Severity{
 	"baas_config": {
 		"supabase_service_role_key_exposed": SeverityCritical,
 		"supabase_access_token_exposed":     SeverityCritical,
+		"hasura_admin_secret_exposed":       SeverityCritical,
 	},
 	"oidc_config": {
 		"oidc_private_key_published": SeverityCritical,
@@ -293,8 +294,10 @@ var FindingKeys = map[string]map[string]Severity{
 		"domain_transfer_lock_missing": SeverityLow,
 	},
 	"third_party_scripts": {
-		"script_domain_unregistered": SeverityCritical,
-		"script_domain_lapsing":      SeverityHigh,
+		"script_domain_unregistered":   SeverityCritical,
+		"script_domain_lapsing":        SeverityHigh,
+		"resource_domain_unregistered": SeverityHigh,
+		"resource_domain_lapsing":      SeverityMedium,
 	},
 	"active_xss": {
 		"reflected_xss": SeverityMedium,
