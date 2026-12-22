@@ -1,0 +1,11 @@
+target: st-newprov
+origin: http://newprov.st.lab.test
+description: >
+  CT lists one name into each of the four providers added on 2026-12-23 (Canny, Pantheon, Pingdom, Read the Docs); every resource is gone and answers with that provider's can-i-take-over-xyz fingerprint (test_corpus/dns/st.lab.test.db, ct/newprov.json, nginx/providers.conf). Graded by the takeover oracle (oracles/takeover).
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration, third_party_scripts]
+expect:
+  - {check: tls_cert, key: https_unavailable, why: "Plain HTTP only (dns-web): nothing listens on 443."}
+  - {check: subdomain_takeover, key: unclaimed_resource, location: "http://feedback.newprov.st.lab.test/", why: "CNAME -> cname.canny.io; 404 \"There is no such company. Did you enter the right URL?\"."}
+  - {check: subdomain_takeover, key: unclaimed_resource, location: "http://www.newprov.st.lab.test/", why: "CNAME -> live-newprov.pantheonsite.io; 404 \"404 error unknown site!\"."}
+  - {check: subdomain_takeover, key: unclaimed_resource, location: "http://status.newprov.st.lab.test/", why: "CNAME -> stats.pingdom.com; 404 \"Sorry, couldn't find the status page\"."}
+  - {check: subdomain_takeover, key: unclaimed_resource, location: "http://docs.newprov.st.lab.test/", why: "CNAME -> newprov.readthedocs.io; 404 \"The link you have followed or the URL that you entered does not exist.\"."}

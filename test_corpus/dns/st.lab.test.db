@@ -18,6 +18,7 @@ claimed    IN A 192.0.2.80
 edgecase   IN A 192.0.2.80
 plain      IN A 192.0.2.80
 scope      IN A 192.0.2.80
+newprov    IN A 192.0.2.80
 ; --- s3pos: CT-listed name -> S3 bucket that no longer exists (NoSuchBucket) -> HIGH
 assets.s3pos     IN CNAME assets.s3pos.st.lab.test.s3.amazonaws.com.
 ; --- azpos: CT-listed name -> Azure App Service name that was deleted (NXDOMAIN) -> HIGH
@@ -35,6 +36,7 @@ edge.chainpos    IN CNAME chainpos-media.s3-website-eu-west-1.amazonaws.com.
 docs.claimed     IN CNAME claimed.bitbucket.io.
 files.claimed    IN CNAME files.claimed.st.lab.test.s3.amazonaws.com.
 env.claimed      IN CNAME claimed.eu-west-1.elasticbeanstalk.com.
+kb.claimed       IN CNAME claimed.readthedocs.io.
 ; --- edgecase: GitHub Pages fingerprint ("Edge case" provider, not listed) and a listed
 ;     fingerprint served by an UNLISTED provider -> NOTHING
 blog.edgecase    IN CNAME edgecase.github.io.
@@ -47,3 +49,8 @@ legacy.plain     IN CNAME gone.plain.st.lab.test.
 ; --- scope: its CT answer also lists names OUTSIDE scope.st.lab.test, two of them dangling
 ;     (a sibling target's app.azpos, and the look-alike evilscope). Never asked -> NOTHING
 evilscope        IN CNAME evil-app.azurewebsites.net.
+; --- newprov: CT lists one name into each provider added on 2026-12-23, every resource gone -> 4 x HIGH
+feedback.newprov IN CNAME cname.canny.io.
+www.newprov      IN CNAME live-newprov.pantheonsite.io.
+status.newprov   IN CNAME stats.pingdom.com.
+docs.newprov     IN CNAME newprov.readthedocs.io.
