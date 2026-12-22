@@ -19,7 +19,7 @@ openres.dns.lab.test:53 {
 st.lab.test:53 {
     file /zones/st.lab.test.db
 }
-s3.amazonaws.com:53 s3-website-eu-west-1.amazonaws.com:53 blob.core.windows.net:53 bitbucket.io:53 surge.sh:53 github.io:53 elasticbeanstalk.com:53 pages-host.test:53 {
+s3.amazonaws.com:53 s3-website-eu-west-1.amazonaws.com:53 blob.core.windows.net:53 bitbucket.io:53 surge.sh:53 github.io:53 elasticbeanstalk.com:53 pages-host.test:53 canny.io:53 pantheonsite.io:53 pingdom.com:53 readthedocs.io:53 {
     file /zones/provider-live.db
 }
 azurewebsites.net:53 gone-cdn.test:53 {

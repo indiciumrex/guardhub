@@ -66,13 +66,16 @@ listed only when all three hold:
 2. It has a CNAME pattern.
 3. It has a fingerprint specific to the provider.
 
-Reviewed 2026-11-21. On the list:
+Reviewed 2026-12-23 (23 providers). On the list:
 
 - **`nxdomain` kind:** Microsoft Azure (15 suffixes such as `azurewebsites.net`, `cloudapp.net`,
   `blob.core.windows.net`), AWS Elastic Beanstalk, Discourse.
 - **`http` kind:** AWS S3 (REST and website endpoints, every region), Agile CRM, Bitbucket, Ghost,
   HatenaBlog, Help Juice, Help Scout, JetBrains YouTrack, Ngrok, Readme.io, Strikingly, Surge.sh,
-  SurveySparrow, Uberflip, WordPress.com, Worksites.
+  SurveySparrow, Uberflip, WordPress.com, Worksites, and since 2026-12-23 Canny
+  (`cname.canny.io`), Pantheon (`pantheonsite.io`), Pingdom (`stats.pingdom.com`) and Read the
+  Docs (`readthedocs.io`). These four have no CNAME in `fingerprints.json`; it is taken from each
+  provider's own can-i-take-over-xyz issue (#114, #24, #144, #160).
 
 **Deliberately not listed:**
 
@@ -81,7 +84,10 @@ Reviewed 2026-11-21. On the list:
 - **Not vulnerable:** Fastly, CloudFront, Unbounce and others.
 - **Fingerprint too generic** to be safe: Gemfury (Next.js default 404), Anima (Rails default
   404), Uptimerobot ("page not found"), Cargo ("404 Not Found"), and Helprace and LaunchRock
-  (status code only).
+  (status code only), Campaign Monitor, Getresponse and Short.io (ordinary page texts).
+- **Other rule failures:** Airee.ru (its "402 not paid" answer is an unpaid account, not an
+  unclaimed name, and upstream has no confirmed CNAME), SmartJobBoard (an A record, not a CNAME),
+  Smugsmug (no fingerprint), Digital Ocean (a name-server takeover, not a CNAME one).
 
 The loader refuses fingerprints shorter than 12 characters, providers without a CNAME pattern, and
 unknown kinds (`TestTakeoverProvidersLoad`).
@@ -114,7 +120,8 @@ unknown kinds (`TestTakeoverProvidersLoad`).
   - a name in the verified host's scope.
 
   The lab's negatives cover:
-  - claimed resources at listed providers (200 site, private S3 bucket, live Beanstalk name);
+  - claimed resources at listed providers (200 site, private S3 bucket, live Beanstalk name,
+    a live Read the Docs project);
   - edge-case and unlisted providers that show fingerprints;
   - a 2xx page mentioning a fingerprint;
   - out-of-scope CT names that are themselves dangling.
@@ -132,3 +139,12 @@ unknown kinds (`TestTakeoverProvidersLoad`).
 - **Kind `dns_record`** (location = `CNAME <name>`): the chain and the NXDOMAIN fact.
 
 All of it is public DNS data or the provider's generic error page.
+
+## Independent oracle
+
+`test_corpus/oracles/takeover/oracle_takeover.py` (CI job `takeover-truth`) recomputes the truth
+for every lab target with BIND's dig and curl and its own provider table written from
+can-i-take-over-xyz; it never reads `takeover_providers.yaml`. It applies the rules above (scope
+filter, chain of at most 4 hops, NXDOMAIN asked twice, non-2xx page with the fingerprint,
+registrable-domain test for dangling names) and fails on any difference from the manifests,
+location included.

@@ -1,10 +1,10 @@
 # `tls_cert` accuracy
 
-Lab source revision `cf3a6052b9e7`. Verdict: **meets the gate**.
+Lab source revision `2012bcc3ec3b`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 72 | 0 | 0 | 0 | 0 | 277 | 205 | 0 |
+| 100.0% | 100.0% | 100.0% | 73 | 0 | 0 | 0 | 0 | 278 | 205 | 0 |
 
 ## By finding
 
@@ -14,7 +14,7 @@ Lab source revision `cf3a6052b9e7`. Verdict: **meets the gate**.
 | `cert_hostname_mismatch` | 1 | 0 | 0 |
 | `cert_untrusted` | 3 | 0 | 0 |
 | `http_not_redirected` | 1 | 0 | 0 |
-| `https_unavailable` | 65 | 0 | 0 |
+| `https_unavailable` | 66 | 0 | 0 |
 | `legacy_tls_supported` | 1 | 0 | 0 |
 
 ## False positives (0)
@@ -25,7 +25,7 @@ None.
 
 None.
 
-## True positives (72)
+## True positives (73)
 
 - `airflow` / `https_unavailable` at `airflow.lab.test:443`: Nothing listens on 443: the standalone web server serves plain HTTP on :8080.
 - `dd-broken` / `https_unavailable` at `broken.dd.lab.test:443`: Plain HTTP only (dns-web): nothing listens on 443.
@@ -85,6 +85,7 @@ None.
 - `st-claimed` / `https_unavailable` at `claimed.st.lab.test:443`: Plain HTTP only (dns-web): nothing listens on 443.
 - `st-dangling` / `https_unavailable` at `dangpos.st.lab.test:443`: Plain HTTP only (dns-web): nothing listens on 443.
 - `st-edgecase` / `https_unavailable` at `edgecase.st.lab.test:443`: Plain HTTP only (dns-web): nothing listens on 443.
+- `st-newprov` / `https_unavailable` at `newprov.st.lab.test:443`: Plain HTTP only (dns-web): nothing listens on 443.
 - `st-plain` / `https_unavailable` at `plain.st.lab.test:443`: Plain HTTP only (dns-web): nothing listens on 443.
 - `st-s3` / `https_unavailable` at `s3pos.st.lab.test:443`: Plain HTTP only (dns-web): nothing listens on 443.
 - `st-scope` / `https_unavailable` at `scope.st.lab.test:443`: Plain HTTP only (dns-web): nothing listens on 443.
