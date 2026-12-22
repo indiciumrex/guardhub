@@ -1,10 +1,10 @@
 # `header_quality` accuracy
 
-Lab source revision `ecddf4e80edb`. Verdict: **meets the gate**.
+Lab source revision `a372a02c51bd`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 46 | 0 | 0 | 0 | 0 | 265 | 240 | 0 |
+| 100.0% | 100.0% | 100.0% | 46 | 0 | 0 | 0 | 0 | 266 | 241 | 0 |
 
 ## By finding
 

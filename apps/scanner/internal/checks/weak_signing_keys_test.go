@@ -32,6 +32,9 @@ func TestWeakSigningKeysCookies(t *testing.T) {
 		{"cookie-session own key", "", "", []string{"session=eyJ2aWV3cyI6MX0=", "session.sig=JZvuj3bS_ivVIC1dEsxuhUfKO5Y"}},
 		{"cookie-session without its signature", "", "", []string{"session=eyJ2aWV3cyI6MX0="}},
 		{"cookie-session signature of another cookie", "", "", []string{"other=eyJ2aWV3cyI6MX0=", "other.sig=DJaPtrG-tmTnVr33fOWXqWGnVlw"}},
+		{"rack session", "Rack", "session_key_known", []string{"rack.session=BAh7BkkiD3Nlc3Npb25faWQGOgZFVEkiRWFhYWFhYWFhYWFhYWFhYWFhYWFh%0AYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWEG%0AOwBUSSILdmlzaXRzBjsARmkG%0A--8acf0f07a39dc64bdb4d9fbd5b9c261ce064f6d4; path=/; secure; HttpOnly; SameSite=Lax"}},
+		{"rack own key", "", "", []string{"rack.session=BAh7BkkiD3Nlc3Npb25faWQGOgZFVEkiRWFhYWFhYWFhYWFhYWFhYWFhYWFh%0AYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWEG%0AOwBUSSILdmlzaXRzBjsARmkG%0A--1d7b902ad5ce91ca74436190a448d2b60ac11677; path=/"}},
+		{"rack-like, data not base64", "", "", []string{"x=hello%20world--bd3ef701d93457d85f7e18ca6ea0ca3c5306cda1"}},
 		{"signature changed by one character", "", "", []string{"session=eyJ1c2VyX2lkIjo3fQ.aybXfA.eZzG1tDW-BGcqd3Gw4-3CiAfNFo"}},
 		{"unsigned", "", "", []string{"sid=lab", "a=", "=b", "x=1.2.3", "y=a:b:c", "z=s%3Aa.b", "w=s%3A%zz", "v=..", "u=::"}},
 	}

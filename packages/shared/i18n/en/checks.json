@@ -1044,8 +1044,8 @@
     }
   },
   "third_party_scripts": {
-    "name": "Scripts from abandoned domains",
-    "description": "Finds scripts that your home page loads from a domain that is no longer registered, or is about to be released. It asks public DNS and the public domain registry about the domain; the server of the script is never contacted.",
+    "name": "Scripts and embeds from abandoned domains",
+    "description": "Finds scripts, stylesheets and frames that your home page loads from a domain that is no longer registered, or is about to be released. It asks public DNS and the public domain registry about the domain; the server of the file is never contacted.",
     "findings": {
       "script_domain_unregistered": {
         "title": "Your page loads a script from a domain anyone can register",
@@ -1058,6 +1058,18 @@
         "summary": "Your home page loads {script}. The registration of {domain} has lapsed and the registry will release it.",
         "why": "Once {domain} is released, anyone can register it and decide what this script does in every visitor's browser: read forms, passwords and payment data, or send visitors to another site.",
         "fix": "1. Remove the script from your pages (page template, plugin or tag manager). It does not work at the moment.\n2. If the domain is yours, contact its registrar today: recovery is usually still possible, often for an extra fee.\n3. If it belongs to a provider, ask them for a current address or host the file on your own site."
+      },
+      "resource_domain_unregistered": {
+        "title": "Your page loads a stylesheet or frame from a domain anyone can register",
+        "summary": "Your home page loads the {kind} {resource}, but the domain {domain} is not registered.",
+        "why": "Whoever registers {domain} decides what this {kind} contains. A stylesheet can hide, move or rewrite what visitors see and read parts of the page through CSS tricks; a frame can show a fake login or payment form inside your page. Visitors cannot tell it apart from your own content.",
+        "fix": "1. Find where this {kind} is included: the page template, a plugin or a tag manager. Remove it; it does not work at the moment anyway.\n2. If you still need it, take it from the provider's current address or host the file on your own site.\n3. Look for the same domain in your other pages and in the Content-Security-Policy, and remove it there too."
+      },
+      "resource_domain_lapsing": {
+        "title": "Your page loads a stylesheet or frame from a domain that is about to be released",
+        "summary": "Your home page loads the {kind} {resource}. The registration of {domain} has lapsed and the registry will release it.",
+        "why": "Once {domain} is released, anyone can register it and decide what this {kind} shows inside your page: hidden or rewritten content, or a fake login or payment form.",
+        "fix": "1. Remove the {kind} from your pages (page template, plugin or tag manager). It does not work at the moment.\n2. If the domain is yours, contact its registrar today: recovery is usually still possible, often for an extra fee.\n3. If it belongs to a provider, ask them for a current address or host the file on your own site."
       }
     }
   },
