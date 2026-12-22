@@ -1,10 +1,10 @@
 # `third_party_scripts` accuracy
 
-Lab source revision `cf3a6052b9e7`. Verdict: **meets the gate**.
+Lab source revision `2012bcc3ec3b`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 8 | 0 | 0 | 0 | 0 | 277 | 270 | 0 |
+| 100.0% | 100.0% | 100.0% | 8 | 0 | 0 | 0 | 0 | 278 | 271 | 0 |
 
 ## By finding
 
