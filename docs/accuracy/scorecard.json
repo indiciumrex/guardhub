@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "b9ebad1e6992",
+  "source": "cf3a6052b9e7",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -45,6 +45,8 @@
     "dd-nomail",
     "dd-nosts",
     "dd-notlsrpt",
+    "dd-rsasha1",
+    "dd-sha1ds",
     "dd-stsbroken",
     "dd-stsmismatch",
     "dd-ststesting",
@@ -298,8 +300,8 @@
   "checks": [
     {
       "check_id": "baas_config",
-      "targets": 275,
-      "clean_runs": 269,
+      "targets": 277,
+      "clean_runs": 271,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -371,8 +373,8 @@
     },
     {
       "check_id": "cloud_storage",
-      "targets": 274,
-      "clean_runs": 273,
+      "targets": 276,
+      "clean_runs": 275,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -421,8 +423,8 @@
     },
     {
       "check_id": "cms_exposure",
-      "targets": 275,
-      "clean_runs": 271,
+      "targets": 277,
+      "clean_runs": 273,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -511,8 +513,8 @@
     },
     {
       "check_id": "compute_console",
-      "targets": 275,
-      "clean_runs": 272,
+      "targets": 277,
+      "clean_runs": 274,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -561,8 +563,8 @@
     },
     {
       "check_id": "content_signals",
-      "targets": 275,
-      "clean_runs": 262,
+      "targets": 277,
+      "clean_runs": 264,
       "tp": 13,
       "fp": 0,
       "fn": 0,
@@ -676,8 +678,8 @@
     },
     {
       "check_id": "cookie_depth",
-      "targets": 275,
-      "clean_runs": 268,
+      "targets": 277,
+      "clean_runs": 270,
       "tp": 7,
       "fp": 0,
       "fn": 0,
@@ -760,8 +762,8 @@
     },
     {
       "check_id": "default_creds",
-      "targets": 275,
-      "clean_runs": 270,
+      "targets": 277,
+      "clean_runs": 272,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -1041,9 +1043,9 @@
     },
     {
       "check_id": "dns_depth",
-      "targets": 275,
+      "targets": 277,
       "clean_runs": 255,
-      "tp": 20,
+      "tp": 22,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
@@ -1077,6 +1079,11 @@
         },
         "dnssec_broken": {
           "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "dnssec_weak_algorithm": {
+          "tp": 2,
           "fp": 0,
           "fn": 0
         },
@@ -1142,6 +1149,18 @@
           "key": "tlsrpt_missing",
           "location": "TXT _smtp._tls.notlsrpt.dd.lab.test",
           "why": "DNS oracle (BIND dig/delv, OpenSSL, curl; test_corpus/oracles/dns, lab run 2026-11-23): MX: mx.notlsrpt.dd.lab.test; curl https://mta-sts.notlsrpt.dd.lab.test/.well-known/mta-sts.txt: HTTP 200 text/plain dig TXT _smtp._tls: no v=TLSRPTv1 record."
+        },
+        {
+          "target": "dd-rsasha1",
+          "key": "dnssec_weak_algorithm",
+          "location": "DNSKEY rsasha1.dd.lab.test",
+          "why": "DNS oracle (BIND dig/delv; test_corpus/oracles/dns): the DS-matched DNSKEY is algorithm 5 (RSASHA1); delv validates the chain; RFC 8624 retires the algorithm for signing."
+        },
+        {
+          "target": "dd-sha1ds",
+          "key": "dnssec_weak_algorithm",
+          "location": "DNSKEY sha1ds.dd.lab.test",
+          "why": "DNS oracle (BIND dig/delv; test_corpus/oracles/dns): the only DS record at the parent has digest type 1 (SHA-1) and matches the zone key; delv validates the chain; RFC 8624 retires SHA-1 DS for delegation."
         },
         {
           "target": "dd-stsbroken",
@@ -1233,8 +1252,8 @@
     },
     {
       "check_id": "dns_email",
-      "targets": 275,
-      "clean_runs": 266,
+      "targets": 277,
+      "clean_runs": 268,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -1344,8 +1363,8 @@
     },
     {
       "check_id": "domain_registration",
-      "targets": 275,
-      "clean_runs": 270,
+      "targets": 277,
+      "clean_runs": 272,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -1417,8 +1436,8 @@
     },
     {
       "check_id": "exposed_env",
-      "targets": 275,
-      "clean_runs": 273,
+      "targets": 277,
+      "clean_runs": 275,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -1478,8 +1497,8 @@
     },
     {
       "check_id": "exposed_files",
-      "targets": 275,
-      "clean_runs": 261,
+      "targets": 277,
+      "clean_runs": 263,
       "tp": 14,
       "fp": 0,
       "fn": 0,
@@ -1629,8 +1648,8 @@
     },
     {
       "check_id": "exposed_services",
-      "targets": 275,
-      "clean_runs": 270,
+      "targets": 277,
+      "clean_runs": 272,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -1712,8 +1731,8 @@
     },
     {
       "check_id": "form_security",
-      "targets": 275,
-      "clean_runs": 263,
+      "targets": 277,
+      "clean_runs": 265,
       "tp": 12,
       "fp": 0,
       "fn": 0,
@@ -1821,8 +1840,8 @@
     },
     {
       "check_id": "graphql_exposure",
-      "targets": 275,
-      "clean_runs": 270,
+      "targets": 277,
+      "clean_runs": 272,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -1914,8 +1933,8 @@
     },
     {
       "check_id": "header_quality",
-      "targets": 275,
-      "clean_runs": 250,
+      "targets": 277,
+      "clean_runs": 252,
       "tp": 46,
       "fp": 0,
       "fn": 0,
@@ -2247,8 +2266,8 @@
     },
     {
       "check_id": "http_hardening",
-      "targets": 275,
-      "clean_runs": 266,
+      "targets": 277,
+      "clean_runs": 268,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -2348,8 +2367,8 @@
     },
     {
       "check_id": "info_leak",
-      "targets": 275,
-      "clean_runs": 266,
+      "targets": 277,
+      "clean_runs": 268,
       "tp": 13,
       "fp": 0,
       "fn": 0,
@@ -2481,8 +2500,8 @@
     },
     {
       "check_id": "js_libraries",
-      "targets": 275,
-      "clean_runs": 266,
+      "targets": 277,
+      "clean_runs": 268,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -2580,8 +2599,8 @@
     },
     {
       "check_id": "js_secrets",
-      "targets": 275,
-      "clean_runs": 267,
+      "targets": 277,
+      "clean_runs": 269,
       "tp": 24,
       "fp": 0,
       "fn": 0,
@@ -2756,8 +2775,8 @@
     },
     {
       "check_id": "oidc_config",
-      "targets": 275,
-      "clean_runs": 266,
+      "targets": 277,
+      "clean_runs": 268,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -2863,8 +2882,8 @@
     },
     {
       "check_id": "open_admin",
-      "targets": 275,
-      "clean_runs": 265,
+      "targets": 277,
+      "clean_runs": 267,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -3110,8 +3129,8 @@
     },
     {
       "check_id": "security_headers",
-      "targets": 275,
-      "clean_runs": 260,
+      "targets": 277,
+      "clean_runs": 262,
       "tp": 31,
       "fp": 0,
       "fn": 0,
@@ -3338,8 +3357,8 @@
     },
     {
       "check_id": "security_txt",
-      "targets": 275,
-      "clean_runs": 162,
+      "targets": 277,
+      "clean_runs": 164,
       "tp": 114,
       "fp": 0,
       "fn": 0,
@@ -4069,8 +4088,8 @@
     },
     {
       "check_id": "source_maps",
-      "targets": 275,
-      "clean_runs": 258,
+      "targets": 277,
+      "clean_runs": 260,
       "tp": 28,
       "fp": 0,
       "fn": 0,
@@ -4264,8 +4283,8 @@
     },
     {
       "check_id": "ssh_config",
-      "targets": 275,
-      "clean_runs": 271,
+      "targets": 277,
+      "clean_runs": 273,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -4331,8 +4350,8 @@
     },
     {
       "check_id": "subdomain_takeover",
-      "targets": 275,
-      "clean_runs": 269,
+      "targets": 277,
+      "clean_runs": 271,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -4399,8 +4418,8 @@
     },
     {
       "check_id": "third_party_scripts",
-      "targets": 275,
-      "clean_runs": 268,
+      "targets": 277,
+      "clean_runs": 270,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -4489,9 +4508,9 @@
     },
     {
       "check_id": "tls_cert",
-      "targets": 275,
+      "targets": 277,
       "clean_runs": 205,
-      "tp": 70,
+      "tp": 72,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
@@ -4524,7 +4543,7 @@
           "fn": 0
         },
         "https_unavailable": {
-          "tp": 63,
+          "tp": 65,
           "fp": 0,
           "fn": 0
         },
@@ -4587,6 +4606,18 @@
           "target": "dd-notlsrpt",
           "key": "https_unavailable",
           "location": "notlsrpt.dd.lab.test:443",
+          "why": "Plain HTTP only (dns-web): nothing listens on 443."
+        },
+        {
+          "target": "dd-rsasha1",
+          "key": "https_unavailable",
+          "location": "rsasha1.dd.lab.test:443",
+          "why": "Plain HTTP only (dns-web): nothing listens on 443."
+        },
+        {
+          "target": "dd-sha1ds",
+          "key": "https_unavailable",
+          "location": "sha1ds.dd.lab.test:443",
           "why": "Plain HTTP only (dns-web): nothing listens on 443."
         },
         {
@@ -4961,8 +4992,8 @@
     },
     {
       "check_id": "tls_config",
-      "targets": 275,
-      "clean_runs": 269,
+      "targets": 277,
+      "clean_runs": 271,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -5067,8 +5098,8 @@
     },
     {
       "check_id": "tls_depth",
-      "targets": 275,
-      "clean_runs": 270,
+      "targets": 277,
+      "clean_runs": 272,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -5144,8 +5175,8 @@
     },
     {
       "check_id": "weak_signing_keys",
-      "targets": 275,
-      "clean_runs": 263,
+      "targets": 277,
+      "clean_runs": 265,
       "tp": 12,
       "fp": 0,
       "fn": 0,
