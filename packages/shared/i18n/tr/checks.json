@@ -998,6 +998,12 @@
         "summary": "Yayımlanan ayarlarda şu PKCE yöntemleri listeleniyor: {methods}. S256 eksik.",
         "why": "PKCE, bir giriş kodunu ele geçiren kişinin onu kullanmasını engeller. plain yönteminde gizli değer giriş isteğiyle birlikte gönderilir; bu yüzden isteği okuyabilen kişi kodu yine kullanabilir. Standart, PKCE destekleyen sunucuların S256'yı da desteklemesini zorunlu tutar.",
         "fix": "1. Giriş sunucunuzun PKCE ayarlarında S256'yı etkinleştirin; sunucu bu yöntemi tanımıyorsa güncelleyin.\n2. Uygulamalarınızı S256 kullanacak şekilde ayarlayın.\n3. Hiçbir uygulama plain kullanmadığında bu yöntemi kapatın."
+      },
+      "oidc_alg_none_advertised": {
+        "title": "Giriş sunucunuz imzasız istemci girişini izinli olarak listeliyor",
+        "summary": "Giriş sunucunuzun ayarları, istemci kimlik doğrulaması için \"none\" değerini izin verilen bir imza olarak listeliyor ({fields}).",
+        "why": "Uygulamalar giriş sunucunuza kim olduklarını imzalı bir belirteçle kanıtlar. \"none\" hiç imza olmaması demektir ve standartlar burada bunu yasaklar. Sunucu bunu gerçekten kabul ediyorsa herkes uygulamalarınızdan biri olduğunu iddia edip onun adına belirteç isteyebilir.",
+        "fix": "1. Giriş sunucunuzun yapılandırmasındaki imza algoritmaları listesinden ({fields}) \"none\" değerini kaldırın.\n2. Yalnızca uygulamalarınızın kullandığı algoritmaları bırakın, örneğin RS256 veya ES256.\n3. Değişiklikten sonra token adresinin \"alg\": \"none\" içeren bir istemci beyanını reddettiğini kontrol edin."
       }
     }
   },

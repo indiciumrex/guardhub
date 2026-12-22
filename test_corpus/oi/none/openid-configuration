@@ -1,0 +1,23 @@
+{
+  "issuer": "https://oi-none.lab.test",
+  "authorization_endpoint": "https://oi-none.lab.test/auth",
+  "token_endpoint": "https://oi-none.lab.test/token",
+  "userinfo_endpoint": "https://oi-none.lab.test/userinfo",
+  "jwks_uri": "https://oi-none.lab.test/keys",
+  "response_types_supported": [
+    "code"
+  ],
+  "subject_types_supported": [
+    "public"
+  ],
+  "id_token_signing_alg_values_supported": [
+    "RS256"
+  ],
+  "code_challenge_methods_supported": [
+    "S256"
+  ],
+  "token_endpoint_auth_signing_alg_values_supported": [
+    "RS256",
+    "none"
+  ]
+}

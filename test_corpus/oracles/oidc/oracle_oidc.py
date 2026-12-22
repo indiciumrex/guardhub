@@ -12,6 +12,10 @@ Written from the standards, not from the scanner (nothing here shares code with 
     oidc_endpoint_insecure      any member whose name ends in _endpoint or _uri and whose value is an http:// address
                                 that is not this computer (OpenID Connect Discovery 1.0 section 3, RFC 8414 section 2)
     oidc_pkce_s256_missing      a list of PKCE methods without S256 (RFC 7636 section 4.2)
+    oidc_alg_none_advertised    "none" in a token/introspection/revocation endpoint auth signing algorithm list
+                                (OpenID Connect Discovery 1.0 section 3, RFC 8414 section 2: it must not be there)
+The document is looked for at the two standard addresses, then at Keycloak's default realm (/realms/master and its
+pre-17 /auth/realms/master address), in that order.
 
 Only a document whose issuer names the same host counts (Discovery section 4.3: the issuer must be the address
 the document was found under; the scheme may differ, which is what a wrong proxy setup looks like).
@@ -35,7 +39,11 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from jwcrypto import jwk, jws
 from jwcrypto.common import JWException
 
-DOCS = ("/.well-known/openid-configuration", "/.well-known/oauth-authorization-server")
+DOCS = ("/.well-known/openid-configuration", "/.well-known/oauth-authorization-server",
+        "/realms/master/.well-known/openid-configuration", "/auth/realms/master/.well-known/openid-configuration")
+# lists of the algorithms a client may sign its own authentication with: "none" is forbidden there
+# (OpenID Connect Discovery 1.0 section 3, RFC 8414 section 2)
+CLIENT_AUTH_ALGS = tuple(f"{e}_endpoint_auth_signing_alg_values_supported" for e in ("token", "introspection", "revocation"))
 PUBLIC = {"RSA": ("kty", "n", "e"), "EC": ("kty", "crv", "x", "y"), "OKP": ("kty", "crv", "x")}
 ALG = {"RSA": "RS256", "P-256": "ES256", "P-384": "ES384", "P-521": "ES512", "Ed25519": "EdDSA", "oct": "HS256"}
 TLS = ssl._create_unverified_context()  # noqa: S323 (content, not certificates, is judged)
@@ -112,6 +120,8 @@ def judge(doc: dict, doc_url: str) -> set[str]:
             u = urlsplit(v) if isinstance(v, str) and name.endswith(("_endpoint", "_uri")) else None
             if u and u.scheme == "http" and u.hostname and not this_computer(u.hostname):
                 out.add(f"oidc_endpoint_insecure:{path}")
+    if any(isinstance(doc.get(n), list) and "none" in doc[n] for n in CLIENT_AUTH_ALGS):
+        out.add(f"oidc_alg_none_advertised:{path}")
     methods = doc.get("code_challenge_methods_supported")
     if isinstance(methods, list) and methods and "S256" not in methods:
         out.add(f"oidc_pkce_s256_missing:{path}")

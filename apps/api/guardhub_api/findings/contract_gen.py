@@ -221,6 +221,7 @@ CHECK_FINDING_KEYS: dict[str, dict[str, Severity]] = {
         'oidc_weak_signing_key': 'high',
         'oidc_endpoint_insecure': 'medium',
         'oidc_pkce_s256_missing': 'low',
+        'oidc_alg_none_advertised': 'medium',
     },
     'ssh_config': {
         'ssh_protocol_1_enabled': 'high',

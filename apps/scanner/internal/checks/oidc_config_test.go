@@ -61,6 +61,7 @@ func jwks(kinds ...string) string {
 
 func TestOIDCConfig(t *testing.T) {
 	const openid, oauth = "/.well-known/openid-configuration", "/.well-known/oauth-authorization-server"
+	const realm = "/realms/master/.well-known/openid-configuration"
 	const ed = `{"kty":"OKP","crv":"Ed25519","d":"nWGxne_9WmC6hEr0kuwsxERJxWl7MmkZcDusAxyuf2A","x":"11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo"}` // RFC 8037 A.1
 	cases := []struct {
 		name, path, doc, keys string
@@ -85,11 +86,17 @@ func TestOIDCConfig(t *testing.T) {
 		{"pkce not mentioned", openid, oidcDoc(map[string]any{"code_challenge_methods_supported": nil}), jwks("jwk_rsa"), nil, 2},
 		{"pkce list empty", openid, oidcDoc(map[string]any{"code_challenge_methods_supported": []string{}}), jwks("jwk_rsa"), nil, 2},
 		{"oauth metadata", oauth, oidcDoc(nil), jwks("jwk_rsa_short"), []string{"oidc_weak_signing_key"}, 3},
-		{"another server's document", openid, oidcDoc(map[string]any{"issuer": "https://login.example.com", "token_endpoint": "http://login.example.com/t"}), jwks("jwk_rsa_private"), nil, 2},
+		{"another server's document", openid, oidcDoc(map[string]any{"issuer": "https://login.example.com", "token_endpoint": "http://login.example.com/t"}), jwks("jwk_rsa_private"), nil, 4},
 		{"keys on another host", openid, oidcDoc(map[string]any{"jwks_uri": "https://login.example.com/keys"}), jwks("jwk_rsa_private"), nil, 1},
 		{"no key address", openid, oidcDoc(map[string]any{"jwks_uri": nil}), "", nil, 1},
-		{"not a login server", openid, `{"issuer":"{origin}"}`, "", nil, 2},
-		{"a page", openid, "<html><body>" + oidcDoc(nil) + "</body></html>", "", nil, 2},
+		{"not a login server", openid, `{"issuer":"{origin}"}`, "", nil, 4},
+		{"a page", openid, "<html><body>" + oidcDoc(nil) + "</body></html>", "", nil, 4},
+		{"keycloak realm", realm, oidcDoc(map[string]any{"issuer": "{origin}/realms/master", "token_endpoint": "http://shop.example/token"}), jwks("jwk_rsa"), []string{"oidc_endpoint_insecure"}, 4},
+		{"keycloak before 17", "/auth" + realm, oidcDoc(map[string]any{"issuer": "{origin}/auth/realms/master"}), jwks("jwk_rsa_short"), []string{"oidc_weak_signing_key"}, 5},
+		{"none for client authentication", openid, oidcDoc(map[string]any{"token_endpoint_auth_signing_alg_values_supported": []string{"RS256", "none"}}), jwks("jwk_rsa"), []string{"oidc_alg_none_advertised"}, 2},
+		{"none for revocation", openid, oidcDoc(map[string]any{"revocation_endpoint_auth_signing_alg_values_supported": []string{"none"}, "introspection_endpoint_auth_signing_alg_values_supported": []string{"none", "ES256"}}), jwks("jwk_rsa"), []string{"oidc_alg_none_advertised"}, 2},
+		{"none where it is allowed", openid, oidcDoc(map[string]any{"id_token_signing_alg_values_supported": []string{"RS256", "none"}, "request_object_signing_alg_values_supported": []string{"none", "RS256"},
+			"token_endpoint_auth_methods_supported": []string{"none", "private_key_jwt"}, "token_endpoint_auth_signing_alg_values_supported": []string{"RS256", "None"}}), jwks("jwk_rsa"), nil, 2},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
