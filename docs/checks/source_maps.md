@@ -18,10 +18,18 @@ feature flags, and sometimes credentials that were never meant to ship (`js_secr
 
 ## How it works (GET only)
 
-- The home page's first 3 same-origin scripts are fetched.
-- For each script, the map is found by its `SourceMap` / `X-SourceMap` header or its trailing
-  `sourceMappingURL` comment. A script with neither is tried at its own address + `.map`, because
-  builds often drop the comment and keep the file.
+- The home page's first **5** same-origin scripts and first **2** same-origin stylesheets
+  (`<link rel="stylesheet">`) are fetched. With their maps, the home page and the soft-404
+  baseline this stays within the 16 requests the scan holds for each check. (`exposed_files`,
+  which reports maps only while this module is off, keeps its original reach: 3 scripts,
+  external maps only.)
+- For each asset, the map is found by its `SourceMap` / `X-SourceMap` header or its trailing
+  `sourceMappingURL` comment (`//# …` in scripts, `/*# … */` in stylesheets). An asset with
+  neither is tried at its own address + `.map`, because builds often drop the comment and keep
+  the file.
+- A script that ends with an **inline** `data:application/json;base64,…` map is judged on that
+  map, decoded in place (no request). It is reported at the script's own address. A script cut
+  off by the page read (256 KiB) inside its inline map is judged like a capped map file (below).
 - The map must be on the same origin, answer `200`, not be a refused redirect, and differ from the
   site's soft-404 answer.
 - The map must decode as a **version 3** source map with at least one source and at least one
@@ -40,7 +48,8 @@ Evidence holds the source file names only, never the source.
 
 ## Not reported (false-positive discipline)
 
-- Maps with file names only (no `sourcesContent`), maps on another origin, and inline `data:` maps.
+- Maps with file names only (no `sourcesContent`), inline or not, and maps on another origin.
+- Scripts past the fifth and stylesheets past the second (the documented reach).
 - A `<script>.map` guess answered by a single-page app's catch-all page: it equals the soft-404
   baseline and is not JSON.
 - **A map over 16 MiB whose `sourcesContent` lies beyond the first 16 MiB**, or a map over 16 MiB
@@ -53,7 +62,8 @@ Evidence holds the source file names only, never the source.
 - **Oracle:** `test_corpus/oracles/files/oracle_files.py` (CI `header-truth`). It is independent of
   the scanner and works as follows:
   - curl fetches each file;
-  - Python's `html.parser` reads the home page;
+  - Python's `html.parser` reads the home page (first 5 scripts, first 2 stylesheets);
+  - an inline map is decoded with Python's `base64` from the whole script, never capped;
   - the map is read **whole** (up to 16 MiB) and decoded with Python's `json`;
   - it applies the same documented `.map` fallback.
 
@@ -63,10 +73,14 @@ Evidence holds the source file names only, never the source.
   - `ef-sourcemap`;
   - `ef-mapbig`: the first embedded source alone exceeds the read;
   - `ef-mapguess`: no reference;
+  - `ef-mapmany`: the map is on the fifth of six scripts (the sixth's map is out of reach and not expected);
+  - `ef-mapinline`: an inline base64 `data:` map with embedded source;
+  - `ef-mapcss`: a stylesheet's `/*# sourceMappingURL */` map;
   - `ks-smap-clean`, `ks-smap-gh`, `ks-smap-live`, `ks-smap-test`;
   - the heavy apps `grafana` and `portainer`, which serve maps as they ship.
 - **Look-alike negatives:**
   - `ef-mapnames` and `ef-mapguessnames`: file names only;
-  - `ef-mapspa`: a catch-all single-page app.
+  - `ef-mapspa`: a catch-all single-page app;
+  - `ef-mapneg`: an inline map and a stylesheet map, both with file names only.
 
   Every other web lab target is a false-positive control.

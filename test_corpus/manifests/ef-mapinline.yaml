@@ -1,0 +1,8 @@
+target: ef-mapinline
+origin: https://ef-mapinline.lab.test
+description: >
+  clean.lab.test's headers and TLS; home page script ending with an inline base64 data: source map embedding its sources (positive: source_map_exposed at the script) (test_corpus/ef-init.sh).
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration, third_party_scripts]
+expect:
+  - {check: security_txt, key: security_txt_missing, location: "https://ef-mapinline.lab.test/.well-known/security.txt", why: "Neither /.well-known/security.txt nor /security.txt is on this site."}
+  - {check: source_maps, key: source_map_exposed, location: "https://ef-mapinline.lab.test/static/app.js", why: "Files oracle (curl + Python html.parser + base64 + json): /static/app.js ends with an inline data: map, version 3, 1 source, 1 embedded (sourcesContent)."}

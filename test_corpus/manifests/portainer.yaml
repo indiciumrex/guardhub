@@ -46,3 +46,15 @@ expect:
       JS oracle (retire.js, CI header-truth, 2026-12): the bundle contains moment.js 2.30.1 (CVE-2026-17495) and
       bootstrap 3.4.1 (CVE-2024-6485, CVE-2025-1647), by file content. OSV (recorded, test_corpus/osv): npm
       moment@2.30.1 and bootstrap@3.4.1 have advisories.
+  - check: source_maps
+    key: source_map_exposed
+    location: "http://portainer.lab.test:9000/vendor.e1ef2dedb0960c0baf98.css.map"
+    why: >-
+      Files oracle (curl + Python html.parser + json, CI header-truth run 50845104779, 2026-12-21): the home page stylesheet vendor.e1ef2dedb0960c0baf98.css -> this map: HTTP 200, version 3, 81 sources, 81 embedded.
+      In reach since source_maps reads 5 scripts and 2 stylesheets.
+  - check: source_maps
+    key: source_map_exposed
+    location: "http://portainer.lab.test:9000/main.150bb0f2229ac5d2fbbe.css.map"
+    why: >-
+      Files oracle (curl + Python html.parser + json, CI header-truth run 50845104779, 2026-12-21): the home page stylesheet main.150bb0f2229ac5d2fbbe.css -> this map: HTTP 200, version 3, 63 sources, 63 embedded.
+      In reach since source_maps reads 5 scripts and 2 stylesheets.

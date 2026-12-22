@@ -7,7 +7,7 @@ set -eu
 d=/srv/ef
 [ -f "$d/.done" ] && exit 0
 for t in dump dumpgz phpbak archive dsstore sourcemap default schema phprun mapnames \
-         mapbig mapguess mapguessnames mapspa \
+         mapbig mapguess mapguessnames mapspa mapmany mapinline mapcss mapneg \
          svn hg swaggerjson swaggerui gitlabci jenkins phpinfo gitindex serverinfo apishell; do
   mkdir -p "$d/$t"
   cp /site/index.html "$d/$t/index.html"
@@ -92,6 +92,38 @@ cat > "$d/mapguess/static/app.js.map" <<'MAP'
 MAP
 cat > "$d/mapguessnames/static/app.js.map" <<'MAP'
 {"version":3,"file":"app.js","sources":["../src/app.ts"],"names":["a"],"mappings":"AAAA"}
+MAP
+
+# source_maps' reach (docs/checks/source_maps.md): the first 5 scripts and 2 stylesheets, inline
+# data: maps; the base64 below is the JSON shown beside it, precomputed (no base64 tool needed)
+H='<!doctype html><html lang="en"><head><meta charset="utf-8"><title>GuardHub lab</title>'
+for t in mapmany mapinline mapcss mapneg; do mkdir -p "$d/$t/static"; done
+printf '%s</head><body><h1>Lab</h1>' "$H" > "$d/mapmany/index.html"
+for n in 1 2 3 4 5 6; do
+  printf '<script src="/static/%s.js"></script>' "$n" >> "$d/mapmany/index.html"
+  printf 'function f%s(){return %s}f%s();\n' "$n" "$n" "$n" > "$d/mapmany/static/$n.js"
+done
+printf '</body></html>\n' >> "$d/mapmany/index.html"
+for n in 5 6; do
+  printf '//# sourceMappingURL=%s.js.map\n' "$n" >> "$d/mapmany/static/$n.js"
+  cat > "$d/mapmany/static/$n.js.map" <<'MAP'
+{"version":3,"file":"app.js","sources":["../src/app.ts"],"sourcesContent":["export function a(): number { return 1 }\n"],"names":["a"],"mappings":"AAAA"}
+MAP
+done
+printf '%s</head><body><h1>Lab</h1><script src="/static/app.js"></script></body></html>\n' "$H" > "$d/mapinline/index.html"
+# inline map: {"version":3,"file":"app.js","sources":["../src/app.ts"],"sourcesContent":["export function a(): number { return 1 }\n"],"names":["a"],"mappings":"AAAA"}
+printf 'function a(){return 1}a();\n//# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiYXBwLmpzIiwic291cmNlcyI6WyIuLi9zcmMvYXBwLnRzIl0sInNvdXJjZXNDb250ZW50IjpbImV4cG9ydCBmdW5jdGlvbiBhKCk6IG51bWJlciB7IHJldHVybiAxIH1cbiJdLCJuYW1lcyI6WyJhIl0sIm1hcHBpbmdzIjoiQUFBQSJ9\n' > "$d/mapinline/static/app.js"
+printf '%s<link rel="stylesheet" href="/static/app.css"></head><body><h1>Lab</h1></body></html>\n' "$H" > "$d/mapcss/index.html"
+printf 'h1{color:#123456}\n/*# sourceMappingURL=app.css.map */\n' > "$d/mapcss/static/app.css"
+cat > "$d/mapcss/static/app.css.map" <<'MAP'
+{"version":3,"file":"app.css","sources":["../src/app.scss"],"sourcesContent":["$brand: #123456;\nh1 { color: $brand }\n"],"names":[],"mappings":"AAAA"}
+MAP
+printf '%s<link rel="stylesheet" href="/static/app.css"></head><body><h1>Lab</h1><script src="/static/app.js"></script></body></html>\n' "$H" > "$d/mapneg/index.html"
+# inline map: {"version":3,"file":"app.js","sources":["../src/app.ts"],"names":["a"],"mappings":"AAAA"}
+printf 'function a(){return 1}a();\n//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiYXBwLmpzIiwic291cmNlcyI6WyIuLi9zcmMvYXBwLnRzIl0sIm5hbWVzIjpbImEiXSwibWFwcGluZ3MiOiJBQUFBIn0=\n' > "$d/mapneg/static/app.js"
+printf 'h1{color:#123456}\n/*# sourceMappingURL=app.css.map */\n' > "$d/mapneg/static/app.css"
+cat > "$d/mapneg/static/app.css.map" <<'MAP'
+{"version":3,"file":"app.css","sources":["../src/app.scss"],"names":[],"mappings":"AAAA"}
 MAP
 
 cp /usr/share/nginx/html/index.html "$d/default/index.html"

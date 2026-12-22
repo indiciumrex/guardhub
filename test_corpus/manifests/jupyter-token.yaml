@@ -37,3 +37,15 @@ expect:
       jupyter_server 2.21.1 / jupyterlab 4.6.6, 2026-12-05): policy.unsafeObjects=true for "frame-ancestors 'self';
       report-uri /api/security/csp-report" on the login page. CI's header-truth run could not say: Observatory's
       scan() dropped the port and read :80 ("The site seems to be down").
+  - check: source_maps
+    key: source_map_exposed
+    location: "http://jupyter-token.lab.test:8888/static/style/bootstrap.min.css.map"
+    why: >-
+      Files oracle (curl + Python html.parser + json, CI header-truth run 50845104779, 2026-12-21): the login page stylesheet bootstrap.min.css -> this map: HTTP 200, version 3, 67 sources, 67 embedded.
+      In reach since source_maps reads 5 scripts and 2 stylesheets.
+  - check: source_maps
+    key: source_map_exposed
+    location: "http://jupyter-token.lab.test:8888/static/style/bootstrap-theme.min.css.map"
+    why: >-
+      Files oracle (curl + Python html.parser + json, CI header-truth run 50845104779, 2026-12-21): the login page stylesheet bootstrap-theme.min.css -> this map: HTTP 200, version 3, 6 sources, 6 embedded.
+      In reach since source_maps reads 5 scripts and 2 stylesheets.

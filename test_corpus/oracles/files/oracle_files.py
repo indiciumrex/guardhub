@@ -9,9 +9,10 @@ Nothing here shares code with the scanner:
   - file types come from libmagic (`file`): "PHP script", "gzip compressed data", "Zip archive
     data", "Apple Desktop Services Store", "SQLite 3.x database";
   - a dump counts only with data rows (INSERT INTO / COPY ... FROM stdin), after zcat for .gz;
-  - source maps are found with Python's HTML parser on the home page, then the map's JSON read
-    whole (up to 16 MiB, never capped like the scanner's read); a script without a reference is
-    tried at its own address + ".map";
+  - source maps are found with Python's HTML parser on the home page (the first 5 same-origin
+    scripts and the first 2 same-origin stylesheets), then the map's JSON read whole (never capped
+    like the scanner's read); an asset without a reference is tried at its own address + ".map",
+    and a script's inline data: map is decoded with Python's base64 module;
   - default pages: the stock welcome page titles of the web servers;
   - version control: a Subversion working-copy db (.svn/wc.db, SQLite by libmagic) or a Mercurial
     requirements file (.hg/requires, its format keywords);
@@ -24,6 +25,7 @@ A key is "<key>:<path>" (compare.py matches it with the expectation's location p
 
 from __future__ import annotations
 
+import base64
 import gzip
 import hashlib
 import json
@@ -153,6 +155,7 @@ class Scripts(HTMLParser):
     def __init__(self) -> None:
         super().__init__()
         self.src: list[str] = []
+        self.css: list[str] = []  # <link rel="stylesheet" href>
         self.title = ""
         self._in_title = False
 
@@ -161,6 +164,10 @@ class Scripts(HTMLParser):
             for k, v in attrs:
                 if k == "src" and v:
                     self.src.append(v)
+        if tag == "link":
+            a = {k: (v or "") for k, v in attrs}
+            if "stylesheet" in a.get("rel", "").lower().split() and a.get("href", "").strip():
+                self.css.append(a["href"].strip())
         self._in_title = tag == "title"
 
     def handle_endtag(self, tag):
@@ -277,18 +284,37 @@ def truth(origin: str) -> dict:
         if title in DEFAULT_TITLES:
             keys.append("default_page_exposed:/")
             notes.append(f"home page title '{title}' ({DEFAULT_TITLES[title]} stock page)")
-        for src in [s for s in (same_origin(root_url, s) for s in page.src) if s][:3]:
-            code, _, js, _ = fetch(src)
-            if code != 200:
+        # source_maps' documented reach: the first 5 same-origin scripts (external, inline data: and
+        # guessed <script>.map maps) and the first 2 same-origin stylesheets (external and guessed maps)
+        assets = [(s, False) for s in [s for s in (same_origin(root_url, s) for s in page.src) if s][:5]]
+        assets += [(s, True) for s in [s for s in (same_origin(root_url, s) for s in page.css) if s][:2]]
+        for src, css in assets:
+            code, _, body, _ = fetch(src, MAP_CAP)  # read whole: an inline map is judged on all of it
+            if code != 200 or (code, hashlib.sha256(body).hexdigest()) == base_sig:
                 continue
-            refs = re.findall(r"(?m)^[ \t]*//[#@] sourceMappingURL=(\S+)\s*$", js[-4096:].decode("utf-8", "replace"))
+            text = body.decode("utf-8", "replace")
+            ref_re = r"(?m)^[ \t]*/\*[#@] sourceMappingURL=([^\s'\"*]+)\s*\*/\s*$" if css else r"(?m)^[ \t]*//[#@] sourceMappingURL=(\S+)\s*$"
+            refs = re.findall(ref_re, text[-4096:])
+            if not css and (not refs or refs[-1].startswith("data:")):
+                inline = re.findall(r"(?m)^[ \t]*//[#@] sourceMappingURL=data:application/json(?:;charset=[A-Za-z0-9_-]+)?;base64,([A-Za-z0-9+/]*={0,2})[ \t]*\r?$", text)
+                if inline:
+                    try:
+                        sm = json.loads(base64.b64decode(inline[-1], validate=True))
+                    except ValueError:
+                        sm = None
+                    if isinstance(sm, dict):
+                        embedded = [c for c in (sm.get("sourcesContent") or []) if isinstance(c, str) and c.strip()]
+                        notes.append(f"{urlparse(src).path}: inline data: map, version {sm.get('version')}, {len(sm.get('sources') or [])} sources, {len(embedded)} embedded")
+                        if sm.get("version") == 3 and sm.get("sources") and embedded:
+                            keys.append(f"source_map_exposed:{urlparse(src).path}")
+                            continue
             if refs and refs[-1].startswith("data:"):
                 continue
             if refs:
                 mp = same_origin(src, refs[-1])
-            else:  # no reference: the documented fallback, the script's own address + ".map"
+            else:  # no reference: the documented fallback, the asset's own address + ".map"
                 u = urlparse(src)
-                mp = u._replace(query="", fragment="", path=u.path + ".map").geturl() if u.path.lower().endswith(".js") else None
+                mp = u._replace(query="", fragment="", path=u.path + ".map").geturl() if u.path.lower().endswith(".css" if css else ".js") else None
             if not mp:
                 continue
             code, _, raw, _ = fetch(mp, MAP_CAP)  # the whole map: the oracle is not capped like the scanner
