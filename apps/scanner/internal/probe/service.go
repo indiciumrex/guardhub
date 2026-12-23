@@ -33,6 +33,9 @@ const (
 	ServiceMongoDB       Service = "mongodb"
 	ServiceElasticsearch Service = "elasticsearch"
 	ServiceDocker        Service = "docker"
+	ServiceCouchDB       Service = "couchdb"
+	ServiceRegistry      Service = "docker-registry"
+	ServiceCassandra     Service = "cassandra"
 	ServiceSSH           Service = "ssh"
 )
 
@@ -65,6 +68,14 @@ var serviceSpecs = map[Service]serviceSpec{
 	ServiceElasticsearch: {"9200", httpHello("/"), httpDone},
 	// The Engine API's version document; the API has no login of its own.
 	ServiceDocker: {"2375", httpHello("/version"), httpDone},
+	// Who the anonymous caller is: CouchDB names the roles it grants without a
+	// login, "_admin" when no administrator was ever set ("admin party").
+	ServiceCouchDB: {"5984", httpHello("/_session"), httpDone},
+	// The registry API's base: 200 when anyone may use it, 401 with a login.
+	ServiceRegistry: {"5000", httpHello("/v2/"), httpDone},
+	// CQL STARTUP (native protocol v4): READY when no login is required,
+	// AUTHENTICATE otherwise. No query is sent.
+	ServiceCassandra: {"9042", func(string) []byte { return cqlStartup() }, cqlDone},
 	// The client's name (RFC 4253 §4.2). The server sends its own and then its
 	// list of algorithms without being asked; a login would come much later.
 	ServiceSSH: {"22", fixedHello("SSH-2.0-GuardHub_Scanner_1.0\r\n"), sshDone},
@@ -159,6 +170,7 @@ func httpDone(b []byte) bool {
 // HTTPAnswer is the HTTP response in a ServiceHello answer.
 type HTTPAnswer struct {
 	StatusCode int
+	Header     http.Header
 	Body       []byte
 	sized      bool // the headers say where the body ends
 }
@@ -174,7 +186,7 @@ func ParseHTTPAnswer(b []byte) (HTTPAnswer, bool) {
 	if err != nil {
 		return HTTPAnswer{}, false
 	}
-	return HTTPAnswer{resp.StatusCode, body, resp.ContentLength >= 0 || len(resp.TransferEncoding) > 0}, true
+	return HTTPAnswer{resp.StatusCode, resp.Header, body, resp.ContentLength >= 0 || len(resp.TransferEncoding) > 0}, true
 }
 
 // SSHName finds the server's name line ("SSH-2.0-...") and returns it with the
@@ -263,4 +275,43 @@ func bsonInt32(name string, v uint32) []byte {
 func bsonString(name, v string) []byte {
 	out := binary.LittleEndian.AppendUint32([]byte("\x02"+name+"\x00"), uint32(len(v)+1)) //nolint:gosec // constants only
 	return append(append(out, v...), 0)
+}
+
+// CQL native protocol v4 (cassandra.apache.org, native_protocol_v4.spec).
+const (
+	cqlHeaderLen      = 9
+	cqlOpStartup      = 0x01
+	cqlRequestV4      = 0x04
+	cqlResponseV4     = 0x84
+	CQLOpReady        = 0x02
+	CQLOpAuthenticate = 0x03
+)
+
+// cqlStartup is the STARTUP frame {CQL_VERSION: "3.0.0"} on stream 0: the
+// first message every client sends. It opens no session and runs no query.
+func cqlStartup() []byte {
+	body := binary.BigEndian.AppendUint16(nil, 1)
+	for _, v := range []string{"CQL_VERSION", "3.0.0"} {
+		body = binary.BigEndian.AppendUint16(body, uint16(len(v))) //nolint:gosec // constants only
+		body = append(body, v...)
+	}
+	frame := []byte{cqlRequestV4, 0, 0, 0, cqlOpStartup}
+	frame = binary.BigEndian.AppendUint32(frame, uint32(len(body))) //nolint:gosec // constants only
+	return append(frame, body...)
+}
+
+func cqlDone(b []byte) bool {
+	return len(b) >= cqlHeaderLen && int64(len(b)) >= cqlHeaderLen+int64(binary.BigEndian.Uint32(b[5:]))
+}
+
+// CQLAnswer returns the opcode and body of a v4 response to stream 0.
+func CQLAnswer(b []byte) (op byte, body []byte, ok bool) {
+	if len(b) < cqlHeaderLen || b[0] != cqlResponseV4 || b[2] != 0 || b[3] != 0 {
+		return 0, nil, false
+	}
+	n := int64(binary.BigEndian.Uint32(b[5:]))
+	if n > int64(len(b)-cqlHeaderLen) {
+		return 0, nil, false
+	}
+	return b[4], b[cqlHeaderLen : cqlHeaderLen+n], true
 }

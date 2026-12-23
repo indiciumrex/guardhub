@@ -16,6 +16,7 @@ import (
 	"math"
 	"net"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/hksolutions/guardhub/apps/scanner/internal/evidence"
@@ -41,6 +42,9 @@ var exposedServices = []exposedService{
 	{probe.ServiceMongoDB, "mongodb_open", mongoOpen},
 	{probe.ServiceElasticsearch, "elasticsearch_open", elasticsearchOpen},
 	{probe.ServiceMemcached, "memcached_open", memcachedOpen},
+	{probe.ServiceCouchDB, "couchdb_open", couchdbOpen},
+	{probe.ServiceRegistry, "docker_registry_open", registryOpen},
+	{probe.ServiceCassandra, "cassandra_open", cassandraOpen},
 }
 
 // Run implements Check.
@@ -209,4 +213,54 @@ func bsonNext(b []byte) (typ byte, name string, val, rest []byte, valid bool) {
 		return 0, "", nil, nil, false
 	}
 	return typ, name, b[:size], b[size:], true
+}
+
+// couchdbOpen: GET /_session names what an anonymous caller is. CouchDB grants
+// "_admin" to everyone only while no administrator exists (the "admin party" of
+// 1.x and 2.x); with one set, the anonymous roles are empty.
+func couchdbOpen(b []byte) (string, string, bool) {
+	resp, ok := probe.ParseHTTPAnswer(b)
+	if !ok || resp.StatusCode != 200 {
+		return "", "", false
+	}
+	var v struct {
+		OK      bool `json:"ok"`
+		UserCtx *struct {
+			Name  *string  `json:"name"`
+			Roles []string `json:"roles"`
+		} `json:"userCtx"`
+		Info struct {
+			Handlers []string `json:"authentication_handlers"`
+		} `json:"info"`
+	}
+	if json.Unmarshal(resp.Body, &v) != nil || !v.OK || v.UserCtx == nil || v.UserCtx.Name != nil ||
+		len(v.Info.Handlers) == 0 || !slices.Contains(v.UserCtx.Roles, "_admin") {
+		return "", "", false
+	}
+	return "Apache CouchDB", `GET /_session -> HTTP 200, anonymous caller has the "_admin" role (no administrator set)`, true
+}
+
+// registryOpen: the Distribution API's base answers 200 only when no login is
+// required (401 with a WWW-Authenticate challenge otherwise). The version
+// header is the registry's own; a web app on port 5000 does not send it.
+func registryOpen(b []byte) (string, string, bool) {
+	resp, ok := probe.ParseHTTPAnswer(b)
+	if !ok || resp.StatusCode != 200 || resp.Header.Get("Docker-Distribution-Api-Version") != "registry/2.0" {
+		return "", "", false
+	}
+	var v map[string]any
+	if json.Unmarshal(resp.Body, &v) != nil || v == nil {
+		return "", "", false
+	}
+	return "Docker registry", "GET /v2/ -> HTTP 200, Docker-Distribution-Api-Version: registry/2.0 (no login asked)", true
+}
+
+// cassandraOpen: STARTUP is answered READY only when the server asks no login
+// (AllowAllAuthenticator); with one it answers AUTHENTICATE.
+func cassandraOpen(b []byte) (string, string, bool) {
+	op, body, ok := probe.CQLAnswer(b)
+	if !ok || op != probe.CQLOpReady || len(body) != 0 {
+		return "", "", false
+	}
+	return "Apache Cassandra (CQL)", "CQL STARTUP -> READY (no login asked)", true
 }

@@ -841,7 +841,7 @@
   },
   "exposed_services": {
     "name": "Databases and Docker open to the internet",
-    "description": "Checks whether Redis, MongoDB, Elasticsearch/OpenSearch, Memcached or the Docker API on your site's server answers anyone without a login. It makes one short connection to each standard port and sends one harmless read-only question. It never logs in, reads your data or changes anything.",
+    "description": "Checks whether Redis, MongoDB, Elasticsearch/OpenSearch, Memcached, CouchDB, Cassandra, a Docker registry or the Docker API on your site's server answers anyone without a login. It makes one short connection to each standard port and sends one harmless read-only question. It never logs in, reads your data or changes anything.",
     "findings": {
       "docker_api_open": {
         "title": "Your server's Docker control port is open to everyone (port {port})",
@@ -872,6 +872,24 @@
         "summary": "{product} answers on port {port} without asking for a login.",
         "why": "Anyone can read what your site caches, which may include login sessions, and replace it with something else. Open Memcached servers have also been used to attack other sites.",
         "fix": "1. Block port {port} from the internet in your firewall, both TCP and UDP.\n2. Start Memcached with `-l 127.0.0.1` (or your private network address) and `-U 0` to switch UDP off.\n3. With Docker, publish the port on localhost only: `127.0.0.1:{port}:{port}`.\n4. If sessions are kept in it, log everyone out.\n5. Run the scan again."
+      },
+      "couchdb_open": {
+        "title": "Your CouchDB database gives everyone administrator rights (port {port})",
+        "summary": "{product} on port {port} treats anyone who connects as an administrator: no administrator account was ever created.",
+        "why": "Anyone can read, change or delete every database, create users and change the server's settings. Open CouchDB servers are found and wiped by automated attacks.",
+        "fix": "1. Block port {port} from the internet in your firewall now.\n2. Create an administrator account (CouchDB 3 will not start without one); in CouchDB 2, add it under [admins] in local.ini and restart.\n3. Bind CouchDB to 127.0.0.1 or your private network: `bind_address` under [chttpd].\n4. Upgrade to a supported CouchDB 3 release.\n5. Run the scan again."
+      },
+      "docker_registry_open": {
+        "title": "Your Docker image registry is open to everyone (port {port})",
+        "summary": "The {product} on port {port} answers its API without asking for a login.",
+        "why": "Anyone can download your container images, and with them your code and any passwords or keys built into them. Unless pushing is blocked separately, they can also replace an image with their own, which your servers would then run.",
+        "fix": "1. Block port {port} from the internet in your firewall, or put the registry behind a VPN.\n2. Turn on authentication (htpasswd or token auth in the registry's config) and serve it over HTTPS only.\n3. Check your images for built-in secrets and change any you find.\n4. Run the scan again."
+      },
+      "cassandra_open": {
+        "title": "Your Cassandra database is open to everyone (port {port})",
+        "summary": "{product} on port {port} accepts connections without asking for a login.",
+        "why": "Anyone who can reach this port can read, change or delete every table. Cassandra's default setting asks no password.",
+        "fix": "1. Block port {port} from the internet in your firewall now.\n2. In cassandra.yaml set `authenticator: PasswordAuthenticator` and `authorizer: CassandraAuthorizer`, restart, and replace the default `cassandra` superuser with your own.\n3. Listen on a private address only (`rpc_address`).\n4. Run the scan again."
       }
     }
   },

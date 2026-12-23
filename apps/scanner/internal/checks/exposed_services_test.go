@@ -82,6 +82,7 @@ func unusedPort(t *testing.T) string {
 
 var allServices = []probe.Service{
 	probe.ServiceRedis, probe.ServiceMemcached, probe.ServiceMongoDB, probe.ServiceElasticsearch, probe.ServiceDocker,
+	probe.ServiceCouchDB, probe.ServiceRegistry, probe.ServiceCassandra,
 }
 
 // runServices runs the check with the given stand-ins; every other port is closed.
@@ -142,6 +143,26 @@ const esRoot = `{"name":"n1","cluster_name":"lab","cluster_uuid":"x","version":{
 
 const osRoot = `{"name":"n1","cluster_name":"lab","version":{"distribution":"opensearch","number":"2.17.0"},"tagline":"The OpenSearch Project: https://opensearch.org/"}`
 
+// CouchDB 2.3 GET /_session: anonymous, no administrator set (admin party), and with one set.
+const (
+	couchAdminParty = `{"ok":true,"userCtx":{"name":null,"roles":["_admin"]},"info":{"authentication_handlers":["cookie","default"]}}`
+	couchSecured    = `{"ok":true,"userCtx":{"name":null,"roles":[]},"info":{"authentication_handlers":["cookie","default"]}}`
+	couchLoggedIn   = `{"ok":true,"userCtx":{"name":"admin","roles":["_admin"]},"info":{"authentication_handlers":["cookie","default"],"authenticated":"cookie"}}`
+)
+
+func registryAnswer(status, header, body string) string {
+	return fmt.Sprintf("HTTP/1.1 %s\r\nContent-Type: application/json; charset=utf-8\r\n%sContent-Length: %d\r\n\r\n%s", status, header, len(body), body)
+}
+
+// cqlAnswer is a v4 response frame on stream 0.
+func cqlAnswer(version, op byte, body string) string {
+	f := []byte{version, 0, 0, 0, op}
+	f = binary.BigEndian.AppendUint32(f, uint32(len(body)))
+	return string(f) + body
+}
+
+const cqlAuthenticator = "\x00\x2forg.apache.cassandra.auth.PasswordAuthenticator"
+
 func TestExposedServices(t *testing.T) {
 	page := httpAnswer("200 OK", "text/html", spaShell)
 	cases := []struct {
@@ -176,6 +197,25 @@ func TestExposedServices(t *testing.T) {
 		{"docker port wants TLS", probe.ServiceDocker, "HTTP/1.0 400 Bad Request\r\n\r\nClient sent an HTTP request to an HTTPS server.\n", ""},
 		{"another product's /version", probe.ServiceDocker, httpAnswer("200 OK", "application/json", `{"Version":"1.2","GitCommit":"a"}`), ""},
 		{"docker port serves the site", probe.ServiceDocker, page, ""},
+		{"couchdb admin party", probe.ServiceCouchDB, httpAnswer("200 OK", "application/json", couchAdminParty), "couchdb_open/Apache CouchDB"},
+		{"couchdb with an administrator", probe.ServiceCouchDB, httpAnswer("200 OK", "application/json", couchSecured), ""},
+		{"couchdb names a logged-in user", probe.ServiceCouchDB, httpAnswer("200 OK", "application/json", couchLoggedIn), ""},
+		{"couchdb require_valid_user", probe.ServiceCouchDB, httpAnswer("401 Unauthorized", "application/json", `{"error":"unauthorized","reason":"Authentication required."}`), ""},
+		{"couchdb answer without handlers", probe.ServiceCouchDB, httpAnswer("200 OK", "application/json", `{"ok":true,"userCtx":{"name":null,"roles":["_admin"]}}`), ""},
+		{"a page quoting couchdb", probe.ServiceCouchDB, httpAnswer("200 OK", "text/html", "<pre>"+couchAdminParty+"</pre>"), ""},
+		{"couchdb port serves the site", probe.ServiceCouchDB, page, ""},
+		{"registry open", probe.ServiceRegistry, registryAnswer("200 OK", "Docker-Distribution-Api-Version: registry/2.0\r\n", "{}"), "docker_registry_open/Docker registry"},
+		{"registry login required", probe.ServiceRegistry, registryAnswer("401 Unauthorized", "Docker-Distribution-Api-Version: registry/2.0\r\nWww-Authenticate: Basic realm=\"lab\"\r\n", `{"errors":[{"code":"UNAUTHORIZED"}]}`), ""},
+		{"web app on 5000 answers /v2/", probe.ServiceRegistry, httpAnswer("200 OK", "application/json", "{}"), ""},
+		{"registry header but a page", probe.ServiceRegistry, registryAnswer("200 OK", "Docker-Distribution-Api-Version: registry/2.0\r\n", "<html></html>"), ""},
+		{"registry port serves the site", probe.ServiceRegistry, page, ""},
+		{"cassandra open", probe.ServiceCassandra, cqlAnswer(0x84, 0x02, ""), "cassandra_open/Apache Cassandra (CQL)"},
+		{"cassandra login required", probe.ServiceCassandra, cqlAnswer(0x84, 0x03, cqlAuthenticator), ""},
+		{"cassandra protocol error", probe.ServiceCassandra, cqlAnswer(0x84, 0x00, "\x00\x00\x00\x0a\x00\x04nope"), ""},
+		{"a v3 server", probe.ServiceCassandra, cqlAnswer(0x83, 0x02, ""), ""},
+		{"ready with a body", probe.ServiceCassandra, cqlAnswer(0x84, 0x02, "x"), ""},
+		{"cassandra truncated", probe.ServiceCassandra, cqlAnswer(0x84, 0x02, "")[:6], ""},
+		{"cassandra port speaks HTTP", probe.ServiceCassandra, page, ""},
 		{"accepts and says nothing", probe.ServiceRedis, "", ""},
 	}
 	for _, c := range cases {
@@ -199,7 +239,7 @@ func TestExposedServicesOneRequestPerService(t *testing.T) {
 
 // Read-only handshake (the founder's condition for non-HTTP ports): these bytes,
 // and no others, reach each service on one connection, whether it refuses or
-// answers without a login. PING, version, listDatabases and two GETs: no login,
+// answers without a login. PING, version, listDatabases, four GETs and CQL STARTUP: no login,
 // no write, no command that changes or returns stored data.
 func TestExposedServicesMessages(t *testing.T) {
 	get := func(path string) string {
@@ -210,6 +250,10 @@ func TestExposedServicesMessages(t *testing.T) {
 		probe.ServiceMemcached:     "version\r\n",
 		probe.ServiceElasticsearch: get("/"),
 		probe.ServiceDocker:        get("/version"),
+		probe.ServiceCouchDB:       get("/_session"),
+		probe.ServiceRegistry:      get("/v2/"),
+		// STARTUP {CQL_VERSION: "3.0.0"}, protocol v4, stream 0: no login, no query
+		probe.ServiceCassandra: "\x04\x00\x00\x00\x01\x00\x00\x00\x16" + "\x00\x01" + "\x00\x0bCQL_VERSION" + "\x00\x053.0.0",
 		// OP_MSG, 165 bytes: {listDatabases: 1, nameOnly: true, filter: {name:
 		// "guardhub-scanner-none"}, $db: "admin", $readPreference: {mode: "primaryPreferred"}}
 		probe.ServiceMongoDB: "\xa5\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\xdd\x07\x00\x00" + "\x00\x00\x00\x00\x00" +
@@ -224,6 +268,9 @@ func TestExposedServicesMessages(t *testing.T) {
 		probe.ServiceElasticsearch: httpAnswer("200 OK", "application/json", esRoot),
 		probe.ServiceDocker:        httpAnswer("200 OK", "application/json", dockerVersion),
 		probe.ServiceMongoDB:       mongoAnswer(bsonEmptyList, bsonOK(1)),
+		probe.ServiceCouchDB:       httpAnswer("200 OK", "application/json", couchAdminParty),
+		probe.ServiceRegistry:      registryAnswer("200 OK", "Docker-Distribution-Api-Version: registry/2.0\r\n", "{}"),
+		probe.ServiceCassandra:     cqlAnswer(0x84, 0x02, ""),
 	}
 	if len(exposedServices) != len(want) || len(allServices) != len(want) {
 		t.Fatalf("a service without an expected message: %d run, %d listed, %d expected", len(exposedServices), len(allServices), len(want))
