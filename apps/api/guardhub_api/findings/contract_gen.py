@@ -195,6 +195,9 @@ CHECK_FINDING_KEYS: dict[str, dict[str, Severity]] = {
         'mongodb_open': 'critical',
         'elasticsearch_open': 'critical',
         'memcached_open': 'high',
+        'couchdb_open': 'critical',
+        'docker_registry_open': 'high',
+        'cassandra_open': 'critical',
     },
     'weak_signing_keys': {
         'jwt_key_known': 'high',

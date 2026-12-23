@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "8d9d1816e9da",
+  "source": "50e101685d12",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -290,19 +290,24 @@
     "wk-racksafe",
     "wk-safe",
     "wordpress",
+    "xs-cass",
+    "xs-cassauth",
+    "xs-couch",
     "xs-docker",
+    "xs-lock",
     "xs-mongo",
     "xs-multi",
     "xs-redis",
     "xs-refuse",
+    "xs-registry",
     "xs-safe",
     "xs-search"
   ],
   "checks": [
     {
       "check_id": "baas_config",
-      "targets": 278,
-      "clean_runs": 272,
+      "targets": 283,
+      "clean_runs": 277,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -374,8 +379,8 @@
     },
     {
       "check_id": "cloud_storage",
-      "targets": 277,
-      "clean_runs": 276,
+      "targets": 282,
+      "clean_runs": 281,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -424,8 +429,8 @@
     },
     {
       "check_id": "cms_exposure",
-      "targets": 278,
-      "clean_runs": 274,
+      "targets": 283,
+      "clean_runs": 279,
       "tp": 12,
       "fp": 0,
       "fn": 0,
@@ -548,8 +553,8 @@
     },
     {
       "check_id": "compute_console",
-      "targets": 278,
-      "clean_runs": 275,
+      "targets": 283,
+      "clean_runs": 280,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -598,8 +603,8 @@
     },
     {
       "check_id": "content_signals",
-      "targets": 278,
-      "clean_runs": 265,
+      "targets": 283,
+      "clean_runs": 270,
       "tp": 13,
       "fp": 0,
       "fn": 0,
@@ -713,8 +718,8 @@
     },
     {
       "check_id": "cookie_depth",
-      "targets": 278,
-      "clean_runs": 271,
+      "targets": 283,
+      "clean_runs": 276,
       "tp": 7,
       "fp": 0,
       "fn": 0,
@@ -797,8 +802,8 @@
     },
     {
       "check_id": "default_creds",
-      "targets": 278,
-      "clean_runs": 273,
+      "targets": 283,
+      "clean_runs": 278,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -1078,8 +1083,8 @@
     },
     {
       "check_id": "dns_depth",
-      "targets": 278,
-      "clean_runs": 256,
+      "targets": 283,
+      "clean_runs": 261,
       "tp": 22,
       "fp": 0,
       "fn": 0,
@@ -1287,8 +1292,8 @@
     },
     {
       "check_id": "dns_email",
-      "targets": 278,
-      "clean_runs": 269,
+      "targets": 283,
+      "clean_runs": 274,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -1398,8 +1403,8 @@
     },
     {
       "check_id": "domain_registration",
-      "targets": 278,
-      "clean_runs": 273,
+      "targets": 283,
+      "clean_runs": 278,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -1471,8 +1476,8 @@
     },
     {
       "check_id": "exposed_env",
-      "targets": 278,
-      "clean_runs": 276,
+      "targets": 283,
+      "clean_runs": 281,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -1532,15 +1537,15 @@
     },
     {
       "check_id": "exposed_files",
-      "targets": 278,
-      "clean_runs": 264,
+      "targets": 283,
+      "clean_runs": 269,
       "tp": 14,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
       "tolerated": 0,
       "errors": 0,
-      "max_requests": 42,
+      "max_requests": 39,
       "precision": 1,
       "recall": 1,
       "recall_all": 1,
@@ -1683,21 +1688,36 @@
     },
     {
       "check_id": "exposed_services",
-      "targets": 278,
-      "clean_runs": 273,
-      "tp": 6,
+      "targets": 283,
+      "clean_runs": 275,
+      "tp": 9,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
       "tolerated": 0,
       "errors": 0,
-      "max_requests": 5,
+      "max_requests": 8,
       "precision": 1,
       "recall": 1,
       "recall_all": 1,
       "meets_gate": true,
       "by_key": {
+        "cassandra_open": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "couchdb_open": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
         "docker_api_open": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "docker_registry_open": {
           "tp": 1,
           "fp": 0,
           "fn": 0
@@ -1724,6 +1744,18 @@
         }
       },
       "true_positives": [
+        {
+          "target": "xs-cass",
+          "key": "cassandra_open",
+          "location": "xs-cass.lab.test:9042",
+          "why": "Cassandra's default authenticator lets anyone in."
+        },
+        {
+          "target": "xs-couch",
+          "key": "couchdb_open",
+          "location": "xs-couch.lab.test:5984",
+          "why": "Until an administrator is created, CouchDB 2 makes every caller _admin."
+        },
         {
           "target": "xs-docker",
           "key": "docker_api_open",
@@ -1755,6 +1787,12 @@
           "why": "The official image runs Redis without a password and with protected mode off."
         },
         {
+          "target": "xs-registry",
+          "key": "docker_registry_open",
+          "location": "xs-registry.lab.test:5000",
+          "why": "The registry image asks no login unless auth is configured."
+        },
+        {
           "target": "xs-search",
           "key": "elasticsearch_open",
           "location": "xs-search.lab.test:9200",
@@ -1766,8 +1804,8 @@
     },
     {
       "check_id": "form_security",
-      "targets": 278,
-      "clean_runs": 266,
+      "targets": 283,
+      "clean_runs": 271,
       "tp": 12,
       "fp": 0,
       "fn": 0,
@@ -1875,8 +1913,8 @@
     },
     {
       "check_id": "graphql_exposure",
-      "targets": 278,
-      "clean_runs": 273,
+      "targets": 283,
+      "clean_runs": 278,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -1968,8 +2006,8 @@
     },
     {
       "check_id": "header_quality",
-      "targets": 278,
-      "clean_runs": 253,
+      "targets": 283,
+      "clean_runs": 258,
       "tp": 46,
       "fp": 0,
       "fn": 0,
@@ -2301,8 +2339,8 @@
     },
     {
       "check_id": "http_hardening",
-      "targets": 278,
-      "clean_runs": 269,
+      "targets": 283,
+      "clean_runs": 274,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -2402,8 +2440,8 @@
     },
     {
       "check_id": "info_leak",
-      "targets": 278,
-      "clean_runs": 269,
+      "targets": 283,
+      "clean_runs": 274,
       "tp": 13,
       "fp": 0,
       "fn": 0,
@@ -2535,8 +2573,8 @@
     },
     {
       "check_id": "js_libraries",
-      "targets": 278,
-      "clean_runs": 269,
+      "targets": 283,
+      "clean_runs": 274,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -2634,8 +2672,8 @@
     },
     {
       "check_id": "js_secrets",
-      "targets": 278,
-      "clean_runs": 270,
+      "targets": 283,
+      "clean_runs": 275,
       "tp": 24,
       "fp": 0,
       "fn": 0,
@@ -2810,8 +2848,8 @@
     },
     {
       "check_id": "oidc_config",
-      "targets": 278,
-      "clean_runs": 269,
+      "targets": 283,
+      "clean_runs": 274,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -2917,8 +2955,8 @@
     },
     {
       "check_id": "open_admin",
-      "targets": 278,
-      "clean_runs": 268,
+      "targets": 283,
+      "clean_runs": 273,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -3164,8 +3202,8 @@
     },
     {
       "check_id": "security_headers",
-      "targets": 278,
-      "clean_runs": 263,
+      "targets": 283,
+      "clean_runs": 268,
       "tp": 31,
       "fp": 0,
       "fn": 0,
@@ -3392,8 +3430,8 @@
     },
     {
       "check_id": "security_txt",
-      "targets": 278,
-      "clean_runs": 165,
+      "targets": 283,
+      "clean_runs": 170,
       "tp": 114,
       "fp": 0,
       "fn": 0,
@@ -4123,8 +4161,8 @@
     },
     {
       "check_id": "source_maps",
-      "targets": 278,
-      "clean_runs": 261,
+      "targets": 283,
+      "clean_runs": 266,
       "tp": 28,
       "fp": 0,
       "fn": 0,
@@ -4318,8 +4356,8 @@
     },
     {
       "check_id": "ssh_config",
-      "targets": 278,
-      "clean_runs": 274,
+      "targets": 283,
+      "clean_runs": 279,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -4385,8 +4423,8 @@
     },
     {
       "check_id": "subdomain_takeover",
-      "targets": 278,
-      "clean_runs": 271,
+      "targets": 283,
+      "clean_runs": 276,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -4477,8 +4515,8 @@
     },
     {
       "check_id": "third_party_scripts",
-      "targets": 278,
-      "clean_runs": 271,
+      "targets": 283,
+      "clean_runs": 276,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -4567,8 +4605,8 @@
     },
     {
       "check_id": "tls_cert",
-      "targets": 278,
-      "clean_runs": 205,
+      "targets": 283,
+      "clean_runs": 210,
       "tp": 73,
       "fp": 0,
       "fn": 0,
@@ -5057,8 +5095,8 @@
     },
     {
       "check_id": "tls_config",
-      "targets": 278,
-      "clean_runs": 272,
+      "targets": 283,
+      "clean_runs": 277,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -5163,8 +5201,8 @@
     },
     {
       "check_id": "tls_depth",
-      "targets": 278,
-      "clean_runs": 273,
+      "targets": 283,
+      "clean_runs": 278,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -5240,8 +5278,8 @@
     },
     {
       "check_id": "weak_signing_keys",
-      "targets": 278,
-      "clean_runs": 266,
+      "targets": 283,
+      "clean_runs": 271,
       "tp": 12,
       "fp": 0,
       "fn": 0,

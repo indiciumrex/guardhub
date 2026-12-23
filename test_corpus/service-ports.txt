@@ -5,8 +5,13 @@ xs-mongo 27017
 xs-docker 2375
 xs-multi 11211 6379
 xs-search 9200
-xs-safe 6379 27017 9200 2375 11211
+xs-safe 6379 27017 9200 2375 11211 5984 5000 9042
 xs-refuse 6379 9200 2375
+xs-couch 5984
+xs-registry 5000
+xs-cass 9042
+xs-lock 5984 5000
+xs-cassauth 9042
 ss-old 22
 ss-legacy 22
 ss-weak 22
