@@ -1019,7 +1019,7 @@ services:
         cst-public.lab.test,cst-objects.lab.test,cst-private.lab.test,cst-missing.lab.test,cst-raw.lab.test,s3lab.lab.test,azurite.lab.test,
         gx-gqlopen.lab.test,gx-playground.lab.test,gx-suggest.lab.test,gx-suggest2.lab.test,gx-masked.lab.test,gx-postonly.lab.test,gx-docs.lab.test,
         sx-good.lab.test,sx-redirect.lab.test,sx-forbidden.lab.test,sx-catchall.lab.test,sx-expired.lab.test,sx-signed.lab.test,sx-legacyold.lab.test,sx-legacy.lab.test,sx-legacyspa.lab.test,sx-nocontact.lab.test,sx-emptycontact.lab.test,sx-typo.lab.test,sx-noexpires.lab.test,sx-baddate.lab.test,sx-twodates.lab.test,
-        xs-redis.lab.test,xs-mongo.lab.test,xs-docker.lab.test,xs-multi.lab.test,xs-search.lab.test,xs-safe.lab.test,xs-refuse.lab.test,
+        xs-redis.lab.test,xs-mongo.lab.test,xs-docker.lab.test,xs-multi.lab.test,xs-search.lab.test,xs-safe.lab.test,xs-refuse.lab.test,xs-couch.lab.test,xs-registry.lab.test,xs-cass.lab.test,xs-lock.lab.test,xs-cassauth.lab.test,
         wk-flask.lab.test,wk-rack.lab.test,wk-racksafe.lab.test,wk-flasklogin.lab.test,wk-django.lab.test,wk-jwt256.lab.test,wk-jwt384.lab.test,wk-jwt512.lab.test,wk-safe.lab.test,wk-docs.lab.test,wk-express.lab.test,wk-parser.lab.test,wk-explogin.lab.test,wk-cookiesess.lab.test,wk-expsafe.lab.test,wk-cssafe.lab.test,
         cw-open.lab.test,cw-old.lab.test,cw-log.lab.test,cw-hard.lab.test,cw-joomla.lab.test,cw-docs.lab.test,
         fs-post.lab.test,fs-login.lab.test,fs-get.lab.test,fs-default.lab.test,fs-news.lab.test,fs-base.lab.test,fs-good.lab.test,fs-upgrade.lab.test,fs-refused.lab.test,fs-script.lab.test,fs-inert.lab.test,
