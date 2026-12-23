@@ -13,7 +13,8 @@ client READ from it?
     REST        the list of indexes (_cat)       -> elasticsearch_open
     REST        the node's configuration          -> couchdb_open (an administrator's read)
     REST        the catalog of repositories       -> docker_registry_open
-    DataStax    connect, SELECT release_version   -> cassandra_open
+    cqlsh       SELECT release_version (no login) -> cassandra_open: Cassandra's own shell, from the lab's
+                pinned image, run by services_oracle in oracles/headers/run.sh and merged into this output
 
 Any error (login required, refused, other protocol, timeout) means not open. A port the origin itself
 uses is skipped, as the check declares. service-ports.txt names the lab services that must be up: their
@@ -34,8 +35,6 @@ from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urlparse
 
 import docker
-from cassandra.cluster import Cluster
-from cassandra.io.asyncioreactor import AsyncioConnection
 import pymongo
 import redis
 from pymemcache.client.base import Client as Memcache
@@ -92,17 +91,6 @@ def read_registry(host: str, port: int) -> str:
     return f"registry catalog, {len(rows)} repositories"
 
 
-def read_cassandra(host: str, port: int) -> str:
-    cluster = Cluster(
-        [host], port=port, connection_class=AsyncioConnection, connect_timeout=T, protocol_version=4
-    )
-    try:
-        row = cluster.connect().execute("SELECT release_version FROM system.local", timeout=T).one()
-        return f"cassandra {row.release_version}"
-    finally:
-        cluster.shutdown()
-
-
 SERVICES = [
     ("docker_api_open", 2375, read_docker),
     ("redis_open", 6379, read_redis),
@@ -111,7 +99,6 @@ SERVICES = [
     ("memcached_open", 11211, read_memcached),
     ("couchdb_open", 5984, read_couch),
     ("docker_registry_open", 5000, read_registry),
-    ("cassandra_open", 9042, read_cassandra),
 ]
 
 
