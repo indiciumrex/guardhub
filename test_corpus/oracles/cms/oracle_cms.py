@@ -196,6 +196,12 @@ def components(origin: str, home: Page, disclosed: tuple[str, str] | None) -> tu
         if m and u.hostname == host:
             loaded.add((m[1], m[2]))
     keys, notes = [], []
+    for link in home.links:  # TEMP-DIAG: remove before PR
+        if "/wp-content/" in link:
+            print(f"DIAG {origin} link {link!r}", file=sys.stderr)
+    for slug in truth["plugins"]:  # TEMP-DIAG: remove before PR
+        st, ct, tx = get(origin + f"/wp-content/plugins/{slug}/readme.txt")
+        print(f"DIAG {origin} readme {slug} {st} {ct!r} {tx[:120]!r}", file=sys.stderr)
     if disclosed and disclosed[1] == f"WordPress {truth['core']}":
         if ids := advisories(("WordPress:Core", "WordPress"), "wordpress", truth["core"]):
             keys.append("wp_core_vulnerable:/")
