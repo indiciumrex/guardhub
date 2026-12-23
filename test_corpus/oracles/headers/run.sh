@@ -98,9 +98,10 @@ cql_oracle() { # cql_oracle OUTFILE origins...   (merges cassandra_open into the
   local out=$1 o h open
   shift
   # one container tries every host's 9042; only those that accept are asked with cqlsh
+  # (a batch with no 9042 open at all is the usual case and must not fail the run)
   open=" $(docker run --rm --network "$NET" --entrypoint bash "$CQL_IMAGE" -c \
-    'for o in "$@"; do h=${o#*://}; h=${h%%[:/]*}; timeout 3 bash -c "</dev/tcp/$h/9042" 2>/dev/null && echo "$o"; done' \
-    _ "$@" | tr '\n' ' ') "
+    'for o in "$@"; do h=${o#*://}; h=${h%%[:/]*}; if timeout 3 bash -c "</dev/tcp/$h/9042" 2>/dev/null; then echo "$o"; fi; done' \
+    _ "$@" | tr '\n' ' ') " || true
   for o in "$@"; do
     [[ $open == *" $o "* ]] || continue
     h=${o#*://}; h=${h%%[:/]*}
