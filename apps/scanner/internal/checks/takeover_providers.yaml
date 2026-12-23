@@ -11,7 +11,13 @@
 #      Generic texts that any site's 404 page could contain ("404 Not Found", "page not found",
 #      Next.js "This page could not be found.", Rails "The page you were looking for does not
 #      exist.") and bare status codes are not used (Gemfury, Anima, Uptimerobot, Cargo, Helprace,
-#      LaunchRock left out on purpose).
+#      LaunchRock left out on purpose; so are Campaign Monitor, Getresponse and Short.io, whose
+#      fingerprints are ordinary page texts).
+#   Also left out: Airee.ru (its "402 ... not paid" answer is an unpaid account, not an unclaimed
+#   name, and upstream has no confirmed CNAME), SmartJobBoard (an A record, not a CNAME),
+#   Smugsmug (no fingerprint) and Digital Ocean (a name-server takeover, not a CNAME one).
+#   CNAMEs not in fingerprints.json are taken from the provider's own can-i-take-over-xyz issue
+#   (Canny #114, Pantheon #24, Pingdom #144, Readthedocs #160).
 #
 # kind http:     the subdomain resolves into the provider and GET http(s)://<subdomain>/ returns
 #                one of `fingerprints` (substring, or `regex` when regex: true).
@@ -19,9 +25,9 @@
 #
 # To update: re-read fingerprints.json, apply the three rules above, add a lab target
 # (test_corpus/) for any new fingerprint you are not sure about, and re-run the lab.
-# Reviewed: 2026-11-21 against fingerprints.json on the master branch.
+# Reviewed: 2026-12-23 against fingerprints.json on the master branch.
 version: 1
-reviewed: "2026-11-21"
+reviewed: "2026-12-23"
 providers:
   - name: AWS S3
     kind: http
@@ -115,3 +121,19 @@ providers:
     kind: http
     cnames: [worksites.net]
     fingerprints: ["Sorry, but the website you&rsquo;re looking for doesn&rsquo;t exist."]
+  - name: Canny
+    kind: http
+    cnames: [cname.canny.io]
+    fingerprints: ["There is no such company. Did you enter the right URL?"]
+  - name: Pantheon
+    kind: http
+    cnames: [pantheonsite.io]
+    fingerprints: ["404 error unknown site!"]
+  - name: Pingdom
+    kind: http
+    cnames: [stats.pingdom.com]
+    fingerprints: ["Sorry, couldn't find the status page"]
+  - name: Readthedocs
+    kind: http
+    cnames: [readthedocs.io]
+    fingerprints: ["The link you have followed or the URL that you entered does not exist."]

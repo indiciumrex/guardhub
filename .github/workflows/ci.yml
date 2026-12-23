@@ -239,6 +239,31 @@ jobs:
         if: always()
         with: { name: dns-truth, path: dns-oracle-out, retention-days: 30 }
 
+  takeover-truth:
+    name: takeover-truth (independent oracle vs subdomain_takeover manifests)
+    runs-on: ubuntu-latest
+    needs: [scanner]
+    timeout-minutes: 20
+    steps:
+      # Docker Hub refuses anonymous pulls from shared runner IPs (429/401): pull docker.io images
+      # through Google's public Docker Hub mirror; same images, digests unchanged. Falls back to
+      # Docker Hub for anything the mirror does not have.
+      - name: Docker Hub pull mirror
+        run: |
+          sudo mkdir -p /etc/docker
+          cfg=$( (sudo cat /etc/docker/daemon.json 2>/dev/null || echo '{}') | jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}')
+          echo "$cfg" | sudo tee /etc/docker/daemon.json >/dev/null
+          sudo systemctl restart docker
+          docker info --format '{{json .RegistryConfig.Mirrors}}'
+      - uses: actions/checkout@v4
+      # BIND dig and curl on every target's names (test_corpus/oracles/takeover).
+      # Fails when a manifest's subdomain_takeover expectations differ from the oracle.
+      - name: oracle on every target, compared with the manifests
+        run: bash test_corpus/oracles/takeover/run.sh takeover-oracle-out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: takeover-truth, path: takeover-oracle-out, retention-days: 30 }
+
   tls-truth:
     name: tls-truth (testssl.sh oracle vs tls_cert, tls_config, tls_depth manifests)
     runs-on: ubuntu-latest
@@ -405,7 +430,7 @@ jobs:
   release:
     name: release (signed images to GHCR, main only)
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [contracts, secrets, api, scanner, web, images, accuracy, header-truth, dns-truth, storage-truth, tls-truth, e2e, active-lab]
+    needs: [contracts, secrets, api, scanner, web, images, accuracy, header-truth, dns-truth, takeover-truth, storage-truth, tls-truth, e2e, active-lab]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
