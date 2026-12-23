@@ -35,7 +35,7 @@
       "precision": 1,
       "recall": 1,
       "recall_all": 1,
-      "tp": 8,
+      "tp": 12,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
