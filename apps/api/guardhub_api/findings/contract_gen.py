@@ -206,6 +206,9 @@ CHECK_FINDING_KEYS: dict[str, dict[str, Severity]] = {
         'wp_users_listed': 'low',
         'wp_xmlrpc_reachable': 'low',
         'cms_version_disclosed': 'low',
+        'wp_core_vulnerable': 'medium',
+        'wp_plugin_vulnerable': 'medium',
+        'wp_theme_vulnerable': 'medium',
     },
     'form_security': {
         'password_sent_unencrypted': 'high',

@@ -16,7 +16,21 @@ import (
 const (
 	EcosystemNPM  = "npm"
 	EcosystemPyPI = "PyPI"
+	// WordPress plugins, themes and core (OSV's CVE conversion, cms_exposure).
+	// OSV does not match their versions server-side: Affects decides locally.
+	EcosystemWPPlugin = "WordPress:Plugin"
+	EcosystemWPTheme  = "WordPress:Theme"
+	EcosystemWPCore   = "WordPress:Core"
+	// EcosystemWPLegacy: older converted records file WordPress core under
+	// plain "WordPress"; for core they are the same package.
+	EcosystemWPLegacy = "WordPress"
 )
+
+// sameEcosystem: a record's ecosystem names pkg's (WordPress core is filed
+// under two names).
+func sameEcosystem(pkgEco, recEco string) bool {
+	return pkgEco == recEco || (pkgEco == EcosystemWPCore && recEco == EcosystemWPLegacy)
+}
 
 // Package is one exact dependency version found in one manifest.
 type Package struct {

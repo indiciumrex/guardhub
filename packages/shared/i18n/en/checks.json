@@ -901,7 +901,7 @@
   },
   "cms_exposure": {
     "name": "WordPress and Joomla details open to everyone",
-    "description": "If your site runs WordPress or Joomla, checks what it tells anyone who asks: the list of its users, its exact version, its error log, and whether WordPress' old remote-access file answers. It only makes normal page requests and tries no login.",
+    "description": "If your site runs WordPress or Joomla, checks what it tells anyone who asks: the list of its users, its exact version, its error log, and whether WordPress' old remote-access file answers. For WordPress it also checks the core version and the plugins and themes your home page loads against public vulnerability records (OSV, from the CVE list), when the version is certain. It only makes normal page requests and tries no login; only the public name and version of each component are sent to OSV.",
     "findings": {
       "wp_debug_log_exposed": {
         "title": "Your WordPress error log can be downloaded by anyone",
@@ -926,6 +926,24 @@
         "summary": "Anyone can see that your site runs {product} {version}.",
         "why": "When a security hole is found in a version, attackers search for sites that run it. Hiding the number does not fix a hole, but it keeps your site off easy lists.",
         "fix": "1. First make sure {product} is up to date, and turn on automatic updates.\n2. WordPress: remove the version with a security plugin, or with `remove_action('wp_head', 'wp_generator');` in your theme.\n3. Joomla: block public access to /administrator/manifests/ in your web server."
+      },
+      "wp_core_vulnerable": {
+        "title": "Your WordPress {version} has known vulnerabilities",
+        "summary": "Your site shows that it runs WordPress {version}. Public vulnerability records list {count} issue(s) for this version: {advisories}.",
+        "why": "Attackers scan the internet for WordPress versions with published holes and use ready-made tools against them. GuardHub only compares the version number with public records; it does not try the attack, so it cannot see whether your host has already applied a patch some other way.",
+        "fix": "1. Update WordPress from Dashboard → Updates to the latest release (at least {fixed_version}; a dash means no record names a fixed version: take the latest).\n2. Turn on automatic updates for WordPress itself.\n3. If you cannot update right away, ask your host whether they patch WordPress for you.\n4. Run the scan again."
+      },
+      "wp_plugin_vulnerable": {
+        "title": "The {plugin} plugin {version} on your site has known vulnerabilities",
+        "summary": "Your site uses the WordPress plugin {plugin} at version {version} (its readme and the files your home page loads agree). Public vulnerability records list {count} issue(s) for this version: {advisories}.",
+        "why": "Most WordPress break-ins go through an outdated plugin. Attackers' tools read the same public files GuardHub read to find the version, then use the published hole. GuardHub only compares the version with public records and does not try the attack: whether a hole can be used can depend on your settings, so the risk is rated medium.",
+        "fix": "1. In Dashboard → Plugins, update {plugin} to its latest release (at least {fixed_version}; a dash means no record names a fixed version: take the latest, or replace the plugin if it is no longer maintained).\n2. Remove plugins you do not use: a deactivated plugin's files can still be reached.\n3. Turn on automatic updates for plugins.\n4. Run the scan again."
+      },
+      "wp_theme_vulnerable": {
+        "title": "The {theme} theme {version} on your site has known vulnerabilities",
+        "summary": "Your site uses the WordPress theme {theme} at version {version} (from its style.css). Public vulnerability records list {count} issue(s) for this version: {advisories}.",
+        "why": "A theme runs code on every page of your site, so a hole in it is as serious as one in a plugin. Attackers find the version in the same public file. GuardHub only compares the version with public records and does not try the attack.",
+        "fix": "1. In Dashboard → Appearance → Themes, update {theme} to its latest release (at least {fixed_version}; a dash means no record names a fixed version: take the latest, or switch themes if it is no longer maintained).\n2. If you changed the theme's files directly, move your changes to a child theme first, or they will be lost in the update.\n3. Delete themes you do not use.\n4. Run the scan again."
       }
     }
   },

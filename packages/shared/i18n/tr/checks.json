@@ -901,7 +901,7 @@
   },
   "cms_exposure": {
     "name": "Herkese açık WordPress ve Joomla bilgileri",
-    "description": "Siteniz WordPress veya Joomla kullanıyorsa, soran herkese neler söylediğine bakar: kullanıcı listesi, tam sürümü, hata günlüğü ve WordPress'in eski uzaktan erişim dosyasının yanıt verip vermediği. Yalnızca normal sayfa istekleri yapar ve giriş denemez.",
+    "description": "Siteniz WordPress veya Joomla kullanıyorsa, soran herkese neler söylediğine bakar: kullanıcı listesi, tam sürümü, hata günlüğü ve WordPress'in eski uzaktan erişim dosyasının yanıt verip vermediği. WordPress'te ayrıca çekirdek sürümünü ve ana sayfanızın yüklediği eklenti ve temaları, sürüm kesin olduğunda, herkese açık zafiyet kayıtlarıyla (OSV, CVE listesinden) karşılaştırır. Yalnızca normal sayfa istekleri yapar ve giriş denemez; OSV'ye yalnızca her bileşenin herkese açık adı ve sürümü gönderilir.",
     "findings": {
       "wp_debug_log_exposed": {
         "title": "WordPress hata günlüğünüzü herkes indirebilir",
@@ -926,6 +926,24 @@
         "summary": "Sitenizin {product} {version} kullandığını herkes görebiliyor.",
         "why": "Bir sürümde güvenlik açığı bulunduğunda saldırganlar o sürümü kullanan siteleri arar. Numarayı gizlemek açığı kapatmaz, ama sitenizi kolay hedef listelerinden uzak tutar.",
         "fix": "1. Önce {product} yazılımının güncel olduğundan emin olun ve otomatik güncellemeleri açın.\n2. WordPress: sürümü bir güvenlik eklentisiyle ya da temanıza ekleyeceğiniz `remove_action('wp_head', 'wp_generator');` satırıyla kaldırın.\n3. Joomla: /administrator/manifests/ adresine genel erişimi web sunucunuzdan engelleyin."
+      },
+      "wp_core_vulnerable": {
+        "title": "WordPress {version} sürümünüzün bilinen zafiyetleri var",
+        "summary": "Siteniz WordPress {version} kullandığını gösteriyor. Herkese açık zafiyet kayıtları bu sürüm için {count} sorun listeliyor: {advisories}.",
+        "why": "Saldırganlar internette yayımlanmış açıkları olan WordPress sürümlerini tarar ve bunlara karşı hazır araçlar kullanır. GuardHub yalnızca sürüm numarasını herkese açık kayıtlarla karşılaştırır; saldırıyı denemez, bu yüzden barındırma firmanızın açığı başka bir yolla kapatıp kapatmadığını göremez.",
+        "fix": "1. WordPress'i Başlangıç → Güncellemeler bölümünden en son sürüme güncelleyin (en az {fixed_version}; tire, hiçbir kaydın düzeltilmiş sürüm belirtmediği anlamına gelir: en son sürümü alın).\n2. WordPress'in kendisi için otomatik güncellemeleri açın.\n3. Hemen güncelleyemiyorsanız barındırma firmanıza WordPress'i sizin için yamalayıp yamalamadığını sorun.\n4. Taramayı tekrar çalıştırın."
+      },
+      "wp_plugin_vulnerable": {
+        "title": "Sitenizdeki {plugin} eklentisinin {version} sürümünün bilinen zafiyetleri var",
+        "summary": "Siteniz {plugin} WordPress eklentisini {version} sürümüyle kullanıyor (eklentinin readme dosyası ile ana sayfanızın yüklediği dosyalar aynı sürümü gösteriyor). Herkese açık zafiyet kayıtları bu sürüm için {count} sorun listeliyor: {advisories}.",
+        "why": "WordPress sitelerine yapılan saldırıların çoğu güncel olmayan bir eklentiden girer. Saldırganların araçları sürümü bulmak için GuardHub'ın okuduğu aynı herkese açık dosyaları okur, sonra yayımlanmış açığı kullanır. GuardHub yalnızca sürümü herkese açık kayıtlarla karşılaştırır ve saldırıyı denemez: bir açığın kullanılabilmesi ayarlarınıza bağlı olabilir, bu yüzden risk orta seviye verilir.",
+        "fix": "1. Başlangıç → Eklentiler bölümünde {plugin} eklentisini en son sürümüne güncelleyin (en az {fixed_version}; tire, hiçbir kaydın düzeltilmiş sürüm belirtmediği anlamına gelir: en son sürümü alın ya da artık bakımı yapılmıyorsa eklentiyi değiştirin).\n2. Kullanmadığınız eklentileri silin: devre dışı bırakılmış bir eklentinin dosyalarına hâlâ erişilebilir.\n3. Eklentiler için otomatik güncellemeleri açın.\n4. Taramayı tekrar çalıştırın."
+      },
+      "wp_theme_vulnerable": {
+        "title": "Sitenizdeki {theme} temasının {version} sürümünün bilinen zafiyetleri var",
+        "summary": "Siteniz {theme} WordPress temasını {version} sürümüyle kullanıyor (temanın style.css dosyasından). Herkese açık zafiyet kayıtları bu sürüm için {count} sorun listeliyor: {advisories}.",
+        "why": "Tema sitenizin her sayfasında kod çalıştırır; bu yüzden temadaki bir açık, eklentideki kadar ciddidir. Saldırganlar sürümü aynı herkese açık dosyada bulur. GuardHub yalnızca sürümü herkese açık kayıtlarla karşılaştırır ve saldırıyı denemez.",
+        "fix": "1. Başlangıç → Görünüm → Temalar bölümünde {theme} temasını en son sürümüne güncelleyin (en az {fixed_version}; tire, hiçbir kaydın düzeltilmiş sürüm belirtmediği anlamına gelir: en son sürümü alın ya da artık bakımı yapılmıyorsa temayı değiştirin).\n2. Temanın dosyalarını doğrudan değiştirdiyseniz, değişikliklerinizi önce bir alt temaya taşıyın; yoksa güncellemede kaybolur.\n3. Kullanmadığınız temaları silin.\n4. Taramayı tekrar çalıştırın."
       }
     }
   },

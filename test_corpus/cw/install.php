@@ -14,6 +14,13 @@ $id = username_exists('lab-author') ?: wp_create_user('lab-author', bin2hex(rand
 if (!count_user_posts($id)) {
     wp_insert_post(['post_title' => 'A note', 'post_content' => 'Text.', 'post_status' => 'publish', 'post_author' => $id]);
 }
+// the lab plugins wordpress.sh wrote (CW_PLUGINS), switched on as Dashboard → Plugins would
+$active = [];
+foreach (preg_split('/\s+/', trim(getenv('CW_PLUGINS') ?: ''), -1, PREG_SPLIT_NO_EMPTY) as $spec) {
+    $slug = explode(':', $spec)[0];
+    $active[] = "$slug/$slug.php";
+}
+update_option('active_plugins', $active);
 if (is_blog_installed() && count_user_posts($id)) {
     echo "\ncw: installed\n";
 }

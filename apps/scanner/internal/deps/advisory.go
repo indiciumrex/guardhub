@@ -255,7 +255,7 @@ func fixedVersion(pkg Package, r *Vuln) (string, bool) {
 	name := NormalizeName(pkg.Ecosystem, pkg.Name)
 	var fallback string
 	for _, a := range r.Affected {
-		if a.Package.Ecosystem != pkg.Ecosystem || NormalizeName(pkg.Ecosystem, a.Package.Name) != name {
+		if !sameEcosystem(pkg.Ecosystem, a.Package.Ecosystem) || NormalizeName(pkg.Ecosystem, a.Package.Name) != name {
 			continue
 		}
 		for _, rg := range a.Ranges {
@@ -346,4 +346,48 @@ func rangeFix(eco, version string, rg Range) (fix string, in bool) {
 		return "", true
 	}
 	return "", false
+}
+
+// Affects decides locally whether record r lists pkg's exact version, for
+// ecosystems OSV does not match server-side (WordPress). Only the record's
+// entries for pkg's own ecosystem and name count: a theme never matches a
+// plugin's record of the same slug. known is false when the version cannot
+// be placed with certainty (a withdrawn record, an entry with only GIT
+// ranges, or an event that does not parse): such a record is never guessed.
+func Affects(pkg Package, r *Vuln) (affected, known bool) {
+	if r == nil || r.Withdrawn != "" {
+		return false, false
+	}
+	if _, ok := Compare(pkg.Ecosystem, pkg.Version, pkg.Version); !ok {
+		return false, false
+	}
+	name := NormalizeName(pkg.Ecosystem, pkg.Name)
+	seen := false
+	for _, a := range r.Affected {
+		if !sameEcosystem(pkg.Ecosystem, a.Package.Ecosystem) || NormalizeName(pkg.Ecosystem, a.Package.Name) != name {
+			continue
+		}
+		for _, v := range a.Versions {
+			if c, ok := Compare(pkg.Ecosystem, v, pkg.Version); ok && c == 0 {
+				return true, true
+			}
+		}
+		for _, rg := range a.Ranges {
+			if rg.Type != "ECOSYSTEM" {
+				continue
+			}
+			for _, e := range rg.Events {
+				for _, v := range e {
+					if _, ok := Compare(pkg.Ecosystem, v, v); v != "0" && !ok {
+						return false, false
+					}
+				}
+			}
+			seen = true
+			if _, in := rangeFix(pkg.Ecosystem, pkg.Version, rg); in {
+				return true, true
+			}
+		}
+	}
+	return false, seen
 }

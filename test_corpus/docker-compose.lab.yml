@@ -722,6 +722,7 @@ services:
       WORDPRESS_DB_NAME: cw
       WORDPRESS_TABLE_PREFIX: wo_
       CW_SITE: cw-open.lab.test
+      CW_PLUGINS: "wpforms-lite:1.8.1.2:1.8.1.2 contact-form-7:6.1.4:6.1.4"
     depends_on: [cw-db]
     networks: [lab]
     healthcheck: &cw-up { test: [CMD, curl, -sf, -o, /dev/null, "http://127.0.0.1/"], interval: 3s, timeout: 10s, retries: 80 }
@@ -736,6 +737,7 @@ services:
       WORDPRESS_DB_NAME: cw
       WORDPRESS_TABLE_PREFIX: wl_
       CW_SITE: cw-old.lab.test
+      CW_PLUGINS: "contact-form-7:5.3.1:5.3.1"
     depends_on: [cw-db]
     networks: [lab]
     healthcheck: *cw-up
@@ -768,6 +770,7 @@ services:
       WORDPRESS_DB_NAME: cw
       WORDPRESS_TABLE_PREFIX: wh_
       CW_SITE: cw-hard.lab.test
+      CW_PLUGINS: "contact-form-7:6.1.4:5.3.1" # the readme lags: the version is not certain
       CW_CLOSED: "1"
     depends_on: [cw-db]
     networks: [lab]

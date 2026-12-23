@@ -16,3 +16,11 @@ expect:
     key: wp_xmlrpc_reachable
     location: "https://cw-open.lab.test/xmlrpc.php"
     why: "xmlrpc.php answers, as WordPress ships."
+  - check: cms_exposure
+    key: wp_core_vulnerable
+    location: "https://cw-open.lab.test/"
+    why: "WordPress 6.8.3 is shown in the generator tag; OSV lists it (CVE-2026-60137, fixed in 6.8.6). contact-form-7 6.1.4 is loaded too, and no record lists it."
+  - check: cms_exposure
+    key: wp_plugin_vulnerable
+    location: "https://cw-open.lab.test/wp-content/plugins/wpforms-lite/readme.txt"
+    why: "Lab copy of wpforms-lite 1.8.1.2: readme Stable tag and the script's ?ver= agree; OSV lists 1.8.1.2."

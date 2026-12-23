@@ -103,7 +103,7 @@ func DefaultWith(o Options) *Registry {
 		SecurityTxt{},
 		ExposedServices{},
 		WeakSigningKeys{},
-		CMSExposure{},
+		CMSExposure{OSV: deps.NewOSV(o.OSVURL, transport, 20*time.Second, siteMaxVulns)},
 		FormSecurity{},
 		BaaSConfig{},
 		OIDCConfig{},

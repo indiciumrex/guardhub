@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "2012bcc3ec3b",
+  "source": "8d9d1816e9da",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -426,13 +426,13 @@
       "check_id": "cms_exposure",
       "targets": 278,
       "clean_runs": 274,
-      "tp": 8,
+      "tp": 12,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
       "tolerated": 0,
       "errors": 0,
-      "max_requests": 6,
+      "max_requests": 7,
       "precision": 1,
       "recall": 1,
       "recall_all": 1,
@@ -443,8 +443,18 @@
           "fp": 0,
           "fn": 0
         },
+        "wp_core_vulnerable": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0
+        },
         "wp_debug_log_exposed": {
           "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "wp_plugin_vulnerable": {
+          "tp": 2,
           "fp": 0,
           "fn": 0
         },
@@ -480,6 +490,18 @@
         },
         {
           "target": "cw-old",
+          "key": "wp_core_vulnerable",
+          "location": "https://cw-old.lab.test/",
+          "why": "WordPress 5.4.1 is shown in the generator tag; OSV's CVE records list it (5.4 branch fixed in 5.4.18)."
+        },
+        {
+          "target": "cw-old",
+          "key": "wp_plugin_vulnerable",
+          "location": "https://cw-old.lab.test/wp-content/plugins/contact-form-7/readme.txt",
+          "why": "Lab copy of contact-form-7 5.3.1: readme Stable tag and the script's ?ver= agree; OSV lists 5.3.1."
+        },
+        {
+          "target": "cw-old",
           "key": "wp_users_listed",
           "location": "https://cw-old.lab.test/?rest_route=/wp/v2/users\u0026per_page=1\u0026_fields=slug",
           "why": "The REST API lists the two authors, as WordPress ships."
@@ -495,6 +517,18 @@
           "key": "cms_version_disclosed",
           "location": "https://cw-open.lab.test/",
           "why": "The generator tag names the installed version, as WordPress ships."
+        },
+        {
+          "target": "cw-open",
+          "key": "wp_core_vulnerable",
+          "location": "https://cw-open.lab.test/",
+          "why": "WordPress 6.8.3 is shown in the generator tag; OSV lists it (CVE-2026-60137, fixed in 6.8.6). contact-form-7 6.1.4 is loaded too, and no record lists it."
+        },
+        {
+          "target": "cw-open",
+          "key": "wp_plugin_vulnerable",
+          "location": "https://cw-open.lab.test/wp-content/plugins/wpforms-lite/readme.txt",
+          "why": "Lab copy of wpforms-lite 1.8.1.2: readme Stable tag and the script's ?ver= agree; OSV lists 1.8.1.2."
         },
         {
           "target": "cw-open",
