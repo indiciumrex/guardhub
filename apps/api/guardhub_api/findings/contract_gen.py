@@ -153,6 +153,11 @@ CHECK_FINDING_KEYS: dict[str, dict[str, Severity]] = {
         'api_docs_exposed': 'low',
         'ci_config_exposed': 'low',
         'phpinfo_exposed': 'medium',
+        'database_file_exposed': 'high',
+        'deploy_credentials_exposed': 'high',
+        'config_file_exposed': 'medium',
+        'log_file_exposed': 'medium',
+        'ide_config_exposed': 'low',
     },
     'js_libraries': {
         'vulnerable_js_library': 'medium',

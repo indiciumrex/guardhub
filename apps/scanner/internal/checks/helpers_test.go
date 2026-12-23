@@ -74,6 +74,7 @@ func testClient() *probe.Client {
 		BackoffBase:        time.Millisecond,
 		Timeout:            3 * time.Second,
 		InsecureSkipVerify: true,
+		MaxRequests:        220, // a scan's budget (config.DefaultMaxRequestsPerScan), not one check's default
 	})
 }
 

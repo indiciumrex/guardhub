@@ -613,7 +613,7 @@
   },
   "exposed_files": {
     "name": "Forgotten files",
-    "description": "Looks for files that should never be public but often are: database dumps, backup copies of source code, site archives, macOS .DS_Store files, source maps with your original code, and a web server's default page. Each hit is confirmed by the file's content.",
+    "description": "Looks for files that should never be public but often are: database dumps and database files, backup copies of source code, site archives, log files, configuration and deployment files (Docker, web.config, editor FTP settings), version-control and CI files, API documentation, phpinfo() pages, macOS .DS_Store files, source maps with your original code, and a web server's default page. Each hit is confirmed by the file's content.",
     "findings": {
       "database_dump_exposed": {
         "title": "A database dump with data can be downloaded at {path}",
@@ -674,6 +674,36 @@
         "summary": "{path} is the output of PHP's phpinfo() function, which anyone can read.",
         "why": "phpinfo() prints your complete PHP configuration: the exact PHP version and loaded extensions, absolute file-system paths, server environment variables (which sometimes contain database passwords or API keys), and the settings an attacker needs to tailor an exploit. It is usually a test file left behind after setup. GuardHub confirms the page by its signature and stores none of the values.",
         "fix": "1. Delete {path} (and any other info.php / phpinfo.php test files) from the web server now.\n2. If environment variables holding secrets were shown, treat them as exposed and rotate them.\n3. Make sure `expose_php` is off and that no test script calls phpinfo() in production, then run the scan again."
+      },
+      "database_file_exposed": {
+        "title": "A database file is public at {path}",
+        "summary": "{path} is an SQLite database file that anyone can download.",
+        "why": "An SQLite file is the whole database in one file: every table and every row, often including user accounts, password hashes and personal data. Anyone who downloads it can open it offline. GuardHub only read the file's header (its signature and page count) and opened nothing.",
+        "fix": "1. Remove {path} from the web root now, or block it in the web server configuration.\n2. Keep database files outside the folder the web server serves.\n3. Treat the data in it as exposed: check your access logs for downloads and, if personal data was inside, follow your breach procedure."
+      },
+      "deploy_credentials_exposed": {
+        "title": "Deployment settings ({tool}) are public at {path}",
+        "summary": "{path} holds an editor's FTP/SFTP deployment settings: the server, the user name and the protocol.",
+        "why": "Editor plug-ins such as {tool} keep the server address, the login name and often the password in this file. Uploaded by mistake, it tells anyone how to log in to the server that hosts the site. GuardHub stored only which fields are present, never their values.",
+        "fix": "1. Delete {path} from the web server and add it to your deployment's ignore list.\n2. Change the FTP/SFTP password (or key) it holds now, and check the server for changes you did not make.\n3. Prefer key-based SFTP and keep editor settings out of the files you deploy."
+      },
+      "config_file_exposed": {
+        "title": "A configuration file ({kind}) is public at {path}",
+        "summary": "{path} is a {kind} file that anyone can read.",
+        "why": "Configuration files describe how the site is built and run: services, internal host names, database connections and sometimes passwords or keys. They help an attacker map the system and can hand over credentials directly. GuardHub confirmed the file by its structure and stored only section names and counts.",
+        "fix": "1. Remove {path} from the web root, or block it in the web server configuration.\n2. If it holds passwords, keys or connection strings, change them now.\n3. Keep deployment and configuration files out of the folder the web server serves."
+      },
+      "log_file_exposed": {
+        "title": "A log file ({format}) is public at {path}",
+        "summary": "{path} is a {format} log that anyone can read.",
+        "why": "Logs record what the application and server did: error messages with file paths and stack traces, requested addresses, IP addresses and sometimes session tokens, e-mail addresses or other personal data. GuardHub recognised the log by its line format and stored only how many lines matched.",
+        "fix": "1. Remove {path} from the web root, or block it in the web server configuration.\n2. Write logs to a folder the web server does not serve.\n3. If the log held personal data or tokens, treat them as exposed (invalidate sessions, follow your breach procedure)."
+      },
+      "ide_config_exposed": {
+        "title": "An IDE project file is public at {path}",
+        "summary": "{path} is a JetBrains project workspace file that anyone can read.",
+        "why": "Workspace files list the project's files, recent edits, run configurations and sometimes local paths and server names. They reveal how the site is built and were never meant to be deployed.",
+        "fix": "1. Remove the .idea folder from the web root.\n2. Add .idea/ to your deployment's ignore list so it is not uploaded again."
       }
     }
   },

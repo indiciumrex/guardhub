@@ -18,7 +18,11 @@ Nothing here shares code with the scanner:
     requirements file (.hg/requires, its format keywords);
   - API docs: an OpenAPI/Swagger spec (its "openapi"/"swagger" JSON key) or a Swagger-UI/ReDoc page;
   - CI/CD: a GitLab/Travis/CircleCI/Jenkins/Bitbucket pipeline file, by keywords unique to each;
-  - phpinfo: the phpinfo() output signature (its title, or "PHP Version" + "Zend Engine").
+  - phpinfo: the phpinfo() output signature (its title, or "PHP Version" + "Zend Engine");
+  - the second list (exposed_files_more.go), each judged its own way: libmagic for SQLite (with its
+    "database pages" count), tar, RAR, 7-Zip and Vim swap files; PyYAML for Compose, Rails,
+    OpenAPI YAML and the CI files; ElementTree for web.config and the JetBrains files; json for
+    appsettings and the editor deployment files; datetime.strptime on every log line's timestamp.
 A path whose body equals the answer for a path that cannot exist (soft 404) never counts.
 A key is "<key>:<path>" (compare.py matches it with the expectation's location path).
 """
@@ -32,8 +36,12 @@ import json
 import re
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
+from datetime import datetime
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlparse
+
+import yaml
 
 DUMPS = ["/backup.sql", "/dump.sql", "/db.sql", "/database.sql", "/backup.sql.gz", "/db.sql.gz"]
 SOURCES = ["/wp-config.php.bak", "/wp-config.php~", "/wp-config.php.save", "/wp-config.php.old",
@@ -149,6 +157,300 @@ _CI = {
     "/bitbucket-pipelines.yml": lambda t: bool(re.search(r"(?m)^pipelines\s*:", t)
                                                and re.search(r"(?m)^\s*-?\s*step\s*:", t)),
 }
+
+
+# ---- the second list: (path, key, judge) ; judge(body) -> label or None ----
+def _yaml(body: bytes):
+    if looks_html(body):
+        return None
+    try:
+        return yaml.safe_load(body.decode("utf-8", "replace"))
+    except yaml.YAMLError:
+        return None
+
+
+def j_sqlite(body: bytes):
+    m = magic(body)
+    pages = re.search(r"database pages (\d+)", m)
+    return "SQLite" if m.startswith("SQLite 3.x database") and pages and int(pages.group(1)) >= 2 else None
+
+
+def j_php_backup(body: bytes):
+    m = magic(body)
+    if m.startswith("PHP script"):
+        return "PHP"
+    if m.startswith("Vim swap file") and b"<?php" in body:
+        return "Vim swap"
+    return None
+
+
+def j_archive(body: bytes):
+    m = magic(body)
+    return m if m.startswith(("POSIX tar archive", "RAR archive data", "7-zip archive data", "gzip compressed data", "Zip archive data")) else None
+
+
+def j_bzr(body: bytes):
+    first = body.split(b"\n", 1)[0].decode("utf-8", "replace")
+    return "Bazaar" if re.fullmatch(r"Bazaar(-NG)? (meta directory|branch), format \d+", first) else None
+
+
+def j_svn_entries(body: bytes):
+    if looks_html(body):
+        return None
+    lines = body.decode("utf-8", "replace").split("\n")
+    if len(lines) < 5 or lines[0].strip() not in ("8", "9", "10") or lines[2].strip() != "dir":
+        return None
+    urls = [ln for ln in lines[3:8] if urlparse(ln.strip()).scheme in ("http", "https", "svn", "svn+ssh", "file") and urlparse(ln.strip()).path]
+    return "Subversion" if urls else None
+
+
+def j_cvs(body: bytes):
+    if looks_html(body):
+        return None
+    lines = [ln.rstrip("\r") for ln in body.decode("utf-8", "replace").rstrip("\n").split("\n")]
+    files = 0
+    for ln in lines:
+        if ln == "D":
+            continue
+        parts = ln.split("/")
+        if len(parts) != 6 or parts[0] not in ("", "D") or not parts[1]:
+            return None
+        files += parts[0] == ""
+    return "CVS" if files else None
+
+
+def j_webconfig(body: bytes):
+    try:
+        root = ET.fromstring(body)
+    except ET.ParseError:
+        return None
+    known = {"system.webServer", "system.web", "appSettings", "connectionStrings"}
+    return "web.config" if root.tag == "configuration" and any(c.tag in known for c in root) else None
+
+
+def j_compose(body: bytes):
+    d = _yaml(body)
+    svcs = d.get("services") if isinstance(d, dict) else None
+    ok = isinstance(svcs, dict) and any(isinstance(v, dict) and ("image" in v or "build" in v) for v in svcs.values())
+    return "Docker Compose" if ok else None
+
+
+def j_dockerfile(body: bytes):
+    if looks_html(body):
+        return None
+    instr = [ln.split(None, 1) for ln in body.decode("utf-8", "replace").splitlines() if ln.strip() and not ln.lstrip().startswith("#")]
+    words = [p[0].upper() for p in instr if len(p) == 2]
+    known = {"RUN", "COPY", "ADD", "CMD", "ENTRYPOINT", "WORKDIR", "EXPOSE", "ENV", "USER", "ARG"}
+    return "Dockerfile" if "FROM" in words and any(w in known for w in words) else None
+
+
+def j_railsdb(body: bytes):
+    d = _yaml(body)
+    ok = isinstance(d, dict) and any(isinstance(v, dict) and "adapter" in v for v in d.values())
+    return "Rails database.yml" if ok else None
+
+
+def j_appsettings(body: bytes):
+    try:
+        d = json.loads(body.decode("utf-8-sig"))
+    except (ValueError, UnicodeDecodeError):
+        return None
+    if not isinstance(d, dict):
+        return None
+    if isinstance(d.get("ConnectionStrings"), dict):
+        return ".NET appsettings"
+    lg = d.get("Logging")
+    return ".NET appsettings" if isinstance(lg, dict) and isinstance(lg.get("LogLevel"), dict) and lg["LogLevel"] else None
+
+
+def _idea(body: bytes):
+    try:
+        root = ET.fromstring(body)
+    except ET.ParseError:
+        return None
+    return root if root.tag == "project" and root.get("version") else None
+
+
+def j_idea_ds(body: bytes):
+    root = _idea(body)
+    return "JetBrains data sources" if root is not None and any(c.tag == "component" and c.get("name") == "DataSourceManagerImpl" for c in root) else None
+
+
+def j_idea_ws(body: bytes):
+    root = _idea(body)
+    return "workspace" if root is not None and any(c.tag == "component" and c.get("name") for c in root) else None
+
+
+def _jsonc(body: bytes):
+    """JSON with // comments and trailing commas (Sublime's settings files)."""
+    text = re.sub(r"(?m)^\s*//.*$", "", body.decode("utf-8", "replace"))
+    text = re.sub(r",(\s*[}\]])", r"\1", text)
+    try:
+        d = json.loads(text)
+    except ValueError:
+        return None
+    return d if isinstance(d, dict) else None
+
+
+def j_deploy(body: bytes):
+    d = _jsonc(body)
+    if not d or not d.get("host"):
+        return None
+    if d.get("type") in ("sftp", "ftp", "ftps") and d.get("user") and "remote_path" in d:
+        return "Sublime SFTP"
+    if d.get("protocol") in ("sftp", "ftp", "ftps") and d.get("username") and "remotePath" in d:
+        return "VS Code SFTP"
+    if d.get("protocol") in ("sftp", "ftp", "ftps") and d.get("user") and "remote" in d:
+        return "Atom remote-ftp"
+    return None
+
+
+def _ts(s: str, *fmts: str) -> bool:
+    for f in fmts:
+        try:
+            datetime.strptime(s, f)
+            return True
+        except ValueError:
+            pass
+    return False
+
+
+LEVELS = {"debug", "info", "notice", "warn", "warning", "error", "crit", "critical", "alert", "emerg", "emergency"}
+
+
+def _log_line(ln: str):
+    """The log format of one line, read by its parts (timestamps through strptime), or None."""
+    if ln.startswith("[") and "]" in ln:
+        stamp, rest = ln[1:].split("]", 1)
+        rest = rest.lstrip()
+        m = re.match(r"([A-Za-z0-9_-]+)\.([A-Z]+): ", rest)
+        if m and m.group(2).lower() in LEVELS and _ts(stamp[:19].replace("T", " "), "%Y-%m-%d %H:%M:%S"):
+            return "Laravel"
+        if rest.startswith("PHP ") and _ts(stamp.split(" ")[0] + " " + stamp.split(" ")[1] if " " in stamp else stamp, "%d-%b-%Y %H:%M:%S"):
+            return "PHP error log"
+        lvl = re.match(r"\[(?:[a-z_]+:)?([a-z]+\d?)\] ", rest)
+        if lvl and (lvl.group(1) in LEVELS or lvl.group(1).startswith("trace")) and _ts(re.sub(r"\.\d+", "", stamp), "%a %b %d %H:%M:%S %Y"):
+            return "Apache error log"
+    m = re.match(r"(\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2}) \[([a-z]+)\] \d+#\d+: ", ln)
+    if m and m.group(2) in LEVELS and _ts(m.group(1), "%Y/%m/%d %H:%M:%S"):
+        return "nginx error log"
+    m = re.match(r'\S+ \S+ \S+ \[([^\]]+)\] "([A-Z]+) \S+ HTTP/[\d.]+" (\d{3}) (\d+|-)', ln)
+    if m and _ts(m.group(1), "%d/%b/%Y:%H:%M:%S %z") and m.group(2) in {"GET", "POST", "HEAD", "PUT", "DELETE", "OPTIONS", "PATCH", "CONNECT", "TRACE"}:
+        return "access log"
+    m = re.match(r'Started ([A-Z]+) "\S+" for \S+ at (\S+ \S+)', ln)
+    if m and _ts(m.group(2), "%Y-%m-%d %H:%M:%S"):
+        return "Rails"
+    return None
+
+
+def j_log(body: bytes):
+    if looks_html(body):
+        return None
+    text = body[:64 * 1024].decode("utf-8", "replace").replace("\r\n", "\n")
+    lines = text.split("\n")
+    sections = [ln.rstrip() for ln in lines if ln and not ln.startswith(" ")]
+    if sections[:1] == ["Arguments:"] and "Yarn version:" in sections:
+        return "Yarn"
+    if lines[0] in ("0 info it worked if it ends with ok",) or lines[0].startswith("0 verbose cli "):
+        nums = [ln.split(" ", 2) for ln in lines if ln]
+        if len(nums) >= 2 and all(len(p) == 3 and p[0].isdigit() for p in nums[:2]):
+            return "npm debug log"
+    counts: dict[str, int] = {}
+    for ln in lines:
+        f = _log_line(ln)
+        if f:
+            counts[f] = counts.get(f, 0) + 1
+    best = [f for f, n in counts.items() if n >= 2]
+    return best[0] if best else None
+
+
+def j_phpinfo(body: bytes):
+    return "phpinfo" if is_phpinfo(body) else None
+
+
+def j_apidoc(body: bytes):
+    k = api_doc_kind(body)
+    if k:
+        return k
+    d = _yaml(body)
+    if isinstance(d, dict) and isinstance(d.get("paths"), dict):
+        if str(d.get("openapi", "")).startswith("3."):
+            return "OpenAPI YAML"
+        if str(d.get("swagger", "")).startswith("2."):
+            return "Swagger YAML"
+    return None
+
+
+def _ci(fn):
+    def judge(body: bytes):
+        d = _yaml(body)
+        return "ci" if isinstance(d, dict) and fn(d) else None
+    return judge
+
+
+def _gh(d):
+    on = d.get("on", d.get(True))  # YAML 1.1 reads a bare `on` key as true
+    jobs = d.get("jobs")
+    return on is not None and isinstance(jobs, dict) and any(isinstance(j, dict) and "runs-on" in j for j in jobs.values())
+
+
+MORE = [
+    ("/mysql.sql", "database_dump_exposed", None), ("/data.sql", "database_dump_exposed", None),
+    ("/site.sql", "database_dump_exposed", None), ("/wordpress.sql", "database_dump_exposed", None),
+    ("/backup/db.sql", "database_dump_exposed", None), ("/dump.sql.gz", "database_dump_exposed", None),
+    ("/database.sql.gz", "database_dump_exposed", None),
+    ("/database.sqlite", "database_file_exposed", j_sqlite), ("/database/database.sqlite", "database_file_exposed", j_sqlite),
+    ("/db.sqlite", "database_file_exposed", j_sqlite), ("/db.sqlite3", "database_file_exposed", j_sqlite),
+    ("/database.db", "database_file_exposed", j_sqlite),
+    ("/sftp-config.json", "deploy_credentials_exposed", j_deploy), ("/.vscode/sftp.json", "deploy_credentials_exposed", j_deploy),
+    ("/.ftpconfig", "deploy_credentials_exposed", j_deploy),
+    ("/wp-config.php.orig", "source_backup_exposed", j_php_backup), ("/wp-config.bak", "source_backup_exposed", j_php_backup),
+    ("/wp-config.txt", "source_backup_exposed", j_php_backup), ("/.wp-config.php.swp", "source_backup_exposed", j_php_backup),
+    ("/config.php~", "source_backup_exposed", j_php_backup), ("/.config.php.swp", "source_backup_exposed", j_php_backup),
+    ("/configuration.php.bak", "source_backup_exposed", j_php_backup), ("/configuration.php~", "source_backup_exposed", j_php_backup),
+    ("/sites/default/settings.php.bak", "source_backup_exposed", j_php_backup),
+    ("/backup.tar", "archive_backup_exposed", j_archive), ("/backup.tgz", "archive_backup_exposed", j_archive),
+    ("/backup.rar", "archive_backup_exposed", j_archive), ("/backup.7z", "archive_backup_exposed", j_archive),
+    ("/site.tar.gz", "archive_backup_exposed", j_archive), ("/html.zip", "archive_backup_exposed", j_archive),
+    ("/public_html.zip", "archive_backup_exposed", j_archive), ("/web.zip", "archive_backup_exposed", j_archive),
+    ("/.bzr/branch-format", "vcs_metadata_exposed", j_bzr), ("/.svn/entries", "vcs_metadata_exposed", j_svn_entries),
+    ("/CVS/Entries", "vcs_metadata_exposed", j_cvs),
+    ("/web.config", "config_file_exposed", j_webconfig), ("/docker-compose.yml", "config_file_exposed", j_compose),
+    ("/docker-compose.yaml", "config_file_exposed", j_compose), ("/docker-compose.prod.yml", "config_file_exposed", j_compose),
+    ("/Dockerfile", "config_file_exposed", j_dockerfile), ("/config/database.yml", "config_file_exposed", j_railsdb),
+    ("/appsettings.json", "config_file_exposed", j_appsettings), ("/appsettings.Production.json", "config_file_exposed", j_appsettings),
+    ("/.idea/dataSources.xml", "config_file_exposed", j_idea_ds),
+    ("/storage/logs/laravel.log", "log_file_exposed", j_log), ("/error.log", "log_file_exposed", j_log),
+    ("/error_log", "log_file_exposed", j_log), ("/logs/error.log", "log_file_exposed", j_log),
+    ("/php_errors.log", "log_file_exposed", j_log), ("/debug.log", "log_file_exposed", j_log),
+    ("/access.log", "log_file_exposed", j_log), ("/log/development.log", "log_file_exposed", j_log),
+    ("/npm-debug.log", "log_file_exposed", j_log), ("/yarn-error.log", "log_file_exposed", j_log),
+    ("/php_info.php", "phpinfo_exposed", j_phpinfo), ("/test.php", "phpinfo_exposed", j_phpinfo),
+    ("/i.php", "phpinfo_exposed", j_phpinfo),
+    ("/v2/api-docs", "api_docs_exposed", j_apidoc), ("/v3/api-docs", "api_docs_exposed", j_apidoc),
+    ("/swagger/v1/swagger.json", "api_docs_exposed", j_apidoc), ("/api/swagger.json", "api_docs_exposed", j_apidoc),
+    ("/openapi.yaml", "api_docs_exposed", j_apidoc),
+    ("/azure-pipelines.yml", "ci_config_exposed", _ci(lambda d: any(k in d for k in ("trigger", "pool", "pr")) and any(k in d for k in ("steps", "stages", "jobs")))),
+    ("/.drone.yml", "ci_config_exposed", _ci(lambda d: d.get("kind") == "pipeline" and isinstance(d.get("steps"), list))),
+    ("/buildspec.yml", "ci_config_exposed", _ci(lambda d: str(d.get("version")) in ("0.1", "0.2") and isinstance(d.get("phases"), dict))),
+    ("/cloudbuild.yaml", "ci_config_exposed", _ci(lambda d: isinstance(d.get("steps"), list) and any(isinstance(s, dict) and re.match(r"(gcr\.io|[a-z0-9-]+-docker\.pkg\.dev)/", str(s.get("name", ""))) for s in d["steps"]))),
+    ("/.github/workflows/ci.yml", "ci_config_exposed", _ci(_gh)),
+    ("/.idea/workspace.xml", "ide_config_exposed", j_idea_ws),
+]
+
+
+def dump_truth(p: str, body: bytes) -> bool:
+    if p.endswith(".gz"):
+        if not magic(body).startswith("gzip compressed data"):
+            return False
+        try:
+            body = gzip.GzipFile(fileobj=__import__("io").BytesIO(body)).read(CAP)
+        except (OSError, EOFError):
+            return False
+    text = body.decode("utf-8", "replace")
+    data = re.search(r"(?im)^\s*INSERT INTO\b|^\s*COPY\s+\S+.*\bFROM stdin;", text)
+    header = re.search(r"(?im)^-- (MySQL|MariaDB) dump|^-- PostgreSQL database dump|^\s*CREATE TABLE\b", text)
+    return bool(header and data)
 
 
 class Scripts(HTMLParser):
@@ -331,6 +633,14 @@ def truth(origin: str) -> dict:
             notes.append(f"{urlparse(mp).path}: HTTP {code}, version {sm.get('version')}, {len(sm.get('sources') or [])} sources, {len(embedded)} embedded")
             if code == 200 and sm.get("version") == 3 and sm.get("sources") and embedded:
                 keys.append(f"source_map_exposed:{urlparse(mp).path}")
+    for p, key, judge in MORE:
+        r = hit(p)
+        if not r:
+            continue
+        label = ("dump" if dump_truth(p, r[1]) else None) if judge is None else judge(r[1])
+        notes.append(f"{p}: {key.removesuffix('_exposed')} judge={label}")
+        if label:
+            keys.append(f"{key}:{p}")
     return {"file_keys": sorted(set(keys)), "notes": notes}
 
 

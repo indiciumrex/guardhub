@@ -257,6 +257,27 @@ func (c ExposedFiles) Run(ctx context.Context, t Target) ([]evidence.Finding, er
 		}
 		out = append(out, found...)
 	}
+
+	// The second path list (exposed_files_more.go), after everything above so
+	// that a site where the shared budget runs out loses only its tail.
+	for _, m := range moreFiles {
+		resp, err := f.get(ctx, m.path)
+		if err != nil {
+			return out, err
+		}
+		if !hit(resp) {
+			continue
+		}
+		what, label, ok := m.match(resp.Body)
+		if !ok {
+			continue
+		}
+		payload := morePayload(m.path, sizeText(resp), what)
+		if m.key == "source_backup_exposed" && isPHPSource(resp.Body) {
+			payload = phpPayload(m.path, resp)
+		}
+		add(m.key, moreParams(m, label), m.path, payload)
+	}
 	return out, f.done()
 }
 
@@ -312,7 +333,7 @@ func archiveKind(body []byte) string {
 	case len(body) > 2 && body[0] == 0x1f && body[1] == 0x8b:
 		return "gzip"
 	}
-	return ""
+	return moreArchiveKind(body)
 }
 
 // isHgRequires reports whether body is a Mercurial .hg/requires file: short
@@ -346,6 +367,9 @@ func apiDocKind(body []byte) string {
 		if openAPIVersionRe.MatchString(spec.Swagger) {
 			return "a Swagger " + spec.Swagger + " specification"
 		}
+	}
+	if k := openAPIYAML(body); k != "" {
+		return k
 	}
 	switch {
 	case containsFold(body, "SwaggerUIBundle(") || containsFold(body, "swagger-ui-bundle"):

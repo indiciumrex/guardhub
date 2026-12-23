@@ -19,6 +19,11 @@
 | `api_docs_exposed` | low | `path` | an OpenAPI/Swagger specification (its `openapi`/`swagger` JSON version key) or a Swagger-UI / ReDoc HTML page (its bundle marker) |
 | `ci_config_exposed` | low | `path` | a CI/CD pipeline file (GitLab, Travis, CircleCI, Jenkins, Bitbucket), each confirmed by keywords unique to that system |
 | `phpinfo_exposed` | medium | `path` | the HTML output of `phpinfo()` (its `<title>phpinfo()` title, or "PHP Version" + "Zend Engine") |
+| `database_file_exposed` | high | `path` | an SQLite database file: its signature, a valid page size and more than one page in its header (an empty database has only the schema page). The file is never opened |
+| `deploy_credentials_exposed` | high | `path`, `tool` | an editor's FTP/SFTP deployment settings (Sublime SFTP, VS Code SFTP, Atom remote-ftp): protocol, host and user fields |
+| `config_file_exposed` | medium | `path`, `kind` | `web.config` (a known section under `<configuration>`), a Docker Compose file (`services:` with image/build), a Dockerfile (`FROM` + build instructions), Rails `database.yml` (environments with an `adapter`), .NET `appsettings` (`ConnectionStrings` or `Logging.LogLevel`), JetBrains `dataSources.xml` |
+| `log_file_exposed` | medium | `path`, `format` | at least two lines of one log format: Laravel, PHP error log, nginx error log, Apache error log, access log (common/combined), Rails; npm (its first line) and Yarn (its sections) |
+| `ide_config_exposed` | low | `path` | a JetBrains project workspace file (`<project version=…>` with components) |
 
 **Severity (ADR-0007 rubric):**
 
@@ -57,7 +62,29 @@
   `/bitbucket-pipelines.yml`.
 - **Runtime info:** `/phpinfo.php`, `/info.php`. (Apache `/server-status` and `/server-info`
   stay with `open_admin`'s `server_status_exposed`.)
+- **Second list** (`exposed_files_more.go`, 68 paths, read after everything above, highest severity first):
+  - dumps `/mysql.sql`, `/data.sql`, `/site.sql`, `/wordpress.sql`, `/backup/db.sql`, `/dump.sql.gz`, `/database.sql.gz`;
+  - SQLite `/database.sqlite`, `/database/database.sqlite`, `/db.sqlite`, `/db.sqlite3`, `/database.db`;
+  - deployment settings `/sftp-config.json`, `/.vscode/sftp.json`, `/.ftpconfig`;
+  - PHP backups `/wp-config.php.orig`, `/wp-config.bak`, `/wp-config.txt`, `/config.php~`,
+    `/configuration.php.bak`, `/configuration.php~`, `/sites/default/settings.php.bak`, and the Vim swap files
+    `/.wp-config.php.swp`, `/.config.php.swp` (the `b0VIM ` header with `<?php` inside);
+  - archives `/backup.tar`, `/backup.tgz`, `/backup.rar`, `/backup.7z`, `/site.tar.gz`, `/html.zip`,
+    `/public_html.zip`, `/web.zip` (ZIP, gzip, tar, RAR, 7-Zip signatures);
+  - version control `/.bzr/branch-format` (Bazaar), `/.svn/entries` (Subversion before 1.7), `/CVS/Entries`;
+  - configuration `/web.config`, `/docker-compose.yml`, `/docker-compose.yaml`, `/docker-compose.prod.yml`,
+    `/Dockerfile`, `/config/database.yml`, `/appsettings.json`, `/appsettings.Production.json`, `/.idea/dataSources.xml`;
+  - logs `/storage/logs/laravel.log`, `/error.log`, `/error_log`, `/logs/error.log`, `/php_errors.log`,
+    `/debug.log`, `/access.log`, `/log/development.log`, `/npm-debug.log`, `/yarn-error.log` (the first 64 KiB);
+  - phpinfo `/php_info.php`, `/test.php`, `/i.php`;
+  - API docs `/v2/api-docs`, `/v3/api-docs`, `/swagger/v1/swagger.json`, `/api/swagger.json`, `/openapi.yaml`
+    (OpenAPI/Swagger YAML: the version key and `paths:`);
+  - CI/CD `/azure-pipelines.yml`, `/.drone.yml`, `/buildspec.yml`, `/cloudbuild.yaml`, `/.github/workflows/ci.yml`;
+  - IDE `/.idea/workspace.xml`.
 - **Also read:** `/`, which is shared with other checks, and up to 3 scripts and their maps.
+- **Size of the list:** 99 fixed paths. The per-scan budget (220, unchanged) leaves about 110 requests for this
+  check on a typical site, so the list was sized to fit; on a site where other checks need more, the second
+  list's tail (its lowest-severity paths) is what stops early.
 
 Bodies are read up to the probe's 256 KiB cap; every GET is cached and shared with the other
 checks of the scan (one per-scan request budget).
@@ -92,6 +119,10 @@ Evidence never holds file contents:
 - **API specifications that are not OpenAPI/Swagger, and Swagger-UI pages without the bundle
   marker. CI YAML without the system's own keywords. Pages that merely mention PHP.**
 - **Anything a catch-all (single-page app) returns for every path.**
+- **Second-list look-alikes:** a one-page (empty) SQLite file or a page size that is not a power of two;
+  SFTP settings without a user or protocol; a Vim swap file without PHP; a `.svn/entries` of 1.7+ (`12`: the
+  working-copy database is the proof); `<configuration>` without a known section; YAML without the format's
+  keys; a single log line, or lines of two different formats; npm lines without npm's first line.
 - **`.env`, `.git` (HEAD/config/index), AWS credentials and directory listings.** These stay with
   `exposed_env` and `info_leak`; `server-status`/`server-info` stay with `open_admin`.
 
@@ -126,6 +157,12 @@ in CI's `header-truth` job on every site target (third-party apps one at a time)
 - **Source maps:** found with Python's HTML parser on the home page (reference comment, or the
   script's address + `.map` without one), then the map's JSON read whole (up to 16 MiB, never capped
   like the scanner's read).
+- **Second list:** judged its own way, without the scanner's patterns: libmagic for SQLite (its
+  "database pages" count), tar, RAR, 7-Zip and Vim swap files; PyYAML for Compose, Rails, OpenAPI YAML and
+  the CI files; ElementTree for web.config and the JetBrains files; `json` for appsettings and the editor
+  settings (Sublime's comments stripped); every log line's timestamp parsed with `datetime.strptime`. Lab
+  targets `ef-more1` (critical/high), `ef-more2` (medium), `ef-more3` (low), and `ef-morelook` (look-alikes at
+  the same paths, negative); `ef-apishell` answers the site HTML at the new paths too.
 - **Version control / API docs / CI / phpinfo:** the same content signatures the check uses, written
   independently (Mercurial format keywords; the OpenAPI/Swagger version key or a UI bundle marker;
   per-system CI keywords; the phpinfo title / "PHP Version" + "Zend Engine").

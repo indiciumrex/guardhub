@@ -185,7 +185,12 @@
         { "key": "vcs_metadata_exposed", "severity": "high", "params": ["path", "system"] },
         { "key": "api_docs_exposed", "severity": "low", "params": ["path"] },
         { "key": "ci_config_exposed", "severity": "low", "params": ["path"] },
-        { "key": "phpinfo_exposed", "severity": "medium", "params": ["path"] }
+        { "key": "phpinfo_exposed", "severity": "medium", "params": ["path"] },
+        { "key": "database_file_exposed", "severity": "high", "params": ["path"] },
+        { "key": "deploy_credentials_exposed", "severity": "high", "params": ["path", "tool"] },
+        { "key": "config_file_exposed", "severity": "medium", "params": ["path", "kind"] },
+        { "key": "log_file_exposed", "severity": "medium", "params": ["path", "format"] },
+        { "key": "ide_config_exposed", "severity": "low", "params": ["path"] }
       ]
     },
     {
