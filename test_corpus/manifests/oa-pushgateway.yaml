@@ -8,3 +8,10 @@ expect:
   - {check: tls_cert, key: https_unavailable, why: "Nothing listens on 443: the product serves plain HTTP on :9091 only."}
   - {check: open_admin, key: monitoring_console_exposed, why: "The Pushgateway status page (title + pushgateway.switchToMetrics()) answers at /."}
   - {check: open_admin, key: metrics_exposed, why: "/metrics serves the Pushgateway's own metrics without authentication."}
+  - {check: header_quality, key: coop_missing, why: "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Cross-Origin-Opener-Policy."}
+  - {check: header_quality, key: permissions_policy_missing, why: "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Permissions-Policy."}
+  - {check: security_headers, key: clickjacking_unprotected, why: "the root page sends neither X-Frame-Options nor a CSP frame-ancestors. The header oracle's raw header line in the same run shows it."}
+  - {check: security_headers, key: csp_missing, why: "the root page sends no Content-Security-Policy. The header oracle's raw header line in the same run shows it."}
+  - {check: security_headers, key: nosniff_missing, why: "the root page sends no X-Content-Type-Options: nosniff. The header oracle's raw header line in the same run shows it."}
+  - {check: source_maps, key: source_map_exposed, location: "http://oa-pushgateway.lab.test:9091/static/bootstrap-4.3.1-dist/css/bootstrap.min.css.map", why: "Files oracle (same run): the status page's bootstrap.min.css -> this map, HTTP 200, version 3 with embedded sources (Bootstrap's own, as the Pushgateway ships it)."}
+  - {check: source_maps, key: source_map_exposed, location: "http://oa-pushgateway.lab.test:9091/static/bootstrap-4.3.1-dist/js/bootstrap.min.js.map", why: "Files oracle (same run): the status page's bootstrap.min.js -> this map, HTTP 200, version 3 with embedded sources."}

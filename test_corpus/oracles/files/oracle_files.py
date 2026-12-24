@@ -631,6 +631,8 @@ def truth(origin: str) -> dict:
                 continue
             embedded = [c for c in (sm.get("sourcesContent") or []) if isinstance(c, str) and c.strip()]
             notes.append(f"{urlparse(mp).path}: HTTP {code}, version {sm.get('version')}, {len(sm.get('sources') or [])} sources, {len(embedded)} embedded")
+            # evidence only: which asset led here, its size, and how (a triage aid; no key depends on it)
+            notes.append(f"  from {urlparse(src).path} ({len(body)} bytes, {'stylesheet' if css else 'script'}): {'reference ' + refs[-1] if refs else 'no reference, own address + .map'}")
             if code == 200 and sm.get("version") == 3 and sm.get("sources") and embedded:
                 keys.append(f"source_map_exposed:{urlparse(mp).path}")
     for p, key, judge in MORE:

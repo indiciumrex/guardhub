@@ -7,3 +7,6 @@ expect:
   - {check: security_txt, key: security_txt_missing, location: "http://oa-solr.lab.test:8983/.well-known/security.txt", why: "Neither /.well-known/security.txt nor /security.txt is on this site."}
   - {check: tls_cert, key: https_unavailable, why: "Nothing listens on 443: the product serves plain HTTP on :8983 only."}
   - {check: open_admin, key: db_admin_exposed, why: "/ redirects to /solr/: the Solr admin UI (ng-app=solrAdminApp + Solr Admin title)."}
+  - {check: header_quality, key: coop_missing, why: "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): /solr/ sends no Cross-Origin-Opener-Policy."}
+  - {check: header_quality, key: permissions_policy_missing, why: "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): /solr/ sends no Permissions-Policy."}
+  - {check: js_libraries, key: vulnerable_js_library, location: "http://oa-solr.lab.test:8983/solr/libs/angular.min.js?_=10.1.0", why: "JS oracle (retire.js, same run): AngularJS 1.8.0 by file content (the minified banner 'AngularJS v1.8.0 (c) 2010-2020 Google'). OSV (recorded 2026-12-24, test_corpus/osv): npm angular@1.8.0 has 10 advisories."}

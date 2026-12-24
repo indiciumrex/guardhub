@@ -3,6 +3,7 @@ package checks
 import (
 	"net/http"
 	"net/url"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -121,6 +122,30 @@ func TestJSLibrariesFromCDN(t *testing.T) {
 		u, _ := url.Parse(raw)
 		if lib, ver, ok := fromCDN(u); ok {
 			t.Errorf("%s: read as %s %s", raw, lib, ver)
+		}
+	}
+}
+
+func TestJSLibrariesAngularBanners(t *testing.T) {
+	var re *regexp.Regexp
+	for _, l := range jsLibraries {
+		if l.npm == "angular" {
+			re = l.banner
+		}
+	}
+	for body, want := range map[string]string{
+		"/**\n * @license AngularJS v1.5.8\n * (c) 2010-2016 Google, Inc. http://angularjs.org\n */":               "1.5.8",
+		"/*\n AngularJS v1.8.0\n (c) 2010-2020 Google, Inc. http://angularjs.org\n License: MIT\n*/\n(function(){": "1.8.0", // angular.min.js (Solr 10.1 ships it)
+		"// needs AngularJS v1.8.0 or later":                "",
+		"/* AngularJS v1.8.0 compatible shim */":            "",
+		"/*\n AngularJS v1.8.0\n (c) 2024 Example Corp\n*/": "",
+	} {
+		got := ""
+		if m := re.FindStringSubmatch(body); m != nil {
+			got = m[1]
+		}
+		if got != want {
+			t.Errorf("%q: got %q, want %q", body, got, want)
 		}
 	}
 }

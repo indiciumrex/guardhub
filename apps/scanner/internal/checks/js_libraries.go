@@ -61,7 +61,10 @@ var jsLibraries = []jsLibrary{
 	{npm: "jquery-ui", banner: regexp.MustCompile(`/\*!\s*jQuery UI - v` + jsVersion + `\b`), cdnjs: "jqueryui", google: "jqueryui"},
 	{npm: "jquery-migrate", banner: regexp.MustCompile(`/\*!\s*(?:\*\s*)?jQuery Migrate (?:- )?v` + jsVersion + `\b`), cdnjs: "jquery-migrate"},
 	{npm: "bootstrap", banner: regexp.MustCompile(`/\*!\s*\n?\s*\*?\s*Bootstrap v` + jsVersion + ` \(https?://getbootstrap\.com`), cdnjs: "twitter-bootstrap"},
-	{npm: "angular", banner: regexp.MustCompile(`@license AngularJS v` + jsVersion + `\b`), cdnjs: "angular.js", google: "angularjs"},
+	// angular.js keeps "@license"; the minified angular*.min.js files drop the word but keep
+	// the banner itself ("/*\n AngularJS v1.8.0\n (c) 2010-2020 Google, Inc."): either, with
+	// the copyright line right after it (a mention in application code has none).
+	{npm: "angular", banner: regexp.MustCompile(`(?:@license |/\*\s*)AngularJS v` + jsVersion + `[\s*]+\(c\) 2010-\d{4} Google`), cdnjs: "angular.js", google: "angularjs"},
 	{npm: "moment", banner: regexp.MustCompile(`//! moment\.js\s*\n//! version : ` + jsVersion + `\b`), cdnjs: "moment.js"},
 	{npm: "handlebars", banner: regexp.MustCompile(`@license\s+handlebars v` + jsVersion + `\b`), cdnjs: "handlebars.js"},
 	{npm: "dompurify", banner: regexp.MustCompile(`/\*! @license DOMPurify ` + jsVersion + `\b`), cdnjs: "dompurify"},

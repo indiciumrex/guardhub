@@ -7,3 +7,8 @@ expect:
   - {check: security_txt, key: security_txt_missing, location: "http://oa-mailpit.lab.test:8025/.well-known/security.txt", why: "Neither /.well-known/security.txt nor /security.txt is on this site."}
   - {check: tls_cert, key: https_unavailable, why: "Nothing listens on 443: the product serves plain HTTP on :8025 only."}
   - {check: open_admin, key: debug_endpoint_exposed, why: "The Mailpit web UI (title + data-webroot + dist/app.js) answers at /."}
+  - {check: header_quality, key: coop_missing, why: "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Cross-Origin-Opener-Policy."}
+  - {check: header_quality, key: csp_trusted_types_missing, why: "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page's CSP has no require-trusted-types-for 'script'."}
+  - {check: header_quality, key: permissions_policy_missing, why: "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Permissions-Policy."}
+  - {check: security_headers, key: clickjacking_unprotected, why: "the root page sends neither X-Frame-Options nor a CSP frame-ancestors. The header oracle's raw header line in the same run shows it."}
+  - {check: security_headers, key: nosniff_missing, why: "the root page sends no X-Content-Type-Options: nosniff. The header oracle's raw header line in the same run shows it."}

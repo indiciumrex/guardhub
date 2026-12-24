@@ -150,6 +150,11 @@ function cacheableCookie(h) {
   return sc[0].split("=")[0].trim();
 }
 
+const SHOWN_HEADERS = [
+  "server", "x-powered-by", "x-aspnet-version", "x-generator",
+  "content-security-policy", "x-frame-options", "x-content-type-options", "strict-transport-security",
+];
+
 const result = {};
 for (const origin of process.argv.slice(2)) {
   const target = { keys: [], cookie_keys: [], content_keys: [], notes: [] };
@@ -158,6 +163,18 @@ for (const origin of process.argv.slice(2)) {
     const { r, body, url, refused } = await fetchRoot(origin);
     const doc = !refused && isDocument(r, body);
     target.notes.push(`fetched ${url} -> ${r.status} ${r.headers.get("content-type") || "-"} document=${doc}`);
+    // evidence only (no key depends on it): the raw headers security_headers, info_leak and
+    // http_hardening read, so a lab triage can check a scanner finding against this fetch
+    const shown = SHOWN_HEADERS.map((n) => [n, r.headers.get(n)]).filter(([, v]) => v !== null);
+    target.notes.push(`headers: ${shown.map(([n, v]) => `${n}=${v}`).join(" | ") || "-"}`);
+    for (const c of r.headers.getSetCookie ? r.headers.getSetCookie() : []) target.notes.push(`set-cookie: ${c.replace(/=[^;]*/, "=…")}`);
+    if (!refused) {
+      const o = await fetch(url, { redirect: "manual", headers: { "User-Agent": "guardhub-lab-oracle", Origin: "https://guardhub-oracle-origin.example" } });
+      await o.arrayBuffer();
+      target.notes.push(
+        `cors with Origin https://guardhub-oracle-origin.example: allow-origin=${o.headers.get("access-control-allow-origin") ?? "-"} allow-credentials=${o.headers.get("access-control-allow-credentials") ?? "-"}`,
+      );
+    }
     if (doc) {
       const headerCsps = (r.headers.get("content-security-policy") || "").split(",").map((s) => s.trim()).filter(Boolean);
       const metas = metaCsps(body);

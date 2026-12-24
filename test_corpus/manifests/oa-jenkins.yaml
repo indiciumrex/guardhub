@@ -7,3 +7,6 @@ expect:
   - {check: security_txt, key: security_txt_missing, location: "http://oa-jenkins.lab.test:8080/.well-known/security.txt", why: "Neither /.well-known/security.txt nor /security.txt is on this site."}
   - {check: tls_cert, key: https_unavailable, why: "Nothing listens on 443: the product serves plain HTTP on :8080 only."}
   - {check: open_admin, key: infra_console_exposed, why: "The Jenkins dashboard (X-Jenkins + body id=jenkins + hudson-behavior.js) answers at / without a login."}
+  - {check: header_quality, key: permissions_policy_missing, why: "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Permissions-Policy."}
+  - {check: security_headers, key: csp_missing, why: "the root page sends no Content-Security-Policy. The header oracle's raw header line in the same run shows it."}
+  - {check: source_maps, key: source_map_exposed, why: "Files oracle (same run): the dashboard stylesheet /static/<resource hash>/jsbundles/styles.css -> styles.css.map, HTTP 200, version 3 with embedded sources. No location: Jenkins puts a per-start resource hash in the path (b63e2557 in the oracle's read, edf5815a in the scanner's)."}

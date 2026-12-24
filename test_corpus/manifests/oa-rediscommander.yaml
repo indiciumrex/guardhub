@@ -7,3 +7,4 @@ expect:
   - {check: security_txt, key: security_txt_missing, location: "http://oa-rediscommander.lab.test:8081/.well-known/security.txt", why: "Neither /.well-known/security.txt nor /security.txt is on this site."}
   - {check: tls_cert, key: https_unavailable, why: "Nothing listens on 443: the product serves plain HTTP on :8081 only."}
   - {check: open_admin, key: db_admin_exposed, why: "The Redis Commander UI (title + redis-commander-url-prefix meta) answers at /."}
+  - {check: header_quality, key: permissions_policy_missing, why: "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Permissions-Policy."}
