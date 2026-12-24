@@ -115,7 +115,7 @@
   },
   "open_admin": {
     "name": "Açık yönetim ve hata ayıklama panelleri",
-    "description": "Herkese açık internetten erişilebilen yönetim panellerini, hata ayıklama konsollarını, veritabanı araçlarını ve durum sayfalarını arar.",
+    "description": "Herkese açık internetten erişilebilen yönetim panellerini, hata ayıklama konsollarını, veritabanı araçlarını, izleme ve altyapı konsollarını (Grafana, Prometheus, Jenkins, Consul, Traefik ve diğerleri) ve durum sayfalarını arar.",
     "findings": {
       "debug_console_exposed": {
         "title": "{product} hata ayıklama konsolu herkese açık",
@@ -138,8 +138,14 @@
       "infra_console_exposed": {
         "title": "{product} konsolu internetten erişilebiliyor ({path})",
         "summary": "{product} yönetim konsolu {path} adresinde internetten yanıt veriyor. Ona ulaşabilen herkes varsayılan ya da sızmış kimlik bilgilerini deneyebilir — bazı konsollar hiç kimlik bilgisi istemez — ve arkasındaki altyapıyı yönetebilir.",
-        "why": "Altyapı konsolları mesaj kuyruklarını, konteynerleri, veri işleme kümelerini veya zamanlanmış işleri yönetir. Birinin ele geçirilmesi genellikle veri okuma veya değiştirme, sunucularınızda kod çalıştırma ya da hizmetleri durdurma anlamına gelir.",
+        "why": "Altyapı konsolları mesaj kuyruklarını, konteynerleri, veri işleme kümelerini, CI sunucularını, servis kayıtlarını, ters vekil sunucuları veya zamanlanmış işleri yönetir. Birinin ele geçirilmesi genellikle veri okuma veya değiştirme, sunucularınızda kod çalıştırma ya da hizmetleri durdurma anlamına gelir.",
         "fix": "1. Konsolu internete açmayın: iç ağa bağlayın ya da VPN veya tek oturum açma (SSO) kullanan kimlik doğrulamalı bir ters vekil sunucunun arkasına alın.\n2. Konsolun kendi kimlik doğrulamasını açın ve varsayılan kimlik bilgilerini değiştirin (örneğin RabbitMQ'nun guest hesabı; Spark arayüzünün ACL ve filtreleri).\n3. Ürünü güncel tutun.\n4. Doğrulamak için taramayı tekrar çalıştırın."
+      },
+      "monitoring_console_exposed": {
+        "title": "{product} izleme konsolu internetten erişilebiliyor ({path})",
+        "summary": "{product} izleme konsolu {path} adresinde internetten yanıt veriyor. Panolar, metrikler ve izler sistemlerinizin nasıl kurulduğunu gösterir: sunucu adları, iç adresler, sürümler, istek yolları ve bazen kullanıcı verileri.",
+        "why": "İzleme verileri saldırgan için altyapınızın haritasıdır. Bu konsolların bazıları varsayılan olarak hiç oturum açma istemez (Prometheus, Pushgateway ve Jaeger); diğerleri tahmin edilen ya da sızan tek bir parolaya bakar (Grafana'nın ilk hesabı admin/admin).",
+        "fix": "1. Konsolu internete açmayın: iç ağa bağlayın ya da VPN veya tek oturum açma (SSO) kullanan kimlik doğrulamalı bir ters vekil sunucunun arkasına alın.\n2. Ürünün kendi oturum açması varsa açın ve varsayılan kimlik bilgilerini değiştirin (örneğin Grafana'nın admin hesabı).\n3. Ürünü güncel tutun.\n4. Doğrulamak için taramayı yeniden çalıştırın."
       },
       "server_status_exposed": {
         "title": "Sunucu durum sayfası herkese açık",

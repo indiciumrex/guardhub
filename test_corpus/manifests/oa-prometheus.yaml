@@ -1,0 +1,10 @@
+target: oa-prometheus
+origin: http://oa-prometheus.lab.test:9090
+description: >
+  Prometheus 3.17.0 (official image, pinned), default configuration: no authentication. / redirects to /query (the UI).
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration, third_party_scripts]
+expect:
+  - {check: security_txt, key: security_txt_missing, location: "http://oa-prometheus.lab.test:9090/.well-known/security.txt", why: "Neither /.well-known/security.txt nor /security.txt is on this site."}
+  - {check: tls_cert, key: https_unavailable, why: "Nothing listens on 443: the product serves plain HTTP on :9090 only."}
+  - {check: open_admin, key: monitoring_console_exposed, why: "The Prometheus UI (GLOBAL_AGENT_MODE + GLOBAL_CONSOLES_LINK) answers at / -> /query; /api/v1/status/buildinfo answers too."}
+  - {check: open_admin, key: metrics_exposed, why: "/metrics serves Prometheus's own metrics (text exposition format) without authentication."}

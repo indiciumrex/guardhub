@@ -32,7 +32,7 @@ Every probe is a `GET` of a fixed path. A hit needs **status 200 (unless stated)
 
 Django debug pages (`DEBUG = True`) are detected by `info_leak` (`debug_mode_enabled`) on its 404 probe, so they are not reported twice here.
 
-Requests: at most 24 (23 paths + the shared baseline), or fewer when groups match (the Elasticsearch, CouchDB and Kibana root signatures reuse the single cached `/` GET).
+Requests: at most 25 (23 paths + Tomcat's `/manager/html` + the shared baseline; the second list's root-page consoles reuse the cached `/` GET), or fewer when groups match (the Elasticsearch, CouchDB and Kibana root signatures reuse the single cached `/` GET).
 
 ## Evidence
 
@@ -71,6 +71,54 @@ Markers come from each pinned product's own source; JSON endpoints are parsed, n
 Not added: MinIO console — no pullable official image to pin as a lab target (upstream repository
 archived), so no measured signature. Lab targets: `rabbitmq`, `portainer` (no Docker socket mounted),
 `mongo-express` (basic auth off), `spark`, `airflow` (heavy apps).
+
+## Second list: consoles recognised on the root page (2026-12)
+
+Most of these consoles run on their own host or port, so the check reads them from the **root page it
+already fetched** (same-host redirects followed: Prometheus → `/query`, Consul and Nomad → `/ui/`,
+Traefik → `/dashboard/`, Grafana and pgAdmin → `/login`, Solr → `/solr/`). The list costs **no extra
+request**; the one exception is Tomcat's manager (`/manager/html`, one GET). Each needs **two
+independent product markers** from the pinned product's own template, so an article about the product
+does not match; titles alone ("Nomad", "Mailpit", "Solr Admin") never count (tested). Status 200 is
+required (Tomcat: its login prompt). These pages are single-page shells answering every path, so the
+soft-404 rule is not applied to them (`spaShell`, as for Kibana); the marker pair decides.
+
+New finding key `monitoring_console_exposed` (medium): dashboards, metrics and traces describe the
+infrastructure; several of these consoles need no login at all by default.
+
+| Product (lab image, pinned) | Key | Markers (source at the tag) |
+|---|---|---|
+| Grafana 11.6.0 | `monitoring_console_exposed` | `window.grafanaBootData` + `id="reactRoot"` (`public/views/index.html`) |
+| Prometheus 3.17.0 | `monitoring_console_exposed` | `GLOBAL_AGENT_MODE` + `GLOBAL_CONSOLES_LINK` (`web/ui/mantine-ui/index.html`; the title is configurable, not used) |
+| Pushgateway 1.11.4 | `monitoring_console_exposed` | `<title>Prometheus Pushgateway</title>` + `pushgateway.switchToMetrics()` (`resources/template.html`) |
+| Jaeger 2.23.0 | `monitoring_console_exposed` | `id="jaeger-ui-root"` + `getJaegerVersion` (jaeger-ui `packages/jaeger-ui/index.html`) |
+| Traefik 3.8.3 (`--api.insecure`) | `infra_console_exposed` | `<title>Traefik Proxy</title>` + `window.APIUrl` (`webui/index.html`) |
+| Consul 2.1.1 | `infra_console_exposed` | `<title>Consul by HashiCorp</title>` + `data-consul-ui-config` (`ui/packages/consul-ui/app/index.html`) |
+| Nomad 2.1.1 | `infra_console_exposed` | `<title>Nomad</title>` + `/ui/assets/nomad-ui` (`ui/app/index.html`) |
+| Jenkins 2.580.3 LTS | `infra_console_exposed` | `X-Jenkins` header + `body id="jenkins"` + `hudson-behavior.js`, 200 and not `/login`: the dashboard **without a login** (a secured Jenkins answers `/` with 403 and never matches) |
+| Node-RED 5.0.12 | `infra_console_exposed` | `id="red-ui-editor"` + `red/main.min.js` (`editor-client/templates/index.mst`) |
+| Apache Flink 2.3.1 | `infra_console_exposed` | `<title>Apache Flink Web Dashboard</title>` + `<flink-root>` (`flink-runtime-web/web-dashboard/src/index.html`) |
+| Kafbat UI 1.5.1 | `infra_console_exposed` | `<title>Kafbat UI</title>` + `window.__assetsPathBuilder` (`frontend/index.html`) |
+| Tomcat 11.0.30 manager | `infra_console_exposed` | `/manager/html`: 401 with `WWW-Authenticate: Basic realm="Tomcat Manager Application"` (`webapps/manager/WEB-INF/web.xml`). No credentials are ever sent |
+| pgAdmin 4 9.20 | `db_admin_exposed` | `<title>pgAdmin 4</title>` + `window.renderSecurityPage(` or `pgadmin_commons.js` |
+| Solr 10.1.0 | `db_admin_exposed` | `ng-app="solrAdminApp"` + `<title>Solr Admin</title>` (`solr/webapp/web/index.html`) |
+| Redis Commander 1.0.2 | `db_admin_exposed` | `<title>Redis Commander</title>` + `<meta name="redis-commander-url-prefix">` |
+| Adminer 5.4.1 (root) | `db_admin_exposed` | the first list's Adminer signature, at `/` (the official image's location); same group as `/adminer.php` |
+| Mailpit 1.35.1 | `debug_endpoint_exposed` | `<title>Mailpit</title>` + `data-webroot=` + `dist/app.js?v` (`server/server.go`) |
+
+Not added (0-FP): Alertmanager (only a generic title + `id="root"`), Netdata (its dashboard is downloaded
+unversioned at build time: markers cannot be pinned), Selenium Grid (generic title + `id="root"`).
+Vault and Keycloak are meant to be reachable by their clients, so a reachable UI is not a finding.
+
+**Independent oracle** (`test_corpus/oracles/admin/oracle_admin.py`, CI header-truth): asks each product
+through its own documented API (Grafana `/api/health`, Prometheus `/api/v1/status/buildinfo`, Consul
+`/v1/agent/version`, Jenkins `/api/json`, Solr `/solr/admin/info/system`, Mailpit `/api/v1/info` …),
+JSON parsed and type-checked; Tomcat by its realm on two manager URLs; metrics with the Prometheus
+project's own parser (`prometheus_client`); pages with `html.parser` (forms, attributes), never
+substrings. It also judges every first-list key, so the whole check is compared on every lab target.
+
+Lab: the first list's Adminer, Apache `server-status`/`server-info` and nginx `stub_status` signatures
+are now measured on the real products too (`oa-adminer`, `oa-httpd`, `oa-nginxstatus`).
 
 ## Budget sharing (bulk prober)
 

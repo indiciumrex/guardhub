@@ -1,0 +1,9 @@
+target: oa-tomcat
+origin: http://oa-tomcat.lab.test:8080
+description: >
+  Apache Tomcat 11.0.30 (official image, pinned) with its manager deployed and reachable from outside (the lab removes the localhost-only valve); no manager user exists.
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration, third_party_scripts]
+expect:
+  - {check: security_txt, key: security_txt_missing, location: "http://oa-tomcat.lab.test:8080/.well-known/security.txt", why: "Neither /.well-known/security.txt nor /security.txt is on this site."}
+  - {check: tls_cert, key: https_unavailable, why: "Nothing listens on 443: the product serves plain HTTP on :8080 only."}
+  - {check: open_admin, key: infra_console_exposed, why: "/manager/html asks for the manager's login: 401 with Basic realm 'Tomcat Manager Application'."}

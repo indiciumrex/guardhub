@@ -115,7 +115,7 @@
   },
   "open_admin": {
     "name": "Open admin and debug panels",
-    "description": "Looks for admin panels, debug consoles, database tools and status pages that are reachable from the public internet.",
+    "description": "Looks for admin panels, debug consoles, database tools, monitoring and infrastructure consoles (Grafana, Prometheus, Jenkins, Consul, Traefik and more) and status pages that are reachable from the public internet.",
     "findings": {
       "debug_console_exposed": {
         "title": "{product} debug console is publicly reachable",
@@ -138,8 +138,14 @@
       "infra_console_exposed": {
         "title": "{product} console is reachable from the internet ({path})",
         "summary": "The {product} management console answers from the internet at {path}. Whoever can reach it can try default or leaked credentials — and some of these consoles need none — to control the infrastructure behind it.",
-        "why": "Infrastructure consoles control message queues, containers, data-processing clusters or scheduled jobs. Taking one over usually means reading or changing data, running code on your servers, or shutting services down.",
+        "why": "Infrastructure consoles control message queues, containers, data-processing clusters, CI servers, service registries, reverse proxies or scheduled jobs. Taking one over usually means reading or changing data, running code on your servers, or shutting services down.",
         "fix": "1. Do not publish the console: bind it to an internal network, or put it behind a VPN or an authenticating reverse proxy with single sign-on.\n2. Turn on its own authentication and change default credentials (for example, RabbitMQ's guest account; Spark's UI ACLs and filters).\n3. Keep the product up to date.\n4. Run the scan again to confirm."
+      },
+      "monitoring_console_exposed": {
+        "title": "{product} monitoring console is reachable from the internet ({path})",
+        "summary": "The {product} monitoring console answers from the internet at {path}. Dashboards, metrics and traces show how your systems are built: host names, internal addresses, versions, request paths and sometimes user data.",
+        "why": "Monitoring data is a map of your infrastructure for an attacker. Some of these consoles need no login at all (Prometheus, the Pushgateway and Jaeger by default); others are one guessed or leaked password away (Grafana's first account is admin/admin).",
+        "fix": "1. Do not publish the console: bind it to an internal network, or put it behind a VPN or an authenticating reverse proxy with single sign-on.\n2. Where the product has its own login, turn it on and change default credentials (for example, Grafana's admin account).\n3. Keep the product up to date.\n4. Run the scan again to confirm."
       },
       "server_status_exposed": {
         "title": "Server status page is public",
