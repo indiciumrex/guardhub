@@ -9,7 +9,7 @@ expect:
   - {check: open_admin, key: server_status_exposed, why: "/server-status answers with Apache Server Status for ... without authentication."}
   - {check: header_quality, key: coop_missing, why: "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Cross-Origin-Opener-Policy."}
   - {check: header_quality, key: permissions_policy_missing, why: "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Permissions-Policy."}
-  - {check: security_headers, key: clickjacking_unprotected, why: "the root page sends neither X-Frame-Options nor a CSP frame-ancestors. The header oracle's raw header line in the same run shows it."}
-  - {check: security_headers, key: csp_missing, why: "the root page sends no Content-Security-Policy. The header oracle's raw header line in the same run shows it."}
-  - {check: security_headers, key: nosniff_missing, why: "the root page sends no X-Content-Type-Options: nosniff. The header oracle's raw header line in the same run shows it."}
-  - {check: info_leak, key: server_version_disclosed, why: "Stock httpd sends Server: Apache/<version> (ServerTokens Full by default); the header oracle's raw header line shows it."}
+  - {check: security_headers, key: clickjacking_unprotected, why: "the root page sends neither X-Frame-Options nor a CSP frame-ancestors. The header oracle's raw header line (CI header-truth run 51599506273) shows it."}
+  - {check: security_headers, key: csp_missing, why: "the root page sends no Content-Security-Policy. The header oracle's raw header line (CI header-truth run 51599506273) shows it."}
+  - {check: security_headers, key: nosniff_missing, why: "the root page sends no X-Content-Type-Options: nosniff. The header oracle's raw header line (CI header-truth run 51599506273) shows it."}
+  - {check: info_leak, key: server_version_disclosed, why: "Stock httpd sends Server: Apache/<version> (ServerTokens Full by default); the header oracle's raw header line (CI header-truth run 51599506273) shows it."}

@@ -10,6 +10,6 @@ expect:
   - {check: header_quality, key: coop_missing, why: "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): /dashboard/ sends no Cross-Origin-Opener-Policy."}
   - {check: header_quality, key: csp_object_src_unrestricted, why: "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): /dashboard/'s CSP leaves object-src open (Observatory: unsafeObjects=true)."}
   - {check: header_quality, key: permissions_policy_missing, why: "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): /dashboard/ sends no Permissions-Policy."}
-  - {check: security_headers, key: clickjacking_unprotected, why: "/dashboard/ sends neither X-Frame-Options nor a CSP frame-ancestors. The header oracle's raw header line in the same run shows it."}
-  - {check: security_headers, key: nosniff_missing, why: "/dashboard/ sends no X-Content-Type-Options: nosniff. The header oracle's raw header line in the same run shows it."}
-  - {check: http_hardening, key: csp_ineffective, why: "The dashboard's CSP allows 'unsafe-inline' scripts (Observatory, same run: csp-implemented-with-unsafe-inline), so it does not stop injected script."}
+  - {check: security_headers, key: clickjacking_unprotected, why: "/dashboard/ sends neither X-Frame-Options nor a CSP frame-ancestors. The header oracle's raw header line (CI header-truth run 51599506273) shows it."}
+  - {check: security_headers, key: nosniff_missing, why: "/dashboard/ sends no X-Content-Type-Options: nosniff. The header oracle's raw header line (CI header-truth run 51599506273) shows it."}
+  - {check: http_hardening, key: csp_ineffective, why: "The dashboard's whole CSP is \"frame-src 'self' https://traefik.io https://*.traefik.io\": no default-src or script-src, so it restricts no script (header oracle raw header line and Observatory, CI header-truth run 51599506273: csp-implemented-with-unsafe-inline)."}

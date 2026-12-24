@@ -238,6 +238,24 @@ def expected_keys(manifest: dict, check: str) -> set[str]:
     return keys
 
 
+def agree(check: str, got: set[str], want: set[str]) -> bool:
+    """got == want, except that a source_maps expectation without a location (a path the target
+    cannot pin: Jenkins puts a fresh resource hash in /static/<hash>/ at every start) stands for
+    exactly one oracle map of that key that no located expectation names."""
+    if got == want:
+        return True
+    if check != "source_maps":
+        return False
+    g, w = got - want, want - got
+    for bare in sorted(k for k in w if ":" not in k):
+        cands = [k for k in g if k.split(":", 1)[0] == bare]
+        if len(cands) != 1:
+            return False
+        g.discard(cands[0])
+        w.discard(bare)
+    return not g and not w
+
+
 def main() -> int:
     out = sys.argv[1]
     truth = load_truth(out)
@@ -258,7 +276,7 @@ def main() -> int:
                 status, got = "UNMEASURED", set()
             else:
                 got = set(t.get(field, []))
-                status = "ok" if got == want else "MISMATCH"
+                status = "ok" if agree(check, got, want) else "MISMATCH"
             rows.append(
                 {
                     "target": m["target"],

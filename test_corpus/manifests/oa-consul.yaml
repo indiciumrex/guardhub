@@ -9,4 +9,4 @@ expect:
   - {check: open_admin, key: infra_console_exposed, why: "/ redirects to /ui/: the Consul UI (Consul by HashiCorp + data-consul-ui-config)."}
   - {check: header_quality, key: coop_missing, why: "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): /ui/ sends no Cross-Origin-Opener-Policy."}
   - {check: header_quality, key: permissions_policy_missing, why: "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): /ui/ sends no Permissions-Policy."}
-  - {check: security_headers, key: nosniff_missing, why: "/ui/ sends no X-Content-Type-Options: nosniff. The header oracle's raw header line in the same run shows it."}
+  - {check: security_headers, key: nosniff_missing, why: "/ui/ sends no X-Content-Type-Options: nosniff. The header oracle's raw header line (CI header-truth run 51599506273) shows it."}

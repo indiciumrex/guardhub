@@ -9,6 +9,6 @@ expect:
   - {check: open_admin, key: monitoring_console_exposed, why: "The Jaeger UI shell (jaeger-ui-root + getJaegerVersion) answers at /."}
   - {check: header_quality, key: coop_missing, why: "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Cross-Origin-Opener-Policy."}
   - {check: header_quality, key: permissions_policy_missing, why: "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Permissions-Policy."}
-  - {check: security_headers, key: clickjacking_unprotected, why: "the root page sends neither X-Frame-Options nor a CSP frame-ancestors. The header oracle's raw header line in the same run shows it."}
-  - {check: security_headers, key: csp_missing, why: "the root page sends no Content-Security-Policy. The header oracle's raw header line in the same run shows it."}
-  - {check: security_headers, key: nosniff_missing, why: "the root page sends no X-Content-Type-Options: nosniff. The header oracle's raw header line in the same run shows it."}
+  - {check: security_headers, key: clickjacking_unprotected, why: "the root page sends neither X-Frame-Options nor a CSP frame-ancestors. The header oracle's raw header line (CI header-truth run 51599506273) shows it."}
+  - {check: security_headers, key: csp_missing, why: "the root page sends no Content-Security-Policy. The header oracle's raw header line (CI header-truth run 51599506273) shows it."}
+  - {check: security_headers, key: nosniff_missing, why: "the root page sends no X-Content-Type-Options: nosniff. The header oracle's raw header line (CI header-truth run 51599506273) shows it."}

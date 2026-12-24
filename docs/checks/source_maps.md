@@ -34,6 +34,9 @@ feature flags, and sometimes credentials that were never meant to ship (`js_secr
   site's soft-404 answer.
 - The map must decode as a **version 3** source map with at least one source and at least one
   **embedded** source.
+- **Stylesheets are read up to 4 MiB** (scripts get the 256 KiB page read). A stylesheet's map
+  reference is its last line, and one bundled stylesheet is often bigger than a page read (lab:
+  pgAdmin 9.20's 360 KB `style.css` ends with `sourceMappingURL=style.js.map`).
 - **Maps are read up to 16 MiB**, not the 256 KiB a page gets. Real bundles' maps are megabytes,
   and webpack writes the long `mappings` string before `sources`, so a page-sized read sees no
   source at all. A map larger than 16 MiB is judged on what was read, token by token, and it

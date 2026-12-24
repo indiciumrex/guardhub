@@ -9,7 +9,7 @@ expect:
   - {check: open_admin, key: infra_console_exposed, why: "The Flink web dashboard (title + <flink-root>) answers at /."}
   - {check: header_quality, key: coop_missing, why: "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Cross-Origin-Opener-Policy."}
   - {check: header_quality, key: permissions_policy_missing, why: "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Permissions-Policy."}
-  - {check: security_headers, key: clickjacking_unprotected, why: "the root page sends neither X-Frame-Options nor a CSP frame-ancestors. The header oracle's raw header line in the same run shows it."}
-  - {check: security_headers, key: csp_missing, why: "the root page sends no Content-Security-Policy. The header oracle's raw header line in the same run shows it."}
-  - {check: security_headers, key: nosniff_missing, why: "the root page sends no X-Content-Type-Options: nosniff. The header oracle's raw header line in the same run shows it."}
+  - {check: security_headers, key: clickjacking_unprotected, why: "the root page sends neither X-Frame-Options nor a CSP frame-ancestors. The header oracle's raw header line (CI header-truth run 51599506273) shows it."}
+  - {check: security_headers, key: csp_missing, why: "the root page sends no Content-Security-Policy. The header oracle's raw header line (CI header-truth run 51599506273) shows it."}
+  - {check: security_headers, key: nosniff_missing, why: "the root page sends no X-Content-Type-Options: nosniff. The header oracle's raw header line (CI header-truth run 51599506273) shows it."}
   - {check: js_libraries, key: vulnerable_js_library, location: "http://oa-flink.lab.test:8081/main.a877f62051d76ab2.js", outside: true, why: "JS oracle (retire.js, same run): @angular/core 20.1.3 by file content inside the dashboard's webpack main bundle, 6 CVEs. Outside: @angular/core (Angular 2+) is not in js_libraries' catalogue, and the bundle carries no library banner."}

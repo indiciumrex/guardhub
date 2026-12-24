@@ -10,6 +10,6 @@ expect:
   - {check: open_admin, key: metrics_exposed, why: "/metrics serves Prometheus's own metrics (text exposition format) without authentication."}
   - {check: header_quality, key: coop_missing, why: "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): /query sends no Cross-Origin-Opener-Policy."}
   - {check: header_quality, key: permissions_policy_missing, why: "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): /query sends no Permissions-Policy."}
-  - {check: security_headers, key: clickjacking_unprotected, why: "/query sends neither X-Frame-Options nor a CSP frame-ancestors. The header oracle's raw header line in the same run shows it."}
-  - {check: security_headers, key: csp_missing, why: "/query sends no Content-Security-Policy. The header oracle's raw header line in the same run shows it."}
-  - {check: security_headers, key: nosniff_missing, why: "/query sends no X-Content-Type-Options: nosniff. The header oracle's raw header line in the same run shows it."}
+  - {check: security_headers, key: clickjacking_unprotected, why: "/query sends neither X-Frame-Options nor a CSP frame-ancestors. The header oracle's raw header line (CI header-truth run 51599506273) shows it."}
+  - {check: security_headers, key: csp_missing, why: "/query sends no Content-Security-Policy. The header oracle's raw header line (CI header-truth run 51599506273) shows it."}
+  - {check: security_headers, key: nosniff_missing, why: "/query sends no X-Content-Type-Options: nosniff. The header oracle's raw header line (CI header-truth run 51599506273) shows it."}
