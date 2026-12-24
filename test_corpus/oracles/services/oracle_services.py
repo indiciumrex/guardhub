@@ -11,6 +11,10 @@ client READ from it?
     pymemcache  the server's statistics          -> memcached_open
     docker-py   version and list of containers   -> docker_api_open
     REST        the list of indexes (_cat)       -> elasticsearch_open
+    REST        the node's configuration          -> couchdb_open (an administrator's read)
+    REST        the catalog of repositories       -> docker_registry_open
+    cqlsh       SELECT release_version (no login) -> cassandra_open: Cassandra's own shell, from the lab's
+                pinned image, run by services_oracle in oracles/headers/run.sh and merged into this output
 
 Any error (login required, refused, other protocol, timeout) means not open. A port the origin itself
 uses is skipped, as the check declares. service-ports.txt names the lab services that must be up: their
@@ -67,12 +71,34 @@ def read_search(host: str, port: int) -> str:
     return f"elasticsearch, {len(rows)} indexes"
 
 
+def get_json(url: str):
+    with urllib.request.urlopen(url, timeout=T) as r:  # noqa: S310 (lab origins only)
+        return json.load(r)
+
+
+def read_couch(host: str, port: int) -> str:
+    node = get_json(f"http://{host}:{port}/_membership")["all_nodes"][0]
+    config = get_json(f"http://{host}:{port}/_node/{node}/_config")
+    if "couchdb" not in config:
+        raise ValueError("not CouchDB's configuration")
+    return f"couchdb node {node}: configuration readable, {len(config)} sections"
+
+
+def read_registry(host: str, port: int) -> str:
+    rows = get_json(f"http://{host}:{port}/v2/_catalog")["repositories"]
+    if not isinstance(rows, list):
+        raise ValueError("not a list of repositories")
+    return f"registry catalog, {len(rows)} repositories"
+
+
 SERVICES = [
     ("docker_api_open", 2375, read_docker),
     ("redis_open", 6379, read_redis),
     ("mongodb_open", 27017, read_mongo),
     ("elasticsearch_open", 9200, read_search),
     ("memcached_open", 11211, read_memcached),
+    ("couchdb_open", 5984, read_couch),
+    ("docker_registry_open", 5000, read_registry),
 ]
 
 

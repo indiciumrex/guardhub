@@ -871,7 +871,7 @@
   },
   "exposed_services": {
     "name": "İnternete açık veritabanları ve Docker",
-    "description": "Sitenizin sunucusundaki Redis, MongoDB, Elasticsearch/OpenSearch, Memcached veya Docker API'sinin giriş istemeden herkese yanıt verip vermediğine bakar. Her standart porta tek bir kısa bağlantı kurar ve zararsız, salt okunur tek bir soru gönderir. Giriş yapmaz, verinizi okumaz, hiçbir şeyi değiştirmez.",
+    "description": "Sitenizin sunucusundaki Redis, MongoDB, Elasticsearch/OpenSearch, Memcached, CouchDB, Cassandra, bir Docker imaj deposu veya Docker API'sinin giriş istemeden herkese yanıt verip vermediğine bakar. Her standart porta tek bir kısa bağlantı kurar ve zararsız, salt okunur tek bir soru gönderir. Giriş yapmaz, verinizi okumaz, hiçbir şeyi değiştirmez.",
     "findings": {
       "docker_api_open": {
         "title": "Sunucunuzun Docker yönetim portu herkese açık (port {port})",
@@ -902,6 +902,24 @@
         "summary": "{product}, {port} portunda giriş istemeden yanıt veriyor.",
         "why": "Sitenizin önbelleğe aldıklarını, belki oturumları da, herkes okuyabilir ve başka bir içerikle değiştirebilir. Açık Memcached sunucuları başka sitelere saldırmak için de kullanılmıştır.",
         "fix": "1. {port} portunu güvenlik duvarınızdan hem TCP hem UDP için internete kapatın.\n2. Memcached'i `-l 127.0.0.1` (ya da özel ağ adresiniz) ile ve UDP'yi kapatmak için `-U 0` ile başlatın.\n3. Docker kullanıyorsanız portu yalnızca yerel adreste yayınlayın: `127.0.0.1:{port}:{port}`.\n4. Oturumlar burada tutuluyorsa herkesin oturumunu kapatın.\n5. Taramayı yeniden çalıştırın."
+      },
+      "couchdb_open": {
+        "title": "CouchDB veritabanınız herkese yönetici yetkisi veriyor (port {port})",
+        "summary": "{port} portundaki {product}, bağlanan herkesi yönetici sayıyor: hiç yönetici hesabı oluşturulmamış.",
+        "why": "Herkes tüm veritabanlarını okuyabilir, değiştirebilir veya silebilir, kullanıcı oluşturabilir ve sunucu ayarlarını değiştirebilir. Açık CouchDB sunucuları otomatik saldırılarla bulunup silinir.",
+        "fix": "1. {port} portunu hemen güvenlik duvarınızdan internete kapatın.\n2. Bir yönetici hesabı oluşturun (CouchDB 3 yöneticisiz başlamaz); CouchDB 2'de local.ini dosyasında [admins] altına ekleyip yeniden başlatın.\n3. CouchDB'yi 127.0.0.1'e veya özel ağınıza bağlayın: [chttpd] altında `bind_address`.\n4. Desteklenen bir CouchDB 3 sürümüne yükseltin.\n5. Taramayı yeniden çalıştırın."
+      },
+      "docker_registry_open": {
+        "title": "Docker imaj deponuz herkese açık (port {port})",
+        "summary": "{port} portundaki {product} API'si giriş istemeden yanıt veriyor.",
+        "why": "Herkes konteyner imajlarınızı ve onlarla birlikte kodunuzu, içlerine gömülü parola veya anahtarları indirebilir. Gönderme ayrıca engellenmemişse bir imajı kendi imajıyla değiştirebilir; sunucularınız da onu çalıştırır.",
+        "fix": "1. {port} portunu güvenlik duvarınızdan internete kapatın veya depoyu bir VPN arkasına alın.\n2. Kimlik doğrulamayı açın (depo ayarlarında htpasswd veya token auth) ve yalnızca HTTPS üzerinden sunun.\n3. İmajlarınızda gömülü gizli bilgi olup olmadığına bakın, bulduklarınızı değiştirin.\n4. Taramayı yeniden çalıştırın."
+      },
+      "cassandra_open": {
+        "title": "Cassandra veritabanınız herkese açık (port {port})",
+        "summary": "{port} portundaki {product}, giriş istemeden bağlantı kabul ediyor.",
+        "why": "Bu porta ulaşabilen herkes tüm tabloları okuyabilir, değiştirebilir veya silebilir. Cassandra varsayılan ayarında parola sormaz.",
+        "fix": "1. {port} portunu hemen güvenlik duvarınızdan internete kapatın.\n2. cassandra.yaml dosyasında `authenticator: PasswordAuthenticator` ve `authorizer: CassandraAuthorizer` ayarlayın, yeniden başlatın ve varsayılan `cassandra` süper kullanıcısını kendi hesabınızla değiştirin.\n3. Yalnızca özel bir adreste dinleyin (`rpc_address`).\n4. Taramayı yeniden çalıştırın."
       }
     }
   },

@@ -91,9 +91,45 @@ securitytxt_oracle() { # securitytxt_oracle OUTFILE origins...   (security_txt t
   local out=$1; shift
   docker run --rm --network "$NET" gh-oracle-securitytxt "$@" > "$out"
 }
+# Cassandra's own shell (cqlsh) from the lab's pinned image (docker-compose.lab.yml, xs-cass-db): cassandra_open
+# when it reads system.local without credentials. Only hosts whose 9042 accepts a connection are asked.
+CQL_IMAGE=cassandra:5.0.2@sha256:9945dafdc759800f1e129ee871e45c9d3aa304fb5149148bde8685ae9812b81b
+cql_oracle() { # cql_oracle OUTFILE origins...   (merges cassandra_open into the services oracle's output)
+  local out=$1 o h open
+  shift
+  # one container tries every host's 9042; only those that accept are asked with cqlsh
+  # (a batch with no 9042 open at all is the usual case and must not fail the run)
+  open=" $(docker run --rm --network "$NET" --entrypoint bash "$CQL_IMAGE" -c \
+    'for o in "$@"; do h=${o#*://}; h=${h%%[:/]*}; if timeout 3 bash -c "</dev/tcp/$h/9042" 2>/dev/null; then echo "$o"; fi; done' \
+    _ "$@" | tr '\n' ' ') " || true
+  for o in "$@"; do
+    [[ $open == *" $o "* ]] || continue
+    h=${o#*://}; h=${h%%[:/]*}
+    if docker run --rm --network "$NET" --entrypoint cqlsh "$CQL_IMAGE" --connect-timeout=10 --request-timeout=10 \
+      -e "SELECT release_version FROM system.local" "$h" 9042 >/dev/null 2>&1; then
+      python3 - "$out" "$o" "$h" "anonymous cqlsh read of system.local OK" <<'PY'
+import json, sys
+out, o, h, note = sys.argv[1:]
+d = json.load(open(out))
+d[o]["service_keys"] = sorted(d[o]["service_keys"] + [f"cassandra_open:{h}:9042"])
+d[o]["notes"].append(":9042 " + note)
+json.dump(d, open(out, "w"), indent=1)
+PY
+    else
+      python3 - "$out" "$o" <<'PY'
+import json, sys
+out, o = sys.argv[1:]
+d = json.load(open(out))
+d[o]["notes"].append(":9042 no anonymous cqlsh read")
+json.dump(d, open(out, "w"), indent=1)
+PY
+    fi
+  done
+}
 services_oracle() { # services_oracle OUTFILE origins...   (exposed_services truth, the official clients)
   local out=$1; shift
   docker run --rm --network "$NET" -v "$PWD/service-ports.txt:/o/service-ports.txt:ro" gh-oracle-services "$@" > "$out"
+  cql_oracle "$out" "$@"
 }
 signing_oracle() { # signing_oracle OUTFILE origins...   (weak_signing_keys truth, badsecrets)
   local out=$1; shift

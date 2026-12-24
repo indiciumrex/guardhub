@@ -18,3 +18,5 @@ mongo-express mongo-db mongo-express
 spark spark
 airflow airflow
 xs-search xs-search xs-search-db
+xs-cass xs-cass xs-cass-db
+xs-cassauth xs-cassauth xs-cassauth-db

@@ -270,7 +270,10 @@
         { "key": "redis_open", "severity": "critical", "params": ["product", "port"] },
         { "key": "mongodb_open", "severity": "critical", "params": ["product", "port"] },
         { "key": "elasticsearch_open", "severity": "critical", "params": ["product", "port"] },
-        { "key": "memcached_open", "severity": "high", "params": ["product", "port"] }
+        { "key": "memcached_open", "severity": "high", "params": ["product", "port"] },
+        { "key": "couchdb_open", "severity": "critical", "params": ["product", "port"] },
+        { "key": "docker_registry_open", "severity": "high", "params": ["product", "port"] },
+        { "key": "cassandra_open", "severity": "critical", "params": ["product", "port"] }
       ]
     },
     {

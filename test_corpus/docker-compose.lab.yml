@@ -82,6 +82,11 @@ services:
       - xs-search.lab.test:valid
       - xs-safe.lab.test:valid
       - xs-refuse.lab.test:valid
+      - xs-couch.lab.test:valid
+      - xs-registry.lab.test:valid
+      - xs-cass.lab.test:valid
+      - xs-lock.lab.test:valid
+      - xs-cassauth.lab.test:valid
       - wk-flask.lab.test:valid
       - wk-flasklogin.lab.test:valid
       - wk-django.lab.test:valid
@@ -678,6 +683,61 @@ services:
     network_mode: "service:xs-refuse"
     depends_on: [xs-refuse]
     command: ["redis-server", "--protected-mode", "yes"]
+  # CouchDB 2.3 with no administrator ever set: the "admin party" (every caller is _admin)
+  xs-couch:
+    <<: *nginx
+    volumes: [./nginx/xs.conf:/etc/nginx/conf.d/default.conf:ro, ./nginx:/etc/nginx/lab:ro, ./site:/usr/share/nginx/html:ro, pki:/pki:ro]
+    networks: { lab: { aliases: [xs-couch.lab.test] } }
+  xs-couch-db:
+    image: couchdb:2.3.1@sha256:30dc067ce470fd437f4074d41f150fa81c1ff9c923a371d38f155d1a36159f4e
+    network_mode: "service:xs-couch"
+    depends_on: [xs-couch]
+  # A Docker registry as it ships: no login
+  xs-registry:
+    <<: *nginx
+    volumes: [./nginx/xs.conf:/etc/nginx/conf.d/default.conf:ro, ./nginx:/etc/nginx/lab:ro, ./site:/usr/share/nginx/html:ro, pki:/pki:ro]
+    networks: { lab: { aliases: [xs-registry.lab.test] } }
+  xs-registry-reg:
+    image: registry:2.8.3@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373
+    network_mode: "service:xs-registry"
+    depends_on: [xs-registry]
+  # Cassandra as it ships: AllowAllAuthenticator (heavy-apps.txt)
+  xs-cass:
+    <<: *nginx
+    volumes: [./nginx/xs.conf:/etc/nginx/conf.d/default.conf:ro, ./nginx:/etc/nginx/lab:ro, ./site:/usr/share/nginx/html:ro, pki:/pki:ro]
+    networks: { lab: { aliases: [xs-cass.lab.test] } }
+  xs-cass-db:
+    image: cassandra:5.0.2@sha256:9945dafdc759800f1e129ee871e45c9d3aa304fb5149148bde8685ae9812b81b
+    network_mode: "service:xs-cass"
+    depends_on: [xs-cass]
+    environment: { MAX_HEAP_SIZE: 256M, HEAP_NEWSIZE: 64M }
+  # Locked down: CouchDB 3 with an administrator, a registry behind htpasswd (NOTHING to report)
+  xs-lock:
+    <<: *nginx
+    volumes: [./nginx/xs.conf:/etc/nginx/conf.d/default.conf:ro, ./nginx:/etc/nginx/lab:ro, ./site:/usr/share/nginx/html:ro, pki:/pki:ro]
+    networks: { lab: { aliases: [xs-lock.lab.test] } }
+  xs-lock-couch:
+    image: couchdb:3.4.2@sha256:2817ad50b5c5cf7461f5963670466197426605a790a19a6208068c509a2d8a59
+    network_mode: "service:xs-lock"
+    depends_on: [xs-lock]
+    environment: { COUCHDB_USER: lab, COUCHDB_PASSWORD: lab } # throwaway lab login
+  xs-lock-reg:
+    image: registry:2.8.3@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373
+    network_mode: "service:xs-lock"
+    depends_on: [xs-lock]
+    volumes: [./xs/registry.htpasswd:/auth/htpasswd:ro] # throwaway lab login (lab/lab)
+    environment: { REGISTRY_AUTH: htpasswd, REGISTRY_AUTH_HTPASSWD_REALM: lab, REGISTRY_AUTH_HTPASSWD_PATH: /auth/htpasswd }
+  # Cassandra with PasswordAuthenticator (heavy-apps.txt; NOTHING to report)
+  xs-cassauth:
+    <<: *nginx
+    volumes: [./nginx/xs.conf:/etc/nginx/conf.d/default.conf:ro, ./nginx:/etc/nginx/lab:ro, ./site:/usr/share/nginx/html:ro, pki:/pki:ro]
+    networks: { lab: { aliases: [xs-cassauth.lab.test] } }
+  xs-cassauth-db:
+    image: cassandra:5.0.2@sha256:9945dafdc759800f1e129ee871e45c9d3aa304fb5149148bde8685ae9812b81b
+    network_mode: "service:xs-cassauth"
+    depends_on: [xs-cassauth]
+    environment: { MAX_HEAP_SIZE: 256M, HEAP_NEWSIZE: 64M }
+    entrypoint: ["bash", "-c", "sed -i 's/AllowAllAuthenticator/PasswordAuthenticator/' /etc/cassandra/cassandra.yaml && exec docker-entrypoint.sh cassandra -f"]
   redis: # kill-switch keys for the activeproof step (ADR-0008 §3); nothing else uses it
     image: redis:7.4.6-alpine@sha256:3b73847e72874be07e6657b129a94761662b79bc0f679273757d4218573b2a98
     command: ["redis-server", "--save", "", "--appendonly", "no"]
@@ -963,7 +1023,7 @@ services:
         cst-public.lab.test,cst-objects.lab.test,cst-private.lab.test,cst-missing.lab.test,cst-raw.lab.test,s3lab.lab.test,azurite.lab.test,
         gx-gqlopen.lab.test,gx-playground.lab.test,gx-suggest.lab.test,gx-suggest2.lab.test,gx-masked.lab.test,gx-postonly.lab.test,gx-docs.lab.test,
         sx-good.lab.test,sx-redirect.lab.test,sx-forbidden.lab.test,sx-catchall.lab.test,sx-expired.lab.test,sx-signed.lab.test,sx-legacyold.lab.test,sx-legacy.lab.test,sx-legacyspa.lab.test,sx-nocontact.lab.test,sx-emptycontact.lab.test,sx-typo.lab.test,sx-noexpires.lab.test,sx-baddate.lab.test,sx-twodates.lab.test,
-        xs-redis.lab.test,xs-mongo.lab.test,xs-docker.lab.test,xs-multi.lab.test,xs-search.lab.test,xs-safe.lab.test,xs-refuse.lab.test,
+        xs-redis.lab.test,xs-mongo.lab.test,xs-docker.lab.test,xs-multi.lab.test,xs-search.lab.test,xs-safe.lab.test,xs-refuse.lab.test,xs-couch.lab.test,xs-registry.lab.test,xs-cass.lab.test,xs-lock.lab.test,xs-cassauth.lab.test,
         wk-flask.lab.test,wk-rack.lab.test,wk-racksafe.lab.test,wk-flasklogin.lab.test,wk-django.lab.test,wk-jwt256.lab.test,wk-jwt384.lab.test,wk-jwt512.lab.test,wk-safe.lab.test,wk-docs.lab.test,wk-express.lab.test,wk-parser.lab.test,wk-explogin.lab.test,wk-cookiesess.lab.test,wk-expsafe.lab.test,wk-cssafe.lab.test,
         cw-open.lab.test,cw-old.lab.test,cw-log.lab.test,cw-hard.lab.test,cw-joomla.lab.test,cw-docs.lab.test,
         fs-post.lab.test,fs-login.lab.test,fs-get.lab.test,fs-default.lab.test,fs-news.lab.test,fs-base.lab.test,fs-good.lab.test,fs-upgrade.lab.test,fs-refused.lab.test,fs-script.lab.test,fs-inert.lab.test,
