@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "967520d80fb2",
+  "source": "ecc1e8c05457",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -182,6 +182,24 @@
     "ks-testkey",
     "leaky",
     "mongo-express",
+    "oa-adminer",
+    "oa-consul",
+    "oa-flink",
+    "oa-httpd",
+    "oa-jaeger",
+    "oa-jenkins",
+    "oa-kafkaui",
+    "oa-mailpit",
+    "oa-nginxstatus",
+    "oa-nodered",
+    "oa-nomad",
+    "oa-pgadmin",
+    "oa-prometheus",
+    "oa-pushgateway",
+    "oa-rediscommander",
+    "oa-solr",
+    "oa-tomcat",
+    "oa-traefik",
     "oi-alike",
     "oi-dex",
     "oi-dexhttp",
@@ -310,8 +328,8 @@
   "checks": [
     {
       "check_id": "baas_config",
-      "targets": 287,
-      "clean_runs": 281,
+      "targets": 305,
+      "clean_runs": 299,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -383,8 +401,8 @@
     },
     {
       "check_id": "cloud_storage",
-      "targets": 286,
-      "clean_runs": 285,
+      "targets": 304,
+      "clean_runs": 303,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -433,8 +451,8 @@
     },
     {
       "check_id": "cms_exposure",
-      "targets": 287,
-      "clean_runs": 283,
+      "targets": 305,
+      "clean_runs": 301,
       "tp": 12,
       "fp": 0,
       "fn": 0,
@@ -557,8 +575,8 @@
     },
     {
       "check_id": "compute_console",
-      "targets": 287,
-      "clean_runs": 284,
+      "targets": 305,
+      "clean_runs": 302,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -607,8 +625,8 @@
     },
     {
       "check_id": "content_signals",
-      "targets": 287,
-      "clean_runs": 274,
+      "targets": 305,
+      "clean_runs": 292,
       "tp": 13,
       "fp": 0,
       "fn": 0,
@@ -722,8 +740,8 @@
     },
     {
       "check_id": "cookie_depth",
-      "targets": 287,
-      "clean_runs": 280,
+      "targets": 305,
+      "clean_runs": 298,
       "tp": 7,
       "fp": 0,
       "fn": 0,
@@ -806,9 +824,9 @@
     },
     {
       "check_id": "default_creds",
-      "targets": 287,
-      "clean_runs": 282,
-      "tp": 4,
+      "targets": 305,
+      "clean_runs": 299,
+      "tp": 5,
       "fp": 0,
       "fn": 0,
       "fn_outside": 2,
@@ -817,11 +835,11 @@
       "max_requests": 10,
       "precision": 1,
       "recall": 1,
-      "recall_all": 0.6666666666666666,
+      "recall_all": 0.7142857142857143,
       "meets_gate": true,
       "by_key": {
         "default_login_product": {
-          "tp": 2,
+          "tp": 3,
           "fp": 0,
           "fn": 1
         },
@@ -843,6 +861,12 @@
           "key": "default_login_product",
           "location": "http://grafana.lab.test:3000/login",
           "why": "Grafana login with the documented default admin/admin account, never changed."
+        },
+        {
+          "target": "oa-tomcat",
+          "key": "default_login_product",
+          "location": "http://oa-tomcat.lab.test:8080/manager/html",
+          "why": "The Tomcat Manager login (401, Basic realm 'Tomcat Manager Application', confirmed by the admin oracle) is a product with well-known default accounts; default_creds names the product and never tries a password."
         },
         {
           "target": "rabbitmq",
@@ -1087,8 +1111,8 @@
     },
     {
       "check_id": "dns_depth",
-      "targets": 287,
-      "clean_runs": 265,
+      "targets": 305,
+      "clean_runs": 283,
       "tp": 22,
       "fp": 0,
       "fn": 0,
@@ -1296,8 +1320,8 @@
     },
     {
       "check_id": "dns_email",
-      "targets": 287,
-      "clean_runs": 278,
+      "targets": 305,
+      "clean_runs": 296,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -1407,8 +1431,8 @@
     },
     {
       "check_id": "domain_registration",
-      "targets": 287,
-      "clean_runs": 282,
+      "targets": 305,
+      "clean_runs": 300,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -1480,8 +1504,8 @@
     },
     {
       "check_id": "exposed_env",
-      "targets": 287,
-      "clean_runs": 285,
+      "targets": 305,
+      "clean_runs": 303,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -1541,9 +1565,9 @@
     },
     {
       "check_id": "exposed_files",
-      "targets": 287,
-      "clean_runs": 270,
-      "tp": 50,
+      "targets": 305,
+      "clean_runs": 287,
+      "tp": 51,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
@@ -1586,7 +1610,7 @@
           "fn": 0
         },
         "default_page_exposed": {
-          "tp": 1,
+          "tp": 2,
           "fp": 0,
           "fn": 0
         },
@@ -1926,6 +1950,12 @@
           "key": "api_docs_exposed",
           "location": "http://juice-shop.lab.test:3000/api-docs",
           "why": "Files oracle (CI header-truth, curl: /api-docs -\u003e api-doc kind=Swagger UI) and the scanner both confirm juice-shop serves the Swagger-UI API documentation at /api-docs (SwaggerUIBundle marker), content-confirmed and distinct from the SPA shell: a real, documented exposed API-docs UI."
+        },
+        {
+          "target": "oa-nginxstatus",
+          "key": "default_page_exposed",
+          "location": "http://oa-nginxstatus.lab.test/",
+          "why": "Files oracle (same run): the home page title 'Welcome to nginx!' (nginx's stock page; this target only adds /nginx_status)."
         }
       ],
       "false_positives": null,
@@ -1933,8 +1963,8 @@
     },
     {
       "check_id": "exposed_services",
-      "targets": 287,
-      "clean_runs": 279,
+      "targets": 305,
+      "clean_runs": 297,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -2049,9 +2079,9 @@
     },
     {
       "check_id": "form_security",
-      "targets": 287,
-      "clean_runs": 275,
-      "tp": 12,
+      "targets": 305,
+      "clean_runs": 292,
+      "tp": 13,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
@@ -2074,7 +2104,7 @@
           "fn": 0
         },
         "password_sent_unencrypted": {
-          "tp": 8,
+          "tp": 9,
           "fp": 0,
           "fn": 0
         }
@@ -2141,6 +2171,12 @@
           "why": "Forms oracle (Chromium, CI run 50539304092, 2026-12-19): the login form posts the password over http://, as the app is served here."
         },
         {
+          "target": "oa-adminer",
+          "key": "password_sent_unencrypted",
+          "location": "http://oa-adminer.lab.test:8080/",
+          "why": "Forms oracle (Playwright, CI header-truth run 51557793649): Adminer's login form posts auth[password] to plain-HTTP http://oa-adminer.lab.test:8080/."
+        },
+        {
           "target": "phpmyadmin",
           "key": "password_sent_unencrypted",
           "location": "http://phpmyadmin.lab.test/",
@@ -2158,8 +2194,8 @@
     },
     {
       "check_id": "graphql_exposure",
-      "targets": 287,
-      "clean_runs": 282,
+      "targets": 305,
+      "clean_runs": 300,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -2251,9 +2287,9 @@
     },
     {
       "check_id": "header_quality",
-      "targets": 287,
+      "targets": 305,
       "clean_runs": 262,
-      "tp": 46,
+      "tp": 83,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
@@ -2271,7 +2307,7 @@
           "fn": 0
         },
         "coop_missing": {
-          "tp": 16,
+          "tp": 31,
           "fp": 0,
           "fn": 0
         },
@@ -2281,12 +2317,12 @@
           "fn": 0
         },
         "csp_object_src_unrestricted": {
-          "tp": 4,
+          "tp": 5,
           "fp": 0,
           "fn": 0
         },
         "csp_trusted_types_missing": {
-          "tp": 7,
+          "tp": 10,
           "fp": 0,
           "fn": 0
         },
@@ -2296,7 +2332,7 @@
           "fn": 0
         },
         "permissions_policy_missing": {
-          "tp": 15,
+          "tp": 33,
           "fp": 0,
           "fn": 0
         }
@@ -2513,6 +2549,228 @@
           "why": "Header oracle (CI header-truth, 2026-12): HTML 200 at http://mongo-express.lab.test:8081/ without a Permissions-Policy header, as the image ships."
         },
         {
+          "target": "oa-adminer",
+          "key": "coop_missing",
+          "location": "http://oa-adminer.lab.test:8080/",
+          "why": "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): Adminer's login page sends no Cross-Origin-Opener-Policy."
+        },
+        {
+          "target": "oa-adminer",
+          "key": "csp_trusted_types_missing",
+          "location": "http://oa-adminer.lab.test:8080/",
+          "why": "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): Adminer's login page's CSP has no require-trusted-types-for 'script'."
+        },
+        {
+          "target": "oa-adminer",
+          "key": "permissions_policy_missing",
+          "location": "http://oa-adminer.lab.test:8080/",
+          "why": "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): Adminer's login page sends no Permissions-Policy."
+        },
+        {
+          "target": "oa-consul",
+          "key": "coop_missing",
+          "location": "http://oa-consul.lab.test:8500/ui/",
+          "why": "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): /ui/ sends no Cross-Origin-Opener-Policy."
+        },
+        {
+          "target": "oa-consul",
+          "key": "permissions_policy_missing",
+          "location": "http://oa-consul.lab.test:8500/ui/",
+          "why": "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): /ui/ sends no Permissions-Policy."
+        },
+        {
+          "target": "oa-flink",
+          "key": "coop_missing",
+          "location": "http://oa-flink.lab.test:8081/",
+          "why": "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Cross-Origin-Opener-Policy."
+        },
+        {
+          "target": "oa-flink",
+          "key": "permissions_policy_missing",
+          "location": "http://oa-flink.lab.test:8081/",
+          "why": "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Permissions-Policy."
+        },
+        {
+          "target": "oa-httpd",
+          "key": "coop_missing",
+          "location": "http://oa-httpd.lab.test/",
+          "why": "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Cross-Origin-Opener-Policy."
+        },
+        {
+          "target": "oa-httpd",
+          "key": "permissions_policy_missing",
+          "location": "http://oa-httpd.lab.test/",
+          "why": "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Permissions-Policy."
+        },
+        {
+          "target": "oa-jaeger",
+          "key": "coop_missing",
+          "location": "http://oa-jaeger.lab.test:16686/",
+          "why": "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Cross-Origin-Opener-Policy."
+        },
+        {
+          "target": "oa-jaeger",
+          "key": "permissions_policy_missing",
+          "location": "http://oa-jaeger.lab.test:16686/",
+          "why": "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Permissions-Policy."
+        },
+        {
+          "target": "oa-jenkins",
+          "key": "permissions_policy_missing",
+          "location": "http://oa-jenkins.lab.test:8080/",
+          "why": "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Permissions-Policy."
+        },
+        {
+          "target": "oa-kafkaui",
+          "key": "coop_missing",
+          "location": "http://oa-kafkaui.lab.test:8080/",
+          "why": "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Cross-Origin-Opener-Policy."
+        },
+        {
+          "target": "oa-kafkaui",
+          "key": "permissions_policy_missing",
+          "location": "http://oa-kafkaui.lab.test:8080/",
+          "why": "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Permissions-Policy."
+        },
+        {
+          "target": "oa-mailpit",
+          "key": "coop_missing",
+          "location": "http://oa-mailpit.lab.test:8025/",
+          "why": "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Cross-Origin-Opener-Policy."
+        },
+        {
+          "target": "oa-mailpit",
+          "key": "csp_trusted_types_missing",
+          "location": "http://oa-mailpit.lab.test:8025/",
+          "why": "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page's CSP has no require-trusted-types-for 'script'."
+        },
+        {
+          "target": "oa-mailpit",
+          "key": "permissions_policy_missing",
+          "location": "http://oa-mailpit.lab.test:8025/",
+          "why": "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Permissions-Policy."
+        },
+        {
+          "target": "oa-nginxstatus",
+          "key": "coop_missing",
+          "location": "http://oa-nginxstatus.lab.test/",
+          "why": "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Cross-Origin-Opener-Policy."
+        },
+        {
+          "target": "oa-nginxstatus",
+          "key": "permissions_policy_missing",
+          "location": "http://oa-nginxstatus.lab.test/",
+          "why": "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Permissions-Policy."
+        },
+        {
+          "target": "oa-nodered",
+          "key": "coop_missing",
+          "location": "http://oa-nodered.lab.test:1880/",
+          "why": "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Cross-Origin-Opener-Policy."
+        },
+        {
+          "target": "oa-nodered",
+          "key": "permissions_policy_missing",
+          "location": "http://oa-nodered.lab.test:1880/",
+          "why": "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Permissions-Policy."
+        },
+        {
+          "target": "oa-nomad",
+          "key": "coop_missing",
+          "location": "http://oa-nomad.lab.test:4646/ui/",
+          "why": "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): /ui/ sends no Cross-Origin-Opener-Policy."
+        },
+        {
+          "target": "oa-nomad",
+          "key": "permissions_policy_missing",
+          "location": "http://oa-nomad.lab.test:4646/ui/",
+          "why": "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): /ui/ sends no Permissions-Policy."
+        },
+        {
+          "target": "oa-pgadmin",
+          "key": "csp_trusted_types_missing",
+          "location": "http://oa-pgadmin.lab.test/login?next=/",
+          "why": "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): /login's CSP has no require-trusted-types-for 'script'."
+        },
+        {
+          "target": "oa-pgadmin",
+          "key": "permissions_policy_missing",
+          "location": "http://oa-pgadmin.lab.test/login?next=/",
+          "why": "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): /login sends no Permissions-Policy."
+        },
+        {
+          "target": "oa-prometheus",
+          "key": "coop_missing",
+          "location": "http://oa-prometheus.lab.test:9090/query",
+          "why": "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): /query sends no Cross-Origin-Opener-Policy."
+        },
+        {
+          "target": "oa-prometheus",
+          "key": "permissions_policy_missing",
+          "location": "http://oa-prometheus.lab.test:9090/query",
+          "why": "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): /query sends no Permissions-Policy."
+        },
+        {
+          "target": "oa-pushgateway",
+          "key": "coop_missing",
+          "location": "http://oa-pushgateway.lab.test:9091/",
+          "why": "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Cross-Origin-Opener-Policy."
+        },
+        {
+          "target": "oa-pushgateway",
+          "key": "permissions_policy_missing",
+          "location": "http://oa-pushgateway.lab.test:9091/",
+          "why": "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Permissions-Policy."
+        },
+        {
+          "target": "oa-rediscommander",
+          "key": "permissions_policy_missing",
+          "location": "http://oa-rediscommander.lab.test:8081/",
+          "why": "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Permissions-Policy."
+        },
+        {
+          "target": "oa-solr",
+          "key": "coop_missing",
+          "location": "http://oa-solr.lab.test:8983/solr/",
+          "why": "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): /solr/ sends no Cross-Origin-Opener-Policy."
+        },
+        {
+          "target": "oa-solr",
+          "key": "permissions_policy_missing",
+          "location": "http://oa-solr.lab.test:8983/solr/",
+          "why": "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): /solr/ sends no Permissions-Policy."
+        },
+        {
+          "target": "oa-tomcat",
+          "key": "coop_missing",
+          "location": "http://oa-tomcat.lab.test:8080/",
+          "why": "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Cross-Origin-Opener-Policy."
+        },
+        {
+          "target": "oa-tomcat",
+          "key": "permissions_policy_missing",
+          "location": "http://oa-tomcat.lab.test:8080/",
+          "why": "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Permissions-Policy."
+        },
+        {
+          "target": "oa-traefik",
+          "key": "coop_missing",
+          "location": "http://oa-traefik.lab.test:8080/dashboard/",
+          "why": "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): /dashboard/ sends no Cross-Origin-Opener-Policy."
+        },
+        {
+          "target": "oa-traefik",
+          "key": "csp_object_src_unrestricted",
+          "location": "http://oa-traefik.lab.test:8080/dashboard/",
+          "why": "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): /dashboard/'s CSP leaves object-src open (Observatory: unsafeObjects=true)."
+        },
+        {
+          "target": "oa-traefik",
+          "key": "permissions_policy_missing",
+          "location": "http://oa-traefik.lab.test:8080/dashboard/",
+          "why": "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): /dashboard/ sends no Permissions-Policy."
+        },
+        {
           "target": "phpmyadmin",
           "key": "coop_missing",
           "location": "http://phpmyadmin.lab.test/",
@@ -2584,9 +2842,9 @@
     },
     {
       "check_id": "http_hardening",
-      "targets": 287,
-      "clean_runs": 278,
-      "tp": 9,
+      "targets": 305,
+      "clean_runs": 294,
+      "tp": 11,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
@@ -2599,7 +2857,7 @@
       "meets_gate": true,
       "by_key": {
         "cors_any_origin_with_credentials": {
-          "tp": 1,
+          "tp": 2,
           "fp": 0,
           "fn": 0
         },
@@ -2609,7 +2867,7 @@
           "fn": 0
         },
         "csp_ineffective": {
-          "tp": 5,
+          "tp": 6,
           "fp": 0,
           "fn": 0
         },
@@ -2674,6 +2932,18 @@
           "why": "Jupyter Server's only CSP is \"frame-ancestors 'self'; report-uri /api/security/csp-report\": no script-src or default-src, so injected inline scripts would run. Mozilla HTTP Observatory 1.4.8 on the same response (local run, 2026-12-05): csp-implemented-with-unsafe-inline."
         },
         {
+          "target": "oa-kafkaui",
+          "key": "cors_any_origin_with_credentials",
+          "location": "http://oa-kafkaui.lab.test:8080/",
+          "why": "Kafbat UI's global CORS configuration reflects any Origin with Access-Control-Allow-Credentials: true; the header oracle's cors line (CI header-truth run 51599506273, Origin https://guardhub-oracle-origin.example) shows it: allow-origin echoed, allow-credentials=true."
+        },
+        {
+          "target": "oa-traefik",
+          "key": "csp_ineffective",
+          "location": "http://oa-traefik.lab.test:8080/dashboard/",
+          "why": "The dashboard's whole CSP is \"frame-src 'self' https://traefik.io https://*.traefik.io\": no default-src or script-src, so it restricts no script (header oracle raw header line and Observatory, CI header-truth run 51599506273: csp-implemented-with-unsafe-inline)."
+        },
+        {
           "target": "phpmyadmin",
           "key": "csp_ineffective",
           "location": "http://phpmyadmin.lab.test/",
@@ -2685,9 +2955,9 @@
     },
     {
       "check_id": "info_leak",
-      "targets": 287,
-      "clean_runs": 278,
-      "tp": 13,
+      "targets": 305,
+      "clean_runs": 293,
+      "tp": 16,
       "fp": 0,
       "fn": 0,
       "fn_outside": 2,
@@ -2696,7 +2966,7 @@
       "max_requests": 10,
       "precision": 1,
       "recall": 1,
-      "recall_all": 0.8666666666666667,
+      "recall_all": 0.8888888888888888,
       "meets_gate": true,
       "by_key": {
         "directory_listing_enabled": {
@@ -2705,12 +2975,12 @@
           "fn": 1
         },
         "framework_version_disclosed": {
-          "tp": 4,
+          "tp": 5,
           "fp": 0,
           "fn": 0
         },
         "server_version_disclosed": {
-          "tp": 8,
+          "tp": 10,
           "fp": 0,
           "fn": 0
         },
@@ -2776,6 +3046,24 @@
           "why": "'Server: nginx/1.27.5' (server_tokens on, the default)."
         },
         {
+          "target": "oa-adminer",
+          "key": "framework_version_disclosed",
+          "location": "http://oa-adminer.lab.test:8080/#header=X-Powered-By",
+          "why": "The official image's PHP sends X-Powered-By: PHP/\u003cversion\u003e (expose_php on); the header oracle's raw header line (CI header-truth run 51599506273) shows it."
+        },
+        {
+          "target": "oa-httpd",
+          "key": "server_version_disclosed",
+          "location": "http://oa-httpd.lab.test/#header=Server",
+          "why": "Stock httpd sends Server: Apache/\u003cversion\u003e (ServerTokens Full by default); the header oracle's raw header line (CI header-truth run 51599506273) shows it."
+        },
+        {
+          "target": "oa-nginxstatus",
+          "key": "server_version_disclosed",
+          "location": "http://oa-nginxstatus.lab.test/#header=Server",
+          "why": "Stock nginx sends Server: nginx/\u003cversion\u003e (server_tokens on); the header oracle's raw header line (CI header-truth run 51599506273) shows it."
+        },
+        {
           "target": "phpmyadmin",
           "key": "framework_version_disclosed",
           "location": "http://phpmyadmin.lab.test/#header=X-Powered-By",
@@ -2818,24 +3106,24 @@
     },
     {
       "check_id": "js_libraries",
-      "targets": 287,
-      "clean_runs": 278,
-      "tp": 6,
+      "targets": 305,
+      "clean_runs": 293,
+      "tp": 7,
       "fp": 0,
       "fn": 0,
-      "fn_outside": 5,
+      "fn_outside": 7,
       "tolerated": 0,
       "errors": 0,
       "max_requests": 6,
       "precision": 1,
       "recall": 1,
-      "recall_all": 0.5454545454545454,
+      "recall_all": 0.5,
       "meets_gate": true,
       "by_key": {
         "vulnerable_js_library": {
-          "tp": 6,
+          "tp": 7,
           "fp": 0,
-          "fn": 5
+          "fn": 7
         }
       },
       "true_positives": [
@@ -2874,6 +3162,12 @@
           "key": "vulnerable_js_library",
           "location": "http://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.4/jquery.min.js",
           "why": "JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local lab run 2026-11-23): the home page loads //cdnjs.cloudflare.com/ajax/libs/jquery/2.2.4/jquery.min.js, jquery 2.2.4 by its URL, 6 vulnerabilities incl. CVE-2015-9251, CVE-2019-11358, CVE-2020-11022, CVE-2020-11023. OSV (recorded 2026-11-23, test_corpus/osv): npm jquery@2.2.4 has 4 advisories."
+        },
+        {
+          "target": "oa-solr",
+          "key": "vulnerable_js_library",
+          "location": "http://oa-solr.lab.test:8983/solr/libs/angular.min.js?_=10.1.0",
+          "why": "JS oracle (retire.js, same run): AngularJS 1.8.0 by file content (the minified banner 'AngularJS v1.8.0 (c) 2010-2020 Google'). OSV (recorded 2026-12-24, test_corpus/osv): npm angular@1.8.0 has 10 advisories."
         }
       ],
       "false_positives": null,
@@ -2907,6 +3201,20 @@
           "why": "JS oracle (retire.js, CI header-truth, 2026-12): the bundle (131153 bytes, read from the pinned image's /app/build) contains bootstrap 3.4.1 (CVE-2024-6485, CVE-2025-1647) and jquery 3.6.3 (none), by file content. OSV (recorded, test_corpus/osv): npm bootstrap@3.4.1 has 2 advisories."
         },
         {
+          "target": "oa-flink",
+          "key": "vulnerable_js_library",
+          "location": "http://oa-flink.lab.test:8081/main.a877f62051d76ab2.js",
+          "outside": true,
+          "why": "JS oracle (retire.js, same run): @angular/core 20.1.3 by file content inside the dashboard's webpack main bundle, 6 CVEs. Outside: @angular/core (Angular 2+) is not in js_libraries' catalogue, and the bundle carries no library banner."
+        },
+        {
+          "target": "oa-nomad",
+          "key": "vulnerable_js_library",
+          "location": "http://oa-nomad.lab.test:4646/ui/assets/vendor-4b3e7c408fb42152a83056755a483c83.js",
+          "outside": true,
+          "why": "JS oracle (retire.js, same run): moment.js 2.30.1 by file content inside the Ember vendor bundle, CVE-2026-17495. Outside: moment is bundled into vendor-*.js, not shipped as its own file; js_libraries reads a script's first 256 KiB for the library's banner (docs/checks/js_libraries.md, Limits)."
+        },
+        {
           "target": "portainer",
           "key": "vulnerable_js_library",
           "location": "http://portainer.lab.test:9000/vendor.21cefab7228e04e3f0a8.js",
@@ -2917,8 +3225,8 @@
     },
     {
       "check_id": "js_secrets",
-      "targets": 287,
-      "clean_runs": 279,
+      "targets": 305,
+      "clean_runs": 297,
       "tp": 24,
       "fp": 0,
       "fn": 0,
@@ -3093,8 +3401,8 @@
     },
     {
       "check_id": "oidc_config",
-      "targets": 287,
-      "clean_runs": 278,
+      "targets": 305,
+      "clean_runs": 296,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -3200,9 +3508,9 @@
     },
     {
       "check_id": "open_admin",
-      "targets": 287,
+      "targets": 305,
       "clean_runs": 277,
-      "tp": 10,
+      "tp": 33,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
@@ -3214,23 +3522,38 @@
       "recall_all": 1,
       "meets_gate": true,
       "by_key": {
+        "admin_login_exposed": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
         "db_admin_exposed": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "debug_endpoint_exposed": {
           "tp": 2,
           "fp": 0,
           "fn": 0
         },
         "infra_console_exposed": {
-          "tp": 4,
+          "tp": 12,
           "fp": 0,
           "fn": 0
         },
         "metrics_exposed": {
-          "tp": 3,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0
+        },
+        "monitoring_console_exposed": {
+          "tp": 4,
           "fp": 0,
           "fn": 0
         },
         "server_status_exposed": {
-          "tp": 1,
+          "tp": 3,
           "fp": 0,
           "fn": 0
         }
@@ -3255,6 +3578,12 @@
           "why": "/metrics serves Grafana's Prometheus metrics (text/plain, \"# HELP\"/\"# TYPE\") without authentication, Grafana's default. Missing from this manifest at first; the lab run surfaced it and curl confirmed it (2026-11-21)."
         },
         {
+          "target": "grafana",
+          "key": "monitoring_console_exposed",
+          "location": "http://grafana.lab.test:3000/",
+          "why": "/ redirects to /login: the Grafana shell (window.grafanaBootData + id=reactRoot); /api/health answers too."
+        },
+        {
           "target": "juice-shop",
           "key": "metrics_exposed",
           "location": "http://juice-shop.lab.test:3000/metrics",
@@ -3271,6 +3600,138 @@
           "key": "db_admin_exposed",
           "location": "http://mongo-express.lab.test:8081/",
           "why": "The mongo-express home page (Home - Mongo Express, window.ME_SETTINGS) answers at / without a login."
+        },
+        {
+          "target": "oa-adminer",
+          "key": "admin_login_exposed",
+          "location": "http://oa-adminer.lab.test:8080/admin",
+          "why": "Admin oracle (html.parser, same run): /admin answers Adminer's login page with a password input (the image's PHP built-in server sends every path to Adminer, with a fresh CSP nonce per answer, so it never equals the soft-404 probe)."
+        },
+        {
+          "target": "oa-adminer",
+          "key": "db_admin_exposed",
+          "location": "http://oa-adminer.lab.test:8080/adminer.php",
+          "why": "Adminer's login page (auth[driver] + adminer.org) answers."
+        },
+        {
+          "target": "oa-consul",
+          "key": "infra_console_exposed",
+          "location": "http://oa-consul.lab.test:8500/",
+          "why": "/ redirects to /ui/: the Consul UI (Consul by HashiCorp + data-consul-ui-config)."
+        },
+        {
+          "target": "oa-flink",
+          "key": "infra_console_exposed",
+          "location": "http://oa-flink.lab.test:8081/",
+          "why": "The Flink web dashboard (title + \u003cflink-root\u003e) answers at /."
+        },
+        {
+          "target": "oa-httpd",
+          "key": "server_status_exposed",
+          "location": "http://oa-httpd.lab.test/server-status",
+          "why": "/server-status answers with Apache Server Status for ... without authentication."
+        },
+        {
+          "target": "oa-jaeger",
+          "key": "monitoring_console_exposed",
+          "location": "http://oa-jaeger.lab.test:16686/",
+          "why": "The Jaeger UI shell (jaeger-ui-root + getJaegerVersion) answers at /."
+        },
+        {
+          "target": "oa-jenkins",
+          "key": "infra_console_exposed",
+          "location": "http://oa-jenkins.lab.test:8080/",
+          "why": "The Jenkins dashboard (X-Jenkins + body id=jenkins + hudson-behavior.js) answers at / without a login."
+        },
+        {
+          "target": "oa-kafkaui",
+          "key": "debug_endpoint_exposed",
+          "location": "http://oa-kafkaui.lab.test:8080/actuator",
+          "why": "Admin oracle (JSON, same run): /actuator answers Spring Boot's _links document (self -\u003e /actuator) without a login; Kafbat UI exposes its actuator by default."
+        },
+        {
+          "target": "oa-kafkaui",
+          "key": "infra_console_exposed",
+          "location": "http://oa-kafkaui.lab.test:8080/",
+          "why": "The Kafbat UI shell (title + window.__assetsPathBuilder) answers at /."
+        },
+        {
+          "target": "oa-mailpit",
+          "key": "debug_endpoint_exposed",
+          "location": "http://oa-mailpit.lab.test:8025/",
+          "why": "The Mailpit web UI (title + data-webroot + dist/app.js) answers at /."
+        },
+        {
+          "target": "oa-nginxstatus",
+          "key": "server_status_exposed",
+          "location": "http://oa-nginxstatus.lab.test/nginx_status",
+          "why": "/nginx_status answers with nginx's stub_status counters."
+        },
+        {
+          "target": "oa-nodered",
+          "key": "infra_console_exposed",
+          "location": "http://oa-nodered.lab.test:1880/",
+          "why": "The Node-RED editor (red-ui-editor + red/main.min.js) answers at /."
+        },
+        {
+          "target": "oa-nomad",
+          "key": "infra_console_exposed",
+          "location": "http://oa-nomad.lab.test:4646/",
+          "why": "/ redirects to /ui/: the Nomad UI (title + /ui/assets/nomad-ui)."
+        },
+        {
+          "target": "oa-pgadmin",
+          "key": "db_admin_exposed",
+          "location": "http://oa-pgadmin.lab.test/",
+          "why": "/ redirects to /login: the pgAdmin 4 login page (title + window.renderSecurityPage)."
+        },
+        {
+          "target": "oa-prometheus",
+          "key": "metrics_exposed",
+          "location": "http://oa-prometheus.lab.test:9090/metrics",
+          "why": "/metrics serves Prometheus's own metrics (text exposition format) without authentication."
+        },
+        {
+          "target": "oa-prometheus",
+          "key": "monitoring_console_exposed",
+          "location": "http://oa-prometheus.lab.test:9090/",
+          "why": "The Prometheus UI (GLOBAL_AGENT_MODE + GLOBAL_CONSOLES_LINK) answers at / -\u003e /query; /api/v1/status/buildinfo answers too."
+        },
+        {
+          "target": "oa-pushgateway",
+          "key": "metrics_exposed",
+          "location": "http://oa-pushgateway.lab.test:9091/metrics",
+          "why": "/metrics serves the Pushgateway's own metrics without authentication."
+        },
+        {
+          "target": "oa-pushgateway",
+          "key": "monitoring_console_exposed",
+          "location": "http://oa-pushgateway.lab.test:9091/",
+          "why": "The Pushgateway status page (title + pushgateway.switchToMetrics()) answers at /."
+        },
+        {
+          "target": "oa-rediscommander",
+          "key": "db_admin_exposed",
+          "location": "http://oa-rediscommander.lab.test:8081/",
+          "why": "The Redis Commander UI (title + redis-commander-url-prefix meta) answers at /."
+        },
+        {
+          "target": "oa-solr",
+          "key": "db_admin_exposed",
+          "location": "http://oa-solr.lab.test:8983/",
+          "why": "/ redirects to /solr/: the Solr admin UI (ng-app=solrAdminApp + Solr Admin title)."
+        },
+        {
+          "target": "oa-tomcat",
+          "key": "infra_console_exposed",
+          "location": "http://oa-tomcat.lab.test:8080/manager/html",
+          "why": "/manager/html asks for the manager's login: 401 with Basic realm 'Tomcat Manager Application'."
+        },
+        {
+          "target": "oa-traefik",
+          "key": "infra_console_exposed",
+          "location": "http://oa-traefik.lab.test:8080/",
+          "why": "/ redirects to /dashboard/: the Traefik dashboard (Traefik Proxy title + window.APIUrl)."
         },
         {
           "target": "phpmyadmin",
@@ -3447,9 +3908,9 @@
     },
     {
       "check_id": "security_headers",
-      "targets": 287,
-      "clean_runs": 272,
-      "tp": 31,
+      "targets": 305,
+      "clean_runs": 275,
+      "tp": 64,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
@@ -3462,22 +3923,22 @@
       "meets_gate": true,
       "by_key": {
         "clickjacking_unprotected": {
-          "tp": 7,
+          "tp": 17,
           "fp": 0,
           "fn": 0
         },
         "cookie_flags_missing": {
-          "tp": 9,
+          "tp": 10,
           "fp": 0,
           "fn": 0
         },
         "csp_missing": {
-          "tp": 8,
+          "tp": 18,
           "fp": 0,
           "fn": 0
         },
         "nosniff_missing": {
-          "tp": 7,
+          "tp": 19,
           "fp": 0,
           "fn": 0
         }
@@ -3640,6 +4101,204 @@
           "why": "No X-Content-Type-Options: mongo-express 1.0.2 sets no security headers (lib/router.js)."
         },
         {
+          "target": "oa-adminer",
+          "key": "cookie_flags_missing",
+          "location": "http://oa-adminer.lab.test:8080/#set-cookie=adminer_sid",
+          "why": "Adminer sets adminer_sid without Secure over plain HTTP; the header oracle's set-cookie line (CI header-truth run 51599506273) shows its attributes: path=/; HttpOnly, no Secure."
+        },
+        {
+          "target": "oa-consul",
+          "key": "nosniff_missing",
+          "location": "http://oa-consul.lab.test:8500/ui/",
+          "why": "/ui/ sends no X-Content-Type-Options: nosniff. The header oracle's raw header line (CI header-truth run 51599506273) shows it."
+        },
+        {
+          "target": "oa-flink",
+          "key": "clickjacking_unprotected",
+          "location": "http://oa-flink.lab.test:8081/",
+          "why": "the root page sends neither X-Frame-Options nor a CSP frame-ancestors. The header oracle's raw header line (CI header-truth run 51599506273) shows it."
+        },
+        {
+          "target": "oa-flink",
+          "key": "csp_missing",
+          "location": "http://oa-flink.lab.test:8081/",
+          "why": "the root page sends no Content-Security-Policy. The header oracle's raw header line (CI header-truth run 51599506273) shows it."
+        },
+        {
+          "target": "oa-flink",
+          "key": "nosniff_missing",
+          "location": "http://oa-flink.lab.test:8081/",
+          "why": "the root page sends no X-Content-Type-Options: nosniff. The header oracle's raw header line (CI header-truth run 51599506273) shows it."
+        },
+        {
+          "target": "oa-httpd",
+          "key": "clickjacking_unprotected",
+          "location": "http://oa-httpd.lab.test/",
+          "why": "the root page sends neither X-Frame-Options nor a CSP frame-ancestors. The header oracle's raw header line (CI header-truth run 51599506273) shows it."
+        },
+        {
+          "target": "oa-httpd",
+          "key": "csp_missing",
+          "location": "http://oa-httpd.lab.test/",
+          "why": "the root page sends no Content-Security-Policy. The header oracle's raw header line (CI header-truth run 51599506273) shows it."
+        },
+        {
+          "target": "oa-httpd",
+          "key": "nosniff_missing",
+          "location": "http://oa-httpd.lab.test/",
+          "why": "the root page sends no X-Content-Type-Options: nosniff. The header oracle's raw header line (CI header-truth run 51599506273) shows it."
+        },
+        {
+          "target": "oa-jaeger",
+          "key": "clickjacking_unprotected",
+          "location": "http://oa-jaeger.lab.test:16686/",
+          "why": "the root page sends neither X-Frame-Options nor a CSP frame-ancestors. The header oracle's raw header line (CI header-truth run 51599506273) shows it."
+        },
+        {
+          "target": "oa-jaeger",
+          "key": "csp_missing",
+          "location": "http://oa-jaeger.lab.test:16686/",
+          "why": "the root page sends no Content-Security-Policy. The header oracle's raw header line (CI header-truth run 51599506273) shows it."
+        },
+        {
+          "target": "oa-jaeger",
+          "key": "nosniff_missing",
+          "location": "http://oa-jaeger.lab.test:16686/",
+          "why": "the root page sends no X-Content-Type-Options: nosniff. The header oracle's raw header line (CI header-truth run 51599506273) shows it."
+        },
+        {
+          "target": "oa-jenkins",
+          "key": "csp_missing",
+          "location": "http://oa-jenkins.lab.test:8080/",
+          "why": "the root page sends no Content-Security-Policy. The header oracle's raw header line (CI header-truth run 51599506273) shows it."
+        },
+        {
+          "target": "oa-kafkaui",
+          "key": "csp_missing",
+          "location": "http://oa-kafkaui.lab.test:8080/",
+          "why": "the root page sends no Content-Security-Policy. The header oracle's raw header line (CI header-truth run 51599506273) shows it."
+        },
+        {
+          "target": "oa-mailpit",
+          "key": "clickjacking_unprotected",
+          "location": "http://oa-mailpit.lab.test:8025/",
+          "why": "the root page sends neither X-Frame-Options nor a CSP frame-ancestors. The header oracle's raw header line (CI header-truth run 51599506273) shows it."
+        },
+        {
+          "target": "oa-mailpit",
+          "key": "nosniff_missing",
+          "location": "http://oa-mailpit.lab.test:8025/",
+          "why": "the root page sends no X-Content-Type-Options: nosniff. The header oracle's raw header line (CI header-truth run 51599506273) shows it."
+        },
+        {
+          "target": "oa-nginxstatus",
+          "key": "clickjacking_unprotected",
+          "location": "http://oa-nginxstatus.lab.test/",
+          "why": "the root page sends neither X-Frame-Options nor a CSP frame-ancestors. The header oracle's raw header line (CI header-truth run 51599506273) shows it."
+        },
+        {
+          "target": "oa-nginxstatus",
+          "key": "csp_missing",
+          "location": "http://oa-nginxstatus.lab.test/",
+          "why": "the root page sends no Content-Security-Policy. The header oracle's raw header line (CI header-truth run 51599506273) shows it."
+        },
+        {
+          "target": "oa-nginxstatus",
+          "key": "nosniff_missing",
+          "location": "http://oa-nginxstatus.lab.test/",
+          "why": "the root page sends no X-Content-Type-Options: nosniff. The header oracle's raw header line (CI header-truth run 51599506273) shows it."
+        },
+        {
+          "target": "oa-nodered",
+          "key": "clickjacking_unprotected",
+          "location": "http://oa-nodered.lab.test:1880/",
+          "why": "the root page sends neither X-Frame-Options nor a CSP frame-ancestors. The header oracle's raw header line (CI header-truth run 51599506273) shows it."
+        },
+        {
+          "target": "oa-nodered",
+          "key": "csp_missing",
+          "location": "http://oa-nodered.lab.test:1880/",
+          "why": "the root page sends no Content-Security-Policy. The header oracle's raw header line (CI header-truth run 51599506273) shows it."
+        },
+        {
+          "target": "oa-nodered",
+          "key": "nosniff_missing",
+          "location": "http://oa-nodered.lab.test:1880/",
+          "why": "the root page sends no X-Content-Type-Options: nosniff. The header oracle's raw header line (CI header-truth run 51599506273) shows it."
+        },
+        {
+          "target": "oa-nomad",
+          "key": "nosniff_missing",
+          "location": "http://oa-nomad.lab.test:4646/ui/",
+          "why": "/ui/ sends no X-Content-Type-Options: nosniff. The header oracle's raw header line (CI header-truth run 51599506273) shows it."
+        },
+        {
+          "target": "oa-prometheus",
+          "key": "clickjacking_unprotected",
+          "location": "http://oa-prometheus.lab.test:9090/query",
+          "why": "/query sends neither X-Frame-Options nor a CSP frame-ancestors. The header oracle's raw header line (CI header-truth run 51599506273) shows it."
+        },
+        {
+          "target": "oa-prometheus",
+          "key": "csp_missing",
+          "location": "http://oa-prometheus.lab.test:9090/query",
+          "why": "/query sends no Content-Security-Policy. The header oracle's raw header line (CI header-truth run 51599506273) shows it."
+        },
+        {
+          "target": "oa-prometheus",
+          "key": "nosniff_missing",
+          "location": "http://oa-prometheus.lab.test:9090/query",
+          "why": "/query sends no X-Content-Type-Options: nosniff. The header oracle's raw header line (CI header-truth run 51599506273) shows it."
+        },
+        {
+          "target": "oa-pushgateway",
+          "key": "clickjacking_unprotected",
+          "location": "http://oa-pushgateway.lab.test:9091/",
+          "why": "the root page sends neither X-Frame-Options nor a CSP frame-ancestors. The header oracle's raw header line (CI header-truth run 51599506273) shows it."
+        },
+        {
+          "target": "oa-pushgateway",
+          "key": "csp_missing",
+          "location": "http://oa-pushgateway.lab.test:9091/",
+          "why": "the root page sends no Content-Security-Policy. The header oracle's raw header line (CI header-truth run 51599506273) shows it."
+        },
+        {
+          "target": "oa-pushgateway",
+          "key": "nosniff_missing",
+          "location": "http://oa-pushgateway.lab.test:9091/",
+          "why": "the root page sends no X-Content-Type-Options: nosniff. The header oracle's raw header line (CI header-truth run 51599506273) shows it."
+        },
+        {
+          "target": "oa-tomcat",
+          "key": "clickjacking_unprotected",
+          "location": "http://oa-tomcat.lab.test:8080/",
+          "why": "the root page sends neither X-Frame-Options nor a CSP frame-ancestors. The header oracle's raw header line (CI header-truth run 51599506273) shows it."
+        },
+        {
+          "target": "oa-tomcat",
+          "key": "csp_missing",
+          "location": "http://oa-tomcat.lab.test:8080/",
+          "why": "the root page sends no Content-Security-Policy. The header oracle's raw header line (CI header-truth run 51599506273) shows it."
+        },
+        {
+          "target": "oa-tomcat",
+          "key": "nosniff_missing",
+          "location": "http://oa-tomcat.lab.test:8080/",
+          "why": "the root page sends no X-Content-Type-Options: nosniff. The header oracle's raw header line (CI header-truth run 51599506273) shows it."
+        },
+        {
+          "target": "oa-traefik",
+          "key": "clickjacking_unprotected",
+          "location": "http://oa-traefik.lab.test:8080/dashboard/",
+          "why": "/dashboard/ sends neither X-Frame-Options nor a CSP frame-ancestors. The header oracle's raw header line (CI header-truth run 51599506273) shows it."
+        },
+        {
+          "target": "oa-traefik",
+          "key": "nosniff_missing",
+          "location": "http://oa-traefik.lab.test:8080/dashboard/",
+          "why": "/dashboard/ sends no X-Content-Type-Options: nosniff. The header oracle's raw header line (CI header-truth run 51599506273) shows it."
+        },
+        {
           "target": "rabbitmq",
           "key": "clickjacking_unprotected",
           "location": "http://rabbitmq.lab.test:15672/",
@@ -3675,9 +4334,9 @@
     },
     {
       "check_id": "security_txt",
-      "targets": 287,
+      "targets": 305,
       "clean_runs": 170,
-      "tp": 118,
+      "tp": 136,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
@@ -3710,7 +4369,7 @@
           "fn": 0
         },
         "security_txt_missing": {
-          "tp": 105,
+          "tp": 123,
           "fp": 0,
           "fn": 0
         }
@@ -4215,6 +4874,114 @@
           "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
         },
         {
+          "target": "oa-adminer",
+          "key": "security_txt_missing",
+          "location": "http://oa-adminer.lab.test:8080/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "oa-consul",
+          "key": "security_txt_missing",
+          "location": "http://oa-consul.lab.test:8500/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "oa-flink",
+          "key": "security_txt_missing",
+          "location": "http://oa-flink.lab.test:8081/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "oa-httpd",
+          "key": "security_txt_missing",
+          "location": "http://oa-httpd.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "oa-jaeger",
+          "key": "security_txt_missing",
+          "location": "http://oa-jaeger.lab.test:16686/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "oa-jenkins",
+          "key": "security_txt_missing",
+          "location": "http://oa-jenkins.lab.test:8080/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "oa-kafkaui",
+          "key": "security_txt_missing",
+          "location": "http://oa-kafkaui.lab.test:8080/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "oa-mailpit",
+          "key": "security_txt_missing",
+          "location": "http://oa-mailpit.lab.test:8025/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "oa-nginxstatus",
+          "key": "security_txt_missing",
+          "location": "http://oa-nginxstatus.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "oa-nodered",
+          "key": "security_txt_missing",
+          "location": "http://oa-nodered.lab.test:1880/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "oa-nomad",
+          "key": "security_txt_missing",
+          "location": "http://oa-nomad.lab.test:4646/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "oa-pgadmin",
+          "key": "security_txt_missing",
+          "location": "http://oa-pgadmin.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "oa-prometheus",
+          "key": "security_txt_missing",
+          "location": "http://oa-prometheus.lab.test:9090/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "oa-pushgateway",
+          "key": "security_txt_missing",
+          "location": "http://oa-pushgateway.lab.test:9091/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "oa-rediscommander",
+          "key": "security_txt_missing",
+          "location": "http://oa-rediscommander.lab.test:8081/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "oa-solr",
+          "key": "security_txt_missing",
+          "location": "http://oa-solr.lab.test:8983/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "oa-tomcat",
+          "key": "security_txt_missing",
+          "location": "http://oa-tomcat.lab.test:8080/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "oa-traefik",
+          "key": "security_txt_missing",
+          "location": "http://oa-traefik.lab.test:8080/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
           "target": "phpmyadmin",
           "key": "security_txt_missing",
           "location": "http://phpmyadmin.lab.test/.well-known/security.txt",
@@ -4430,9 +5197,9 @@
     },
     {
       "check_id": "source_maps",
-      "targets": 287,
-      "clean_runs": 270,
-      "tp": 28,
+      "targets": 305,
+      "clean_runs": 285,
+      "tp": 32,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
@@ -4445,7 +5212,7 @@
       "meets_gate": true,
       "by_key": {
         "source_map_exposed": {
-          "tp": 28,
+          "tp": 32,
           "fp": 0,
           "fn": 0
         }
@@ -4590,6 +5357,30 @@
           "why": "Files oracle (curl + Python html.parser + json, CI header-truth run 50845104779, 2026-12-21): the home page stylesheet bootstrap.min.css -\u003e this map: HTTP 200, version 3, 67 sources, 67 embedded. In reach since source_maps reads 5 scripts and 2 stylesheets."
         },
         {
+          "target": "oa-jenkins",
+          "key": "source_map_exposed",
+          "location": "http://oa-jenkins.lab.test:8080/static/07b2b0da/jsbundles/styles.css.map",
+          "why": "Files oracle (same run): the dashboard stylesheet /static/\u003cresource hash\u003e/jsbundles/styles.css -\u003e styles.css.map, HTTP 200, version 3 with embedded sources. No location: Jenkins puts a per-start resource hash in the path (b63e2557 in the oracle's read, edf5815a in the scanner's)."
+        },
+        {
+          "target": "oa-pgadmin",
+          "key": "source_map_exposed",
+          "location": "http://oa-pgadmin.lab.test/static/js/generated/style.js.map",
+          "why": "Files oracle (CI header-truth run 51599506273, 2026-12-24): the login page's stylesheet /static/js/generated/style.css (360214 bytes) ends with a reference to style.js.map: HTTP 200, version 3, 29 sources, 27 embedded. Past the 256 KiB page read, hence source_maps' 4 MiB stylesheet read."
+        },
+        {
+          "target": "oa-pushgateway",
+          "key": "source_map_exposed",
+          "location": "http://oa-pushgateway.lab.test:9091/static/bootstrap-4.3.1-dist/css/bootstrap.min.css.map",
+          "why": "Files oracle (same run): the status page's bootstrap.min.css -\u003e this map, HTTP 200, version 3 with embedded sources (Bootstrap's own, as the Pushgateway ships it)."
+        },
+        {
+          "target": "oa-pushgateway",
+          "key": "source_map_exposed",
+          "location": "http://oa-pushgateway.lab.test:9091/static/bootstrap-4.3.1-dist/js/bootstrap.min.js.map",
+          "why": "Files oracle (same run): the status page's bootstrap.min.js -\u003e this map, HTTP 200, version 3 with embedded sources."
+        },
+        {
           "target": "portainer",
           "key": "source_map_exposed",
           "location": "http://portainer.lab.test:9000/main.150bb0f2229ac5d2fbbe.css.map",
@@ -4625,8 +5416,8 @@
     },
     {
       "check_id": "ssh_config",
-      "targets": 287,
-      "clean_runs": 283,
+      "targets": 305,
+      "clean_runs": 301,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -4692,8 +5483,8 @@
     },
     {
       "check_id": "subdomain_takeover",
-      "targets": 287,
-      "clean_runs": 280,
+      "targets": 305,
+      "clean_runs": 298,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -4784,8 +5575,8 @@
     },
     {
       "check_id": "third_party_scripts",
-      "targets": 287,
-      "clean_runs": 280,
+      "targets": 305,
+      "clean_runs": 298,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -4874,9 +5665,9 @@
     },
     {
       "check_id": "tls_cert",
-      "targets": 287,
+      "targets": 305,
       "clean_runs": 214,
-      "tp": 73,
+      "tp": 91,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
@@ -4909,7 +5700,7 @@
           "fn": 0
         },
         "https_unavailable": {
-          "tp": 66,
+          "tp": 84,
           "fp": 0,
           "fn": 0
         },
@@ -5209,6 +6000,114 @@
           "why": "Nothing listens on 443: mongo-express serves plain HTTP on :8081 only."
         },
         {
+          "target": "oa-adminer",
+          "key": "https_unavailable",
+          "location": "oa-adminer.lab.test:443",
+          "why": "Nothing listens on 443: the product serves plain HTTP on :8080 only."
+        },
+        {
+          "target": "oa-consul",
+          "key": "https_unavailable",
+          "location": "oa-consul.lab.test:443",
+          "why": "Nothing listens on 443: the product serves plain HTTP on :8500 only."
+        },
+        {
+          "target": "oa-flink",
+          "key": "https_unavailable",
+          "location": "oa-flink.lab.test:443",
+          "why": "Nothing listens on 443: the product serves plain HTTP on :8081 only."
+        },
+        {
+          "target": "oa-httpd",
+          "key": "https_unavailable",
+          "location": "oa-httpd.lab.test:443",
+          "why": "Nothing listens on 443: the product serves plain HTTP on :80 only."
+        },
+        {
+          "target": "oa-jaeger",
+          "key": "https_unavailable",
+          "location": "oa-jaeger.lab.test:443",
+          "why": "Nothing listens on 443: the product serves plain HTTP on :16686 only."
+        },
+        {
+          "target": "oa-jenkins",
+          "key": "https_unavailable",
+          "location": "oa-jenkins.lab.test:443",
+          "why": "Nothing listens on 443: the product serves plain HTTP on :8080 only."
+        },
+        {
+          "target": "oa-kafkaui",
+          "key": "https_unavailable",
+          "location": "oa-kafkaui.lab.test:443",
+          "why": "Nothing listens on 443: the product serves plain HTTP on :8080 only."
+        },
+        {
+          "target": "oa-mailpit",
+          "key": "https_unavailable",
+          "location": "oa-mailpit.lab.test:443",
+          "why": "Nothing listens on 443: the product serves plain HTTP on :8025 only."
+        },
+        {
+          "target": "oa-nginxstatus",
+          "key": "https_unavailable",
+          "location": "oa-nginxstatus.lab.test:443",
+          "why": "Nothing listens on 443: the product serves plain HTTP on :80 only."
+        },
+        {
+          "target": "oa-nodered",
+          "key": "https_unavailable",
+          "location": "oa-nodered.lab.test:443",
+          "why": "Nothing listens on 443: the product serves plain HTTP on :1880 only."
+        },
+        {
+          "target": "oa-nomad",
+          "key": "https_unavailable",
+          "location": "oa-nomad.lab.test:443",
+          "why": "Nothing listens on 443: the product serves plain HTTP on :4646 only."
+        },
+        {
+          "target": "oa-pgadmin",
+          "key": "https_unavailable",
+          "location": "oa-pgadmin.lab.test:443",
+          "why": "Nothing listens on 443: the product serves plain HTTP on :80 only."
+        },
+        {
+          "target": "oa-prometheus",
+          "key": "https_unavailable",
+          "location": "oa-prometheus.lab.test:443",
+          "why": "Nothing listens on 443: the product serves plain HTTP on :9090 only."
+        },
+        {
+          "target": "oa-pushgateway",
+          "key": "https_unavailable",
+          "location": "oa-pushgateway.lab.test:443",
+          "why": "Nothing listens on 443: the product serves plain HTTP on :9091 only."
+        },
+        {
+          "target": "oa-rediscommander",
+          "key": "https_unavailable",
+          "location": "oa-rediscommander.lab.test:443",
+          "why": "Nothing listens on 443: the product serves plain HTTP on :8081 only."
+        },
+        {
+          "target": "oa-solr",
+          "key": "https_unavailable",
+          "location": "oa-solr.lab.test:443",
+          "why": "Nothing listens on 443: the product serves plain HTTP on :8983 only."
+        },
+        {
+          "target": "oa-tomcat",
+          "key": "https_unavailable",
+          "location": "oa-tomcat.lab.test:443",
+          "why": "Nothing listens on 443: the product serves plain HTTP on :8080 only."
+        },
+        {
+          "target": "oa-traefik",
+          "key": "https_unavailable",
+          "location": "oa-traefik.lab.test:443",
+          "why": "Nothing listens on 443: the product serves plain HTTP on :8080 only."
+        },
+        {
           "target": "phpmyadmin",
           "key": "https_unavailable",
           "location": "phpmyadmin.lab.test:443",
@@ -5364,8 +6263,8 @@
     },
     {
       "check_id": "tls_config",
-      "targets": 287,
-      "clean_runs": 281,
+      "targets": 305,
+      "clean_runs": 299,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -5470,8 +6369,8 @@
     },
     {
       "check_id": "tls_depth",
-      "targets": 287,
-      "clean_runs": 282,
+      "targets": 305,
+      "clean_runs": 300,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -5547,8 +6446,8 @@
     },
     {
       "check_id": "weak_signing_keys",
-      "targets": 287,
-      "clean_runs": 275,
+      "targets": 305,
+      "clean_runs": 293,
       "tp": 12,
       "fp": 0,
       "fn": 0,

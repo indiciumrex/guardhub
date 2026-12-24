@@ -1,10 +1,10 @@
 # `tls_cert` accuracy
 
-Lab source revision `967520d80fb2`. Verdict: **meets the gate**.
+Lab source revision `ecc1e8c05457`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 73 | 0 | 0 | 0 | 0 | 287 | 214 | 0 |
+| 100.0% | 100.0% | 100.0% | 91 | 0 | 0 | 0 | 0 | 305 | 214 | 0 |
 
 ## By finding
 
@@ -14,7 +14,7 @@ Lab source revision `967520d80fb2`. Verdict: **meets the gate**.
 | `cert_hostname_mismatch` | 1 | 0 | 0 |
 | `cert_untrusted` | 3 | 0 | 0 |
 | `http_not_redirected` | 1 | 0 | 0 |
-| `https_unavailable` | 66 | 0 | 0 |
+| `https_unavailable` | 84 | 0 | 0 |
 | `legacy_tls_supported` | 1 | 0 | 0 |
 
 ## False positives (0)
@@ -25,7 +25,7 @@ None.
 
 None.
 
-## True positives (73)
+## True positives (91)
 
 - `airflow` / `https_unavailable` at `airflow.lab.test:443`: Nothing listens on 443: the standalone web server serves plain HTTP on :8080.
 - `dd-broken` / `https_unavailable` at `broken.dd.lab.test:443`: Plain HTTP only (dns-web): nothing listens on 443.
@@ -75,6 +75,24 @@ None.
 - `jupyter-token` / `https_unavailable` at `jupyter-token.lab.test:443`: Nothing listens on 443: the container serves plain HTTP on :8888 only (docker-compose.lab.yml).
 - `leaky` / `https_unavailable` at `leaky.lab.test:443`: Nothing listens on 443.
 - `mongo-express` / `https_unavailable` at `mongo-express.lab.test:443`: Nothing listens on 443: mongo-express serves plain HTTP on :8081 only.
+- `oa-adminer` / `https_unavailable` at `oa-adminer.lab.test:443`: Nothing listens on 443: the product serves plain HTTP on :8080 only.
+- `oa-consul` / `https_unavailable` at `oa-consul.lab.test:443`: Nothing listens on 443: the product serves plain HTTP on :8500 only.
+- `oa-flink` / `https_unavailable` at `oa-flink.lab.test:443`: Nothing listens on 443: the product serves plain HTTP on :8081 only.
+- `oa-httpd` / `https_unavailable` at `oa-httpd.lab.test:443`: Nothing listens on 443: the product serves plain HTTP on :80 only.
+- `oa-jaeger` / `https_unavailable` at `oa-jaeger.lab.test:443`: Nothing listens on 443: the product serves plain HTTP on :16686 only.
+- `oa-jenkins` / `https_unavailable` at `oa-jenkins.lab.test:443`: Nothing listens on 443: the product serves plain HTTP on :8080 only.
+- `oa-kafkaui` / `https_unavailable` at `oa-kafkaui.lab.test:443`: Nothing listens on 443: the product serves plain HTTP on :8080 only.
+- `oa-mailpit` / `https_unavailable` at `oa-mailpit.lab.test:443`: Nothing listens on 443: the product serves plain HTTP on :8025 only.
+- `oa-nginxstatus` / `https_unavailable` at `oa-nginxstatus.lab.test:443`: Nothing listens on 443: the product serves plain HTTP on :80 only.
+- `oa-nodered` / `https_unavailable` at `oa-nodered.lab.test:443`: Nothing listens on 443: the product serves plain HTTP on :1880 only.
+- `oa-nomad` / `https_unavailable` at `oa-nomad.lab.test:443`: Nothing listens on 443: the product serves plain HTTP on :4646 only.
+- `oa-pgadmin` / `https_unavailable` at `oa-pgadmin.lab.test:443`: Nothing listens on 443: the product serves plain HTTP on :80 only.
+- `oa-prometheus` / `https_unavailable` at `oa-prometheus.lab.test:443`: Nothing listens on 443: the product serves plain HTTP on :9090 only.
+- `oa-pushgateway` / `https_unavailable` at `oa-pushgateway.lab.test:443`: Nothing listens on 443: the product serves plain HTTP on :9091 only.
+- `oa-rediscommander` / `https_unavailable` at `oa-rediscommander.lab.test:443`: Nothing listens on 443: the product serves plain HTTP on :8081 only.
+- `oa-solr` / `https_unavailable` at `oa-solr.lab.test:443`: Nothing listens on 443: the product serves plain HTTP on :8983 only.
+- `oa-tomcat` / `https_unavailable` at `oa-tomcat.lab.test:443`: Nothing listens on 443: the product serves plain HTTP on :8080 only.
+- `oa-traefik` / `https_unavailable` at `oa-traefik.lab.test:443`: Nothing listens on 443: the product serves plain HTTP on :8080 only.
 - `phpmyadmin` / `https_unavailable` at `phpmyadmin.lab.test:443`: Nothing listens on 443.
 - `portainer` / `https_unavailable` at `portainer.lab.test:443`: Nothing listens on 443: Portainer serves HTTP :9000 and its own HTTPS on :9443 (and the tunnel on :8000), never 443.
 - `rabbitmq` / `https_unavailable` at `rabbitmq.lab.test:443`: Nothing listens on 443: the image's listeners are AMQP :5672 and the management UI on plain HTTP :15672 (no TLS listener configured).
