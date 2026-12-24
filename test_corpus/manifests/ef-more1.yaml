@@ -1,0 +1,20 @@
+target: ef-more1
+origin: https://ef-more1.lab.test
+description: >
+  clean.lab.test's headers and TLS; the exposed_files second list, critical/high classes (positives) (test_corpus/ef-init.sh).
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration, third_party_scripts]
+expect:
+  - {check: security_txt, key: security_txt_missing, location: "https://ef-more1.lab.test/.well-known/security.txt", why: "Neither /.well-known/security.txt nor /security.txt is on this site."}
+  - {check: exposed_files, key: database_dump_exposed, location: "https://ef-more1.lab.test/mysql.sql", params: {path: "/mysql.sql"}, why: "Files oracle: a MySQL dump header with INSERT rows."}
+  - {check: exposed_files, key: database_dump_exposed, location: "https://ef-more1.lab.test/dump.sql.gz", params: {path: "/dump.sql.gz"}, why: "Files oracle: libmagic 'gzip compressed data', a dump with INSERT rows after zcat."}
+  - {check: exposed_files, key: database_file_exposed, location: "https://ef-more1.lab.test/database.sqlite", params: {path: "/database.sqlite"}, why: "Files oracle: libmagic 'SQLite 3.x database' with 'database pages 3'."}
+  - {check: exposed_files, key: deploy_credentials_exposed, location: "https://ef-more1.lab.test/sftp-config.json", params: {path: "/sftp-config.json", tool: "Sublime SFTP"}, why: "Files oracle: Sublime SFTP settings (type sftp, host, user, remote_path) read as JSON with comments."}
+  - {check: exposed_files, key: deploy_credentials_exposed, location: "https://ef-more1.lab.test/.vscode/sftp.json", params: {path: "/.vscode/sftp.json", tool: "VS Code SFTP"}, why: "Files oracle: VS Code SFTP settings (protocol, host, username, remotePath) read as JSON."}
+  - {check: exposed_files, key: source_backup_exposed, location: "https://ef-more1.lab.test/wp-config.php.orig", params: {path: "/wp-config.php.orig"}, why: "Files oracle: libmagic 'PHP script'."}
+  - {check: exposed_files, key: source_backup_exposed, location: "https://ef-more1.lab.test/.wp-config.php.swp", params: {path: "/.wp-config.php.swp"}, why: "Files oracle: libmagic 'Vim swap file' holding <?php."}
+  - {check: exposed_files, key: archive_backup_exposed, location: "https://ef-more1.lab.test/backup.tar", params: {path: "/backup.tar"}, why: "Files oracle: libmagic 'POSIX tar archive'."}
+  - {check: exposed_files, key: archive_backup_exposed, location: "https://ef-more1.lab.test/backup.rar", params: {path: "/backup.rar"}, why: "Files oracle: libmagic 'RAR archive data'."}
+  - {check: exposed_files, key: archive_backup_exposed, location: "https://ef-more1.lab.test/backup.7z", params: {path: "/backup.7z"}, why: "Files oracle: libmagic '7-zip archive data'."}
+  - {check: exposed_files, key: vcs_metadata_exposed, location: "https://ef-more1.lab.test/.bzr/branch-format", params: {path: "/.bzr/branch-format", system: "Bazaar"}, why: "Files oracle: the Bazaar branch-format line."}
+  - {check: exposed_files, key: vcs_metadata_exposed, location: "https://ef-more1.lab.test/.svn/entries", params: {path: "/.svn/entries", system: "Subversion"}, why: "Files oracle: a format-10 Subversion entries file with the repository URL."}
+  - {check: exposed_files, key: vcs_metadata_exposed, location: "https://ef-more1.lab.test/CVS/Entries", params: {path: "/CVS/Entries", system: "CVS"}, why: "Files oracle: every line splits into CVS Entries fields."}

@@ -1,10 +1,10 @@
 # `security_txt` accuracy
 
-Lab source revision `50e101685d12`. Verdict: **meets the gate**.
+Lab source revision `967520d80fb2`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 114 | 0 | 0 | 0 | 0 | 283 | 170 | 0 |
+| 100.0% | 100.0% | 100.0% | 118 | 0 | 0 | 0 | 0 | 287 | 170 | 0 |
 
 ## By finding
 
@@ -14,7 +14,7 @@ Lab source revision `50e101685d12`. Verdict: **meets the gate**.
 | `security_txt_expired` | 3 | 0 | 0 |
 | `security_txt_expires_invalid` | 4 | 0 | 0 |
 | `security_txt_legacy_location` | 3 | 0 | 0 |
-| `security_txt_missing` | 101 | 0 | 0 |
+| `security_txt_missing` | 105 | 0 | 0 |
 
 ## False positives (0)
 
@@ -24,7 +24,7 @@ None.
 
 None.
 
-## True positives (114)
+## True positives (118)
 
 - `airflow` / `security_txt_missing` at `http://airflow.lab.test:8080/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
 - `cs-img` / `security_txt_missing` at `https://cs-img.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
@@ -59,6 +59,10 @@ None.
 - `ef-mapnames` / `security_txt_missing` at `https://ef-mapnames.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
 - `ef-mapneg` / `security_txt_missing` at `https://ef-mapneg.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
 - `ef-mapspa` / `security_txt_missing` at `https://ef-mapspa.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `ef-more1` / `security_txt_missing` at `https://ef-more1.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `ef-more2` / `security_txt_missing` at `https://ef-more2.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `ef-more3` / `security_txt_missing` at `https://ef-more3.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `ef-morelook` / `security_txt_missing` at `https://ef-morelook.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
 - `ef-phpbak` / `security_txt_missing` at `https://ef-phpbak.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
 - `ef-phpinfo` / `security_txt_missing` at `https://ef-phpinfo.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
 - `ef-phprun` / `security_txt_missing` at `https://ef-phprun.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.

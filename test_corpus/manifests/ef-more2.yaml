@@ -1,0 +1,22 @@
+target: ef-more2
+origin: https://ef-more2.lab.test
+description: >
+  clean.lab.test's headers and TLS; the exposed_files second list, medium classes (positives) (test_corpus/ef-init.sh).
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration, third_party_scripts]
+expect:
+  - {check: security_txt, key: security_txt_missing, location: "https://ef-more2.lab.test/.well-known/security.txt", why: "Neither /.well-known/security.txt nor /security.txt is on this site."}
+  - {check: exposed_files, key: config_file_exposed, location: "https://ef-more2.lab.test/web.config", params: {path: "/web.config", kind: "web.config"}, why: "Files oracle: ElementTree, <configuration> with connectionStrings and system.webServer."}
+  - {check: exposed_files, key: config_file_exposed, location: "https://ef-more2.lab.test/docker-compose.yml", params: {path: "/docker-compose.yml", kind: "Docker Compose"}, why: "Files oracle: PyYAML, services with image entries."}
+  - {check: exposed_files, key: config_file_exposed, location: "https://ef-more2.lab.test/Dockerfile", params: {path: "/Dockerfile", kind: "Dockerfile"}, why: "Files oracle: FROM plus build instructions, line by line."}
+  - {check: exposed_files, key: config_file_exposed, location: "https://ef-more2.lab.test/config/database.yml", params: {path: "/config/database.yml", kind: "Rails database.yml"}, why: "Files oracle: PyYAML, environments with an adapter."}
+  - {check: exposed_files, key: config_file_exposed, location: "https://ef-more2.lab.test/appsettings.json", params: {path: "/appsettings.json", kind: ".NET appsettings"}, why: "Files oracle: json, a ConnectionStrings object."}
+  - {check: exposed_files, key: config_file_exposed, location: "https://ef-more2.lab.test/.idea/dataSources.xml", params: {path: "/.idea/dataSources.xml", kind: "JetBrains data sources"}, why: "Files oracle: ElementTree, project with the DataSourceManagerImpl component."}
+  - {check: exposed_files, key: log_file_exposed, location: "https://ef-more2.lab.test/storage/logs/laravel.log", params: {path: "/storage/logs/laravel.log", format: "Laravel"}, why: "Files oracle: two Laravel lines, timestamps parsed by strptime."}
+  - {check: exposed_files, key: log_file_exposed, location: "https://ef-more2.lab.test/error.log", params: {path: "/error.log", format: "nginx error log"}, why: "Files oracle: two nginx error lines, timestamps parsed by strptime."}
+  - {check: exposed_files, key: log_file_exposed, location: "https://ef-more2.lab.test/error_log", params: {path: "/error_log", format: "Apache error log"}, why: "Files oracle: two Apache error lines, timestamps parsed by strptime."}
+  - {check: exposed_files, key: log_file_exposed, location: "https://ef-more2.lab.test/php_errors.log", params: {path: "/php_errors.log", format: "PHP error log"}, why: "Files oracle: two PHP error-log lines, timestamps parsed by strptime."}
+  - {check: exposed_files, key: log_file_exposed, location: "https://ef-more2.lab.test/access.log", params: {path: "/access.log", format: "access log"}, why: "Files oracle: two combined-format lines, timestamps parsed by strptime."}
+  - {check: exposed_files, key: log_file_exposed, location: "https://ef-more2.lab.test/log/development.log", params: {path: "/log/development.log", format: "Rails"}, why: "Files oracle: two Rails 'Started' lines, timestamps parsed by strptime."}
+  - {check: exposed_files, key: log_file_exposed, location: "https://ef-more2.lab.test/npm-debug.log", params: {path: "/npm-debug.log", format: "npm debug log"}, why: "Files oracle: npm's first line and numbered lines."}
+  - {check: exposed_files, key: log_file_exposed, location: "https://ef-more2.lab.test/yarn-error.log", params: {path: "/yarn-error.log", format: "Yarn"}, why: "Files oracle: Yarn's Arguments / Yarn version sections."}
+  - {check: exposed_files, key: phpinfo_exposed, location: "https://ef-more2.lab.test/test.php", params: {path: "/test.php"}, why: "Files oracle: the phpinfo() signature."}

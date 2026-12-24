@@ -1,0 +1,15 @@
+target: ef-more3
+origin: https://ef-more3.lab.test
+description: >
+  clean.lab.test's headers and TLS; the exposed_files second list, low classes (positives) (test_corpus/ef-init.sh).
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration, third_party_scripts]
+expect:
+  - {check: security_txt, key: security_txt_missing, location: "https://ef-more3.lab.test/.well-known/security.txt", why: "Neither /.well-known/security.txt nor /security.txt is on this site."}
+  - {check: exposed_files, key: api_docs_exposed, location: "https://ef-more3.lab.test/v3/api-docs", params: {path: "/v3/api-docs"}, why: "Files oracle: json, openapi 3.0.1."}
+  - {check: exposed_files, key: api_docs_exposed, location: "https://ef-more3.lab.test/openapi.yaml", params: {path: "/openapi.yaml"}, why: "Files oracle: PyYAML, openapi 3.0.3 with paths."}
+  - {check: exposed_files, key: ci_config_exposed, location: "https://ef-more3.lab.test/azure-pipelines.yml", params: {path: "/azure-pipelines.yml"}, why: "Files oracle: PyYAML, trigger/pool with steps."}
+  - {check: exposed_files, key: ci_config_exposed, location: "https://ef-more3.lab.test/.drone.yml", params: {path: "/.drone.yml"}, why: "Files oracle: PyYAML, kind pipeline with steps."}
+  - {check: exposed_files, key: ci_config_exposed, location: "https://ef-more3.lab.test/buildspec.yml", params: {path: "/buildspec.yml"}, why: "Files oracle: PyYAML, version 0.2 with phases."}
+  - {check: exposed_files, key: ci_config_exposed, location: "https://ef-more3.lab.test/cloudbuild.yaml", params: {path: "/cloudbuild.yaml"}, why: "Files oracle: PyYAML, steps naming a gcr.io builder."}
+  - {check: exposed_files, key: ci_config_exposed, location: "https://ef-more3.lab.test/.github/workflows/ci.yml", params: {path: "/.github/workflows/ci.yml"}, why: "Files oracle: PyYAML, on + jobs with runs-on."}
+  - {check: exposed_files, key: ide_config_exposed, location: "https://ef-more3.lab.test/.idea/workspace.xml", params: {path: "/.idea/workspace.xml"}, why: "Files oracle: ElementTree, project with components."}
