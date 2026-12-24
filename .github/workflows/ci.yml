@@ -140,7 +140,9 @@ jobs:
     # the full lab (~145 targets, heavy apps included) took 48 min on main before the seven
     # compute-console and infrastructure-console targets were added: room for them. 2026-12: 75 min at
     # 175 targets, about 26 s each, and every new module adds some. 115 min at 250 targets, 120 at 261.
-    timeout-minutes: 180
+    # 2026-12-24: exposed_files' second list (68 paths at 4 req/s per host) makes a light target ~43 s:
+    # ~210 min at 293 targets. GitHub's job limit is 360.
+    timeout-minutes: 300
     env:
       # Pull requests measure the light lab (no heavy third-party apps, test_corpus/heavy-apps.txt)
       # and are gated against the committed scorecard; pushes to main (and manual runs) measure
@@ -186,7 +188,7 @@ jobs:
     name: header-truth (independent oracles vs header_quality, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets manifests)
     runs-on: ubuntu-latest
     needs: [scanner]
-    timeout-minutes: 75
+    timeout-minutes: 120  # heavy apps + 300+ lab hosts: ~73 min on 2026-12-23, so 75 left no margin
     env:
       # heavy apps only on pushes to main / manual runs (pull requests: SKIPPED in the summary)
       LAB_SKIP_HEAVY: ${{ github.event_name == 'pull_request' && '1' || '' }}
