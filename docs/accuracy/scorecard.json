@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "50e101685d12",
+  "source": "967520d80fb2",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -97,6 +97,10 @@
     "ef-mapnames",
     "ef-mapneg",
     "ef-mapspa",
+    "ef-more1",
+    "ef-more2",
+    "ef-more3",
+    "ef-morelook",
     "ef-phpbak",
     "ef-phpinfo",
     "ef-phprun",
@@ -306,8 +310,8 @@
   "checks": [
     {
       "check_id": "baas_config",
-      "targets": 283,
-      "clean_runs": 277,
+      "targets": 287,
+      "clean_runs": 281,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -379,8 +383,8 @@
     },
     {
       "check_id": "cloud_storage",
-      "targets": 282,
-      "clean_runs": 281,
+      "targets": 286,
+      "clean_runs": 285,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -429,8 +433,8 @@
     },
     {
       "check_id": "cms_exposure",
-      "targets": 283,
-      "clean_runs": 279,
+      "targets": 287,
+      "clean_runs": 283,
       "tp": 12,
       "fp": 0,
       "fn": 0,
@@ -553,8 +557,8 @@
     },
     {
       "check_id": "compute_console",
-      "targets": 283,
-      "clean_runs": 280,
+      "targets": 287,
+      "clean_runs": 284,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -603,8 +607,8 @@
     },
     {
       "check_id": "content_signals",
-      "targets": 283,
-      "clean_runs": 270,
+      "targets": 287,
+      "clean_runs": 274,
       "tp": 13,
       "fp": 0,
       "fn": 0,
@@ -718,8 +722,8 @@
     },
     {
       "check_id": "cookie_depth",
-      "targets": 283,
-      "clean_runs": 276,
+      "targets": 287,
+      "clean_runs": 280,
       "tp": 7,
       "fp": 0,
       "fn": 0,
@@ -802,8 +806,8 @@
     },
     {
       "check_id": "default_creds",
-      "targets": 283,
-      "clean_runs": 278,
+      "targets": 287,
+      "clean_runs": 282,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -1083,8 +1087,8 @@
     },
     {
       "check_id": "dns_depth",
-      "targets": 283,
-      "clean_runs": 261,
+      "targets": 287,
+      "clean_runs": 265,
       "tp": 22,
       "fp": 0,
       "fn": 0,
@@ -1292,8 +1296,8 @@
     },
     {
       "check_id": "dns_email",
-      "targets": 283,
-      "clean_runs": 274,
+      "targets": 287,
+      "clean_runs": 278,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -1403,8 +1407,8 @@
     },
     {
       "check_id": "domain_registration",
-      "targets": 283,
-      "clean_runs": 278,
+      "targets": 287,
+      "clean_runs": 282,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -1476,8 +1480,8 @@
     },
     {
       "check_id": "exposed_env",
-      "targets": 283,
-      "clean_runs": 281,
+      "targets": 287,
+      "clean_runs": 285,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -1537,37 +1541,47 @@
     },
     {
       "check_id": "exposed_files",
-      "targets": 283,
-      "clean_runs": 269,
-      "tp": 14,
+      "targets": 287,
+      "clean_runs": 270,
+      "tp": 50,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
       "tolerated": 0,
       "errors": 0,
-      "max_requests": 39,
+      "max_requests": 102,
       "precision": 1,
       "recall": 1,
       "recall_all": 1,
       "meets_gate": true,
       "by_key": {
         "api_docs_exposed": {
-          "tp": 3,
+          "tp": 5,
           "fp": 0,
           "fn": 0
         },
         "archive_backup_exposed": {
-          "tp": 1,
+          "tp": 4,
           "fp": 0,
           "fn": 0
         },
         "ci_config_exposed": {
-          "tp": 2,
+          "tp": 7,
+          "fp": 0,
+          "fn": 0
+        },
+        "config_file_exposed": {
+          "tp": 6,
           "fp": 0,
           "fn": 0
         },
         "database_dump_exposed": {
-          "tp": 2,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0
+        },
+        "database_file_exposed": {
+          "tp": 1,
           "fp": 0,
           "fn": 0
         },
@@ -1576,23 +1590,38 @@
           "fp": 0,
           "fn": 0
         },
+        "deploy_credentials_exposed": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0
+        },
         "ds_store_exposed": {
           "tp": 1,
           "fp": 0,
           "fn": 0
         },
-        "phpinfo_exposed": {
+        "ide_config_exposed": {
           "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "log_file_exposed": {
+          "tp": 8,
+          "fp": 0,
+          "fn": 0
+        },
+        "phpinfo_exposed": {
+          "tp": 2,
           "fp": 0,
           "fn": 0
         },
         "source_backup_exposed": {
-          "tp": 1,
+          "tp": 3,
           "fp": 0,
           "fn": 0
         },
         "vcs_metadata_exposed": {
-          "tp": 2,
+          "tp": 5,
           "fp": 0,
           "fn": 0
         }
@@ -1647,6 +1676,222 @@
           "why": "Files oracle (curl): /Jenkinsfile: a declarative Jenkins pipeline (pipeline { ... stages { ... })."
         },
         {
+          "target": "ef-more1",
+          "key": "archive_backup_exposed",
+          "location": "https://ef-more1.lab.test/backup.7z",
+          "why": "Files oracle: libmagic '7-zip archive data'."
+        },
+        {
+          "target": "ef-more1",
+          "key": "archive_backup_exposed",
+          "location": "https://ef-more1.lab.test/backup.rar",
+          "why": "Files oracle: libmagic 'RAR archive data'."
+        },
+        {
+          "target": "ef-more1",
+          "key": "archive_backup_exposed",
+          "location": "https://ef-more1.lab.test/backup.tar",
+          "why": "Files oracle: libmagic 'POSIX tar archive'."
+        },
+        {
+          "target": "ef-more1",
+          "key": "database_dump_exposed",
+          "location": "https://ef-more1.lab.test/dump.sql.gz",
+          "why": "Files oracle: libmagic 'gzip compressed data', a dump with INSERT rows after zcat."
+        },
+        {
+          "target": "ef-more1",
+          "key": "database_dump_exposed",
+          "location": "https://ef-more1.lab.test/mysql.sql",
+          "why": "Files oracle: a MySQL dump header with INSERT rows."
+        },
+        {
+          "target": "ef-more1",
+          "key": "database_file_exposed",
+          "location": "https://ef-more1.lab.test/database.sqlite",
+          "why": "Files oracle: libmagic 'SQLite 3.x database' with 'database pages 3'."
+        },
+        {
+          "target": "ef-more1",
+          "key": "deploy_credentials_exposed",
+          "location": "https://ef-more1.lab.test/.vscode/sftp.json",
+          "why": "Files oracle: VS Code SFTP settings (protocol, host, username, remotePath) read as JSON."
+        },
+        {
+          "target": "ef-more1",
+          "key": "deploy_credentials_exposed",
+          "location": "https://ef-more1.lab.test/sftp-config.json",
+          "why": "Files oracle: Sublime SFTP settings (type sftp, host, user, remote_path) read as JSON with comments."
+        },
+        {
+          "target": "ef-more1",
+          "key": "source_backup_exposed",
+          "location": "https://ef-more1.lab.test/.wp-config.php.swp",
+          "why": "Files oracle: libmagic 'Vim swap file' holding \u003c?php."
+        },
+        {
+          "target": "ef-more1",
+          "key": "source_backup_exposed",
+          "location": "https://ef-more1.lab.test/wp-config.php.orig",
+          "why": "Files oracle: libmagic 'PHP script'."
+        },
+        {
+          "target": "ef-more1",
+          "key": "vcs_metadata_exposed",
+          "location": "https://ef-more1.lab.test/.bzr/branch-format",
+          "why": "Files oracle: the Bazaar branch-format line."
+        },
+        {
+          "target": "ef-more1",
+          "key": "vcs_metadata_exposed",
+          "location": "https://ef-more1.lab.test/.svn/entries",
+          "why": "Files oracle: a format-10 Subversion entries file with the repository URL."
+        },
+        {
+          "target": "ef-more1",
+          "key": "vcs_metadata_exposed",
+          "location": "https://ef-more1.lab.test/CVS/Entries",
+          "why": "Files oracle: every line splits into CVS Entries fields."
+        },
+        {
+          "target": "ef-more2",
+          "key": "config_file_exposed",
+          "location": "https://ef-more2.lab.test/.idea/dataSources.xml",
+          "why": "Files oracle: ElementTree, project with the DataSourceManagerImpl component."
+        },
+        {
+          "target": "ef-more2",
+          "key": "config_file_exposed",
+          "location": "https://ef-more2.lab.test/Dockerfile",
+          "why": "Files oracle: FROM plus build instructions, line by line."
+        },
+        {
+          "target": "ef-more2",
+          "key": "config_file_exposed",
+          "location": "https://ef-more2.lab.test/appsettings.json",
+          "why": "Files oracle: json, a ConnectionStrings object."
+        },
+        {
+          "target": "ef-more2",
+          "key": "config_file_exposed",
+          "location": "https://ef-more2.lab.test/config/database.yml",
+          "why": "Files oracle: PyYAML, environments with an adapter."
+        },
+        {
+          "target": "ef-more2",
+          "key": "config_file_exposed",
+          "location": "https://ef-more2.lab.test/docker-compose.yml",
+          "why": "Files oracle: PyYAML, services with image entries."
+        },
+        {
+          "target": "ef-more2",
+          "key": "config_file_exposed",
+          "location": "https://ef-more2.lab.test/web.config",
+          "why": "Files oracle: ElementTree, \u003cconfiguration\u003e with connectionStrings and system.webServer."
+        },
+        {
+          "target": "ef-more2",
+          "key": "log_file_exposed",
+          "location": "https://ef-more2.lab.test/access.log",
+          "why": "Files oracle: two combined-format lines, timestamps parsed by strptime."
+        },
+        {
+          "target": "ef-more2",
+          "key": "log_file_exposed",
+          "location": "https://ef-more2.lab.test/error.log",
+          "why": "Files oracle: two nginx error lines, timestamps parsed by strptime."
+        },
+        {
+          "target": "ef-more2",
+          "key": "log_file_exposed",
+          "location": "https://ef-more2.lab.test/error_log",
+          "why": "Files oracle: two Apache error lines, timestamps parsed by strptime."
+        },
+        {
+          "target": "ef-more2",
+          "key": "log_file_exposed",
+          "location": "https://ef-more2.lab.test/log/development.log",
+          "why": "Files oracle: two Rails 'Started' lines, timestamps parsed by strptime."
+        },
+        {
+          "target": "ef-more2",
+          "key": "log_file_exposed",
+          "location": "https://ef-more2.lab.test/npm-debug.log",
+          "why": "Files oracle: npm's first line and numbered lines."
+        },
+        {
+          "target": "ef-more2",
+          "key": "log_file_exposed",
+          "location": "https://ef-more2.lab.test/php_errors.log",
+          "why": "Files oracle: two PHP error-log lines, timestamps parsed by strptime."
+        },
+        {
+          "target": "ef-more2",
+          "key": "log_file_exposed",
+          "location": "https://ef-more2.lab.test/storage/logs/laravel.log",
+          "why": "Files oracle: two Laravel lines, timestamps parsed by strptime."
+        },
+        {
+          "target": "ef-more2",
+          "key": "log_file_exposed",
+          "location": "https://ef-more2.lab.test/yarn-error.log",
+          "why": "Files oracle: Yarn's Arguments / Yarn version sections."
+        },
+        {
+          "target": "ef-more2",
+          "key": "phpinfo_exposed",
+          "location": "https://ef-more2.lab.test/test.php",
+          "why": "Files oracle: the phpinfo() signature."
+        },
+        {
+          "target": "ef-more3",
+          "key": "api_docs_exposed",
+          "location": "https://ef-more3.lab.test/openapi.yaml",
+          "why": "Files oracle: PyYAML, openapi 3.0.3 with paths."
+        },
+        {
+          "target": "ef-more3",
+          "key": "api_docs_exposed",
+          "location": "https://ef-more3.lab.test/v3/api-docs",
+          "why": "Files oracle: json, openapi 3.0.1."
+        },
+        {
+          "target": "ef-more3",
+          "key": "ci_config_exposed",
+          "location": "https://ef-more3.lab.test/.drone.yml",
+          "why": "Files oracle: PyYAML, kind pipeline with steps."
+        },
+        {
+          "target": "ef-more3",
+          "key": "ci_config_exposed",
+          "location": "https://ef-more3.lab.test/.github/workflows/ci.yml",
+          "why": "Files oracle: PyYAML, on + jobs with runs-on."
+        },
+        {
+          "target": "ef-more3",
+          "key": "ci_config_exposed",
+          "location": "https://ef-more3.lab.test/azure-pipelines.yml",
+          "why": "Files oracle: PyYAML, trigger/pool with steps."
+        },
+        {
+          "target": "ef-more3",
+          "key": "ci_config_exposed",
+          "location": "https://ef-more3.lab.test/buildspec.yml",
+          "why": "Files oracle: PyYAML, version 0.2 with phases."
+        },
+        {
+          "target": "ef-more3",
+          "key": "ci_config_exposed",
+          "location": "https://ef-more3.lab.test/cloudbuild.yaml",
+          "why": "Files oracle: PyYAML, steps naming a gcr.io builder."
+        },
+        {
+          "target": "ef-more3",
+          "key": "ide_config_exposed",
+          "location": "https://ef-more3.lab.test/.idea/workspace.xml",
+          "why": "Files oracle: ElementTree, project with components."
+        },
+        {
           "target": "ef-phpbak",
           "key": "source_backup_exposed",
           "location": "https://ef-phpbak.lab.test/wp-config.php.bak",
@@ -1688,8 +1933,8 @@
     },
     {
       "check_id": "exposed_services",
-      "targets": 283,
-      "clean_runs": 275,
+      "targets": 287,
+      "clean_runs": 279,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -1804,8 +2049,8 @@
     },
     {
       "check_id": "form_security",
-      "targets": 283,
-      "clean_runs": 271,
+      "targets": 287,
+      "clean_runs": 275,
       "tp": 12,
       "fp": 0,
       "fn": 0,
@@ -1913,8 +2158,8 @@
     },
     {
       "check_id": "graphql_exposure",
-      "targets": 283,
-      "clean_runs": 278,
+      "targets": 287,
+      "clean_runs": 282,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -2006,8 +2251,8 @@
     },
     {
       "check_id": "header_quality",
-      "targets": 283,
-      "clean_runs": 258,
+      "targets": 287,
+      "clean_runs": 262,
       "tp": 46,
       "fp": 0,
       "fn": 0,
@@ -2339,8 +2584,8 @@
     },
     {
       "check_id": "http_hardening",
-      "targets": 283,
-      "clean_runs": 274,
+      "targets": 287,
+      "clean_runs": 278,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -2440,8 +2685,8 @@
     },
     {
       "check_id": "info_leak",
-      "targets": 283,
-      "clean_runs": 274,
+      "targets": 287,
+      "clean_runs": 278,
       "tp": 13,
       "fp": 0,
       "fn": 0,
@@ -2573,8 +2818,8 @@
     },
     {
       "check_id": "js_libraries",
-      "targets": 283,
-      "clean_runs": 274,
+      "targets": 287,
+      "clean_runs": 278,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -2672,8 +2917,8 @@
     },
     {
       "check_id": "js_secrets",
-      "targets": 283,
-      "clean_runs": 275,
+      "targets": 287,
+      "clean_runs": 279,
       "tp": 24,
       "fp": 0,
       "fn": 0,
@@ -2848,8 +3093,8 @@
     },
     {
       "check_id": "oidc_config",
-      "targets": 283,
-      "clean_runs": 274,
+      "targets": 287,
+      "clean_runs": 278,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -2955,8 +3200,8 @@
     },
     {
       "check_id": "open_admin",
-      "targets": 283,
-      "clean_runs": 273,
+      "targets": 287,
+      "clean_runs": 277,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -3202,8 +3447,8 @@
     },
     {
       "check_id": "security_headers",
-      "targets": 283,
-      "clean_runs": 268,
+      "targets": 287,
+      "clean_runs": 272,
       "tp": 31,
       "fp": 0,
       "fn": 0,
@@ -3430,9 +3675,9 @@
     },
     {
       "check_id": "security_txt",
-      "targets": 283,
+      "targets": 287,
       "clean_runs": 170,
-      "tp": 114,
+      "tp": 118,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
@@ -3465,7 +3710,7 @@
           "fn": 0
         },
         "security_txt_missing": {
-          "tp": 101,
+          "tp": 105,
           "fp": 0,
           "fn": 0
         }
@@ -3667,6 +3912,30 @@
           "target": "ef-mapspa",
           "key": "security_txt_missing",
           "location": "https://ef-mapspa.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ef-more1",
+          "key": "security_txt_missing",
+          "location": "https://ef-more1.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ef-more2",
+          "key": "security_txt_missing",
+          "location": "https://ef-more2.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ef-more3",
+          "key": "security_txt_missing",
+          "location": "https://ef-more3.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "ef-morelook",
+          "key": "security_txt_missing",
+          "location": "https://ef-morelook.lab.test/.well-known/security.txt",
           "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
         },
         {
@@ -4161,8 +4430,8 @@
     },
     {
       "check_id": "source_maps",
-      "targets": 283,
-      "clean_runs": 266,
+      "targets": 287,
+      "clean_runs": 270,
       "tp": 28,
       "fp": 0,
       "fn": 0,
@@ -4356,8 +4625,8 @@
     },
     {
       "check_id": "ssh_config",
-      "targets": 283,
-      "clean_runs": 279,
+      "targets": 287,
+      "clean_runs": 283,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -4423,8 +4692,8 @@
     },
     {
       "check_id": "subdomain_takeover",
-      "targets": 283,
-      "clean_runs": 276,
+      "targets": 287,
+      "clean_runs": 280,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -4515,8 +4784,8 @@
     },
     {
       "check_id": "third_party_scripts",
-      "targets": 283,
-      "clean_runs": 276,
+      "targets": 287,
+      "clean_runs": 280,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -4605,8 +4874,8 @@
     },
     {
       "check_id": "tls_cert",
-      "targets": 283,
-      "clean_runs": 210,
+      "targets": 287,
+      "clean_runs": 214,
       "tp": 73,
       "fp": 0,
       "fn": 0,
@@ -5095,8 +5364,8 @@
     },
     {
       "check_id": "tls_config",
-      "targets": 283,
-      "clean_runs": 277,
+      "targets": 287,
+      "clean_runs": 281,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -5201,8 +5470,8 @@
     },
     {
       "check_id": "tls_depth",
-      "targets": 283,
-      "clean_runs": 278,
+      "targets": 287,
+      "clean_runs": 282,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -5278,8 +5547,8 @@
     },
     {
       "check_id": "weak_signing_keys",
-      "targets": 283,
-      "clean_runs": 271,
+      "targets": 287,
+      "clean_runs": 275,
       "tp": 12,
       "fp": 0,
       "fn": 0,
