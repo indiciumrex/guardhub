@@ -11,18 +11,32 @@
     "skipToContent": "Skip to main content",
     "home": "GuardHub home",
     "primary": "Main navigation",
-    "scan": "Free scan",
-    "account": "Account",
-    "language": "Language"
+    "language": "Language",
+    "features": "Features",
+    "how": "How it works",
+    "pricing": "Pricing",
+    "signIn": "Sign in",
+    "start": "Start free",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
   },
   "footer": {
-    "tagline": "Calm, plain-language security checks for people who build things.",
+    "tagline": "Run under the HKSolutions brand. Continuous web security for founders.",
     "copyright": "© {year} HKSolutions. All rights reserved.",
-    "nav": "Policies and pricing",
+    "nav": "Site and policies",
     "pricing": "Pricing",
     "terms": "Terms of Service",
     "privacy": "Privacy Policy",
-    "refunds": "Refund Policy"
+    "refunds": "Refund Policy",
+    "columns": {
+      "product": "Product",
+      "company": "Company",
+      "legal": "Legal"
+    },
+    "features": "Features",
+    "scan": "Free scan",
+    "contact": "Contact",
+    "kvkk": "KVKK Notice"
   },
   "notFound": {
     "code": "Error 404",
@@ -277,176 +291,152 @@
     }
   },
   "landing": {
-    "eyebrow": "Website security for small teams",
-    "title": "See what your site exposes, before an attacker does.",
-    "subtitle": "GuardHub checks for the weaknesses attackers really use: leaked secrets, open admin panels, weak HTTPS and e-mail spoofing. You get plain answers and step-by-step fixes, and GuardHub keeps watching after the first scan.",
-    "cta": "Scan for free",
-    "plansCta": "See plans and buy",
-    "ctaNote": "No sign-up needed. You only show that the site is yours.",
-    "stats": {
-      "label": "GuardHub at a glance",
-      "checks": {
-        "value": "{count}",
-        "label": "checks running today"
+    "eyebrow": "Backed by HKSolutions",
+    "title": "Your web security, continuous and with no expert needed.",
+    "subtitle": "GuardHub scans your site on a schedule, explains security gaps in plain language and shows you step by step how to fix them, with a zero-false-alarm discipline.",
+    "cta": "Start free",
+    "howCta": "How does it work?",
+    "chips": {
+      "checks": "{count, plural, one {# automated check} other {# automated checks}}",
+      "checksUnknown": "Automated checks",
+      "precision": "0 false alarms in our test lab",
+      "monitoring": "Continuous monitoring"
+    },
+    "trust": {
+      "label": "What you can count on",
+      "ownership": "Proof of ownership required",
+      "privacy": "KVKK & GDPR compliant",
+      "refund": "14-day unconditional refund",
+      "currency": "Billed in Turkish lira (TRY)"
+    },
+    "features": {
+      "eyebrow": "Features",
+      "title": "End-to-end security in one panel",
+      "intro": "The depth of enterprise security tools, simple enough for small teams.",
+      "passive": {
+        "title": "Passive scanning",
+        "body": "Security headers, TLS, exposed files, leaked secrets and outdated dependencies. Read-only.",
+        "bodyCount": "Security headers, TLS, exposed files, leaked secrets and outdated dependencies. Read-only, {count} checks running today."
+      },
+      "active": {
+        "title": "Active tests",
+        "body": "XSS, SQL injection, open redirect and more: harmless tests that run only with your consent, on a site you have verified."
+      },
+      "ownership": {
+        "title": "Ownership verification",
+        "body": "You prove that you run the site before a scan starts. Nobody can use GuardHub to probe your site without that proof."
       },
       "monitoring": {
-        "value": "Weekly / daily",
-        "label": "continuous monitoring of your sites"
+        "title": "Continuous monitoring",
+        "body": "Every code change can open a new gap. GuardHub scans again on your schedule, weekly or daily, and alerts you when something changes."
+      },
+      "guide": {
+        "title": "Plain fix guide",
+        "body": "Every finding comes with what it is and how to fix it. No jargon, just steps you can follow."
       },
       "precision": {
-        "value": "≥95%",
-        "label": "precision and 0 false positives on our test sites before any check ships"
-      },
-      "oracles": {
-        "value": "Independent",
-        "label": "every check is measured against independent oracles"
+        "title": "0 false alarms",
+        "body": "Every check is compared with independent tools in our test lab and ships only with 0 false alarms there. You spend time on real gaps, not on noise."
       }
     },
-    "scan": {
-      "title": "What we scan for",
-      "intro": "Passive checks only read what your site already shows the world. Active tests go further: only with your consent, only on a site you have proven is yours.",
-      "passiveTitle": "Passive checks",
-      "activeTitle": "Active tests (Pro plan, with your consent)",
-      "consent": "With consent",
-      "soon": "Coming soon",
-      "items": {
-        "tls": {
-          "title": "TLS & certificates",
-          "body": "Expired or mismatched certificates, missing HTTPS redirects and old TLS versions."
-        },
-        "headers": {
-          "title": "Security headers",
-          "body": "Missing or weak CSP, HSTS, clickjacking protection and cookie flags."
-        },
-        "secrets": {
-          "title": "Exposed secrets (.env)",
-          "body": "Public .env files, Git folders and cloud keys, masked in every report."
-        },
-        "panels": {
-          "title": "Open admin panels",
-          "body": "Admin, debug and database consoles reachable from the internet."
-        },
-        "email": {
-          "title": "E-mail & DNS",
-          "body": "SPF, DMARC, MTA-STS and CAA, so nobody can send mail as your domain."
-        },
-        "files": {
-          "title": "Exposed files",
-          "body": "Database dumps, source backups, archives and source maps left public."
-        },
-        "leaks": {
-          "title": "Information leaks",
-          "body": "Software versions, error details, debug mode and directory listings."
-        },
-        "xss": {
-          "title": "Cross-site scripting (XSS)",
-          "body": "Input your pages reflect back without escaping it."
-        },
-        "sqli": {
-          "title": "SQL injection",
-          "body": "Parameters that reach your database query unchecked."
-        },
-        "redirect": {
-          "title": "Open redirect",
-          "body": "Links that can send your visitors to any other site."
-        },
-        "traversal": {
-          "title": "Path traversal",
-          "body": "Requests that can read files outside the web folder."
-        },
-        "ssrf": {
-          "title": "SSRF",
-          "body": "Features that make your server fetch addresses an attacker picks."
-        },
-        "graphql": {
-          "title": "GraphQL injection",
-          "body": "A GraphQL query argument that is built into SQL as text, so anyone can change the query."
-        }
-      },
-      "soonTitle": "Coming soon: not switched on yet"
-    },
     "preview": {
-      "intro": "Every finding comes with its severity, the evidence (secrets masked) and the steps to fix it.",
-      "label": "Sample report",
-      "note": "Illustration with made-up numbers, not a real customer's report.",
-      "total": "findings",
-      "chart": "Sample findings by severity: {summary}",
-      "host": "example.com",
+      "label": "Sample result · {host}",
+      "done": "Completed",
+      "fixIncluded": "Fix steps included",
+      "note": "Illustration, not a real customer's report.",
       "findings": {
         "env": ".env file is public",
-        "panel": "Admin panel reachable from the internet",
-        "dmarc": "No DMARC record"
+        "headers": "Missing security headers",
+        "library": "Outdated JavaScript library"
       }
     },
     "how": {
-      "title": "How it works",
+      "eyebrow": "How it works",
+      "title": "Secure in three steps",
       "verify": {
         "title": "Verify",
-        "body": "Prove the site is yours with a small file, a meta tag or a DNS record. It takes about two minutes."
+        "body": "Add your site and prove that it is yours with a DNS record, a file or a meta tag."
       },
       "scan": {
         "title": "Scan",
-        "body": "Watch each check run live. Scans are rate-limited and never change your data."
-      },
-      "report": {
-        "title": "Report",
-        "body": "A plain-language report: what is exposed, why it matters and how serious it is."
+        "body": "GuardHub scans from the cloud, on its own and on schedule. Passive checks only read what your site already shows."
       },
       "fix": {
         "title": "Fix",
-        "body": "Follow the step-by-step fix for each finding, then scan again to confirm it is closed."
+        "body": "See each finding in the panel with a plain explanation and step-by-step fix, then scan again to confirm it is closed."
       }
     },
     "pricing": {
-      "title": "Plans and pricing",
-      "intro": "Start free. Upgrade when you want more sites, more scans and active tests.",
-      "perMonth": "/ month",
-      "free": "Free forever",
-      "sites": "{count, plural, one {# site} other {# sites}}",
-      "scans": "{count, plural, one {# manual scan a day} other {# manual scans a day}}",
-      "schedules": "Weekly and daily monitoring",
-      "modules": "{count} checks",
-      "active": "{count, plural, one {# active test, with consent} other {# active tests, with consent}}",
-      "noActive": "No active tests",
-      "buy": "Buy",
-      "buyNamed": "Buy {plan}",
+      "eyebrow": "Pricing",
+      "title": "Simple, transparent pricing",
+      "intro": "GuardHub starts free and grows with realistic prices.",
+      "popular": "Most popular",
+      "perMonth": "/month",
+      "freeForever": "Free forever",
+      "yearly": "{price}/month when paid yearly",
+      "startFree": "Start free",
+      "choose": "Choose {plan}",
       "soon": "Coming soon",
-      "soonNote": "Online payment is not switched on yet, so nothing can be bought or charged here.",
-      "liveNote": "You pay on the payment provider's secure page; GuardHub never sees your card.",
-      "unavailable": "Plans could not be loaded right now. Please try again later.",
-      "matrixTitle": "Compare plans",
-      "feature": "Feature",
-      "price": "Price",
-      "yes": "Included",
-      "no": "Not included",
-      "priceNote": "Monthly list prices in Turkish lira. The payment page shows the exact amount, including taxes, before you confirm.",
-      "matrix": {
-        "sites": "Sites",
+      "plans": {
+        "free": {
+          "name": "Free",
+          "tagline": "Get to know your first site and see its basic risks."
+        },
+        "starter": {
+          "name": "Pro",
+          "tagline": "Continuous security for a growing product."
+        },
+        "pro": {
+          "name": "Business",
+          "tagline": "Advanced coverage for several sites and teams."
+        }
+      },
+      "features": {
+        "sites": "{count, plural, one {# website} other {# websites}}",
+        "passiveBasic": "Passive scanning ({count} basic checks)",
+        "passiveAll": "All passive checks ({count})",
+        "weekly": "Automatic weekly scans",
+        "daily": "Automatic weekly or daily scans",
+        "active": "{count, plural, one {# active test, with your consent} other {# active tests, with your consent}}",
+        "panel": "Panel and basic fix advice",
+        "email": "E-mail notifications",
+        "guide": "Detailed fix guide",
+        "alerts": "Instant e-mail alerts",
+        "history": "Scan history",
+        "everything": "Everything in Pro",
+        "hourly": "Continuous (hourly) scans",
+        "support": "Priority support",
+        "team": "5 team members",
+        "slack": "Webhook / Slack notifications",
+        "monthlyPdf": "Monthly PDF report"
+      },
+      "enterprise": {
+        "name": "Enterprise",
+        "body": "Need unlimited sites, SSO, an SLA or custom integrations? We plan it with you and price it to fit.",
+        "cta": "Contact us"
+      },
+      "footnote": "Paid plans: unconditional refund within 14 days of your first purchase, cancel any time. See the <refunds>Refund Policy</refunds>.",
+      "billingClosed": "Online payment is not open yet: you can create an account now, and nothing is charged.",
+      "compare": {
+        "title": "Compare plans",
+        "feature": "Feature",
+        "price": "Price per month",
+        "sites": "Websites",
         "scans": "Manual scans a day",
         "concurrent": "Scans at the same time",
-        "modules": "Checks included",
-        "active": "Active tests (with consent)"
-      }
-    },
-    "promise": {
-      "title": "Do no harm, with your permission",
-      "intro": "A security tool has to be trustworthy first. These rules are built into GuardHub, not just written down.",
-      "permission": {
-        "title": "Permission first",
-        "body": "We only scan a website after you've proved you control it. Nobody can use GuardHub to probe someone else's site."
+        "passive": "Passive checks",
+        "active": "Active tests",
+        "none": "Not included"
       },
-      "passive": {
-        "title": "Passive by default",
-        "body": "Passive checks only read what's already public: we never change data, guess passwords or put load on your servers, and every scan is rate-limited. Active tests run only when you switch them on for a site you have proven is yours."
-      },
-      "privacy": {
-        "title": "Your data stays private",
-        "body": "Anything sensitive we find is masked before it's stored, so even the evidence never shows a full secret. We keep only what your report needs. To find the subdomains of your verified domain, GuardHub searches the public Certificate Transparency logs (crt.sh): your domain name, which is already public in those logs, is sent to that service, and no other data is shared. If you connect GitHub repositories, their dependencies and contents are read to find vulnerable packages and secrets committed to the code; your code is not stored. To look up known vulnerabilities, only package names and versions are sent to OSV (api.osv.dev)."
-      }
+      "unavailable": "Plans could not be loaded right now. Please try again later."
     },
     "final": {
-      "title": "Find out where you stand in a few minutes",
-      "body": "Your first scan is free and doesn't need an account."
+      "title": "Scan your site today.",
+      "body": "See your first result within minutes. No card needed."
+    },
+    "dataNote": {
+      "title": "Your data stays private",
+      "body": "Anything sensitive we find is masked before it's stored, so even the evidence never shows a full secret. We keep only what your report needs. To find the subdomains of your verified domain, GuardHub searches the public Certificate Transparency logs (crt.sh): your domain name, which is already public in those logs, is sent to that service, and no other data is shared. If you connect GitHub repositories, their dependencies and contents are read to find vulnerable packages and secrets committed to the code; your code is not stored. To look up known vulnerabilities, only package names and versions are sent to OSV (api.osv.dev)."
     }
   },
   "scanFlow": {
@@ -3179,7 +3169,10 @@
     "fingerprint": "SHA-256 fingerprint",
     "notPublished": "This text is not published yet. It will appear here as soon as it is.",
     "englishOnly": "A Turkish translation is not published for this version; the English text is shown below.",
-    "translationNote": "Turkish version of the published text. The fingerprint above is the English original's."
+    "translationNote": "Turkish version of the published text. The fingerprint above is the English original's.",
+    "kvkk": {
+      "title": "KVKK Notice"
+    }
   },
   "pricingPage": {
     "title": "Pricing"

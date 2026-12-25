@@ -4,23 +4,25 @@ import { renderWithIntl } from "@/test/render-with-intl";
 import { SiteFooter } from "./SiteFooter";
 
 describe("SiteFooter", () => {
-  it("links pricing and the three policies on every page", () => {
+  it("links pricing and every policy", () => {
     renderWithIntl(<SiteFooter />);
-    const nav = screen.getByRole("navigation", { name: "Policies and pricing" });
-    const hrefs = within(nav)
+    const nav = screen.getByRole("navigation", { name: "Site and policies" });
+    expect(within(nav).getByRole("link", { name: "Pricing" })).toHaveAttribute("href", "/pricing");
+    const legal = within(nav).getByRole("list", { name: "Legal" });
+    const hrefs = within(legal)
       .getAllByRole("link")
       .map((a) => [a.textContent, a.getAttribute("href")]);
     expect(hrefs).toEqual([
-      ["Pricing", "/pricing"],
       ["Terms of Service", "/terms"],
       ["Privacy Policy", "/privacy"],
       ["Refund Policy", "/refunds"],
+      ["KVKK Notice", "/kvkk"],
     ]);
   });
 
   it("is translated", () => {
     renderWithIntl(<SiteFooter />, "tr");
-    const nav = screen.getByRole("navigation", { name: "Politikalar ve fiyatlar" });
+    const nav = screen.getByRole("navigation", { name: "Site ve politikalar" });
     expect(within(nav).getByRole("link", { name: "İade Politikası" })).toHaveAttribute(
       "href",
       "/refunds",

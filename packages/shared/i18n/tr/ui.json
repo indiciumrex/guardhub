@@ -11,18 +11,32 @@
     "skipToContent": "Ana içeriğe geç",
     "home": "GuardHub ana sayfası",
     "primary": "Ana menü",
-    "scan": "Ücretsiz tarama",
-    "account": "Hesabım",
-    "language": "Dil"
+    "language": "Dil",
+    "features": "Özellikler",
+    "how": "Nasıl çalışır",
+    "pricing": "Fiyatlandırma",
+    "signIn": "Giriş yap",
+    "start": "Ücretsiz başla",
+    "openMenu": "Menüyü aç",
+    "closeMenu": "Menüyü kapat"
   },
   "footer": {
-    "tagline": "Ürün geliştirenler için sakin ve anlaşılır güvenlik kontrolleri.",
+    "tagline": "HKSolutions markası altında işletilir. Kurucular için sürekli web güvenliği.",
     "copyright": "© {year} HKSolutions. Tüm hakları saklıdır.",
-    "nav": "Politikalar ve fiyatlar",
+    "nav": "Site ve politikalar",
     "pricing": "Fiyatlar",
     "terms": "Hizmet Koşulları",
     "privacy": "Gizlilik Politikası",
-    "refunds": "İade Politikası"
+    "refunds": "İade Politikası",
+    "columns": {
+      "product": "Ürün",
+      "company": "Şirket",
+      "legal": "Yasal"
+    },
+    "features": "Özellikler",
+    "scan": "Ücretsiz tarama",
+    "contact": "İletişim",
+    "kvkk": "KVKK Aydınlatma Metni"
   },
   "notFound": {
     "code": "Hata 404",
@@ -277,176 +291,152 @@
     }
   },
   "landing": {
-    "eyebrow": "Küçük ekipler için web sitesi güvenliği",
-    "title": "Sitenizin neyi açıkta bıraktığını saldırgandan önce görün.",
-    "subtitle": "GuardHub, saldırganların gerçekten kullandığı açıkları kontrol eder: sızan gizli bilgiler, açıkta kalan yönetim panelleri, zayıf HTTPS ve e-posta sahteciliği. Sade cevaplar ve adım adım çözümler alırsınız; GuardHub ilk taramadan sonra da izlemeye devam eder.",
-    "cta": "Ücretsiz Tara",
-    "plansCta": "Planları Gör / Satın Al",
-    "ctaNote": "Kayıt gerekmez. Yalnızca sitenin size ait olduğunu göstermeniz yeterli.",
-    "stats": {
-      "label": "Bir bakışta GuardHub",
-      "checks": {
-        "value": "{count}",
-        "label": "kontrol bugün çalışıyor"
+    "eyebrow": "HKSolutions güvencesiyle",
+    "title": "Web güvenliğiniz, sürekli ve uzman gerektirmeden.",
+    "subtitle": "GuardHub sitenizi düzenli olarak tarar, güvenlik açıklarını sade bir dille anlatır ve nasıl düzelteceğinizi adım adım gösterir; sıfır yanlış alarm disipliniyle.",
+    "cta": "Ücretsiz başla",
+    "howCta": "Nasıl çalışır?",
+    "chips": {
+      "checks": "{count} otomatik kontrol",
+      "checksUnknown": "Otomatik kontroller",
+      "precision": "Test laboratuvarımızda 0 yanlış alarm",
+      "monitoring": "Sürekli izleme"
+    },
+    "trust": {
+      "label": "Güvenceler",
+      "ownership": "Sahiplik doğrulaması zorunlu",
+      "privacy": "KVKK & GDPR uyumlu",
+      "refund": "14 gün koşulsuz iade",
+      "currency": "TRY ile faturalama"
+    },
+    "features": {
+      "eyebrow": "Özellikler",
+      "title": "Tek bir panelde, uçtan uca güvenlik",
+      "intro": "Kurumsal güvenlik araçlarının derinliği, küçük ekiplerin anlayabileceği sadelikte.",
+      "passive": {
+        "title": "Pasif tarama",
+        "body": "Güvenlik başlıkları, TLS, ifşa olmuş dosyalar, sızan sırlar ve eski bağımlılıklar. Salt okunur.",
+        "bodyCount": "Güvenlik başlıkları, TLS, ifşa olmuş dosyalar, sızan sırlar ve eski bağımlılıklar. Salt okunur, bugün çalışan {count} kontrol."
+      },
+      "active": {
+        "title": "Aktif testler",
+        "body": "XSS, SQL enjeksiyonu, açık yönlendirme ve daha fazlası: yalnızca izninizle ve doğruladığınız sitede çalışan, zararsız testler."
+      },
+      "ownership": {
+        "title": "Sahiplik doğrulama",
+        "body": "Tarama başlamadan önce siteyi gerçekten yönettiğinizi kanıtlarsınız. Bu kanıt olmadan kimse GuardHub ile sitenizi yoklayamaz."
       },
       "monitoring": {
-        "value": "Haftalık / günlük",
-        "label": "sitelerinizin sürekli izlenmesi"
+        "title": "Sürekli izleme",
+        "body": "Kod her değiştiğinde yeni açıklar doğabilir. GuardHub haftalık veya günlük olarak yeniden tarar ve bir şey değişince sizi uyarır."
+      },
+      "guide": {
+        "title": "Sade düzeltme rehberi",
+        "body": "Her bulgu, ne olduğu ve nasıl düzeltileceğiyle birlikte gelir. Jargon yok, izleyebileceğiniz adımlar var."
       },
       "precision": {
-        "value": "≥%95",
-        "label": "kesinlik ve 0 yanlış pozitif; her kontrol yayına çıkmadan test sitelerimizde ölçülür"
-      },
-      "oracles": {
-        "value": "Bağımsız",
-        "label": "her kontrol bağımsız oracle'larla doğrulanır"
+        "title": "0 yanlış alarm",
+        "body": "Her kontrol test laboratuvarımızda bağımsız araçlarla karşılaştırılır ve ancak orada 0 yanlış alarmla yayına alınır. Gürültüyle değil, gerçek açıklarla vakit geçirirsiniz."
       }
     },
-    "scan": {
-      "title": "Nelere karşı tarıyoruz?",
-      "intro": "Pasif kontroller yalnızca sitenizin zaten herkese gösterdiğini okur. Aktif testler daha ileri gider: yalnızca izninizle ve yalnızca size ait olduğunu kanıtladığınız bir sitede.",
-      "passiveTitle": "Pasif kontroller",
-      "activeTitle": "Aktif testler (Pro plan, izninizle)",
-      "consent": "İzninizle",
-      "soon": "Yakında",
-      "items": {
-        "tls": {
-          "title": "TLS ve sertifika",
-          "body": "Süresi dolmuş ya da uyuşmayan sertifikalar, eksik HTTPS yönlendirmesi ve eski TLS sürümleri."
-        },
-        "headers": {
-          "title": "Güvenlik başlıkları",
-          "body": "Eksik ya da zayıf CSP, HSTS, tıklama hırsızlığı koruması ve çerez bayrakları."
-        },
-        "secrets": {
-          "title": "Açıkta sırlar (.env)",
-          "body": "Herkese açık .env dosyaları, Git klasörleri ve bulut anahtarları; her raporda maskelenir."
-        },
-        "panels": {
-          "title": "Açık yönetim panelleri",
-          "body": "İnternetten erişilebilen yönetim, hata ayıklama ve veritabanı konsolları."
-        },
-        "email": {
-          "title": "E-posta ve DNS",
-          "body": "SPF, DMARC, MTA-STS ve CAA; kimse alan adınız adına e-posta gönderemesin."
-        },
-        "files": {
-          "title": "Açıkta dosyalar",
-          "body": "Açıkta unutulmuş veritabanı dökümleri, kaynak kod yedekleri, arşivler ve source map'ler."
-        },
-        "leaks": {
-          "title": "Bilgi sızıntısı",
-          "body": "Yazılım sürümleri, hata ayrıntıları, hata ayıklama modu ve dizin listeleri."
-        },
-        "xss": {
-          "title": "Siteler arası betik (XSS)",
-          "body": "Sayfalarınızın kaçışlamadan geri yansıttığı girdiler."
-        },
-        "sqli": {
-          "title": "SQL enjeksiyonu",
-          "body": "Veritabanı sorgunuza denetimsiz ulaşan parametreler."
-        },
-        "redirect": {
-          "title": "Açık yönlendirme",
-          "body": "Ziyaretçilerinizi başka herhangi bir siteye gönderebilen bağlantılar."
-        },
-        "traversal": {
-          "title": "Path traversal",
-          "body": "Web klasörünün dışındaki dosyaları okuyabilen istekler."
-        },
-        "ssrf": {
-          "title": "SSRF",
-          "body": "Sunucunuza saldırganın seçtiği adresleri çektiren özellikler."
-        },
-        "graphql": {
-          "title": "GraphQL enjeksiyonu",
-          "body": "SQL'e metin olarak eklenen bir GraphQL sorgu argümanı; herkes sorguyu değiştirebilir."
-        }
-      },
-      "soonTitle": "Yakında: henüz açık değil"
-    },
     "preview": {
-      "intro": "Her bulgu önem derecesi, kanıtı (sırlar maskeli) ve düzeltme adımlarıyla gelir.",
-      "label": "Örnek rapor",
-      "note": "Uydurma sayılarla bir gösterimdir; gerçek bir müşterinin raporu değildir.",
-      "total": "bulgu",
-      "chart": "Önem derecesine göre örnek bulgular: {summary}",
-      "host": "ornek.com",
+      "label": "Örnek tarama sonucu · {host}",
+      "done": "Tamamlandı",
+      "fixIncluded": "Çözüm adımları hazır",
+      "note": "Temsilî örnektir; gerçek bir müşterinin raporu değildir.",
       "findings": {
         "env": ".env dosyası herkese açık",
-        "panel": "Yönetim paneli internetten erişilebilir",
-        "dmarc": "DMARC kaydı yok"
+        "headers": "Eksik güvenlik başlıkları",
+        "library": "Eski JavaScript kütüphanesi"
       }
     },
     "how": {
-      "title": "Nasıl çalışır?",
+      "eyebrow": "Nasıl çalışır",
+      "title": "Üç adımda güvende",
       "verify": {
         "title": "Doğrula",
-        "body": "Sitenin size ait olduğunu küçük bir dosya, bir meta etiketi ya da bir DNS kaydıyla gösterin. Yaklaşık iki dakika sürer."
+        "body": "Sitenizi ekleyin ve DNS kaydı, dosya veya meta etiketiyle sahipliğini kanıtlayın."
       },
       "scan": {
         "title": "Tara",
-        "body": "Her kontrolün çalışmasını canlı izleyin. Taramalar hız sınırıyla çalışır, verilerinizi asla değiştirmez."
-      },
-      "report": {
-        "title": "Rapor",
-        "body": "Sade bir rapor: neyin açıkta olduğu, neden önemli olduğu ve ne kadar ciddi olduğu."
+        "body": "GuardHub buluttan, otomatik ve düzenli olarak tarar. Pasif kontroller yalnızca sitenizin zaten gösterdiğini okur."
       },
       "fix": {
         "title": "Düzelt",
-        "body": "Her bulgu için adım adım çözümü uygulayın, sonra açığın kapandığını görmek için yeniden tarayın."
+        "body": "Her bulguyu sade açıklaması ve adım adım çözümüyle panelde görün, sonra yeniden tarayıp kapandığını doğrulayın."
       }
     },
     "pricing": {
-      "title": "Planlar ve fiyatlar",
-      "intro": "Ücretsiz başlayın. Daha fazla site, daha fazla tarama ve aktif testler istediğinizde yükseltin.",
-      "perMonth": "/ ay",
-      "free": "Her zaman ücretsiz",
-      "sites": "{count} site",
-      "scans": "Günde {count} elle tarama",
-      "schedules": "Haftalık ve günlük izleme",
-      "modules": "{count} kontrol",
-      "active": "{count} aktif test, izninizle",
-      "noActive": "Aktif test yok",
-      "buy": "Satın Al",
-      "buyNamed": "{plan} planını satın al",
+      "eyebrow": "Fiyatlandırma",
+      "title": "Basit, şeffaf fiyatlandırma",
+      "intro": "GuardHub ücretsiz başlar, gerçekçi fiyatlarla büyür.",
+      "popular": "En popüler",
+      "perMonth": "/ay",
+      "freeForever": "Süresiz ücretsiz",
+      "yearly": "Yıllık ödemede {price}/ay",
+      "startFree": "Ücretsiz başla",
+      "choose": "{plan} planını seç",
       "soon": "Yakında",
-      "soonNote": "Online ödeme henüz açık değil; burada hiçbir şey satın alınamaz ve ücret alınmaz.",
-      "liveNote": "Ödemeyi ödeme sağlayıcısının güvenli sayfasında yaparsınız; GuardHub kartınızı hiç görmez.",
-      "unavailable": "Planlar şu anda yüklenemedi. Lütfen daha sonra yeniden deneyin.",
-      "matrixTitle": "Planları karşılaştırın",
-      "feature": "Özellik",
-      "price": "Fiyat",
-      "yes": "Dahil",
-      "no": "Dahil değil",
-      "priceNote": "Türk lirası cinsinden aylık liste fiyatlarıdır. Ödeme sayfası, onaylamadan önce vergiler dahil kesin tutarı gösterir.",
-      "matrix": {
-        "sites": "Site sayısı",
+      "plans": {
+        "free": {
+          "name": "Ücretsiz",
+          "tagline": "İlk sitenizi tanıyın ve temel riskleri görün."
+        },
+        "starter": {
+          "name": "Pro",
+          "tagline": "Büyüyen bir ürünün sürekli güvenliği için."
+        },
+        "pro": {
+          "name": "İşletme",
+          "tagline": "Birden çok site ve ekip için ileri düzey kapsam."
+        }
+      },
+      "features": {
+        "sites": "{count} web sitesi",
+        "passiveBasic": "Pasif tarama ({count} temel kontrol)",
+        "passiveAll": "Tüm pasif kontroller ({count})",
+        "weekly": "Haftalık otomatik tarama",
+        "daily": "Haftalık veya günlük otomatik tarama",
+        "active": "{count} aktif test, izninizle",
+        "panel": "Panel ve temel düzeltme önerileri",
+        "email": "E-posta bildirimleri",
+        "guide": "Ayrıntılı düzeltme rehberi",
+        "alerts": "Anlık e-posta uyarıları",
+        "history": "Tarama geçmişi",
+        "everything": "Pro'daki her şey",
+        "hourly": "Sürekli (saatlik) tarama",
+        "support": "Öncelikli destek",
+        "team": "5 ekip üyesi",
+        "slack": "Webhook / Slack bildirimleri",
+        "monthlyPdf": "Aylık PDF raporu"
+      },
+      "enterprise": {
+        "name": "Kurumsal",
+        "body": "Sınırsız site, SSO, SLA veya özel entegrasyon mu gerekiyor? Birlikte planlar, ihtiyacınıza göre fiyatlandırırız.",
+        "cta": "İletişime geçin"
+      },
+      "footnote": "Ücretli planlarda ilk satın alımdan sonra 14 gün koşulsuz iade; istediğiniz an iptal. Ayrıntılar: <refunds>İade Politikası</refunds>.",
+      "billingClosed": "Online ödeme henüz açık değil: hesabınızı şimdi açabilirsiniz, hiçbir ücret alınmaz.",
+      "compare": {
+        "title": "Planları karşılaştırın",
+        "feature": "Özellik",
+        "price": "Aylık fiyat",
+        "sites": "Web sitesi",
         "scans": "Günlük elle tarama",
         "concurrent": "Aynı anda tarama",
-        "modules": "Dahil kontroller",
-        "active": "Aktif testler (izninizle)"
-      }
-    },
-    "promise": {
-      "title": "Zarar vermeden, izninizle",
-      "intro": "Bir güvenlik aracı her şeyden önce güvenilir olmalı. Bu kurallar GuardHub'ın içine işlenmiştir; kâğıt üzerinde kalmaz.",
-      "permission": {
-        "title": "Önce izin",
-        "body": "Bir siteyi ancak onu sizin yönettiğinizi kanıtladıktan sonra tararız. Kimse GuardHub'ı başkasının sitesini yoklamak için kullanamaz."
+        "passive": "Pasif kontroller",
+        "active": "Aktif testler",
+        "none": "Dahil değil"
       },
-      "passive": {
-        "title": "Varsayılan olarak pasif",
-        "body": "Pasif kontroller yalnızca zaten herkese açık olanı okur: veri değiştirmeyiz, şifre tahmin etmeyiz, sunucularınıza yük bindirmeyiz; her tarama hız sınırıyla çalışır. Aktif testler yalnızca size ait olduğunu kanıtladığınız bir site için siz açtığınızda çalışır."
-      },
-      "privacy": {
-        "title": "Verileriniz gizli kalır",
-        "body": "Bulduğumuz hassas bilgiler saklanmadan önce maskelenir; kanıtlarda bile tam bir gizli bilgi görünmez. Yalnızca raporunuz için gerekeni saklarız. Doğrulanmış alan adınızın alt alanlarını bulmak için GuardHub, herkese açık Certificate Transparency loglarını (crt.sh) sorgular; bu loglarda zaten herkese açık olan alan adınız o servise gönderilir, başka veri paylaşılmaz. GitHub depolarınızı bağlarsanız, açıklı paketleri ve koda gömülü sırları bulmak için depolarınızın bağımlılıkları ve içeriği okunur; kodunuz saklanmaz. Bilinen açıkları sorgulamak için OSV'ye (api.osv.dev) yalnızca paket adları ve sürümleri gönderilir."
-      }
+      "unavailable": "Planlar şu anda yüklenemedi. Lütfen daha sonra yeniden deneyin."
     },
     "final": {
-      "title": "Birkaç dakika içinde nerede durduğunuzu öğrenin",
-      "body": "İlk taramanız ücretsiz ve hesap gerektirmez."
+      "title": "Sitenizi bugün tarayın.",
+      "body": "Dakikalar içinde ilk sonucunuzu görün. Kart gerekmez."
+    },
+    "dataNote": {
+      "title": "Verileriniz gizli kalır",
+      "body": "Bulduğumuz hassas bilgiler saklanmadan önce maskelenir; kanıtlarda bile tam bir gizli bilgi görünmez. Yalnızca raporunuz için gerekeni saklarız. Doğrulanmış alan adınızın alt alanlarını bulmak için GuardHub, herkese açık Certificate Transparency loglarını (crt.sh) sorgular; bu loglarda zaten herkese açık olan alan adınız o servise gönderilir, başka veri paylaşılmaz. GitHub depolarınızı bağlarsanız, açıklı paketleri ve koda gömülü sırları bulmak için depolarınızın bağımlılıkları ve içeriği okunur; kodunuz saklanmaz. Bilinen açıkları sorgulamak için OSV'ye (api.osv.dev) yalnızca paket adları ve sürümleri gönderilir."
     }
   },
   "scanFlow": {
@@ -3179,7 +3169,10 @@
     "fingerprint": "SHA-256 parmak izi",
     "notPublished": "Bu metin henüz yayımlanmadı. Yayımlandığında burada görünecek.",
     "englishOnly": "Bu sürüm için Türkçe çeviri yayımlanmadı; aşağıda İngilizce metin gösteriliyor.",
-    "translationNote": "Yayımlanan metnin Türkçe sürümü. Yukarıdaki parmak izi İngilizce aslına aittir."
+    "translationNote": "Yayımlanan metnin Türkçe sürümü. Yukarıdaki parmak izi İngilizce aslına aittir.",
+    "kvkk": {
+      "title": "KVKK Aydınlatma Metni"
+    }
   },
   "pricingPage": {
     "title": "Fiyatlar"

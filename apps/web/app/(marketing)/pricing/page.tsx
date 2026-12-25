@@ -1,5 +1,5 @@
 /**
- * The public pricing page: the landing page's plan cards and comparison table on their own URL,
+ * The public pricing page: the landing page's plan cards on their own URL with the full comparison,
  * from the same GET /public/plans (nothing hand-written, so the page cannot drift from the API).
  */
 import type { Metadata } from "next";
@@ -22,5 +22,5 @@ async function loadPlans(): Promise<PublicPlans | null> {
 }
 
 export default async function PricingPage() {
-  return <Pricing list={await loadPlans()} headingLevel={1} />;
+  return <Pricing list={await loadPlans()} page />;
 }

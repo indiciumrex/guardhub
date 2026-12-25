@@ -1,115 +1,60 @@
 /**
- * Landing page: a sample report card with a severity donut. The numbers are an illustration and
- * the card says so in plain text; it is never presented as a customer's result. Severity is
- * carried by the legend's icon shape and label, never by colour alone.
+ * Landing page hero: a sample scan result. It is an illustration and says so in plain text; it is
+ * never presented as a customer's result. Severity is written out next to each dot, never carried
+ * by colour alone.
  */
 import { useTranslations } from "next-intl";
-import { SEVERITY_ORDER, SeverityIcon } from "@/components/scan/SeverityBadge";
-import { SeverityBadge } from "@/components/scan/SeverityBadge";
+import type { CheckId } from "@/lib/contract.gen";
 import type { Severity } from "@/lib/types";
 
-export const SAMPLE_COUNTS: Record<Severity, number> = {
-  critical: 1,
-  high: 2,
-  medium: 3,
-  low: 2,
-  info: 1,
-};
-
-const SAMPLE_FINDINGS: { severity: Severity; key: "env" | "panel" | "dmarc" }[] = [
-  { severity: "critical", key: "env" },
-  { severity: "high", key: "panel" },
-  { severity: "medium", key: "dmarc" },
+const SAMPLE: { check: CheckId; severity: Severity; key: "env" | "headers" | "library" }[] = [
+  { check: "exposed_files", severity: "critical", key: "env" },
+  { check: "security_headers", severity: "medium", key: "headers" },
+  { check: "js_libraries", severity: "medium", key: "library" },
 ];
 
-const STROKE: Record<Severity, string> = {
-  critical: "stroke-red-600 dark:stroke-red-400",
-  high: "stroke-orange-500 dark:stroke-orange-400",
-  medium: "stroke-amber-400 dark:stroke-amber-300",
-  low: "stroke-sky-600 dark:stroke-sky-400",
-  info: "stroke-slate-400 dark:stroke-slate-500",
+const DOT: Record<Severity, string> = {
+  critical: "bg-sev-critical",
+  high: "bg-sev-high",
+  medium: "bg-sev-medium",
+  low: "bg-sev-low",
+  info: "bg-slate-400",
 };
-
-const R = 40;
-const C = 2 * Math.PI * R;
-const GAP = 2; // px of surface between segments
 
 export function ReportPreview() {
   const t = useTranslations("landing.preview");
   const ts = useTranslations("severity");
-  const total = SEVERITY_ORDER.reduce((n, s) => n + SAMPLE_COUNTS[s], 0);
-  const summary = SEVERITY_ORDER.map((s) => `${ts(s)} ${SAMPLE_COUNTS[s]}`).join(", ");
-  let offset = 0;
-  const segments = SEVERITY_ORDER.map((s) => {
-    const length = (SAMPLE_COUNTS[s] / total) * C;
-    const seg = { s, dash: Math.max(length - GAP, 0), offset };
-    offset += length;
-    return seg;
-  });
   return (
-    <figure className="gh-card p-5 text-navy-950 dark:text-slate-100">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-sm font-semibold">{t("label")}</p>
-        <p className="gh-muted font-mono text-xs">{t("host")}</p>
+    <figure className="rounded-2xl border border-[#223050] bg-[#0f1a30] p-5 text-slate-200 shadow-2xl shadow-black/40">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm font-bold">{t("label", { host: "example.com" })}</p>
+        <p className="rounded-full bg-green-400/10 px-2.5 py-1 text-xs font-semibold text-green-400">
+          {t("done")}
+        </p>
       </div>
-      <div className="mt-4 flex flex-wrap items-center gap-5">
-        <svg
-          viewBox="0 0 100 100"
-          className="h-32 w-32 shrink-0"
-          role="img"
-          aria-label={t("chart", { summary })}
-        >
-          <g transform="rotate(-90 50 50)">
-            {segments.map(({ s, dash, offset: o }) => (
-              <circle
-                key={s}
-                cx="50"
-                cy="50"
-                r={R}
-                fill="none"
-                strokeWidth="12"
-                className={STROKE[s]}
-                strokeDasharray={`${dash} ${C - dash}`}
-                strokeDashoffset={-o}
-              />
-            ))}
-          </g>
-          <text
-            x="50"
-            y="50"
-            textAnchor="middle"
-            className="fill-navy-950 text-[22px] font-bold dark:fill-slate-100"
+      <ul className="mt-4 space-y-2.5">
+        {SAMPLE.map((f) => (
+          <li
+            key={f.key}
+            className="flex items-center gap-3 rounded-[10px] border border-[#1e2a44] bg-[#0b1424] px-3.5 py-3"
           >
-            {total}
-          </text>
-          <text
-            x="50"
-            y="64"
-            textAnchor="middle"
-            className="fill-slate-600 text-[9px] dark:fill-slate-300"
-          >
-            {t("total")}
-          </text>
-        </svg>
-        <ul className="space-y-1.5 text-sm" aria-hidden="true">
-          {SEVERITY_ORDER.map((s) => (
-            <li key={s} className="flex items-center gap-2">
-              <SeverityIcon severity={s} className="h-3.5 w-3.5" />
-              <span className="min-w-20">{ts(s)}</span>
-              <span className="font-semibold tabular-nums">{SAMPLE_COUNTS[s]}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <ul className="mt-4 space-y-2 border-t border-slate-200 pt-4 dark:border-navy-700">
-        {SAMPLE_FINDINGS.map((f) => (
-          <li key={f.key} className="flex items-center justify-between gap-3 text-sm">
-            <span>{t(`findings.${f.key}`)}</span>
-            <SeverityBadge severity={f.severity} />
+            <span
+              aria-hidden="true"
+              className={`h-2.5 w-2.5 shrink-0 rounded-full ${DOT[f.severity]}`}
+            />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[13px] font-semibold">{t(`findings.${f.key}`)}</span>
+              <span className="block text-xs text-slate-400">
+                <span className="font-mono">{f.check}</span> · {ts(f.severity)}
+              </span>
+            </span>
+            <span className="text-xs font-semibold whitespace-nowrap text-[#93b4ff]">
+              {t("fixIncluded")}
+            </span>
           </li>
         ))}
       </ul>
-      <figcaption className="gh-muted mt-4 text-xs">{t("note")}</figcaption>
+      <figcaption className="mt-4 text-xs text-slate-400">{t("note")}</figcaption>
     </figure>
   );
 }

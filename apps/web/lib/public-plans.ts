@@ -1,9 +1,8 @@
 /**
- * The landing page's price list (GET /public/plans, no session) and what the page derives from
- * it. Every number shown on the landing page comes from here or from the check contract: no
- * hand-written counts, so the page cannot claim more than GuardHub runs today.
+ * The public price list (GET /public/plans, no session) and what the marketing pages derive from
+ * it. Every count shown there comes from here: no hand-written numbers, so a page cannot claim
+ * more than GuardHub runs today.
  */
-import type { CheckId } from "./contract.gen";
 
 export interface PublicPlan {
   key: "free" | "starter" | "pro";
@@ -25,51 +24,26 @@ export interface PublicPlans {
   plans: PublicPlan[];
 }
 
-export type Category =
-  | "tls"
-  | "headers"
-  | "secrets"
-  | "panels"
-  | "email"
-  | "files"
-  | "leaks"
-  | "xss"
-  | "sqli"
-  | "redirect"
-  | "traversal"
-  | "ssrf"
-  | "graphql";
-
-/** The landing page's categories and the checks behind each one. */
-export const PASSIVE_CATEGORIES: readonly { key: Category; checks: readonly CheckId[] }[] = [
-  { key: "tls", checks: ["tls_cert", "tls_config", "tls_depth"] },
-  { key: "headers", checks: ["security_headers", "header_quality", "http_hardening"] },
-  { key: "secrets", checks: ["exposed_env"] },
-  { key: "panels", checks: ["open_admin"] },
-  { key: "email", checks: ["dns_email", "dns_depth"] },
-  { key: "files", checks: ["exposed_files"] },
-  { key: "leaks", checks: ["info_leak"] },
-];
-
-export const ACTIVE_CATEGORIES: readonly { key: Category; checks: readonly CheckId[] }[] = [
-  { key: "xss", checks: ["active_xss"] },
-  { key: "sqli", checks: ["active_sqli"] },
-  { key: "redirect", checks: ["active_redirect"] },
-  { key: "traversal", checks: ["active_path_traversal"] },
-  { key: "ssrf", checks: ["active_ssrf"] },
-  { key: "graphql", checks: ["active_graphql"] },
-];
-
 /**
- * Whether a category runs today: one of its checks is switched on. Unknown (the price list could
- * not be read) counts as not running, so the page never advertises a check that is off.
+ * Target price per month when paid yearly (founder's pricing, 2026-12). The API has monthly prices
+ * only, so each one names the monthly price it belongs to: if that changes, the yearly line
+ * disappears instead of going stale.
  */
-export function isRunning(checks: readonly string[], enabled: readonly string[] | null): boolean {
-  if (!enabled) return false;
-  return checks.some((c) => enabled.includes(c));
+const YEARLY: Partial<Record<PublicPlan["key"], { monthly: number; perMonth: number }>> = {
+  starter: { monthly: 499, perMonth: 399 },
+  pro: { monthly: 1499, perMonth: 1199 },
+};
+
+export function yearlyPrice(plan: PublicPlan): number | null {
+  const yearly = YEARLY[plan.key];
+  return yearly && plan.price !== null && Number(plan.price) === yearly.monthly
+    ? yearly.perMonth
+    : null;
 }
 
-/** A paid plan can be bought only when the API says a checkout for it would really open. */
-export function canBuy(plans: PublicPlans | null, key: string): boolean {
-  return Boolean(plans?.charging_live && plans.purchasable.includes(key));
+/** Checks switched on today; null when the price list could not be read. */
+export function runningChecks(list: PublicPlans | null): { all: number; passive: number } | null {
+  if (!list) return null;
+  const passive = list.enabled_checks.filter((id) => !id.startsWith("active_"));
+  return { all: list.enabled_checks.length, passive: passive.length };
 }
