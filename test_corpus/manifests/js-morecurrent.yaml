@@ -1,0 +1,8 @@
+target: js-morecurrent
+origin: https://js-morecurrent.lab.test
+description: >
+  clean.lab.test's headers and TLS; current releases (Underscore 1.13.9, jQuery Validation 1.23.0, axios 1.23.0, Chart.js 4.6.4, Select2 4.2.0, JSZip 3.10.2): banners read, versions certain, no advisory (negative) (test_corpus/jslab).
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration, third_party_scripts]
+# JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local run 2026-12-26): each script is its library at that version (filecontent), 0 vulnerabilities. OSV (recorded 2026-12-25): none of the six npm versions has an advisory.
+expect:
+  - {check: security_txt, key: security_txt_missing, location: "https://js-morecurrent.lab.test/.well-known/security.txt", why: "Neither /.well-known/security.txt nor /security.txt is on this site."}

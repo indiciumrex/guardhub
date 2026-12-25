@@ -1,5 +1,5 @@
 {
-  "source": "https://api.osv.dev recorded 2026-11-21; new queries https://api.osv.dev recorded 2026-11-23; new queries https://api.osv.dev recorded 2026-12-05; new queries https://api.osv.dev recorded 2026-12-22; new queries https://api.osv.dev recorded 2026-12-24",
+  "source": "https://api.osv.dev recorded 2026-11-21; new queries https://api.osv.dev recorded 2026-11-23; new queries https://api.osv.dev recorded 2026-12-05; new queries https://api.osv.dev recorded 2026-12-22; new queries https://api.osv.dev recorded 2026-12-24; new queries https://api.osv.dev recorded 2026-12-25; new queries https://api.osv.dev recorded 2026-12-25",
   "queries": {
     "PyPI|anyio|4.4.0": [
       "GHSA-5p39-cfhj-2xmp",
@@ -270,6 +270,39 @@
       "GHSA-prc3-vjfx-vhm9",
       "GHSA-qwqh-hm9m-p5hr"
     ],
+    "npm|axios|0.21.0": [
+      "GHSA-26pv-57r2-4g6r",
+      "GHSA-3g43-6gmg-66jw",
+      "GHSA-3p68-rc4w-qgx5",
+      "GHSA-43fc-jf86-j433",
+      "GHSA-4w2v-q235-vp99",
+      "GHSA-5c9x-8gcm-mpgx",
+      "GHSA-62hf-57xw-28j9",
+      "GHSA-6chq-wfr3-2hj9",
+      "GHSA-7q8q-rj6j-mhjq",
+      "GHSA-898c-q2cr-xwhg",
+      "GHSA-cph5-m8f7-6c5x",
+      "GHSA-fvcv-3m26-pcqx",
+      "GHSA-hfxv-24rg-xrqf",
+      "GHSA-j5f8-grm9-p9fc",
+      "GHSA-jr5f-v2jv-69x6",
+      "GHSA-m7pr-hjqh-92cm",
+      "GHSA-mmx7-hfxf-jppx",
+      "GHSA-p92q-9vqr-4j8v",
+      "GHSA-pf86-5x62-jrwf",
+      "GHSA-pjwm-pj3p-43mv",
+      "GHSA-pmwg-cvhr-8vh7",
+      "GHSA-vf2m-468p-8v99",
+      "GHSA-w9j2-pvgh-6h63",
+      "GHSA-wf5p-g6vw-rhxx",
+      "GHSA-xhjh-pmcv-23jw",
+      "GHSA-xx6v-rp6x-q39c"
+    ],
+    "npm|axios|1.23.0": [],
+    "npm|bootstrap-select|1.13.5": [
+      "GHSA-7c82-mp33-r854",
+      "GHSA-9r7h-6639-v5mw"
+    ],
     "npm|bootstrap|3.3.7": [
       "GHSA-3mgp-fx93-9xv5",
       "GHSA-3wqf-4x89-9g79",
@@ -287,8 +320,16 @@
     "npm|bootstrap|5.3.3": [],
     "npm|bootstrap|5.3.8": [],
     "npm|bootstrap|5.3.9": [],
+    "npm|chart.js|2.9.3": [
+      "GHSA-h68q-55jf-x68w"
+    ],
+    "npm|chart.js|4.6.4": [],
     "npm|cookie|0.6.0": [
       "GHSA-pxg6-pf52-xh8x"
+    ],
+    "npm|datatables.net|1.10.20": [
+      "GHSA-h73q-5wmj-q8pj",
+      "GHSA-m7j4-fhg6-xf5v"
     ],
     "npm|debug|2.6.8": [
       "GHSA-9vvw-cc9w-f27h",
@@ -343,6 +384,12 @@
       "GHSA-xjpj-3mr7-gcpf",
       "GHSA-xw65-4hp5-5hc7"
     ],
+    "npm|highcharts|7.1.0": [
+      "GHSA-5793-x2q3-c3q7",
+      "GHSA-8j65-4pcq-xq95",
+      "GHSA-gr4j-r575-g665",
+      "GHSA-rmqc-xvr3-v46c"
+    ],
     "npm|is-number|7.0.0": [],
     "npm|jquery-migrate|3.4.1": [],
     "npm|jquery-migrate|3.5.2": [],
@@ -354,6 +401,14 @@
     ],
     "npm|jquery-ui|1.13.3": [],
     "npm|jquery-ui|1.14.1": [],
+    "npm|jquery-validation|1.19.2": [
+      "GHSA-ffmh-x56j-9rc3",
+      "GHSA-j9m2-h2pv-wvph",
+      "GHSA-jxwx-85vp-gvwm",
+      "GHSA-rrj2-ph5q-jxw2"
+    ],
+    "npm|jquery-validation|1.21.0": [],
+    "npm|jquery-validation|1.23.0": [],
     "npm|jquery|1.12.4": [
       "GHSA-6c3j-c64m-qhgq",
       "GHSA-gxr4-xjj5-5px2",
@@ -376,12 +431,24 @@
     "npm|jquery|3.7.1": [],
     "npm|jquery|4.0.0": [],
     "npm|jquery|4.0.0-rc.1": [],
+    "npm|jszip|3.1.5": [
+      "GHSA-36fh-84j7-cv5h",
+      "GHSA-jg8v-48h5-wgxg"
+    ],
+    "npm|jszip|3.10.2": [],
     "npm|lodash|4.17.15": [
       "GHSA-29mw-wpgm-hmr9",
       "GHSA-35jh-r3h4-6jhm",
       "GHSA-p6mc-m468-83gw",
       "GHSA-r5fr-rjxr-66jc",
       "GHSA-xxjr-mmjv-4gpg"
+    ],
+    "npm|markdown-it|12.3.0": [
+      "GHSA-253c-mchw-3w2r",
+      "GHSA-6v5v-wf23-fmfq",
+      "GHSA-6vfc-qv3f-vr6c",
+      "GHSA-r7fv-28h4-cvq7",
+      "GHSA-vfgh-jcmw-g37q"
     ],
     "npm|minimatch|3.0.4": [
       "GHSA-23c5-xmqv-rm74",
@@ -410,9 +477,39 @@
       "GHSA-r683-j2x4-v87g",
       "GHSA-w7rc-rwvf-8q5r"
     ],
+    "npm|quill|1.3.7": [
+      "GHSA-4943-9vgg-gr5r"
+    ],
+    "npm|react-dom|16.4.0": [
+      "GHSA-mvjj-gqq2-p4hw"
+    ],
+    "npm|react-dom|17.0.2": [],
+    "npm|react-dom|18.3.1": [],
+    "npm|react-dom|19.3.1": [],
     "npm|react|18.3.1": [],
     "npm|request|2.88.2": [
       "GHSA-p8p7-x288-28g6"
+    ],
+    "npm|select2|4.0.13": [],
+    "npm|select2|4.0.5": [
+      "GHSA-rf66-hmqf-q3fc"
+    ],
+    "npm|select2|4.2.0": [],
+    "npm|swiper|6.4.0": [
+      "GHSA-p3hc-fv2j-rp68"
+    ],
+    "npm|ua-parser-js|0.7.21": [
+      "GHSA-394c-5j6w-4xmx",
+      "GHSA-662x-fhqg-9p8v",
+      "GHSA-78cj-fxph-m83p"
+    ],
+    "npm|underscore|1.12.0": [
+      "GHSA-cf4h-3jhx-xvhq",
+      "GHSA-qpx9-hpmf-5gmw"
+    ],
+    "npm|underscore|1.13.9": [],
+    "npm|video.js|7.13.3": [
+      "GHSA-pp7m-6j83-m7r6"
     ],
     "npm|vue|3.5.47": []
   }

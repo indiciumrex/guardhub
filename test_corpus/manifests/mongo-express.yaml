@@ -32,7 +32,7 @@ expect:
     why: "Header oracle (CI header-truth, 2026-12): HTML 200 at http://mongo-express.lab.test:8081/ without a Cross-Origin-Opener-Policy header, as the image ships."
   - check: js_libraries
     key: vulnerable_js_library
-    location: "http://mongo-express.lab.test:8081/public/vendor-93f5fc3ae20e0dfd68cb.min.js"
+    location: "http://mongo-express.lab.test:8081/public/vendor-93f5fc3ae20e0dfd68cb.min.js#bootstrap"
     outside: true # webpack moved the banners to vendor-*.min.js.LICENSE.txt: the file has no library banner, the only version evidence js_libraries declares
     why: >-
       JS oracle (retire.js, CI header-truth, 2026-12): the bundle (131153 bytes, read from the pinned image's

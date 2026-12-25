@@ -28,7 +28,7 @@ expect:
     why: "Header oracle (CI header-truth, 2026-12): HTML 200 at http://airflow.lab.test:8080/login/?next=http://airflow.lab.test:8080/home without a Cross-Origin-Opener-Policy header, as Airflow ships."
   - check: js_libraries
     key: vulnerable_js_library
-    location: "http://airflow.lab.test:8080/static/appbuilder/js/bootstrap.min.js"
+    location: "http://airflow.lab.test:8080/static/appbuilder/js/bootstrap.min.js#bootstrap"
     why: >-
       JS oracle (retire.js, CI header-truth, 2026-12): bootstrap 3.4.1 by file content, CVE-2024-6485 and
       CVE-2025-1647. It is the 4th script of /login/ (Flask-AppBuilder 4.5.4 init.html), 39680 bytes, banner
@@ -36,7 +36,7 @@ expect:
       bootstrap@3.4.1 has 2 advisories (GHSA-vxmc-5x29-h64v, GHSA-q58r-hwc8-rm9j).
   - check: js_libraries
     key: vulnerable_js_library
-    location: "http://airflow.lab.test:8080/static/dist/moment.fc306188ce639c2310c3.js"
+    location: "http://airflow.lab.test:8080/static/dist/moment.fc306188ce639c2310c3.js#moment"
     outside: true # 8th script tag (js_libraries fetches the first 6 same-origin scripts); a 793684-byte webpack bundle with no moment banner
     why: >-
       JS oracle (retire.js, CI header-truth, 2026-12): moment.js 2.30.1 by file content, CVE-2026-17495. OSV

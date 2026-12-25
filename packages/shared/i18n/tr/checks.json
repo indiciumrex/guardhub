@@ -715,7 +715,7 @@
   },
   "js_libraries": {
     "name": "Güncel olmayan JavaScript kütüphaneleri",
-    "description": "Ana sayfanızın yüklediği bilinen JavaScript kütüphanelerini (jQuery, jQuery UI, Bootstrap, AngularJS, Moment, Handlebars, DOMPurify, Vue ve diğerleri) bulur ve tam sürümü herkese açık zafiyet bildirimleriyle (OSV) karşılaştırır. Bir kütüphane yalnızca sürümü kesin olduğunda bildirilir: dosyanın içindeki kütüphanenin kendi başlığından ya da sürümü içeren herkese açık bir CDN adresinden okunur.",
+    "description": "Ana sayfanızın yüklediği bilinen JavaScript kütüphanelerini (jQuery, jQuery UI, Bootstrap, AngularJS, Moment, Handlebars, DOMPurify, Vue, axios, Chart.js, Select2, DataTables, Highcharts, React DOM, Underscore ve diğerleri; birkaçı tek bir dosyada paketlenmiş olsa da) bulur ve tam sürümü herkese açık zafiyet bildirimleriyle (OSV) karşılaştırır. Bir kütüphane yalnızca sürümü kesin olduğunda bildirilir: dosyanın içindeki kütüphanenin kendi başlığından ya da sürümü içeren herkese açık bir CDN adresinden okunur.",
     "findings": {
       "vulnerable_js_library": {
         "title": "Sitenizdeki {library} {version} sürümünün bilinen zafiyetleri var",

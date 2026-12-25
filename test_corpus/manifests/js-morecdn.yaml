@@ -1,0 +1,19 @@
+target: js-morecdn
+origin: https://js-morecdn.lab.test
+description: >
+  clean.lab.test's headers and TLS; six second-set libraries loaded from cdnjs.cloudflare.com, versions from the CDN path (positives: vulnerable_js_library) (test_corpus/jslab).
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration, third_party_scripts]
+expect:
+  - {check: security_txt, key: security_txt_missing, location: "https://js-morecdn.lab.test/.well-known/security.txt", why: "Neither /.well-known/security.txt nor /security.txt is on this site."}
+  - {check: js_libraries, key: vulnerable_js_library, location: "https://cdnjs.cloudflare.com/ajax/libs/underscore.js/1.12.0/underscore-min.js#underscore", why: "JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local run 2026-12-26): the script URL is underscore.js 1.12.0 (uri), 2 vulnerabilities. OSV (recorded 2026-12-25, test_corpus/osv): npm underscore@1.12.0 has 2 advisories."}
+  - {check: js_libraries, key: vulnerable_js_library, location: "https://cdnjs.cloudflare.com/ajax/libs/UAParser.js/0.7.21/ua-parser.min.js#ua-parser-js", why: "JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local run 2026-12-26): the script URL is ua-parser-js 0.7.21 (uri), 4 vulnerabilities. OSV (recorded 2026-12-25, test_corpus/osv): npm ua-parser-js@0.7.21 has 3 advisories."}
+  - {check: js_libraries, key: vulnerable_js_library, location: "https://cdnjs.cloudflare.com/ajax/libs/react-dom/16.4.0/umd/react-dom.production.min.js#react-dom", why: "JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local run 2026-12-26): the script URL is react-dom 16.4.0 (uri), 1 vulnerabilities. OSV (recorded 2026-12-25, test_corpus/osv): npm react-dom@16.4.0 has 1 advisory."}
+  - {check: js_libraries, key: vulnerable_js_library, location: "https://cdnjs.cloudflare.com/ajax/libs/quill/1.3.7/quill.min.js#quill", why: "JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local run 2026-12-26): the script URL is quill 1.3.7 (uri), 1 vulnerabilities. OSV (recorded 2026-12-25, test_corpus/osv): npm quill@1.3.7 has 1 advisory."}
+  - {check: js_libraries, key: vulnerable_js_library, location: "https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.2/jquery.validate.min.js#jquery-validation", why: "JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local run 2026-12-26): the script URL is jquery-validation 1.19.2 (uri), 5 vulnerabilities. OSV (recorded 2026-12-25, test_corpus/osv): npm jquery-validation@1.19.2 has 4 advisories."}
+  - {check: js_libraries, key: vulnerable_js_library, location: "https://cdnjs.cloudflare.com/ajax/libs/Swiper/6.4.0/swiper-bundle.min.js#swiper", why: "JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local run 2026-12-26): the script URL is swiper 6.4.0 (uri), 1 vulnerabilities. OSV (recorded 2026-12-25, test_corpus/osv): npm swiper@6.4.0 has 1 advisory."}
+  - check: content_signals
+    key: sri_missing
+    location: "https://js-morecdn.lab.test/"
+    why: >-
+      As js-cdn: Mozilla HTTP Observatory 1.4.8 subresource-integrity test, external scripts
+      (cdnjs.cloudflare.com) without integrity.

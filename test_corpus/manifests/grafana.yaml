@@ -50,19 +50,24 @@ expect:
       are read to 16 MiB.
   - check: js_libraries
     key: vulnerable_js_library
-    location: "http://grafana.lab.test:3000/public/build/6029.0549a3fcb50e73c4b256.js"
+    location: "http://grafana.lab.test:3000/public/build/6029.0549a3fcb50e73c4b256.js#moment"
     outside: true # js_libraries declares scripts read up to the probe's 256 KiB; this banner is at byte 348922
     why: >-
       JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local lab run 2026-11-23): the bundle (409895 bytes) contains moment.js 2.30.1, 1 vulnerability
       (CVE-2026-17495). OSV (recorded 2026-11-23, test_corpus/osv): npm moment@2.30.1 has 1 advisory.
   - check: js_libraries
     key: vulnerable_js_library
-    location: "http://grafana.lab.test:3000/public/build/4315.04038860e30ccfb6f1fb.js"
-    outside: true # DOMPurify's banner is at byte 684198 (past 256 KiB); lodash is not in the declared catalogue
+    location: "http://grafana.lab.test:3000/public/build/4315.04038860e30ccfb6f1fb.js#dompurify"
+    outside: true # DOMPurify's banner is at byte 684198 (past 256 KiB)
     why: >-
-      JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local lab run 2026-11-23): the bundle (909850 bytes) contains DOMPurify 3.2.4 (22 vulnerabilities) and
-      lodash 4.17.21 (2 vulnerabilities: CVE-2025-13465, CVE-2026-4800). OSV (recorded 2026-11-23, test_corpus/osv): npm
-      dompurify@3.2.4 has 22 advisories.
+      JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local lab run 2026-11-23): the bundle (909850 bytes) contains DOMPurify 3.2.4
+      (22 vulnerabilities). OSV (recorded 2026-11-23, test_corpus/osv): npm dompurify@3.2.4 has 22 advisories.
+  - check: js_libraries
+    key: vulnerable_js_library
+    location: "http://grafana.lab.test:3000/public/build/4315.04038860e30ccfb6f1fb.js#lodash"
+    outside: true # lodash is not in the declared catalogue (its banner names no version)
+    why: >-
+      JS oracle (as above): the same bundle contains lodash 4.17.21 (2 vulnerabilities: CVE-2025-13465, CVE-2026-4800).
   - check: source_maps
     key: source_map_exposed
     location: "http://grafana.lab.test:3000/public/build/78.e23f5de6c80448422166.js.map"

@@ -40,12 +40,18 @@ expect:
       256 KiB (webpack writes "mappings" before "sources"); found once maps are read to 16 MiB.
   - check: js_libraries
     key: vulnerable_js_library
-    location: "http://portainer.lab.test:9000/vendor.21cefab7228e04e3f0a8.js"
+    location: "http://portainer.lab.test:9000/vendor.21cefab7228e04e3f0a8.js#moment"
     outside: true # no library banner anywhere in the bundle (webpack strips them) and it is 5722069 bytes, far past the 256 KiB read cap
     why: >-
-      JS oracle (retire.js, CI header-truth, 2026-12): the bundle contains moment.js 2.30.1 (CVE-2026-17495) and
-      bootstrap 3.4.1 (CVE-2024-6485, CVE-2025-1647), by file content. OSV (recorded, test_corpus/osv): npm
-      moment@2.30.1 and bootstrap@3.4.1 have advisories.
+      JS oracle (retire.js, CI header-truth, 2026-12): the bundle contains moment.js 2.30.1 (CVE-2026-17495), by file
+      content. OSV (recorded, test_corpus/osv): npm moment@2.30.1 has advisories.
+  - check: js_libraries
+    key: vulnerable_js_library
+    location: "http://portainer.lab.test:9000/vendor.21cefab7228e04e3f0a8.js#bootstrap"
+    outside: true # no library banner anywhere in the bundle (webpack strips them) and it is 5722069 bytes, far past the 256 KiB read cap
+    why: >-
+      JS oracle (retire.js, CI header-truth, 2026-12): the bundle contains bootstrap 3.4.1 (CVE-2024-6485, CVE-2025-1647), by file
+      content. OSV (recorded, test_corpus/osv): npm bootstrap@3.4.1 has advisories.
   - check: source_maps
     key: source_map_exposed
     location: "http://portainer.lab.test:9000/vendor.e1ef2dedb0960c0baf98.css.map"

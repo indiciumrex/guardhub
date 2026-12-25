@@ -715,7 +715,7 @@
   },
   "js_libraries": {
     "name": "Outdated JavaScript libraries",
-    "description": "Finds well-known JavaScript libraries your home page loads (jQuery, jQuery UI, Bootstrap, AngularJS, Moment, Handlebars, DOMPurify, Vue and others) and checks the exact version against public vulnerability advisories (OSV). A library is reported only when its version is certain: read from the library's own header inside the file, or from a public CDN address that contains the version.",
+    "description": "Finds well-known JavaScript libraries your home page loads (jQuery, jQuery UI, Bootstrap, AngularJS, Moment, Handlebars, DOMPurify, Vue, axios, Chart.js, Select2, DataTables, Highcharts, React DOM, Underscore and others, also when several are bundled into one file) and checks the exact version against public vulnerability advisories (OSV). A library is reported only when its version is certain: read from the library's own header inside the file, or from a public CDN address that contains the version.",
     "findings": {
       "vulnerable_js_library": {
         "title": "{library} {version} on your site has known vulnerabilities",
