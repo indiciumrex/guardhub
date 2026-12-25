@@ -60,7 +60,7 @@ const LabToken = "lab-token"
 // LabOwner is the owner of every lab repository.
 const LabOwner = "lab"
 
-var templateRe = regexp.MustCompile(`\{\{secret:([a-z_]+):([A-Za-z0-9_-]+)\}\}`)
+var templateRe = regexp.MustCompile(`\{\{secret:([a-z0-9_]+):([A-Za-z0-9_-]+)\}\}`)
 
 func main() {
 	if len(os.Args) < 2 {

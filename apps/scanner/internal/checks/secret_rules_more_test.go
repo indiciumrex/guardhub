@@ -10,7 +10,7 @@ import (
 	"github.com/hksolutions/guardhub/apps/scanner/internal/labfixture"
 )
 
-var labTemplate = regexp.MustCompile(`\{\{secret:(\w+):(\w+)\}\}`)
+var labTemplate = regexp.MustCompile(`\{\{secret:([a-z0-9_]+):([A-Za-z0-9_-]+)\}\}`) // as cmd/labrepo
 
 // labPage reads a test_corpus/ks page with its {{secret:…}} templates filled,
 // as the lab's ks-init does at start.

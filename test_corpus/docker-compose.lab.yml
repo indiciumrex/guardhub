@@ -1092,7 +1092,7 @@ services:
         js-jquery.lab.test,js-bootstrap.lab.test,js-moment.lab.test,js-cdn.lab.test,js-current.lab.test,js-renamed.lab.test,js-mention.lab.test,
         cs-script.lab.test,cs-style.lab.test,cs-img.lab.test,cs-sri.lab.test,cs-sriok.lab.test,cs-markup.lab.test,
         ks-github.lab.test,ks-inline.lab.test,ks-privkey.lab.test,ks-testkey.lab.test,ks-public.lab.test,
-        ks-smap-gh.lab.test,ks-smap-live.lab.test,ks-smap-test.lab.test,ks-smap-clean.lab.test,ks-kinds.lab.test,ks-kindsfake.lab.test,ks-baas-bundle.lab.test,ks-baas-inline.lab.test,ks-baas-hasura.lab.test,ks-baas-hasuradocs.lab.test,ks-baas-secret.lab.test,ks-baas-anon.lab.test,ks-baas-firebase.lab.test,ks-baas-jwts.lab.test,ks-baas-docs.lab.test,ks-baas-token.lab.test,ks-baas-smap.lab.test,
+        ks-smap-gh.lab.test,ks-smap-live.lab.test,ks-smap-test.lab.test,ks-smap-clean.lab.test,ks-kinds.lab.test,ks-kindsfake.lab.test,ks-kinds2.lab.test,ks-kinds2fake.lab.test,ks-baas-bundle.lab.test,ks-baas-inline.lab.test,ks-baas-hasura.lab.test,ks-baas-hasuradocs.lab.test,ks-baas-secret.lab.test,ks-baas-anon.lab.test,ks-baas-firebase.lab.test,ks-baas-jwts.lab.test,ks-baas-docs.lab.test,ks-baas-token.lab.test,ks-baas-smap.lab.test,
         github.lab.test,osv.lab.test,
         jupyter-open.lab.test,jupyter-token.lab.test,jupyter-pw.lab.test,
         rabbitmq.lab.test,portainer.lab.test,mongo-express.lab.test,spark.lab.test,airflow.lab.test,
