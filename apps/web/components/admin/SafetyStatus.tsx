@@ -17,7 +17,7 @@ interface Row {
   detail?: string;
 }
 
-function gateSummary(modules: CenterModule[], gate: "L" | "M") {
+export function gateSummary(modules: CenterModule[], gate: "L" | "M") {
   const checks = modules.filter((m) => m.is_check && (m.gate?.gate ?? "L") === gate);
   const met = checks.filter((m) => m.gate?.measured && m.gate.meets_gate).length;
   const failed = checks.filter((m) => m.gate?.measured && !m.gate.meets_gate).length;
@@ -147,7 +147,7 @@ export async function SafetyStatus({
           {active ? (active.effective === "on" ? t("headlineOn") : t("headlineOff")) : t("unknown")}
         </StatusBadge>
       </div>
-      <dl className="grid gap-px bg-slate-200 sm:grid-cols-2 lg:grid-cols-3 dark:bg-navy-800">
+      <dl className="grid grid-cols-1 gap-px bg-slate-200 sm:grid-cols-2 lg:grid-cols-3 dark:bg-navy-800">
         {rows.map((r) => (
           <div key={r.key} className="bg-white px-5 py-3 dark:bg-navy-900">
             <dt className="gh-eyebrow">{r.label}</dt>
