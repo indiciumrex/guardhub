@@ -42,15 +42,28 @@ have, with its placeholder and entropy filters. The rules cover:
 - **Developer platforms and secret stores:** 1Password service account tokens, age secret keys,
   Doppler, Postman, Pulumi, Linear and Prefect keys, Square access tokens (`sq0atp-` only).
 
+- **Second set (2026-12, `secret_rules_more.go`, 39 rules covering 52 gitleaks rules):** the other
+  GitLab token kinds, Microsoft Entra ID client secrets, Cloudflare Origin CA keys, Fly.io,
+  OpenShift, Scalingo and Vault batch tokens, Slack configuration tokens, Teams webhooks, Brevo,
+  Mailgun, Duffel, EasyPost, Shippo, Lob, Plaid, GoCardless and Flutterwave keys, Twilio and
+  New Relic keys, and developer-tool tokens (Adobe, Authress, Clojars, Frame.io, Grafana API keys,
+  Harness, Infracost, 42 Intra, Octopus Deploy, ReadMe, Sidekiq, Typeform, Defined Networking).
+  Their test-mode variants (Duffel, EasyPost, Shippo, Lob, Flutterwave, Plaid sandbox) are
+  `test_secret_in_javascript`. The full list and what stays out are in
+  [`repo_secrets`](repo_secrets.md).
+
 Every rule added in 2026-12 mirrors a gitleaks v8.21.2 default rule, the oracle's, so each is
-measured (lab targets `ks-kinds`: one planted value per kind; `ks-kindsfake`: look-alikes that
-must not be reported). Kinds gitleaks v8.21.2 has no rule for (Groq, Replicate, xAI, Perplexity,
+measured (lab targets `ks-kinds` and `ks-kinds2`: one planted value per kind; `ks-kindsfake` and
+`ks-kinds2fake`: look-alikes that must not be reported). Where a rule is stricter than gitleaks'
+(Octopus Deploy and Twilio keys need digits; Lob needs `lob` as a whole word, not inside `blob`),
+the difference is pinned by unit tests, not lab targets. Kinds gitleaks v8.21.2 has no rule for (Groq, Replicate, xAI, Perplexity,
 OpenRouter keys) are not added: without an independent oracle they cannot be measured.
 
 **Not reported:**
 
-- **Keys meant for browsers:** Google browser API keys, Stripe publishable keys (`pk_`) and
-  Firebase web configuration. No rule exists for them.
+- **Keys meant for browsers:** Google browser API keys, Stripe publishable keys (`pk_`),
+  Firebase web configuration, Flutterwave public keys, New Relic browser keys and Mapbox public
+  tokens. No rule exists for them.
 - **The generic "password = …" rule:** minified code is full of such names with labels as values.
 - **Placeholders:** `ghp_xxxx…`, `your-key-here` and the like.
 

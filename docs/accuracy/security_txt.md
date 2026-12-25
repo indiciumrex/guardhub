@@ -1,10 +1,10 @@
 # `security_txt` accuracy
 
-Lab source revision `ecc1e8c05457`. Verdict: **meets the gate**.
+Lab source revision `8e31b35857b3`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 136 | 0 | 0 | 0 | 0 | 305 | 170 | 0 |
+| 100.0% | 100.0% | 100.0% | 138 | 0 | 0 | 0 | 0 | 307 | 170 | 0 |
 
 ## By finding
 
@@ -14,7 +14,7 @@ Lab source revision `ecc1e8c05457`. Verdict: **meets the gate**.
 | `security_txt_expired` | 3 | 0 | 0 |
 | `security_txt_expires_invalid` | 4 | 0 | 0 |
 | `security_txt_legacy_location` | 3 | 0 | 0 |
-| `security_txt_missing` | 123 | 0 | 0 |
+| `security_txt_missing` | 125 | 0 | 0 |
 
 ## False positives (0)
 
@@ -24,7 +24,7 @@ None.
 
 None.
 
-## True positives (136)
+## True positives (138)
 
 - `airflow` / `security_txt_missing` at `http://airflow.lab.test:8080/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
 - `cs-img` / `security_txt_missing` at `https://cs-img.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
@@ -99,6 +99,8 @@ None.
 - `ks-github` / `security_txt_missing` at `https://ks-github.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
 - `ks-inline` / `security_txt_missing` at `https://ks-inline.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
 - `ks-kinds` / `security_txt_missing` at `https://ks-kinds.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `ks-kinds2` / `security_txt_missing` at `https://ks-kinds2.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `ks-kinds2fake` / `security_txt_missing` at `https://ks-kinds2fake.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
 - `ks-kindsfake` / `security_txt_missing` at `https://ks-kindsfake.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
 - `ks-privkey` / `security_txt_missing` at `https://ks-privkey.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
 - `ks-public` / `security_txt_missing` at `https://ks-public.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.

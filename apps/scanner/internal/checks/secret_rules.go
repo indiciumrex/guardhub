@@ -52,7 +52,7 @@ var secretRules = []secretRule{
 	},
 	{
 		id: "slack_token", secretType: "Slack token", key: "hardcoded_secret",
-		re: regexp.MustCompile(`\b(xox[baprs]-[0-9]{8,13}-[0-9A-Za-z-]{10,})\b`), group: 1,
+		re: regexp.MustCompile(`\b(xox[baprs]-[0-9]{8,14}-[0-9A-Za-z-]{10,})\b`), group: 1,
 		keywords: []string{"xox"}, minEntropy: 3.0,
 	},
 	{
@@ -125,8 +125,8 @@ var secretRules = []secretRule{
 	},
 	{
 		id: "digitalocean_token", secretType: "DigitalOcean access token", key: "hardcoded_secret",
-		re: regexp.MustCompile(`\b(do[po]_v1_[a-f0-9]{64})\b`), group: 1,
-		keywords: []string{"dop_v1_", "doo_v1_"}, minEntropy: 3.0,
+		re: regexp.MustCompile(`\b(do[por]_v1_[a-f0-9]{64})\b`), group: 1,
+		keywords: []string{"dop_v1_", "doo_v1_", "dor_v1_"}, minEntropy: 3.0,
 	},
 	{
 		id: "huggingface_token", secretType: "Hugging Face access token", key: "hardcoded_secret",
