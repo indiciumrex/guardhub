@@ -25,7 +25,7 @@ export function ReportPreview() {
   const t = useTranslations("landing.preview");
   const ts = useTranslations("severity");
   return (
-    <figure className="rounded-2xl border border-[#223050] bg-[#0f1a30] p-5 text-slate-200 shadow-2xl shadow-black/40">
+    <figure className="min-w-0 rounded-2xl border border-[#223050] bg-[#0f1a30] p-5 text-slate-200 shadow-2xl shadow-black/40">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm font-bold">{t("label", { host: "example.com" })}</p>
         <p className="rounded-full bg-green-400/10 px-2.5 py-1 text-xs font-semibold text-green-400">
@@ -48,7 +48,7 @@ export function ReportPreview() {
                 <span className="font-mono">{f.check}</span> · {ts(f.severity)}
               </span>
             </span>
-            <span className="text-xs font-semibold whitespace-nowrap text-[#93b4ff]">
+            <span className="text-right text-xs font-semibold text-[#93b4ff] sm:whitespace-nowrap">
               {t("fixIncluded")}
             </span>
           </li>
