@@ -121,3 +121,22 @@ func TestInlineSourceMapCutOffByReadCap(t *testing.T) {
 		t.Fatalf("want none, got %+v", fs)
 	}
 }
+
+// A bundled stylesheet past the 256 KiB page read still has its trailing map
+// reference read, also when the map's name is not "<stylesheet>.map".
+func TestSourceMapsLargeStylesheetReference(t *testing.T) {
+	big := "a{}\n" + strings.Repeat("/* padding */ .x{color:red}\n", 13000) + "/*# sourceMappingURL=style.js.map*/\n"
+	if len(big) < 300<<10 {
+		t.Fatalf("fixture too small: %d", len(big))
+	}
+	srv := site(t, false, map[string]http.HandlerFunc{
+		"/":                     html(`<!doctype html><title>x</title><link rel="stylesheet" href="/static/style.css">`),
+		"/static/style.css":     text(big),
+		"/static/style.js.map":  bin("application/json", []byte(mapWithSource)),
+		"/static/style.css.map": http.NotFound,
+	})
+	fs := run(t, SourceMaps{}, srv.URL)
+	if len(fs) != 1 || fs[0].Params["path"] != "/static/style.js.map" {
+		t.Fatalf("want one finding for /static/style.js.map, got %v", fs)
+	}
+}

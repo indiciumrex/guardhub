@@ -46,6 +46,7 @@
         { "key": "debug_endpoint_exposed", "severity": "high", "params": ["product", "path"] },
         { "key": "db_admin_exposed", "severity": "high", "params": ["product", "path"] },
         { "key": "infra_console_exposed", "severity": "high", "params": ["product", "path"] },
+        { "key": "monitoring_console_exposed", "severity": "medium", "params": ["product", "path"] },
         { "key": "server_status_exposed", "severity": "medium", "params": ["path"] },
         { "key": "metrics_exposed", "severity": "medium", "params": ["path"] },
         { "key": "admin_login_exposed", "severity": "low", "params": ["path"] }

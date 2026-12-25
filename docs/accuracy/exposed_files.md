@@ -1,10 +1,10 @@
 # `exposed_files` accuracy
 
-Lab source revision `967520d80fb2`. Verdict: **meets the gate**.
+Lab source revision `ecc1e8c05457`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 50 | 0 | 0 | 0 | 0 | 287 | 270 | 0 |
+| 100.0% | 100.0% | 100.0% | 51 | 0 | 0 | 0 | 0 | 305 | 287 | 0 |
 
 ## By finding
 
@@ -16,7 +16,7 @@ Lab source revision `967520d80fb2`. Verdict: **meets the gate**.
 | `config_file_exposed` | 6 | 0 | 0 |
 | `database_dump_exposed` | 4 | 0 | 0 |
 | `database_file_exposed` | 1 | 0 | 0 |
-| `default_page_exposed` | 1 | 0 | 0 |
+| `default_page_exposed` | 2 | 0 | 0 |
 | `deploy_credentials_exposed` | 2 | 0 | 0 |
 | `ds_store_exposed` | 1 | 0 | 0 |
 | `ide_config_exposed` | 1 | 0 | 0 |
@@ -33,7 +33,7 @@ None.
 
 None.
 
-## True positives (50)
+## True positives (51)
 
 - `ef-archive` / `archive_backup_exposed` at `https://ef-archive.lab.test/backup.tar.gz`: Files oracle (curl + libmagic, lab run 2026-11-23): /backup.tar.gz: libmagic 'gzip compressed data, from Unix'.
 - `ef-default` / `default_page_exposed` at `https://ef-default.lab.test/`: Files oracle (curl + Python html.parser, lab run 2026-11-23): home page title 'Welcome to nginx!', the nginx image's own stock page (copied by ef-init.sh).
@@ -85,4 +85,5 @@ None.
 - `ef-swaggerjson` / `api_docs_exposed` at `https://ef-swaggerjson.lab.test/swagger.json`: Files oracle (curl + JSON): /swagger.json: an OpenAPI 3.0.1 specification (top-level "openapi" version key and "paths").
 - `ef-swaggerui` / `api_docs_exposed` at `https://ef-swaggerui.lab.test/swagger-ui.html`: Files oracle (curl): /swagger-ui.html: a Swagger UI HTML page (SwaggerUIBundle bundle marker).
 - `juice-shop` / `api_docs_exposed` at `http://juice-shop.lab.test:3000/api-docs`: Files oracle (CI header-truth, curl: /api-docs -> api-doc kind=Swagger UI) and the scanner both confirm juice-shop serves the Swagger-UI API documentation at /api-docs (SwaggerUIBundle marker), content-confirmed and distinct from the SPA shell: a real, documented exposed API-docs UI.
+- `oa-nginxstatus` / `default_page_exposed` at `http://oa-nginxstatus.lab.test/`: Files oracle (same run): the home page title 'Welcome to nginx!' (nginx's stock page; this target only adds /nginx_status).
 

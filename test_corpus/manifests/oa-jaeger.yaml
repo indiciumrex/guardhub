@@ -1,0 +1,14 @@
+target: oa-jaeger
+origin: http://oa-jaeger.lab.test:16686
+description: >
+  Jaeger 2.23.0 all-in-one (official image, pinned), in-memory storage, UI on :16686 without authentication.
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration, third_party_scripts]
+expect:
+  - {check: security_txt, key: security_txt_missing, location: "http://oa-jaeger.lab.test:16686/.well-known/security.txt", why: "Neither /.well-known/security.txt nor /security.txt is on this site."}
+  - {check: tls_cert, key: https_unavailable, why: "Nothing listens on 443: the product serves plain HTTP on :16686 only."}
+  - {check: open_admin, key: monitoring_console_exposed, why: "The Jaeger UI shell (jaeger-ui-root + getJaegerVersion) answers at /."}
+  - {check: header_quality, key: coop_missing, why: "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Cross-Origin-Opener-Policy."}
+  - {check: header_quality, key: permissions_policy_missing, why: "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Permissions-Policy."}
+  - {check: security_headers, key: clickjacking_unprotected, why: "the root page sends neither X-Frame-Options nor a CSP frame-ancestors. The header oracle's raw header line (CI header-truth run 51599506273) shows it."}
+  - {check: security_headers, key: csp_missing, why: "the root page sends no Content-Security-Policy. The header oracle's raw header line (CI header-truth run 51599506273) shows it."}
+  - {check: security_headers, key: nosniff_missing, why: "the root page sends no X-Content-Type-Options: nosniff. The header oracle's raw header line (CI header-truth run 51599506273) shows it."}

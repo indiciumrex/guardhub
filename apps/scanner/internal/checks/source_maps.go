@@ -37,6 +37,13 @@ import (
 // time and dropped after parsing, so this bounds memory per check run.
 const sourceMapCap = 16 << 20
 
+// styleSheetCap is how much of one stylesheet is read. Its map reference is a
+// comment at the very end, and one bundled stylesheet often outgrows the 256 KiB
+// a page gets (validation lab: pgAdmin 9.20's style.css, 360 KB, ends with
+// "sourceMappingURL=style.js.map", a name the ".map" guess never reaches).
+// Scripts keep the page read: their inline-map rules are defined on it.
+const styleSheetCap = 4 << 20
+
 // SourceMaps implements the source_maps check.
 type SourceMaps struct{}
 
@@ -159,7 +166,13 @@ func attrValue(re *regexp.Regexp, tag []byte) string {
 // assetSourceMap fetches one script or stylesheet and returns a finding when its
 // source map embeds the original source (nil when it does not).
 func assetSourceMap(ctx context.Context, f *fetcher, base *probe.Response, asset *url.URL, css, deep bool, checkID string) (*evidence.Finding, error) {
-	resp, err := f.getURL(ctx, asset.String())
+	var resp *probe.Response
+	var err error
+	if css {
+		resp, err = f.getLarge(ctx, asset.String(), styleSheetCap)
+	} else {
+		resp, err = f.getURL(ctx, asset.String())
+	}
 	if err != nil {
 		return nil, err
 	}

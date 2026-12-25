@@ -1,10 +1,10 @@
 # `security_txt` accuracy
 
-Lab source revision `967520d80fb2`. Verdict: **meets the gate**.
+Lab source revision `ecc1e8c05457`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 118 | 0 | 0 | 0 | 0 | 287 | 170 | 0 |
+| 100.0% | 100.0% | 100.0% | 136 | 0 | 0 | 0 | 0 | 305 | 170 | 0 |
 
 ## By finding
 
@@ -14,7 +14,7 @@ Lab source revision `967520d80fb2`. Verdict: **meets the gate**.
 | `security_txt_expired` | 3 | 0 | 0 |
 | `security_txt_expires_invalid` | 4 | 0 | 0 |
 | `security_txt_legacy_location` | 3 | 0 | 0 |
-| `security_txt_missing` | 105 | 0 | 0 |
+| `security_txt_missing` | 123 | 0 | 0 |
 
 ## False positives (0)
 
@@ -24,7 +24,7 @@ None.
 
 None.
 
-## True positives (118)
+## True positives (136)
 
 - `airflow` / `security_txt_missing` at `http://airflow.lab.test:8080/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
 - `cs-img` / `security_txt_missing` at `https://cs-img.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
@@ -109,6 +109,24 @@ None.
 - `ks-testkey` / `security_txt_missing` at `https://ks-testkey.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
 - `leaky` / `security_txt_missing` at `http://leaky.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
 - `mongo-express` / `security_txt_missing` at `http://mongo-express.lab.test:8081/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `oa-adminer` / `security_txt_missing` at `http://oa-adminer.lab.test:8080/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `oa-consul` / `security_txt_missing` at `http://oa-consul.lab.test:8500/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `oa-flink` / `security_txt_missing` at `http://oa-flink.lab.test:8081/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `oa-httpd` / `security_txt_missing` at `http://oa-httpd.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `oa-jaeger` / `security_txt_missing` at `http://oa-jaeger.lab.test:16686/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `oa-jenkins` / `security_txt_missing` at `http://oa-jenkins.lab.test:8080/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `oa-kafkaui` / `security_txt_missing` at `http://oa-kafkaui.lab.test:8080/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `oa-mailpit` / `security_txt_missing` at `http://oa-mailpit.lab.test:8025/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `oa-nginxstatus` / `security_txt_missing` at `http://oa-nginxstatus.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `oa-nodered` / `security_txt_missing` at `http://oa-nodered.lab.test:1880/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `oa-nomad` / `security_txt_missing` at `http://oa-nomad.lab.test:4646/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `oa-pgadmin` / `security_txt_missing` at `http://oa-pgadmin.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `oa-prometheus` / `security_txt_missing` at `http://oa-prometheus.lab.test:9090/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `oa-pushgateway` / `security_txt_missing` at `http://oa-pushgateway.lab.test:9091/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `oa-rediscommander` / `security_txt_missing` at `http://oa-rediscommander.lab.test:8081/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `oa-solr` / `security_txt_missing` at `http://oa-solr.lab.test:8983/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `oa-tomcat` / `security_txt_missing` at `http://oa-tomcat.lab.test:8080/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `oa-traefik` / `security_txt_missing` at `http://oa-traefik.lab.test:8080/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
 - `phpmyadmin` / `security_txt_missing` at `http://phpmyadmin.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
 - `portainer` / `security_txt_missing` at `http://portainer.lab.test:9000/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
 - `rabbitmq` / `security_txt_missing` at `http://rabbitmq.lab.test:15672/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.

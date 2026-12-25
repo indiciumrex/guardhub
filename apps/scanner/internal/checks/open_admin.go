@@ -160,9 +160,12 @@ func adminLoginMatch(r *probe.Response) (string, bool) {
 	return "", false
 }
 
+// allAdminProbes: the first list, then the root-page consoles (open_admin_panels.go).
+var allAdminProbes = append(append([]pathProbe{}, openAdminProbes...), panelProbes...)
+
 // Run implements Check.
 func (c OpenAdmin) Run(ctx context.Context, t Target) ([]evidence.Finding, error) {
-	return runProbes(ctx, c.ID(), t, openAdminProbes)
+	return runProbes(ctx, c.ID(), t, allAdminProbes)
 }
 
 // prometheusMatch: the Prometheus/OpenMetrics text exposition format, served

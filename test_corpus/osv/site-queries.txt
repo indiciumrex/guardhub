@@ -21,6 +21,14 @@ npm|jquery|3.6.3
 npm|jquery|3.5.1
 npm|bootstrap|3.4.1
 npm|bootstrap|5.3.8
+# open_admin consoles (oa-*: Node-RED, Pushgateway, Solr, Jenkins, Mailpit; versions as the JS oracle read them, CI header-truth 2026-12-24)
+npm|jquery-ui|1.14.1
+npm|dompurify|3.4.17
+npm|bootstrap|4.3.1
+npm|angular|1.8.0
+npm|jquery|4.0.0
+npm|bootstrap|5.3.9
+npm|vue|3.5.47
 # cms_exposure: WordPress core, plugins and themes the cw-* targets load (every record of the package: OSV
 # does not match WordPress versions, the scanner and the cms oracle decide locally)
 WordPress:Core|wordpress|

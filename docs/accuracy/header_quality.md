@@ -1,22 +1,22 @@
 # `header_quality` accuracy
 
-Lab source revision `967520d80fb2`. Verdict: **meets the gate**.
+Lab source revision `ecc1e8c05457`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 46 | 0 | 0 | 0 | 0 | 287 | 262 | 0 |
+| 100.0% | 100.0% | 100.0% | 83 | 0 | 0 | 0 | 0 | 305 | 262 | 0 |
 
 ## By finding
 
 | Finding key | TP | FP | FN |
 |---|---|---|---|
 | `cookie_response_cacheable` | 1 | 0 | 0 |
-| `coop_missing` | 16 | 0 | 0 |
+| `coop_missing` | 31 | 0 | 0 |
 | `csp_base_uri_missing` | 1 | 0 | 0 |
-| `csp_object_src_unrestricted` | 4 | 0 | 0 |
-| `csp_trusted_types_missing` | 7 | 0 | 0 |
+| `csp_object_src_unrestricted` | 5 | 0 | 0 |
+| `csp_trusted_types_missing` | 10 | 0 | 0 |
 | `csp_unsafe_eval` | 2 | 0 | 0 |
-| `permissions_policy_missing` | 15 | 0 | 0 |
+| `permissions_policy_missing` | 33 | 0 | 0 |
 
 ## False positives (0)
 
@@ -26,7 +26,7 @@ None.
 
 None.
 
-## True positives (46)
+## True positives (83)
 
 - `airflow` / `coop_missing` at `http://airflow.lab.test:8080/login/?next=http://airflow.lab.test:8080/home`: Header oracle (CI header-truth, 2026-12): HTML 200 at http://airflow.lab.test:8080/login/?next=http://airflow.lab.test:8080/home without a Cross-Origin-Opener-Policy header, as Airflow ships.
 - `airflow` / `permissions_policy_missing` at `http://airflow.lab.test:8080/login/?next=http://airflow.lab.test:8080/home`: Header oracle (CI header-truth, 2026-12): HTML 200 at http://airflow.lab.test:8080/login/?next=http://airflow.lab.test:8080/home without a Permissions-Policy header, as Airflow ships.
@@ -63,6 +63,43 @@ None.
 - `leaky` / `permissions_policy_missing` at `http://leaky.lab.test/`: Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://leaky.lab.test/ without a Permissions-Policy header, as the app ships.
 - `mongo-express` / `coop_missing` at `http://mongo-express.lab.test:8081/`: Header oracle (CI header-truth, 2026-12): HTML 200 at http://mongo-express.lab.test:8081/ without a Cross-Origin-Opener-Policy header, as the image ships.
 - `mongo-express` / `permissions_policy_missing` at `http://mongo-express.lab.test:8081/`: Header oracle (CI header-truth, 2026-12): HTML 200 at http://mongo-express.lab.test:8081/ without a Permissions-Policy header, as the image ships.
+- `oa-adminer` / `coop_missing` at `http://oa-adminer.lab.test:8080/`: Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): Adminer's login page sends no Cross-Origin-Opener-Policy.
+- `oa-adminer` / `csp_trusted_types_missing` at `http://oa-adminer.lab.test:8080/`: Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): Adminer's login page's CSP has no require-trusted-types-for 'script'.
+- `oa-adminer` / `permissions_policy_missing` at `http://oa-adminer.lab.test:8080/`: Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): Adminer's login page sends no Permissions-Policy.
+- `oa-consul` / `coop_missing` at `http://oa-consul.lab.test:8500/ui/`: Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): /ui/ sends no Cross-Origin-Opener-Policy.
+- `oa-consul` / `permissions_policy_missing` at `http://oa-consul.lab.test:8500/ui/`: Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): /ui/ sends no Permissions-Policy.
+- `oa-flink` / `coop_missing` at `http://oa-flink.lab.test:8081/`: Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Cross-Origin-Opener-Policy.
+- `oa-flink` / `permissions_policy_missing` at `http://oa-flink.lab.test:8081/`: Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Permissions-Policy.
+- `oa-httpd` / `coop_missing` at `http://oa-httpd.lab.test/`: Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Cross-Origin-Opener-Policy.
+- `oa-httpd` / `permissions_policy_missing` at `http://oa-httpd.lab.test/`: Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Permissions-Policy.
+- `oa-jaeger` / `coop_missing` at `http://oa-jaeger.lab.test:16686/`: Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Cross-Origin-Opener-Policy.
+- `oa-jaeger` / `permissions_policy_missing` at `http://oa-jaeger.lab.test:16686/`: Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Permissions-Policy.
+- `oa-jenkins` / `permissions_policy_missing` at `http://oa-jenkins.lab.test:8080/`: Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Permissions-Policy.
+- `oa-kafkaui` / `coop_missing` at `http://oa-kafkaui.lab.test:8080/`: Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Cross-Origin-Opener-Policy.
+- `oa-kafkaui` / `permissions_policy_missing` at `http://oa-kafkaui.lab.test:8080/`: Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Permissions-Policy.
+- `oa-mailpit` / `coop_missing` at `http://oa-mailpit.lab.test:8025/`: Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Cross-Origin-Opener-Policy.
+- `oa-mailpit` / `csp_trusted_types_missing` at `http://oa-mailpit.lab.test:8025/`: Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page's CSP has no require-trusted-types-for 'script'.
+- `oa-mailpit` / `permissions_policy_missing` at `http://oa-mailpit.lab.test:8025/`: Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Permissions-Policy.
+- `oa-nginxstatus` / `coop_missing` at `http://oa-nginxstatus.lab.test/`: Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Cross-Origin-Opener-Policy.
+- `oa-nginxstatus` / `permissions_policy_missing` at `http://oa-nginxstatus.lab.test/`: Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Permissions-Policy.
+- `oa-nodered` / `coop_missing` at `http://oa-nodered.lab.test:1880/`: Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Cross-Origin-Opener-Policy.
+- `oa-nodered` / `permissions_policy_missing` at `http://oa-nodered.lab.test:1880/`: Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Permissions-Policy.
+- `oa-nomad` / `coop_missing` at `http://oa-nomad.lab.test:4646/ui/`: Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): /ui/ sends no Cross-Origin-Opener-Policy.
+- `oa-nomad` / `permissions_policy_missing` at `http://oa-nomad.lab.test:4646/ui/`: Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): /ui/ sends no Permissions-Policy.
+- `oa-pgadmin` / `csp_trusted_types_missing` at `http://oa-pgadmin.lab.test/login?next=/`: Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): /login's CSP has no require-trusted-types-for 'script'.
+- `oa-pgadmin` / `permissions_policy_missing` at `http://oa-pgadmin.lab.test/login?next=/`: Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): /login sends no Permissions-Policy.
+- `oa-prometheus` / `coop_missing` at `http://oa-prometheus.lab.test:9090/query`: Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): /query sends no Cross-Origin-Opener-Policy.
+- `oa-prometheus` / `permissions_policy_missing` at `http://oa-prometheus.lab.test:9090/query`: Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): /query sends no Permissions-Policy.
+- `oa-pushgateway` / `coop_missing` at `http://oa-pushgateway.lab.test:9091/`: Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Cross-Origin-Opener-Policy.
+- `oa-pushgateway` / `permissions_policy_missing` at `http://oa-pushgateway.lab.test:9091/`: Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Permissions-Policy.
+- `oa-rediscommander` / `permissions_policy_missing` at `http://oa-rediscommander.lab.test:8081/`: Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Permissions-Policy.
+- `oa-solr` / `coop_missing` at `http://oa-solr.lab.test:8983/solr/`: Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): /solr/ sends no Cross-Origin-Opener-Policy.
+- `oa-solr` / `permissions_policy_missing` at `http://oa-solr.lab.test:8983/solr/`: Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): /solr/ sends no Permissions-Policy.
+- `oa-tomcat` / `coop_missing` at `http://oa-tomcat.lab.test:8080/`: Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Cross-Origin-Opener-Policy.
+- `oa-tomcat` / `permissions_policy_missing` at `http://oa-tomcat.lab.test:8080/`: Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Permissions-Policy.
+- `oa-traefik` / `coop_missing` at `http://oa-traefik.lab.test:8080/dashboard/`: Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): /dashboard/ sends no Cross-Origin-Opener-Policy.
+- `oa-traefik` / `csp_object_src_unrestricted` at `http://oa-traefik.lab.test:8080/dashboard/`: Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): /dashboard/'s CSP leaves object-src open (Observatory: unsafeObjects=true).
+- `oa-traefik` / `permissions_policy_missing` at `http://oa-traefik.lab.test:8080/dashboard/`: Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): /dashboard/ sends no Permissions-Policy.
 - `phpmyadmin` / `coop_missing` at `http://phpmyadmin.lab.test/`: Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://phpmyadmin.lab.test/ without a Cross-Origin-Opener-Policy header, as the app ships.
 - `phpmyadmin` / `csp_unsafe_eval` at `http://phpmyadmin.lab.test/`: Mozilla HTTP Observatory 1.4.8 (CI header-truth run 45052035543, 2026-11-22): policy.unsafeEval=true (script-src 'self' 'unsafe-inline' 'unsafe-eval').
 - `phpmyadmin` / `permissions_policy_missing` at `http://phpmyadmin.lab.test/`: Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://phpmyadmin.lab.test/ without a Permissions-Policy header, as the app ships.

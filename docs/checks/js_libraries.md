@@ -46,7 +46,7 @@ One finding per (library, version), at the first script that shows it.
 | `jquery-ui` | `jQuery UI - v…` (the full build) |
 | `jquery-migrate` | `jQuery Migrate v…` |
 | `bootstrap` | `Bootstrap v… (getbootstrap.com)` (cdnjs: `twitter-bootstrap`, `bootstrap`) |
-| `angular` | `@license AngularJS v…` (AngularJS 1.x) |
+| `angular` | `@license AngularJS v…`, or the minified files' `/*` `AngularJS v…`; either followed by its `(c) 2010-… Google` line (AngularJS 1.x) |
 | `moment` | `//! moment.js` / `//! version : …` |
 | `handlebars` | `@license handlebars v…` |
 | `dompurify` | `/*! @license DOMPurify …` |

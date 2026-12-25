@@ -1,0 +1,15 @@
+target: oa-traefik
+origin: http://oa-traefik.lab.test:8080
+description: >
+  Traefik 3.8.3 (official image, pinned) with --api.insecure=true: the dashboard and API on :8080 without authentication.
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration, third_party_scripts]
+expect:
+  - {check: security_txt, key: security_txt_missing, location: "http://oa-traefik.lab.test:8080/.well-known/security.txt", why: "Neither /.well-known/security.txt nor /security.txt is on this site."}
+  - {check: tls_cert, key: https_unavailable, why: "Nothing listens on 443: the product serves plain HTTP on :8080 only."}
+  - {check: open_admin, key: infra_console_exposed, why: "/ redirects to /dashboard/: the Traefik dashboard (Traefik Proxy title + window.APIUrl)."}
+  - {check: header_quality, key: coop_missing, why: "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): /dashboard/ sends no Cross-Origin-Opener-Policy."}
+  - {check: header_quality, key: csp_object_src_unrestricted, why: "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): /dashboard/'s CSP leaves object-src open (Observatory: unsafeObjects=true)."}
+  - {check: header_quality, key: permissions_policy_missing, why: "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): /dashboard/ sends no Permissions-Policy."}
+  - {check: security_headers, key: clickjacking_unprotected, why: "/dashboard/ sends neither X-Frame-Options nor a CSP frame-ancestors. The header oracle's raw header line (CI header-truth run 51599506273) shows it."}
+  - {check: security_headers, key: nosniff_missing, why: "/dashboard/ sends no X-Content-Type-Options: nosniff. The header oracle's raw header line (CI header-truth run 51599506273) shows it."}
+  - {check: http_hardening, key: csp_ineffective, why: "The dashboard's whole CSP is \"frame-src 'self' https://traefik.io https://*.traefik.io\": no default-src or script-src, so it restricts no script (header oracle raw header line and Observatory, CI header-truth run 51599506273: csp-implemented-with-unsafe-inline)."}

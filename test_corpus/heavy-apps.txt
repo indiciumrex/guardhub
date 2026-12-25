@@ -20,3 +20,21 @@ airflow airflow
 xs-search xs-search xs-search-db
 xs-cass xs-cass xs-cass-db
 xs-cassauth xs-cassauth xs-cassauth-db
+oa-prometheus oa-prometheus
+oa-pushgateway oa-pushgateway
+oa-jaeger oa-jaeger
+oa-traefik oa-traefik
+oa-consul oa-consul
+oa-nomad oa-nomad
+oa-jenkins oa-jenkins
+oa-nodered oa-nodered
+oa-flink oa-flink
+oa-kafkaui oa-kafkaui
+oa-tomcat oa-tomcat
+oa-pgadmin oa-pgadmin
+oa-solr oa-solr
+oa-rediscommander oa-rediscommander
+oa-mailpit oa-mailpit
+oa-adminer oa-adminer
+oa-httpd oa-httpd
+oa-nginxstatus oa-nginxstatus

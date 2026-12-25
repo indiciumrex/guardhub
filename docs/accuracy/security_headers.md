@@ -1,19 +1,19 @@
 # `security_headers` accuracy
 
-Lab source revision `967520d80fb2`. Verdict: **meets the gate**.
+Lab source revision `ecc1e8c05457`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 31 | 0 | 0 | 0 | 0 | 287 | 272 | 0 |
+| 100.0% | 100.0% | 100.0% | 64 | 0 | 0 | 0 | 0 | 305 | 275 | 0 |
 
 ## By finding
 
 | Finding key | TP | FP | FN |
 |---|---|---|---|
-| `clickjacking_unprotected` | 7 | 0 | 0 |
-| `cookie_flags_missing` | 9 | 0 | 0 |
-| `csp_missing` | 8 | 0 | 0 |
-| `nosniff_missing` | 7 | 0 | 0 |
+| `clickjacking_unprotected` | 17 | 0 | 0 |
+| `cookie_flags_missing` | 10 | 0 | 0 |
+| `csp_missing` | 18 | 0 | 0 |
+| `nosniff_missing` | 19 | 0 | 0 |
 
 ## False positives (0)
 
@@ -23,7 +23,7 @@ None.
 
 None.
 
-## True positives (31)
+## True positives (64)
 
 - `airflow` / `clickjacking_unprotected` at `http://airflow.lab.test:8080/login/?next=http://airflow.lab.test:8080/home`: No X-Frame-Options and no CSP: Airflow adds 'X-Frame-Options: DENY' only when [webserver] x_frame_enabled is False, and its default is True (airflow/www/extensions/init_security.py, config.yml, 2.11.2).
 - `airflow` / `csp_missing` at `http://airflow.lab.test:8080/login/?next=http://airflow.lab.test:8080/home`: Header oracle (CI header-truth, 2026-12): /login/ is an HTML 200 with no Content-Security-Policy header and no meta CSP (Observatory not invoked); Airflow 2.11.2 and Flask-AppBuilder 4.5.4 set none.
@@ -51,6 +51,39 @@ None.
 - `mongo-express` / `cookie_flags_missing` at `http://mongo-express.lab.test:8081/#set-cookie=mongo-express`: The express-session cookie 'mongo-express' (config.default.js cookieKeyName) uses express-session's default cookie options: HttpOnly, no SameSite. Header oracle (CI header-truth, 2026-12) stored it from the / response.
 - `mongo-express` / `csp_missing` at `http://mongo-express.lab.test:8081/`: Header oracle (CI header-truth, 2026-12): / is an HTML 200 with no Content-Security-Policy header and no meta CSP (Observatory not invoked). mongo-express 1.0.2 uses no helmet or header middleware (lib/router.js).
 - `mongo-express` / `nosniff_missing` at `http://mongo-express.lab.test:8081/`: No X-Content-Type-Options: mongo-express 1.0.2 sets no security headers (lib/router.js).
+- `oa-adminer` / `cookie_flags_missing` at `http://oa-adminer.lab.test:8080/#set-cookie=adminer_sid`: Adminer sets adminer_sid without Secure over plain HTTP; the header oracle's set-cookie line (CI header-truth run 51599506273) shows its attributes: path=/; HttpOnly, no Secure.
+- `oa-consul` / `nosniff_missing` at `http://oa-consul.lab.test:8500/ui/`: /ui/ sends no X-Content-Type-Options: nosniff. The header oracle's raw header line (CI header-truth run 51599506273) shows it.
+- `oa-flink` / `clickjacking_unprotected` at `http://oa-flink.lab.test:8081/`: the root page sends neither X-Frame-Options nor a CSP frame-ancestors. The header oracle's raw header line (CI header-truth run 51599506273) shows it.
+- `oa-flink` / `csp_missing` at `http://oa-flink.lab.test:8081/`: the root page sends no Content-Security-Policy. The header oracle's raw header line (CI header-truth run 51599506273) shows it.
+- `oa-flink` / `nosniff_missing` at `http://oa-flink.lab.test:8081/`: the root page sends no X-Content-Type-Options: nosniff. The header oracle's raw header line (CI header-truth run 51599506273) shows it.
+- `oa-httpd` / `clickjacking_unprotected` at `http://oa-httpd.lab.test/`: the root page sends neither X-Frame-Options nor a CSP frame-ancestors. The header oracle's raw header line (CI header-truth run 51599506273) shows it.
+- `oa-httpd` / `csp_missing` at `http://oa-httpd.lab.test/`: the root page sends no Content-Security-Policy. The header oracle's raw header line (CI header-truth run 51599506273) shows it.
+- `oa-httpd` / `nosniff_missing` at `http://oa-httpd.lab.test/`: the root page sends no X-Content-Type-Options: nosniff. The header oracle's raw header line (CI header-truth run 51599506273) shows it.
+- `oa-jaeger` / `clickjacking_unprotected` at `http://oa-jaeger.lab.test:16686/`: the root page sends neither X-Frame-Options nor a CSP frame-ancestors. The header oracle's raw header line (CI header-truth run 51599506273) shows it.
+- `oa-jaeger` / `csp_missing` at `http://oa-jaeger.lab.test:16686/`: the root page sends no Content-Security-Policy. The header oracle's raw header line (CI header-truth run 51599506273) shows it.
+- `oa-jaeger` / `nosniff_missing` at `http://oa-jaeger.lab.test:16686/`: the root page sends no X-Content-Type-Options: nosniff. The header oracle's raw header line (CI header-truth run 51599506273) shows it.
+- `oa-jenkins` / `csp_missing` at `http://oa-jenkins.lab.test:8080/`: the root page sends no Content-Security-Policy. The header oracle's raw header line (CI header-truth run 51599506273) shows it.
+- `oa-kafkaui` / `csp_missing` at `http://oa-kafkaui.lab.test:8080/`: the root page sends no Content-Security-Policy. The header oracle's raw header line (CI header-truth run 51599506273) shows it.
+- `oa-mailpit` / `clickjacking_unprotected` at `http://oa-mailpit.lab.test:8025/`: the root page sends neither X-Frame-Options nor a CSP frame-ancestors. The header oracle's raw header line (CI header-truth run 51599506273) shows it.
+- `oa-mailpit` / `nosniff_missing` at `http://oa-mailpit.lab.test:8025/`: the root page sends no X-Content-Type-Options: nosniff. The header oracle's raw header line (CI header-truth run 51599506273) shows it.
+- `oa-nginxstatus` / `clickjacking_unprotected` at `http://oa-nginxstatus.lab.test/`: the root page sends neither X-Frame-Options nor a CSP frame-ancestors. The header oracle's raw header line (CI header-truth run 51599506273) shows it.
+- `oa-nginxstatus` / `csp_missing` at `http://oa-nginxstatus.lab.test/`: the root page sends no Content-Security-Policy. The header oracle's raw header line (CI header-truth run 51599506273) shows it.
+- `oa-nginxstatus` / `nosniff_missing` at `http://oa-nginxstatus.lab.test/`: the root page sends no X-Content-Type-Options: nosniff. The header oracle's raw header line (CI header-truth run 51599506273) shows it.
+- `oa-nodered` / `clickjacking_unprotected` at `http://oa-nodered.lab.test:1880/`: the root page sends neither X-Frame-Options nor a CSP frame-ancestors. The header oracle's raw header line (CI header-truth run 51599506273) shows it.
+- `oa-nodered` / `csp_missing` at `http://oa-nodered.lab.test:1880/`: the root page sends no Content-Security-Policy. The header oracle's raw header line (CI header-truth run 51599506273) shows it.
+- `oa-nodered` / `nosniff_missing` at `http://oa-nodered.lab.test:1880/`: the root page sends no X-Content-Type-Options: nosniff. The header oracle's raw header line (CI header-truth run 51599506273) shows it.
+- `oa-nomad` / `nosniff_missing` at `http://oa-nomad.lab.test:4646/ui/`: /ui/ sends no X-Content-Type-Options: nosniff. The header oracle's raw header line (CI header-truth run 51599506273) shows it.
+- `oa-prometheus` / `clickjacking_unprotected` at `http://oa-prometheus.lab.test:9090/query`: /query sends neither X-Frame-Options nor a CSP frame-ancestors. The header oracle's raw header line (CI header-truth run 51599506273) shows it.
+- `oa-prometheus` / `csp_missing` at `http://oa-prometheus.lab.test:9090/query`: /query sends no Content-Security-Policy. The header oracle's raw header line (CI header-truth run 51599506273) shows it.
+- `oa-prometheus` / `nosniff_missing` at `http://oa-prometheus.lab.test:9090/query`: /query sends no X-Content-Type-Options: nosniff. The header oracle's raw header line (CI header-truth run 51599506273) shows it.
+- `oa-pushgateway` / `clickjacking_unprotected` at `http://oa-pushgateway.lab.test:9091/`: the root page sends neither X-Frame-Options nor a CSP frame-ancestors. The header oracle's raw header line (CI header-truth run 51599506273) shows it.
+- `oa-pushgateway` / `csp_missing` at `http://oa-pushgateway.lab.test:9091/`: the root page sends no Content-Security-Policy. The header oracle's raw header line (CI header-truth run 51599506273) shows it.
+- `oa-pushgateway` / `nosniff_missing` at `http://oa-pushgateway.lab.test:9091/`: the root page sends no X-Content-Type-Options: nosniff. The header oracle's raw header line (CI header-truth run 51599506273) shows it.
+- `oa-tomcat` / `clickjacking_unprotected` at `http://oa-tomcat.lab.test:8080/`: the root page sends neither X-Frame-Options nor a CSP frame-ancestors. The header oracle's raw header line (CI header-truth run 51599506273) shows it.
+- `oa-tomcat` / `csp_missing` at `http://oa-tomcat.lab.test:8080/`: the root page sends no Content-Security-Policy. The header oracle's raw header line (CI header-truth run 51599506273) shows it.
+- `oa-tomcat` / `nosniff_missing` at `http://oa-tomcat.lab.test:8080/`: the root page sends no X-Content-Type-Options: nosniff. The header oracle's raw header line (CI header-truth run 51599506273) shows it.
+- `oa-traefik` / `clickjacking_unprotected` at `http://oa-traefik.lab.test:8080/dashboard/`: /dashboard/ sends neither X-Frame-Options nor a CSP frame-ancestors. The header oracle's raw header line (CI header-truth run 51599506273) shows it.
+- `oa-traefik` / `nosniff_missing` at `http://oa-traefik.lab.test:8080/dashboard/`: /dashboard/ sends no X-Content-Type-Options: nosniff. The header oracle's raw header line (CI header-truth run 51599506273) shows it.
 - `rabbitmq` / `clickjacking_unprotected` at `http://rabbitmq.lab.test:15672/`: No X-Frame-Options and no frame-ancestors: RabbitMQ 4.3.8's default management CSP is "script-src 'self'; object-src 'self'; base-uri 'none'" (deps/rabbitmq_management/Makefile), and X-Frame-Options is sent only when management.headers.frame_options is configured (rabbit_mgmt_headers.erl); 10-defaults.conf sets none. Header oracle (CI header-truth, 2026-12): the page carries a CSP (Observatory was invoked) and no other script host.
 - `rabbitmq` / `nosniff_missing` at `http://rabbitmq.lab.test:15672/`: No X-Content-Type-Options: RabbitMQ 4.3.8 sends it only when management.headers.content_type_options is configured (rabbit_mgmt_headers.erl); the image's 10-defaults.conf sets none.
 - `wordpress` / `clickjacking_unprotected` at `http://wordpress.lab.test/wp-admin/install.php`: The installer page sends neither X-Frame-Options nor frame-ancestors.

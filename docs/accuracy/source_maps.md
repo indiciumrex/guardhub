@@ -1,16 +1,16 @@
 # `source_maps` accuracy
 
-Lab source revision `967520d80fb2`. Verdict: **meets the gate**.
+Lab source revision `ecc1e8c05457`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 28 | 0 | 0 | 0 | 0 | 287 | 270 | 0 |
+| 100.0% | 100.0% | 100.0% | 32 | 0 | 0 | 0 | 0 | 305 | 285 | 0 |
 
 ## By finding
 
 | Finding key | TP | FP | FN |
 |---|---|---|---|
-| `source_map_exposed` | 28 | 0 | 0 |
+| `source_map_exposed` | 32 | 0 | 0 |
 
 ## False positives (0)
 
@@ -20,7 +20,7 @@ None.
 
 None.
 
-## True positives (28)
+## True positives (32)
 
 - `airflow` / `source_map_exposed` at `http://airflow.lab.test:8080/static/appbuilder/css/bootstrap.min.css.map`: Files oracle (curl + Python html.parser + json, CI header-truth run 50845104779, 2026-12-21): the login page stylesheet bootstrap.min.css -> this map: HTTP 200, version 3, 67 sources, 67 embedded (Bootstrap's own source, as Airflow ships it). In reach since source_maps reads 5 scripts and 2 stylesheets.
 - `ef-mapbig` / `source_map_exposed` at `https://ef-mapbig.lab.test/static/app.js.map`: Files oracle (curl + Python json, whole map read): /static/app.js -> /static/app.js.map: HTTP 200, version 3, 2 sources, 2 embedded; the map (~400 KiB) is larger than a page (256 KiB) and is read whole (up to 16 MiB).
@@ -45,6 +45,10 @@ None.
 - `ks-smap-test` / `source_map_exposed` at `https://ks-smap-test.lab.test/static/app.min.js.map`: Files oracle (curl + Python html.parser, lab run 2026-12-03): /static/app.min.js -> /static/app.min.js.map, HTTP 200, version 3, 1 embedded source (sourcesContent).
 - `mongo-express` / `source_map_exposed` at `http://mongo-express.lab.test:8081/public/css/bootstrap-theme.min.css.map`: Files oracle (curl + Python html.parser + json, CI header-truth run 50845104779, 2026-12-21): the home page stylesheet bootstrap-theme.min.css -> this map: HTTP 200, version 3, 6 sources, 6 embedded. In reach since source_maps reads 5 scripts and 2 stylesheets.
 - `mongo-express` / `source_map_exposed` at `http://mongo-express.lab.test:8081/public/css/bootstrap.min.css.map`: Files oracle (curl + Python html.parser + json, CI header-truth run 50845104779, 2026-12-21): the home page stylesheet bootstrap.min.css -> this map: HTTP 200, version 3, 67 sources, 67 embedded. In reach since source_maps reads 5 scripts and 2 stylesheets.
+- `oa-jenkins` / `source_map_exposed` at `http://oa-jenkins.lab.test:8080/static/07b2b0da/jsbundles/styles.css.map`: Files oracle (same run): the dashboard stylesheet /static/<resource hash>/jsbundles/styles.css -> styles.css.map, HTTP 200, version 3 with embedded sources. No location: Jenkins puts a per-start resource hash in the path (b63e2557 in the oracle's read, edf5815a in the scanner's).
+- `oa-pgadmin` / `source_map_exposed` at `http://oa-pgadmin.lab.test/static/js/generated/style.js.map`: Files oracle (CI header-truth run 51599506273, 2026-12-24): the login page's stylesheet /static/js/generated/style.css (360214 bytes) ends with a reference to style.js.map: HTTP 200, version 3, 29 sources, 27 embedded. Past the 256 KiB page read, hence source_maps' 4 MiB stylesheet read.
+- `oa-pushgateway` / `source_map_exposed` at `http://oa-pushgateway.lab.test:9091/static/bootstrap-4.3.1-dist/css/bootstrap.min.css.map`: Files oracle (same run): the status page's bootstrap.min.css -> this map, HTTP 200, version 3 with embedded sources (Bootstrap's own, as the Pushgateway ships it).
+- `oa-pushgateway` / `source_map_exposed` at `http://oa-pushgateway.lab.test:9091/static/bootstrap-4.3.1-dist/js/bootstrap.min.js.map`: Files oracle (same run): the status page's bootstrap.min.js -> this map, HTTP 200, version 3 with embedded sources.
 - `portainer` / `source_map_exposed` at `http://portainer.lab.test:9000/main.150bb0f2229ac5d2fbbe.css.map`: Files oracle (curl + Python html.parser + json, CI header-truth run 50845104779, 2026-12-21): the home page stylesheet main.150bb0f2229ac5d2fbbe.css -> this map: HTTP 200, version 3, 63 sources, 63 embedded. In reach since source_maps reads 5 scripts and 2 stylesheets.
 - `portainer` / `source_map_exposed` at `http://portainer.lab.test:9000/main.8723740b28f9085709b1.js.map`: Files oracle (CI header-truth, full-lab run 49061164407, 2026-12-13, map read up to 16 MiB): /main.8723740b28f9085709b1.js.map -> HTTP 200, version 3, 3001 sources, 3001 embedded (sourcesContent), served without authentication as Portainer ships it. Missed while the scanner read maps only to 256 KiB (webpack writes "mappings" before "sources"); found once maps are read to 16 MiB.
 - `portainer` / `source_map_exposed` at `http://portainer.lab.test:9000/runtime.50ce8deb4b101ed5ed67.js.map`: Files oracle (CI header-truth, 2026-12): /runtime.50ce8deb4b101ed5ed67.js.map -> HTTP 200, version 3, 18 sources, 18 embedded (sourcesContent), served without authentication as Portainer ships it (the 2.45.4 release tarball contains public/runtime.50ce8deb4b101ed5ed67.js.map, 20651 bytes).

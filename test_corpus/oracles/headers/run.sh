@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Ground truth for header_quality, cookie_depth, exposed_files (oracles/files) js_libraries (oracles/js), content_signals (oracles/content + Observatory), js_secrets (oracles/secrets), graphql_exposure (oracles/graphql), security_txt (oracles/securitytxt) exposed_services (oracles/services), weak_signing_keys (oracles/signing), cms_exposure (oracles/cms), form_security (oracles/forms), baas_config (oracles/baas), oidc_config (oracles/oidc), ssh_config (oracles/ssh), domain_registration and third_party_scripts (oracles/registry) on every lab site target, from Mozilla's HTTP
+# Ground truth for header_quality, cookie_depth, exposed_files (oracles/files) js_libraries (oracles/js), content_signals (oracles/content + Observatory), js_secrets (oracles/secrets), graphql_exposure (oracles/graphql), security_txt (oracles/securitytxt) exposed_services (oracles/services), weak_signing_keys (oracles/signing), cms_exposure (oracles/cms), form_security (oracles/forms), baas_config (oracles/baas), oidc_config (oracles/oidc), ssh_config (oracles/ssh), domain_registration and third_party_scripts (oracles/registry), open_admin (oracles/admin) on every lab site target, from Mozilla's HTTP
 # Observatory and Google's CSP Evaluator (oracle_headers.mjs), then a comparison
 # with the manifests (compare.py). Used by CI's header-truth job.
 #
@@ -66,6 +66,7 @@ docker build -q -t gh-oracle-baas "$HERE/../baas" >/dev/null
 docker build -q -t gh-oracle-oidc "$HERE/../oidc" >/dev/null
 docker build -q -t gh-oracle-ssh "$HERE/../ssh" >/dev/null
 docker build -q -t gh-oracle-registry "$HERE/../registry" >/dev/null
+docker build -q -t gh-oracle-admin "$HERE/../admin" >/dev/null
 files_oracle() { # files_oracle OUTFILE origins...   (exposed_files truth, curl + libmagic)
   local out=$1; shift
   docker run --rm --network "$NET" gh-oracle-files "$@" > "$out"
@@ -159,6 +160,10 @@ registry_oracle() { # registry_oracle OUTFILE origins...   (domain_registration 
   local out=$1; shift
   docker run --rm --network "$NET" gh-oracle-registry "$@" > "$out"
 }
+admin_oracle() { # admin_oracle OUTFILE origins...   (open_admin truth, the products' own APIs + prometheus_client)
+  local out=$1; shift
+  docker run --rm --network "$NET" gh-oracle-admin "$@" > "$out"
+}
 RELAX=(-e NODE_TLS_REJECT_UNAUTHORIZED=0 -e "NODE_OPTIONS=--tls-min-v1.0 --tls-cipher-list=DEFAULT@SECLEVEL=0")
 oracle() { # oracle OUTFILE [docker -e ...] -- origins...
   local out=$1; shift; local env=()
@@ -194,6 +199,7 @@ baas_oracle "$OUT/baas-light.json" "${light[@]}"
 oidc_oracle "$OUT/oidc-light.json" "${light[@]}"
 ssh_oracle "$OUT/ssh-light.json" "${light[@]}"
 registry_oracle "$OUT/registry-light.json" "${light[@]}"
+admin_oracle "$OUT/admin-light.json" "${light[@]}"
 # targets whose TLS Node refuses (expired, self-signed, SHA-1, legacy ciphers...): read
 # again with certificate checks relaxed, marked as such in the notes
 mapfile -t refused < <(python3 -c 'import json,sys
@@ -228,6 +234,7 @@ for app in "${HEAVY_ORDER[@]}"; do
   oidc_oracle "$OUT/oidc-app-$app.json" "$o"
   ssh_oracle "$OUT/ssh-app-$app.json" "$o"
   registry_oracle "$OUT/registry-app-$app.json" "$o"
+  admin_oracle "$OUT/admin-app-$app.json" "$o"
   "${LAB[@]}" rm -s -f -v "${svcs[@]}" >/dev/null
   echo "removed: ${svcs[*]}"
 done

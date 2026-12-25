@@ -63,6 +63,7 @@ CHECK_FINDING_KEYS: dict[str, dict[str, Severity]] = {
         'debug_endpoint_exposed': 'high',
         'db_admin_exposed': 'high',
         'infra_console_exposed': 'high',
+        'monitoring_console_exposed': 'medium',
         'server_status_exposed': 'medium',
         'metrics_exposed': 'medium',
         'admin_login_exposed': 'low',

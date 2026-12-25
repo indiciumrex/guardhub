@@ -10,6 +10,7 @@ expect:
   - {check: default_creds, key: default_login_product, why: "Grafana login with the documented default admin/admin account, never changed."}
   - {check: security_headers, key: csp_missing, why: "/login sends no Content-Security-Policy."}
   - {check: tls_cert, key: https_unavailable, why: "Nothing listens on 443."}
+  - {check: open_admin, key: monitoring_console_exposed, why: "/ redirects to /login: the Grafana shell (window.grafanaBootData + id=reactRoot); /api/health answers too."}
   - check: open_admin
     key: metrics_exposed
     why: >-
