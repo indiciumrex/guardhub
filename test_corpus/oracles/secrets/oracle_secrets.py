@@ -77,6 +77,67 @@ RULES = {
     "planetscale-oauth-token": ("planetscale_token", "secret_in_javascript"),
     "planetscale-password": ("planetscale_token", "secret_in_javascript"),
     "grafana-cloud-api-token": ("grafana_token", "secret_in_javascript"),
+    # second set (2026-12): gitleaks provider rules with a distinctive prefix or structure
+    "digitalocean-access-token": ("digitalocean_token", "secret_in_javascript"),
+    "digitalocean-refresh-token": ("digitalocean_token", "secret_in_javascript"),
+    "slack-legacy-bot-token": ("slack_token", "secret_in_javascript"),
+    "shopify-shared-secret": ("shopify_token", "secret_in_javascript"),
+    "adobe-client-secret": ("adobe_client_secret", "secret_in_javascript"),
+    "authress-service-client-access-key": ("authress_key", "secret_in_javascript"),
+    "azure-ad-client-secret": ("azure_ad_client_secret", "secret_in_javascript"),
+    "clojars-api-token": ("clojars_token", "secret_in_javascript"),
+    "cloudflare-origin-ca-key": ("cloudflare_origin_ca_key", "secret_in_javascript"),
+    "easypost-api-token": ("easypost_key", "secret_in_javascript"),
+    "easypost-test-api-token": ("easypost_test_key", "test_secret_in_javascript"),
+    "flutterwave-secret-key": ("flutterwave_test_secret", "test_secret_in_javascript"),
+    "flutterwave-encryption-key": ("flutterwave_test_secret", "test_secret_in_javascript"),
+    "flyio-access-token": ("flyio_token", "secret_in_javascript"),
+    "frameio-api-token": ("frameio_token", "secret_in_javascript"),
+    "gitlab-cicd-job-token": ("gitlab_token", "secret_in_javascript"),
+    "gitlab-deploy-token": ("gitlab_token", "secret_in_javascript"),
+    "gitlab-feed-token": ("gitlab_token", "secret_in_javascript"),
+    "gitlab-incoming-mail-token": ("gitlab_token", "secret_in_javascript"),
+    "gitlab-kubernetes-agent-token": ("gitlab_token", "secret_in_javascript"),
+    "gitlab-oauth-app-secret": ("gitlab_token", "secret_in_javascript"),
+    "gitlab-ptt": ("gitlab_token", "secret_in_javascript"),
+    "gitlab-rrt": ("gitlab_token", "secret_in_javascript"),
+    "gitlab-runner-authentication-token": ("gitlab_token", "secret_in_javascript"),
+    "gitlab-scim-token": ("gitlab_token", "secret_in_javascript"),
+    "grafana-api-key": ("grafana_api_key", "secret_in_javascript"),
+    "harness-api-key": ("harness_key", "secret_in_javascript"),
+    "infracost-api-token": ("infracost_token", "secret_in_javascript"),
+    "intra42-client-secret": ("intra42_secret", "secret_in_javascript"),
+    "mailgun-private-api-token": ("mailgun_key", "secret_in_javascript"),
+    "microsoft-teams-webhook": ("teams_webhook", "secret_in_javascript"),
+    "new-relic-user-api-key": ("newrelic_key", "secret_in_javascript"),
+    "new-relic-insert-key": ("newrelic_key", "secret_in_javascript"),
+    "octopus-deploy-api-key": ("octopus_deploy_key", "secret_in_javascript"),
+    "openshift-user-token": ("openshift_token", "secret_in_javascript"),
+    "readme-api-token": ("readme_key", "secret_in_javascript"),
+    "scalingo-api-token": ("scalingo_token", "secret_in_javascript"),
+    "sendinblue-api-token": ("brevo_key", "secret_in_javascript"),
+    "sidekiq-sensitive-url": ("sidekiq_credentials", "secret_in_javascript"),
+    "slack-config-access-token": ("slack_config_token", "secret_in_javascript"),
+    "slack-config-refresh-token": ("slack_config_token", "secret_in_javascript"),
+    "twilio-api-key": ("twilio_key", "secret_in_javascript"),
+    "typeform-api-token": ("typeform_token", "secret_in_javascript"),
+    "vault-batch-token": ("vault_batch_token", "secret_in_javascript"),
+    "yandex-api-key": ("yandex_api_key", "secret_in_javascript"),
+    "defined-networking-api-token": ("defined_networking_token", "secret_in_javascript"),
+    "gocardless-api-token": ("gocardless_token", "secret_in_javascript"),
+}
+
+# gitleaks rules covering a live and a test mode in one id: split by the secret's own prefix,
+# as stripe-access-token is (sk_live_ / sk_test_)
+SPLIT = {
+    "duffel-api-token": [(r"duffel_live_", "duffel_live_token", "secret_in_javascript"),
+                         (r"duffel_test_", "duffel_test_token", "test_secret_in_javascript")],
+    "shippo-api-token": [(r"shippo_live_", "shippo_live_token", "secret_in_javascript"),
+                         (r"shippo_test_", "shippo_test_token", "test_secret_in_javascript")],
+    "plaid-api-token": [(r"access-(?:development|production)-", "plaid_access_token", "secret_in_javascript"),
+                        (r"access-sandbox-", "plaid_sandbox_token", "test_secret_in_javascript")],
+    "lob-api-key": [(r"live_", "lob_live_key", "secret_in_javascript"),
+                    (r"test_", "lob_test_key", "test_secret_in_javascript")],
 }
 
 # the scanner's source-map comment (exposed_files sourceMapRe), applied to the last 4 KiB
@@ -238,6 +299,13 @@ def truth(origin: str) -> dict:
                     keys.add(f"secret_in_javascript:{url}#stripe_live_secret")
                 elif re.match(r"(?:sk|rk)_test_", secret):
                     keys.add(f"test_secret_in_javascript:{url}#stripe_test_secret")
+                continue
+            if rid in SPLIT:
+                secret = r.get("Secret", "")
+                for pre, gid, key in SPLIT[rid]:
+                    if re.match(pre, secret):
+                        keys.add(f"{key}:{url}#{gid}")
+                        break
                 continue
             if rid in RULES:
                 gid, key = RULES[rid]

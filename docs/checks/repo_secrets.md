@@ -27,13 +27,17 @@ floor.
 | Package registries | npm token, PyPI token, RubyGems key |
 | AI | OpenAI key, Anthropic key, Hugging Face user and organization tokens, Cohere key (next to its name) |
 | Platforms (2026-12) | 1Password service account token, age secret key, Doppler, Postman, Pulumi, Linear, Prefect, Databricks, PlanetScale, Grafana, Dynatrace, Terraform Cloud and Vault (`hvs.`) tokens, Square access token (`sq0atp-`) |
+| Second set (2026-12, `secret_rules_more.go`) | Code hosts: the other GitLab tokens (pipeline trigger, runner, deploy, feed, SCIM, incoming mail, agent, OAuth app secret, CI job, runner registration). Cloud: Microsoft Entra ID (Azure AD) client secret, Cloudflare Origin CA key, DigitalOcean refresh token, Fly.io, OpenShift and Scalingo tokens, Vault batch token (`hvb.`), Yandex Cloud API key (next to its name). Messaging: Slack app configuration tokens, Microsoft Teams webhook URL, Brevo (Sendinblue), Mailgun (next to its name). Payments and shipping: Duffel, EasyPost, Shippo, Lob (next to its name), Plaid access tokens, GoCardless (next to its name), Flutterwave test keys; Duffel/EasyPost/Shippo/Lob test keys and Plaid sandbox tokens are `test_mode_secret`. Developer tools: Adobe client secret, Authress, Clojars, Frame.io, Grafana API key (`eyJrIjoi`), Harness, Infracost, 42 Intra, New Relic user API and ingest keys, Octopus Deploy (`API-`, digits required), ReadMe, Sidekiq Pro/Enterprise credentials in a gem-source URL, Twilio API key (`SK`, digits required), Typeform, Defined Networking |
 | Keys and URLs | PEM private keys (also `\n`-escaped inside JSON, e.g. service-account files); database or broker URLs with a password (postgres, mysql, mongodb, redis, amqp, mssql) |
 
 **Deliberately absent:**
 
 - Google browser API keys (`AIza…`) and Stripe publishable keys (public by design);
 - GitHub installation and user-to-server tokens (they expire within hours);
-- an AWS access key id on its own: it is not usable without its secret.
+- an AWS access key id on its own: it is not usable without its secret (likewise Alibaba `LTAI…` and Yandex static key ids);
+- short-lived tokens: GitLab session cookies, Yandex IAM tokens (`t1.…`);
+- browser-side keys: Mapbox `pk.`, Lob and Mailgun public keys, New Relic browser keys (`NRJS-`), GitLab feature-flag client tokens, Flutterwave public keys;
+- shapes that also fit ordinary data: Facebook tokens (`EAAC…`/`EAAM…` also start base64 runs of inlined fonts and images), and gitleaks' keyword-only rules (a 32-character value next to a provider's name).
 
 ## What is not reported (false-positive discipline)
 

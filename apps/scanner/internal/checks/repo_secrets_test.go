@@ -170,6 +170,14 @@ func TestLabFixtureKindsAllMatchARule(t *testing.T) {
 			line = "COHERE_KEY = '" + v + "'"
 		case "aws_secret_access_key":
 			line = "aws_secret_access_key = " + v
+		case "mailgun_key":
+			line = "MAILGUN_API_KEY = '" + v + "'"
+		case "yandex_api_key":
+			line = "YANDEX_API_KEY = '" + v + "'"
+		case "gocardless_token":
+			line = "GOCARDLESS_TOKEN = '" + v + "'"
+		case "lob_live_key", "lob_test_key":
+			line = "LOB_API_KEY = '" + v + "'"
 		default:
 			line = "X = '" + v + "'"
 		}
