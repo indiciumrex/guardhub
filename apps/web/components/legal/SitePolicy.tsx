@@ -16,7 +16,7 @@ interface PublishedText {
   text: string;
 }
 
-async function load(kind: PolicyKind, locale: string): Promise<PublishedText | null> {
+export async function loadPolicy(kind: PolicyKind, locale: string): Promise<PublishedText | null> {
   try {
     return await serverApiFetch<PublishedText>(`/legal/${kind}`, {
       query: { locale: locale === "tr" ? "tr" : "en" },
@@ -34,7 +34,7 @@ export async function policyTitle(kind: PolicyKind): Promise<string> {
 
 export async function SitePolicy({ kind }: { kind: PolicyKind }) {
   const locale = await getLocale();
-  const doc = await load(kind, locale);
+  const doc = await loadPolicy(kind, locale);
   const t = await getTranslations("sitePolicy");
   return (
     <div className="gh-container max-w-3xl py-12">

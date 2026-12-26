@@ -343,3 +343,58 @@
 @utility gh-chip-current {
   @apply border-navy-900 bg-navy-900 text-white underline underline-offset-4 hover:bg-navy-800 dark:border-teal-300 dark:bg-teal-300 dark:text-navy-950 dark:hover:bg-teal-200;
 }
+
+/* ---- Admin console look (AdminFrame, [data-console]) ----
+ * Presentation only. Unlayered, so it wins over the shared utilities above: the console's actions
+ * and links take the brand blue, and each area its light tint (blue, green, orange, red, slate),
+ * so no page is all white. Text keeps the ink tokens. The customer panel is not affected. */
+[data-console] {
+  & [id$="-h"] {
+    scroll-margin-top: 5.5rem; /* clear of the sticky top bar */
+  }
+
+  & .gh-link {
+    @apply text-brand-strong hover:text-blue-900 dark:text-brand-light dark:hover:text-white;
+  }
+
+  & .gh-eyebrow {
+    @apply text-slate-600 dark:text-slate-300; /* 4.5:1 on every area tint */
+  }
+
+  & .gh-btn-primary,
+  & .gh-btn-scan {
+    @apply bg-brand text-white hover:bg-brand-strong;
+  }
+
+  & .gh-chip-current {
+    @apply border-brand bg-brand text-white hover:bg-brand-strong;
+  }
+
+  & .gh-table-admin thead th {
+    background-color: var(--area-tint);
+  }
+
+  @media (prefers-color-scheme: light) {
+    &[data-area="scan"] {
+      --area-tint: #eff4ff;
+      --area-accent: #2563eb;
+    }
+    &[data-area="verify"] {
+      --area-tint: #f0fdf4;
+      --area-accent: #16a34a;
+    }
+    &[data-area="billing"] {
+      --area-tint: #fff7ed;
+      --area-accent: #f97316;
+    }
+    &[data-area="security"] {
+      --area-tint: #fef2f2;
+      --area-accent: #ef4444;
+    }
+    &[data-area="reports"],
+    &[data-area="account"] {
+      --area-tint: #f1f5f9;
+      --area-accent: #64748b;
+    }
+  }
+}

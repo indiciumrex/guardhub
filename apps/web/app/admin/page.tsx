@@ -1,5 +1,6 @@
 /**
- * Admin overview (§8.3): the first-use guide (add a site → verify → scan) until it is done, then
+ * Admin overview (§8.3): the first-use guide (add a site → verify → scan) until it is done, the
+ * figures at a glance (Dashboard), then
  * the safety status (active-testing locks, lab gates, false-positive
  * rate), then scans, findings by severity, system health (API, database, Redis, scanner, queue),
  * module success rates, recent admin actions and recent errors.
@@ -8,6 +9,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { Dashboard } from "@/components/admin/Dashboard";
 import { ErrorList } from "@/components/admin/ErrorList";
 import { SafetyStatus } from "@/components/admin/SafetyStatus";
 import { StartGuide } from "@/components/admin/StartGuide";
@@ -26,7 +28,16 @@ import { DataTable } from "@/components/ui/DataTable";
 import { serverApiFetch } from "@/lib/api-server";
 import { loadProtected } from "@/lib/auth-server";
 import type { AiStatus } from "@/lib/types";
-import type { CenterModule, ModuleStats, Orchestration, Overview } from "@/lib/admin-types";
+import type {
+  AdminScan,
+  CenterModule,
+  CustomerRow,
+  ModuleStats,
+  ModuleStatusView,
+  Orchestration,
+  Overview,
+  SiteRow,
+} from "@/lib/admin-types";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("admin");
@@ -47,15 +58,20 @@ function healthTone(status: string): Tone {
 }
 
 export default async function AdminOverviewPage() {
-  const [overviewR, aiR, orchR, modulesR, statsR] = await loadProtected(() =>
-    Promise.allSettled([
-      serverApiFetch<Overview>("/admin/overview"),
-      serverApiFetch<AiStatus>("/admin/ai"),
-      serverApiFetch<Orchestration>("/admin/orchestration"),
-      serverApiFetch<CenterModule[]>("/admin/modules"),
-      serverApiFetch<ModuleStats[]>("/admin/modules/stats"),
-    ]),
-  );
+  const [overviewR, aiR, orchR, modulesR, statsR, scansR, customersR, sitesR, statusR] =
+    await loadProtected(() =>
+      Promise.allSettled([
+        serverApiFetch<Overview>("/admin/overview"),
+        serverApiFetch<AiStatus>("/admin/ai"),
+        serverApiFetch<Orchestration>("/admin/orchestration"),
+        serverApiFetch<CenterModule[]>("/admin/modules"),
+        serverApiFetch<ModuleStats[]>("/admin/modules/stats"),
+        serverApiFetch<AdminScan[]>("/admin/scans/detailed", { query: { limit: 8 } }),
+        serverApiFetch<CustomerRow[]>("/admin/customers"),
+        serverApiFetch<SiteRow[]>("/admin/sites"),
+        serverApiFetch<ModuleStatusView>("/admin/modules/status"),
+      ]),
+    );
   const ov = settled(overviewR);
   const ai = settled(aiR);
   const t = await getTranslations("adminCenter.overview");
@@ -77,6 +93,15 @@ export default async function AdminOverviewPage() {
       <PageHeader eyebrow={tConsole("eyebrow")} title={tAdmin("title")} intro={t("intro")} />
 
       <StartGuide />
+
+      <Dashboard
+        overview={ov}
+        scans={settled(scansR)}
+        customers={settled(customersR)}
+        sites={settled(sitesR)}
+        modules={settled(modulesR)}
+        moduleStatus={settled(statusR)}
+      />
 
       <SafetyStatus
         active={settled(orchR)?.active ?? null}

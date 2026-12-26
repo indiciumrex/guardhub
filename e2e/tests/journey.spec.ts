@@ -248,24 +248,37 @@ test("admin: hidden (404) for a normal user, first admin promoted by the operato
   await expect(page.getByText("No gate, no ON")).toBeVisible();
   await shoot(page, "admin-modules");
   // scan orchestration (active testing reported off), findings & risk, audit & monitoring
-  await nav.getByRole("link", { name: "Scans" }).click();
+  await nav.getByRole("link", { name: "Scan queue" }).click();
   await expect(page.getByRole("heading", { name: "Scan orchestration", level: 1 })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Active testing (Phase 4B)" })).toBeVisible();
   // owner-target active scan: the locks are listed and the form cannot start (nothing is on)
   await expect(page.getByText("Blocked by:")).toBeVisible();
   await expect(page.getByRole("button", { name: "Start the active scan" })).toBeDisabled();
   await shoot(page, "admin-scans");
-  await nav.getByRole("link", { name: "Findings & risk" }).click();
+  await nav.getByRole("link", { name: "All findings" }).click();
   await expect(page.getByRole("heading", { name: "Findings & risk", level: 1 })).toBeVisible();
   await shoot(page, "admin-findings");
-  await nav.getByRole("link", { name: "Audit & monitoring" }).click();
+  await nav.getByRole("link", { name: "Audit log" }).click();
   await expect(page.getByRole("heading", { name: "Audit log" })).toBeVisible();
   await expect(page.getByRole("columnheader", { name: "IP (hash)" })).toBeVisible();
   await shoot(page, "admin-audit");
 
+  // deploy gates are explained, never shown as passed; the legal texts list every public policy
+  await nav.getByRole("link", { name: "Deploys & gates" }).click();
+  await expect(page.getByRole("heading", { name: "Deploys & gates", level: 1 })).toBeVisible();
+  await expect(page.getByText("no pass or fail is shown here")).toBeVisible();
+  await shoot(page, "admin-system");
+  await nav.getByRole("link", { name: "Legal texts" }).click();
+  await expect(page.getByRole("heading", { name: "Legal texts", level: 1 })).toBeVisible();
+  await expect(
+    page
+      .getByRole("region", { name: "Published texts" })
+      .getByRole("link", { name: "KVKK Notice" }),
+  ).toHaveAttribute("href", "/kvkk");
+
   // configuration: the security controls are listed as not editable, secrets never show, and a
   // bounded change is recorded in the history and reverted from there
-  await nav.getByRole("link", { name: "Configuration" }).click();
+  await nav.getByRole("link", { name: "Settings" }).click();
   await expect(page.getByRole("heading", { name: "Configuration", level: 1 })).toBeVisible();
   await expect(page.getByRole("region", { name: "Safety status" })).toBeVisible();
   const fixed = page.getByRole("region", { name: "Not editable here" });
@@ -334,7 +347,7 @@ test("admin: hidden (404) for a normal user, first admin promoted by the operato
   await expect(rules.getByText(/Muted until/)).toHaveCount(0);
 
   // billing: charging is off, keys are shown only as configured or not
-  await nav.getByRole("link", { name: "Billing" }).click();
+  await nav.getByRole("link", { name: "Payments" }).click();
   await expect(page.getByRole("heading", { name: "Billing", level: 1 })).toBeVisible();
   await expect(page.getByRole("region", { name: "Payments" })).toContainText("Charging is off");
 

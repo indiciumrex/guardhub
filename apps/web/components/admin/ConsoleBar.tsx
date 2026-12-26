@@ -1,8 +1,8 @@
 /**
  * The console header bar, on every admin page: a compact, read-only safety strip (kill switch,
  * active testing, the four active-test locks, OOB/SSRF) that links to the full controls, and the
- * quick actions (manage customers, findings; "Scan a site" is in the app's top bar, AppArea).
- * It only shows the state AppShell already read from GET /admin/orchestration; it changes
+ * quick actions (manage customers, findings; "Scan a site" is in the top bar, AdminFrame).
+ * It only shows the state AdminShell already read from GET /admin/orchestration; it changes
  * nothing. A missing source shows "unknown", never "fine".
  */
 import Link from "next/link";
