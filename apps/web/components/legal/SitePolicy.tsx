@@ -1,5 +1,5 @@
 /**
- * A public site policy (Terms of Service, Privacy Policy, Refund Policy) exactly as published: the
+ * A public site policy (Terms of Service, Privacy Policy, Refund Policy, KVKK notice) exactly as published: the
  * API serves the text only while its SHA-256 matches the pinned one (apps/api/guardhub_api/legal.py).
  * The texts are never in this repository; until one is published, its page says so.
  */
@@ -7,7 +7,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { ApiError } from "@/lib/api";
 import { serverApiFetch } from "@/lib/api-server";
 
-export type PolicyKind = "terms" | "privacy" | "refunds";
+export type PolicyKind = "terms" | "privacy" | "refunds" | "kvkk";
 
 interface PublishedText {
   version: string;

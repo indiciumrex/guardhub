@@ -1,5 +1,26 @@
 @import "tailwindcss";
 
+/* Inter (SIL OFL, app/fonts/OFL.txt), self-hosted: the CSP allows fonts from this origin only.
+ * latin-ext carries the Turkish letters and the lira sign. Other scripts use the system fonts. */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/inter-latin-wght-normal.woff2") format("woff2");
+  unicode-range:
+    U+0, U+20-7E, U+A0-AC, U+AE-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A,
+    U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2191, U+2193, U+2212;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/inter-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+100-130, U+132-151, U+154-24F, U+1E00-1E9F, U+20A0-20AB, U+20AD-20BF;
+}
+
 /* GuardHub palette (packages/shared/brand/README.md). Dark mode follows prefers-color-scheme. */
 @theme {
   --color-navy-50: #f1f5fa;
@@ -14,11 +35,23 @@
   --color-navy-900: #0b2545;
   --color-navy-950: #071833;
 
+  /* Corporate look (landing, pricing, admin console). Neutrals are Tailwind's slate. */
+  --color-ink: #0b1220;
+  --color-paper: #f8fafc;
+  --color-brand: #2563eb;
+  --color-brand-strong: #1d4ed8;
+  --color-brand-light: #93b4ff; /* brand text on dark surfaces */
+  --color-brand-soft: #eff4ff;
+  --color-sev-critical: #ef4444;
+  --color-sev-high: #f97316;
+  --color-sev-medium: #f59e0b;
+  --color-sev-low: #64748b;
+
   /* The signed-in app's page ground: a soft neutral, so white panels stand off it. */
   --color-canvas: #f7f8fa;
 
   --font-sans:
-    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
     "Noto Sans", "Noto Sans SC", "Noto Sans Devanagari", sans-serif;
   --font-mono:
     ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
@@ -133,6 +166,15 @@
 
 @utility gh-btn-primary {
   @apply gh-btn bg-teal-700 text-white hover:bg-teal-800 dark:bg-teal-300 dark:text-navy-950 dark:hover:bg-teal-200;
+}
+
+/* The corporate look's buttons: filled brand blue (white on it is 5.2:1) and outlined. */
+@utility gh-btn-brand {
+  @apply gh-btn rounded-[10px] bg-brand text-white hover:bg-brand-strong;
+}
+
+@utility gh-btn-outline {
+  @apply gh-btn rounded-[10px] border border-slate-300 bg-white text-slate-900 hover:border-slate-500 dark:border-navy-600 dark:bg-transparent dark:text-slate-100 dark:hover:border-slate-400;
 }
 
 @utility gh-btn-secondary {

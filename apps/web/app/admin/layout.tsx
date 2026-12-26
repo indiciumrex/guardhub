@@ -9,6 +9,7 @@
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import { AppShell } from "@/components/layout/AppShell";
+import { SiteChrome } from "@/components/layout/SiteChrome";
 import { requireAdmin } from "@/lib/auth-server";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
@@ -16,8 +17,10 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const user = await requireAdmin();
   return (
-    <AppShell user={user} console>
-      {children}
-    </AppShell>
+    <SiteChrome>
+      <AppShell user={user} console>
+        {children}
+      </AppShell>
+    </SiteChrome>
   );
 }

@@ -474,10 +474,16 @@ test("landing: real figures from the API, plans shown, nothing to buy while char
 }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.getByText("checks running today")).toBeVisible();
+  await expect(page.getByText(/^\d+ automated checks?$/)).toBeVisible();
   await expect(page.getByText(/not a real customer's report/)).toBeVisible();
-  await page.getByRole("link", { name: "See plans and buy" }).click();
-  await expect(page.getByRole("heading", { name: "Plans and pricing" })).toBeVisible();
-  await expect(page.getByRole("listitem", { name: "Pro" })).toContainText("Coming soon");
-  await expect(page.getByRole("link", { name: /^Buy/ })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Simple, transparent pricing" })).toBeVisible();
+  const pro = page.getByRole("listitem", { name: "Pro" });
+  await expect(pro.getByRole("link", { name: "Choose Pro" })).toHaveAttribute(
+    "href",
+    "/account/register",
+  );
+  await expect(page.locator('a[href*="checkout"]')).toHaveCount(0);
+  await expect(page.getByText(/Online payment is not open yet/)).toBeVisible();
+  await page.getByRole("contentinfo").getByRole("link", { name: "KVKK Notice" }).click();
+  await expect(page.getByRole("heading", { name: "KVKK Notice", level: 1 })).toBeVisible();
 });

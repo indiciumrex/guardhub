@@ -33,7 +33,7 @@ describe("getMessages", () => {
 
   it("uses Turkish where available", () => {
     const tr = getMessages("tr");
-    expect((tr.nav as MessageTree).scan).toBe("Ücretsiz tarama");
+    expect((tr.nav as MessageTree).start).toBe("Ücretsiz başla");
   });
 
   it("has a complete Turkish catalog (every en key is translated)", () => {
