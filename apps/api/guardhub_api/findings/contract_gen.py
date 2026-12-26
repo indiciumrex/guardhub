@@ -120,8 +120,13 @@ CHECK_FINDING_KEYS: dict[str, dict[str, Severity]] = {
         'csp_base_uri_missing': 'low',
         'csp_object_src_unrestricted': 'info',
         'csp_trusted_types_missing': 'info',
+        'csp_nonce_reused': 'low',
+        'csp_nonce_short': 'info',
+        'csp_strict_dynamic_without_nonce': 'info',
         'permissions_policy_missing': 'info',
         'coop_missing': 'info',
+        'coop_invalid': 'info',
+        'corp_invalid': 'info',
         'cookie_response_cacheable': 'medium',
     },
     'dns_depth': {

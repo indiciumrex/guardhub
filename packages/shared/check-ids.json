@@ -139,8 +139,13 @@
         { "key": "csp_base_uri_missing", "severity": "low", "params": [] },
         { "key": "csp_object_src_unrestricted", "severity": "info", "params": [] },
         { "key": "csp_trusted_types_missing", "severity": "info", "params": [] },
+        { "key": "csp_nonce_reused", "severity": "low", "params": [] },
+        { "key": "csp_nonce_short", "severity": "info", "params": [] },
+        { "key": "csp_strict_dynamic_without_nonce", "severity": "info", "params": [] },
         { "key": "permissions_policy_missing", "severity": "info", "params": [] },
         { "key": "coop_missing", "severity": "info", "params": [] },
+        { "key": "coop_invalid", "severity": "info", "params": [] },
+        { "key": "corp_invalid", "severity": "info", "params": [] },
         { "key": "cookie_response_cacheable", "severity": "medium", "params": ["cookie_name", "cache_control"] }
       ]
     },

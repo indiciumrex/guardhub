@@ -1,10 +1,10 @@
 # `source_maps` accuracy
 
-Lab source revision `3a30174869de`. Verdict: **meets the gate**.
+Lab source revision `48d0ea36c7cb`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 32 | 0 | 0 | 0 | 0 | 314 | 294 | 0 |
+| 100.0% | 100.0% | 100.0% | 32 | 0 | 0 | 0 | 0 | 320 | 300 | 0 |
 
 ## By finding
 
@@ -45,7 +45,7 @@ None.
 - `ks-smap-test` / `source_map_exposed` at `https://ks-smap-test.lab.test/static/app.min.js.map`: Files oracle (curl + Python html.parser, lab run 2026-12-03): /static/app.min.js -> /static/app.min.js.map, HTTP 200, version 3, 1 embedded source (sourcesContent).
 - `mongo-express` / `source_map_exposed` at `http://mongo-express.lab.test:8081/public/css/bootstrap-theme.min.css.map`: Files oracle (curl + Python html.parser + json, CI header-truth run 50845104779, 2026-12-21): the home page stylesheet bootstrap-theme.min.css -> this map: HTTP 200, version 3, 6 sources, 6 embedded. In reach since source_maps reads 5 scripts and 2 stylesheets.
 - `mongo-express` / `source_map_exposed` at `http://mongo-express.lab.test:8081/public/css/bootstrap.min.css.map`: Files oracle (curl + Python html.parser + json, CI header-truth run 50845104779, 2026-12-21): the home page stylesheet bootstrap.min.css -> this map: HTTP 200, version 3, 67 sources, 67 embedded. In reach since source_maps reads 5 scripts and 2 stylesheets.
-- `oa-jenkins` / `source_map_exposed` at `http://oa-jenkins.lab.test:8080/static/eb76b593/jsbundles/styles.css.map`: Files oracle (same run): the dashboard stylesheet /static/<resource hash>/jsbundles/styles.css -> styles.css.map, HTTP 200, version 3 with embedded sources. No location: Jenkins puts a per-start resource hash in the path (b63e2557 in the oracle's read, edf5815a in the scanner's).
+- `oa-jenkins` / `source_map_exposed` at `http://oa-jenkins.lab.test:8080/static/f7f1ec8f/jsbundles/styles.css.map`: Files oracle (same run): the dashboard stylesheet /static/<resource hash>/jsbundles/styles.css -> styles.css.map, HTTP 200, version 3 with embedded sources. No location: Jenkins puts a per-start resource hash in the path (b63e2557 in the oracle's read, edf5815a in the scanner's).
 - `oa-pgadmin` / `source_map_exposed` at `http://oa-pgadmin.lab.test/static/js/generated/style.js.map`: Files oracle (CI header-truth run 51599506273, 2026-12-24): the login page's stylesheet /static/js/generated/style.css (360214 bytes) ends with a reference to style.js.map: HTTP 200, version 3, 29 sources, 27 embedded. Past the 256 KiB page read, hence source_maps' 4 MiB stylesheet read.
 - `oa-pushgateway` / `source_map_exposed` at `http://oa-pushgateway.lab.test:9091/static/bootstrap-4.3.1-dist/css/bootstrap.min.css.map`: Files oracle (same run): the status page's bootstrap.min.css -> this map, HTTP 200, version 3 with embedded sources (Bootstrap's own, as the Pushgateway ships it).
 - `oa-pushgateway` / `source_map_exposed` at `http://oa-pushgateway.lab.test:9091/static/bootstrap-4.3.1-dist/js/bootstrap.min.js.map`: Files oracle (same run): the status page's bootstrap.min.js -> this map, HTTP 200, version 3 with embedded sources.

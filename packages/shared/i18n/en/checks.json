@@ -469,7 +469,7 @@
   },
   "header_quality": {
     "name": "Header quality",
-    "description": "Goes beyond \"is the header there\": reads your Content Security Policy for weak spots attackers use (eval, base tags, plugins), checks the newer browser isolation headers, and looks for pages that set a cookie while telling shared caches to store them.",
+    "description": "Goes beyond \"is the header there\": reads your Content Security Policy for weak spots attackers use (eval, base tags, plugins, nonces that never change or are too short), checks the newer browser isolation headers and their values, and looks for pages that set a cookie while telling shared caches to store them.",
     "findings": {
       "csp_unsafe_eval": {
         "title": "Your Content Security Policy allows eval()",
@@ -495,6 +495,24 @@
         "why": "A nonce- or hash-based CSP stops injected <script> tags, but it does not stop DOM XSS: code that writes attacker-controlled strings into a sink like element.innerHTML or document.write still executes. `require-trusted-types-for 'script'` makes the browser reject those unsafe assignments unless they pass a Trusted Types policy, closing the last common XSS path on an otherwise strict page. This is a hardening best practice, not a vulnerability.",
         "fix": "1. Add `require-trusted-types-for 'script'` to your Content-Security-Policy, and declare the policies your app creates with `trusted-types <name> ...`.\n2. Wrap DOM sink assignments in a Trusted Types policy (`trustedTypes.createPolicy(...)`), or use a library that does.\n3. Roll it out first with `Content-Security-Policy-Report-Only` to find violations, then enforce.\n4. nginx: add `require-trusted-types-for 'script'` to your existing CSP `add_header`.\n5. Run the scan again."
       },
+      "csp_nonce_reused": {
+        "title": "Your CSP nonce is the same on every page load",
+        "summary": "Your Content Security Policy allows scripts by nonce, but two loads of your home page carried the same nonce value.",
+        "why": "A nonce only works as a secret that is new for every response: the browser runs a script only if its tag carries this response's token. When the value never changes, anyone can read it from your page once and add it to an injected <script> tag, and the browser runs that script as if it were yours. A fixed nonce gives about the same protection as 'unsafe-inline'. This often happens when the nonce is written into a config file or when a cache stores the page together with its header.",
+        "fix": "1. Generate the nonce on the server for every response, with at least 128 bits from a secure random source (for example 16 random bytes, base64-encoded), and put the same value in the header and in your own <script nonce=\"…\"> tags.\n2. Most frameworks do this for you (helmet with a nonce middleware, Django CSP, Spring Security, ASP.NET's nonce helpers); do not hard-code the value in nginx or Apache configuration.\n3. If a CDN or proxy caches your HTML, make sure it does not cache the page with its nonce, or switch to hashes for inline scripts.\n4. Deploy and run the scan again."
+      },
+      "csp_nonce_short": {
+        "title": "Your CSP nonce is too short",
+        "summary": "A nonce in your Content Security Policy is shorter than 8 characters.",
+        "why": "A short nonce has few possible values, so it is easier to guess or to collide with. Google's CSP Evaluator asks for at least 8 characters; the CSP standard recommends at least 128 bits of randomness, which is about 22 base64 characters.",
+        "fix": "1. Generate each nonce from at least 16 random bytes and base64-encode it (about 22 characters).\n2. Use the same new value in the header and in your own <script nonce=\"…\"> tags for each response.\n3. Deploy and run the scan again."
+      },
+      "csp_strict_dynamic_without_nonce": {
+        "title": "Your CSP uses 'strict-dynamic' without a nonce or hash",
+        "summary": "Your policy contains 'strict-dynamic', but no nonce or hash next to it, so current browsers block every script your page names.",
+        "why": "'strict-dynamic' tells the browser to trust only scripts allowed by a nonce or hash, and the scripts those load. With it, current browsers ignore host lists such as 'self' and https:. Without any nonce or hash, nothing is trusted: your pages' scripts are blocked in current browsers, while older browsers fall back to the host list. The policy then behaves differently from what was intended, and teams often loosen it in a hurry to get the site working again.",
+        "fix": "1. Decide which policy you want. For a strict policy, add a fresh per-response nonce (`script-src 'nonce-…' 'strict-dynamic'`) and put it on your own <script> tags, or list the hashes of your inline scripts.\n2. If you prefer a host allowlist, remove 'strict-dynamic' and keep `script-src 'self'` plus the hosts you load scripts from.\n3. Deploy and run the scan again."
+      },
       "permissions_policy_missing": {
         "title": "No Permissions-Policy header",
         "summary": "Your pages do not say which powerful browser features (camera, microphone, location and others) they and embedded content may use.",
@@ -506,6 +524,18 @@
         "summary": "Your pages do not set Cross-Origin-Opener-Policy, so a site that opens yours in a popup keeps a handle to your window.",
         "why": "A malicious site that opens your page with window.open() can watch and steer that window (for example, count its frames or send it to another address later), and older side-channel attacks such as Spectre work best when pages share a process. `Cross-Origin-Opener-Policy: same-origin` cuts that link. This is best practice, not a vulnerability.",
         "fix": "1. Add `Cross-Origin-Opener-Policy: same-origin` to your HTML responses.\n2. If your site relies on popups to other sites that must talk back (some payment or login flows), use `same-origin-allow-popups` instead.\n3. nginx: `add_header Cross-Origin-Opener-Policy \"same-origin\" always;`\n4. Run the scan again."
+      },
+      "coop_invalid": {
+        "title": "Your Cross-Origin-Opener-Policy value is not valid",
+        "summary": "Your pages send a Cross-Origin-Opener-Policy header, but browsers do not recognise its value, so they apply no isolation.",
+        "why": "Browsers accept only unsafe-none, same-origin-allow-popups, same-origin and noopener-allow-popups. Any other value, often a typo, is ignored and treated as unsafe-none, so a site that opens yours in a pop-up keeps its link to your window even though you meant to cut it.",
+        "fix": "1. Correct the value, usually to `Cross-Origin-Opener-Policy: same-origin` (or `same-origin-allow-popups` if your site opens pop-ups that must talk back, such as some payment or login flows).\n2. nginx: `add_header Cross-Origin-Opener-Policy \"same-origin\" always;`\n3. Deploy and run the scan again."
+      },
+      "corp_invalid": {
+        "title": "Your Cross-Origin-Resource-Policy value is not valid",
+        "summary": "Your site sends a Cross-Origin-Resource-Policy header, but browsers do not recognise its value, so any site may still load your resources.",
+        "why": "Browsers accept only same-origin, same-site and cross-origin. Any other value, often a typo, is ignored, so the protection you meant to add (other sites cannot embed your responses) is not in place. Mozilla's Observatory reports the header as invalid.",
+        "fix": "1. Correct the value: `same-origin` if only your own site should load these responses, `same-site` to include your subdomains, or `cross-origin` if other sites legitimately embed them.\n2. nginx: `add_header Cross-Origin-Resource-Policy \"same-origin\" always;`\n3. Deploy and run the scan again."
       },
       "cookie_response_cacheable": {
         "title": "A page that sets the cookie \"{cookie_name}\" may be stored by shared caches",

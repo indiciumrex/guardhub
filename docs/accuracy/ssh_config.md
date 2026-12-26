@@ -1,10 +1,10 @@
 # `ssh_config` accuracy
 
-Lab source revision `3a30174869de`. Verdict: **meets the gate**.
+Lab source revision `48d0ea36c7cb`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 5 | 0 | 0 | 0 | 0 | 314 | 310 | 0 |
+| 100.0% | 100.0% | 100.0% | 5 | 0 | 0 | 0 | 0 | 320 | 316 | 0 |
 
 ## By finding
 

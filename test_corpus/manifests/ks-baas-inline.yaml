@@ -11,3 +11,13 @@ expect:
     why: >-
       The headers oracle (independent raw CSP3 parse) confirms this nonce-based strict policy has
       no `require-trusted-types-for 'script'`; scanner and oracle agree (clean.lab.test, hq-tt: negative).
+  - check: header_quality
+    key: csp_nonce_reused
+    why: >-
+      The headers oracle fetches the page twice and finds the same fixed nonce (ghlab7x, ks.conf)
+      in CSP Evaluator's parse of both answers' script-src: a nonce known in advance protects nothing.
+  - check: header_quality
+    key: csp_nonce_short
+    why: >-
+      Google CSP Evaluator 1.1.8 checkNonceLength: NONCE_LENGTH, the 7-character nonce ghlab7x is
+      under its 8-character minimum.

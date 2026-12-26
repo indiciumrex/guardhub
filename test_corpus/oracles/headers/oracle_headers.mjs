@@ -2,6 +2,13 @@
 //  - csp_unsafe_eval, csp_object_src_unrestricted: Mozilla's HTTP Observatory scanner
 //    (@mdn/mdn-http-observatory, policy.unsafeEval / policy.unsafeObjects)
 //  - csp_base_uri_missing: Google's CSP Evaluator (checkMultipleMissingBaseUriDirective)
+//  - csp_nonce_short: CSP Evaluator checkNonceLength (NONCE_LENGTH findings only, not the charset note)
+//  - csp_strict_dynamic_without_nonce: CSP Evaluator checkStrictDynamicNotStandalone
+//  - csp_nonce_reused: this oracle fetches the page a second time itself and compares the nonces
+//    CSP Evaluator's parser finds in each answer's effective script-src (NONCE_PATTERN)
+//  - corp_invalid: Observatory's cross-origin-resource-policy test (corp-header-invalid)
+//  - coop_invalid: the fetched COOP header's value (before any ;param) is not one of the HTML
+//    standard's four (unsafe-none, same-origin-allow-popups, same-origin, noopener-allow-popups)
 //  - permissions_policy_missing, coop_missing, cookie_response_cacheable: the response headers
 //    as fetched here (presence; RFC 9111 shared-cache directives)
 // Ground truth for cookie_depth (cookie_keys), from tough-cookie (the RFC 6265bis cookie jar
@@ -26,7 +33,10 @@
 import { retrieve } from "@mdn/mdn-http-observatory/src/retriever/retriever.js";
 import { ALL_TESTS } from "@mdn/mdn-http-observatory/src/constants.js";
 import { CspParser } from "csp_evaluator/dist/parser.js";
-import { checkMultipleMissingBaseUriDirective } from "csp_evaluator/dist/checks/security_checks.js";
+import { checkMultipleMissingBaseUriDirective, checkNonceLength } from "csp_evaluator/dist/checks/security_checks.js";
+import { checkStrictDynamicNotStandalone } from "csp_evaluator/dist/checks/strictcsp_checks.js";
+import { Type as CspFindingType } from "csp_evaluator/dist/finding.js";
+import { NONCE_PATTERN } from "csp_evaluator/dist/csp.js";
 import { CookieJar, Cookie } from "tough-cookie";
 import { noscriptOnly } from "./noscript.mjs";
 
@@ -150,6 +160,25 @@ function cacheableCookie(h) {
   return sc[0].split("=")[0].trim();
 }
 
+// nonces in the effective script-src of each policy, as CSP Evaluator parses them
+function scriptNonces(policies) {
+  const out = new Set();
+  for (const raw of policies) {
+    const csp = new CspParser(raw).csp;
+    for (const v of csp.directives[csp.getEffectiveDirective("script-src")] || []) {
+      const m = v.match(NONCE_PATTERN);
+      if (m) out.add(m[1]);
+    }
+  }
+  return out;
+}
+
+function enforcedOf(r, body) {
+  return [...(r.headers.get("content-security-policy") || "").split(",").map((s) => s.trim()).filter(Boolean), ...metaCsps(body)];
+}
+
+const COOP_VALUES = ["unsafe-none", "same-origin-allow-popups", "same-origin", "noopener-allow-popups"];
+
 const SHOWN_HEADERS = [
   "server", "x-powered-by", "x-aspnet-version", "x-generator",
   "content-security-policy", "x-frame-options", "x-content-type-options", "strict-transport-security",
@@ -182,7 +211,8 @@ for (const origin of process.argv.slice(2)) {
       // a superset pre-filter (any absolute or protocol-relative script src); Observatory decides
       const foreignScript = /<script\b[^>]*\bsrc\s*=\s*["']?(?:https?:)?\/\//i.test(body);
       let obs = null;
-      if (all.length || foreignScript) {
+      const corpHeader = (r.headers.get("cross-origin-resource-policy") || "").trim();
+      if (all.length || foreignScript || corpHeader) {
         const u = new URL(origin);
         const opts = u.protocol === "https:" ? { httpsPort: u.port || undefined } : { httpPort: u.port || undefined };
         try {
@@ -217,6 +247,18 @@ for (const origin of process.argv.slice(2)) {
       if (all.length) {
         const parsed = all.map((p) => new CspParser(p).csp);
         if (checkMultipleMissingBaseUriDirective(parsed).length) target.keys.push("csp_base_uri_missing");
+        if (parsed.some((c) => checkNonceLength(c).some((f) => f.type === CspFindingType.NONCE_LENGTH))) target.keys.push("csp_nonce_short");
+        if (parsed.some((c) => checkStrictDynamicNotStandalone(c).length)) target.keys.push("csp_strict_dynamic_without_nonce");
+        const first = scriptNonces(all);
+        if (first.size) {
+          // the oracle's own second fetch of the page
+          const again = await fetchRoot(origin);
+          const same = !again.refused && isDocument(again.r, again.body) && again.url.href === url.href;
+          const second = same ? scriptNonces(enforcedOf(again.r, again.body)) : new Set();
+          const shared = [...first].filter((n) => second.has(n));
+          target.notes.push(`script nonces: first ${first.size}, second ${same ? second.size : "not comparable"}, shared ${shared.length}`);
+          if (shared.length) target.keys.push("csp_nonce_reused");
+        }
         // Trusted Types: strict (nonce, or hash+strict-dynamic) script policy without
         // require-trusted-types-for 'script'; raw CSP3 first-wins parse, independent of
         // csp_evaluator, mirroring the scanner's parseCSP.
@@ -242,7 +284,16 @@ for (const origin of process.argv.slice(2)) {
         if (strict && !hasTT) target.keys.push("csp_trusted_types_missing");
       }
       if (!(r.headers.get("permissions-policy") || "").trim()) target.keys.push("permissions_policy_missing");
-      if (!(r.headers.get("cross-origin-opener-policy") || "").trim()) target.keys.push("coop_missing");
+      const coop = (r.headers.get("cross-origin-opener-policy") || "").trim();
+      if (!coop) target.keys.push("coop_missing");
+      else if (!COOP_VALUES.includes(coop.split(";")[0].trim().toLowerCase())) target.keys.push("coop_invalid");
+      // CORP present but Observatory could not read the page: unmeasured, never silently "valid"
+      if (corpHeader && !obs) target.notes.push("fetch failed: observatory did not answer for the CORP verdict");
+      if (corpHeader && obs) {
+        const corp = obs.tests["cross-origin-resource-policy"];
+        target.notes.push(`observatory corp: ${corp.result} (${corp.data})`);
+        if (corp.result === "corp-header-invalid") target.keys.push("corp_invalid");
+      }
     }
     target.cookie_keys = cookieTruth(r.headers, url, target.notes);
     const ck = cacheableCookie(r.headers);

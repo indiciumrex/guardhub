@@ -1,0 +1,10 @@
+target: hq-nonceshort
+origin: https://hq-nonceshort.lab.test
+description: >
+  Hardened like clean.lab.test (nginx/hq.conf); strict Trusted Types nonce policy with a fresh 6-character nonce (positive: csp_nonce_short).
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration, third_party_scripts]
+expect:
+  - check: header_quality
+    key: csp_nonce_short
+    why: >-
+      Google CSP Evaluator 1.1.8 checkNonceLength: NONCE_LENGTH ("Nonces should be at least 8 characters long"); the nonce changes per request, so csp_nonce_reused is negative.
