@@ -33,7 +33,7 @@ expect:
     why: "Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://juice-shop.lab.test:3000/ without a Cross-Origin-Opener-Policy header, as the app ships."
   - check: js_libraries
     key: vulnerable_js_library
-    location: "http://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.4/jquery.min.js"
+    location: "http://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.4/jquery.min.js#jquery"
     why: >-
       JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local lab run 2026-11-23): the home page loads //cdnjs.cloudflare.com/ajax/libs/jquery/2.2.4/jquery.min.js,
       jquery 2.2.4 by its URL, 6 vulnerabilities incl. CVE-2015-9251, CVE-2019-11358,

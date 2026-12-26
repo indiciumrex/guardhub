@@ -18,7 +18,9 @@ package checks
 // decide the vulnerability (info_leak reports the disclosure itself).
 //
 // Only npm package names and versions are sent to OSV (ADR-0006 §7), never
-// the target. One finding per (library, version).
+// the target. One finding per (library, version), located at
+// "<script URL>#<npm name>": a bundle holding several libraries gives one
+// finding (and one fingerprint) per library.
 
 import (
 	"context"
@@ -74,7 +76,7 @@ var jsLibraries = []jsLibrary{
 
 var (
 	codeJQueryRe = regexp.MustCompile(`^/(?:(ui)/` + jsVersion + `/jquery-ui(?:\.min)?\.js|jquery-(migrate-)?` + jsVersion + `(?:\.slim)?(?:\.min)?\.js)$`)
-	cdnjsRe      = regexp.MustCompile(`^/ajax/libs/([a-z0-9.-]+)/` + jsVersion + `/`)
+	cdnjsRe      = regexp.MustCompile(`^/ajax/libs/([A-Za-z0-9.-]+)/` + jsVersion + `/`)
 	googleRe     = regexp.MustCompile(`^/ajax/libs/([a-z0-9.-]+)/` + jsVersion + `/`)
 	npmCDNRe     = regexp.MustCompile(`^/(?:npm/)?([a-z0-9][a-z0-9._-]*)@` + jsVersion + `(?:/|$)`)
 	bootCDNRe    = regexp.MustCompile(`^/(?:twitter-)?bootstrap/` + jsVersion + `/js/bootstrap(?:\.bundle)?(?:\.min)?\.js$`)
@@ -219,7 +221,7 @@ func (c JSLibraries) finding(h jsHit, v deps.Verdict) evidence.Finding {
 		"advisories":    strings.Join(shown, ", "),
 		"fixed_version": fixed,
 		"script":        evidence.Truncate(h.script, 200),
-	}, evidence.KindHttpResponse, h.script, strings.TrimRight(b.String(), "\n"))
+	}, evidence.KindHttpResponse, h.script+"#"+h.pkg.Name, strings.TrimRight(b.String(), "\n"))
 }
 
 // fromCDN reads (npm name, version) from the path of a well-known CDN URL.

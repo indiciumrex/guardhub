@@ -9,8 +9,8 @@
 //     scanFileContent (its banner, replacement and hash matchers), never by its file name;
 //   - a cross-origin script is never fetched: retire.js's scanUri judges its URL;
 //   - "vulnerable" is retire.js's verdict from its pinned repository (Dockerfile).
-// A library counts once per (component, version), at the first script that shows it.
-// Key: "vulnerable_js_library:<script URL>".
+// A library counts once per (npm name, version), at the first script that shows it.
+// Key: "vulnerable_js_library:<script URL>#<npm name>".
 import { createRequire } from 'node:module';
 import crypto from 'node:crypto';
 import { Parser } from 'htmlparser2';
@@ -78,10 +78,13 @@ async function truth(origin) {
     for (const c of results) {
       const vulns = (c.vulnerabilities || []).map((v) => (v.identifiers?.CVE || [])[0] || v.identifiers?.githubID || v.identifiers?.summary || 'unnamed');
       notes.push(`${u.href}: retire.js ${c.component} ${c.version} (${c.detection}), ${vulns.length} vulnerabilities${vulns.length ? ': ' + [...new Set(vulns)].slice(0, 6).join(', ') : ''}`);
-      const k = `${c.component}@${c.version}`;
+      // one key per library in a script: "<script URL>#<npm name>", the name from retire.js's
+      // own repository (its npmname, else the component), so a bundle's libraries count apart
+      const name = repo[c.component]?.npmname || c.component;
+      const k = `${name}@${c.version}`;
       if (vulns.length && !seen.has(k)) {
         seen.add(k);
-        keys.push(`vulnerable_js_library:${u.href}`);
+        keys.push(`vulnerable_js_library:${u.href}#${name}`);
       }
     }
   }

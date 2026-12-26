@@ -1,0 +1,10 @@
+target: js-bundle
+origin: https://js-bundle.lab.test
+description: >
+  clean.lab.test's headers and TLS; one /static/vendor.js bundling Underscore 1.12.0 and Bootstrap-select 1.13.5 (positives, one finding each at the bundle) and JSZip 3.10.2 (current, no advisory), each license banner kept (test_corpus/jslab).
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration, third_party_scripts]
+# JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local run 2026-12-26): /static/vendor.js also holds jszip 3.10.2 (filecontent), 0 vulnerabilities; OSV: npm jszip@3.10.2 has none.
+expect:
+  - {check: security_txt, key: security_txt_missing, location: "https://js-bundle.lab.test/.well-known/security.txt", why: "Neither /.well-known/security.txt nor /security.txt is on this site."}
+  - {check: js_libraries, key: vulnerable_js_library, location: "https://js-bundle.lab.test/static/vendor.js#underscore", why: "JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local run 2026-12-26): /static/vendor.js (bundle) is underscore.js 1.12.0 (filecontent), 2 vulnerabilities. OSV (recorded 2026-12-25, test_corpus/osv): npm underscore@1.12.0 has 2 advisories."}
+  - {check: js_libraries, key: vulnerable_js_library, location: "https://js-bundle.lab.test/static/vendor.js#bootstrap-select", why: "JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local run 2026-12-26): /static/vendor.js (bundle) is bootstrap-select 1.13.5 (filecontent), 2 vulnerabilities. OSV (recorded 2026-12-25, test_corpus/osv): npm bootstrap-select@1.13.5 has 2 advisories."}
