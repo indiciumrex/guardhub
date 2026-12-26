@@ -20,6 +20,14 @@ describe("SiteFooter", () => {
     ]);
   });
 
+  it("shows the public contact address", () => {
+    renderWithIntl(<SiteFooter />);
+    expect(screen.getByRole("link", { name: "kocakayahasan@hotmail.com" })).toHaveAttribute(
+      "href",
+      "mailto:kocakayahasan@hotmail.com",
+    );
+  });
+
   it("is translated", () => {
     renderWithIntl(<SiteFooter />, "tr");
     const nav = screen.getByRole("navigation", { name: "Site ve politikalar" });

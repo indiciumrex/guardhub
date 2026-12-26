@@ -9,5 +9,6 @@ export const START_HREF = "/scan";
 /** The account area: signed-out visitors are sent to the login page. */
 export const SIGN_IN_HREF = "/account";
 
-/** The published contact address stands at the top of the Privacy Policy. */
-export const CONTACT_HREF = "/privacy";
+/** The public contact address: the same one as in the published Terms, Privacy and Refund texts. */
+export const CONTACT_EMAIL = "kocakayahasan@hotmail.com";
+export const CONTACT_HREF = `mailto:${CONTACT_EMAIL}`;

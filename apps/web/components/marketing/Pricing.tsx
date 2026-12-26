@@ -10,7 +10,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { LandingIcon } from "./LandingIcon";
 import { SectionHeading } from "./SectionHeading";
 import { CONTACT_HREF, SIGN_UP_HREF } from "@/lib/marketing-links";
-import { yearlyPrice, type PublicPlan, type PublicPlans } from "@/lib/public-plans";
+import { offeredSites, yearlyPrice, type PublicPlan, type PublicPlans } from "@/lib/public-plans";
 
 /** Shown on a card but not available today. Remove a key once customers can really use it. */
 const NOT_YET = new Set(["active", "hourly", "team", "monthlyPdf"]);
@@ -31,7 +31,7 @@ function useMoney(currency: string) {
 function useFeatures() {
   const t = useTranslations("landing.pricing.features");
   return (plan: PublicPlan): Feature[] => {
-    const sites = { key: "sites", text: t("sites", { count: plan.max_sites }) };
+    const sites = { key: "sites", text: t("sites", { count: offeredSites(plan) }) };
     const schedule = {
       key: "schedule",
       text: t(plan.scan_frequencies.includes("daily") ? "daily" : "weekly"),
@@ -196,9 +196,9 @@ export function Pricing({
             <Sub className="text-lg font-bold">{t("enterprise.name")}</Sub>
             <p className="gh-muted mt-1.5 text-[15px] leading-normal">{t("enterprise.body")}</p>
           </div>
-          <Link href={CONTACT_HREF} className="gh-btn-outline px-6">
+          <a href={CONTACT_HREF} className="gh-btn-outline px-6">
             {t("enterprise.cta")}
-          </Link>
+          </a>
         </div>
         <p className="gh-muted mt-6 text-center text-[13px]">
           {t.rich("footnote", {
@@ -222,7 +222,7 @@ function Comparison({ list }: { list: PublicPlans }) {
   const none = <span className="gh-muted">{t("compare.none")}</span>;
   const rows: { label: string; cell: (p: PublicPlan) => ReactNode }[] = [
     { label: t("compare.price"), cell: (p) => money(Number(p.price ?? 0)) },
-    { label: t("compare.sites"), cell: (p) => p.max_sites },
+    { label: t("compare.sites"), cell: (p) => offeredSites(p) },
     { label: t("compare.scans"), cell: (p) => p.scans_per_day },
     { label: t("compare.concurrent"), cell: (p) => p.concurrent_scans },
     { label: t("compare.passive"), cell: (p) => p.modules - p.active_modules },

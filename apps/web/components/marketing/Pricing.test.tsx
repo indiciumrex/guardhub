@@ -54,12 +54,13 @@ describe("landing pricing", () => {
     const pro = screen.getByRole("listitem", { name: "Pro" });
     expect(within(pro).getByText("₺499")).toBeTruthy();
     expect(within(pro).getByText("₺399/month when paid yearly")).toBeTruthy();
-    expect(within(pro).getByText("10 websites")).toBeTruthy();
+    expect(within(pro).getByText("3 websites")).toBeTruthy();
     expect(within(pro).queryByText(/active test/)).toBeNull(); // the plan includes none
     const business = screen.getByRole("listitem", { name: "Business" });
     expect(within(business).getByText(/6 active tests, with your consent/)).toHaveTextContent(
       "Coming soon",
     );
+    expect(within(business).getByText("10 websites")).toBeTruthy();
     expect(within(business).getByText(/hourly/)).toHaveTextContent("Coming soon");
   });
 
@@ -79,7 +80,12 @@ describe("landing pricing", () => {
     unmount();
     renderWithIntl(<Pricing list={LIST} page />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("transparent pricing");
-    expect(screen.getByRole("table", { name: "Compare plans" })).toBeTruthy();
+    const table = screen.getByRole("table", { name: "Compare plans" });
+    expect(within(table).getByRole("row", { name: "Websites 1 3 10" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Contact us" })).toHaveAttribute(
+      "href",
+      "mailto:kocakayahasan@hotmail.com",
+    );
   });
 
   it("says so when the plans cannot be loaded, without inventing any", () => {

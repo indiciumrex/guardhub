@@ -305,7 +305,7 @@
     "trust": {
       "label": "What you can count on",
       "ownership": "Proof of ownership required",
-      "privacy": "KVKK & GDPR compliant",
+      "privacy": "Designed with KVKK & GDPR in mind",
       "refund": "14-day unconditional refund",
       "currency": "Billed in Turkish lira (TRY)"
     },
@@ -1109,8 +1109,8 @@
       "plan": "Minimum plan",
       "plans": {
         "free": "Free",
-        "starter": "Starter",
-        "pro": "Pro",
+        "starter": "Pro",
+        "pro": "Business",
         "internal_full": "Internal (Full)"
       },
       "safeStopped7d": "Incomplete (safe stop, 7 days)"
@@ -2732,7 +2732,7 @@
       "kill": "the platform stop switch being released",
       "scanner": "a scanner with active testing switched on",
       "site_verified": "proof that you own this site",
-      "plan": "a plan that includes active testing (Pro)"
+      "plan": "a plan that includes active testing (Business)"
     },
     "formLabel": "Start an active scan",
     "checksLabel": "Checks",
@@ -2751,8 +2751,8 @@
     "intro": "Your plan, its limits and what you use today.",
     "plan": {
       "free": "Free",
-      "starter": "Starter",
-      "pro": "Pro",
+      "starter": "Pro",
+      "pro": "Business",
       "internal_full": "Internal (Full)"
     },
     "current": "Your plan: {plan}",
@@ -2838,8 +2838,8 @@
         "lastSynced": "Last checked",
         "testRow": "Sandbox test",
         "plans": {
-          "starter": "Starter",
-          "pro": "Pro"
+          "starter": "Pro",
+          "pro": "Business"
         },
         "status": {
           "checkout": "Payment page open",

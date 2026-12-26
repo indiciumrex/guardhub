@@ -1,7 +1,7 @@
 /**
  * The public price list (GET /public/plans, no session) and what the marketing pages derive from
- * it. Every count shown there comes from here: no hand-written numbers, so a page cannot claim
- * more than GuardHub runs today.
+ * it. The counts shown there come from here, so a page cannot claim more than GuardHub runs
+ * today.
  */
 
 export interface PublicPlan {
@@ -39,6 +39,16 @@ export function yearlyPrice(plan: PublicPlan): number | null {
   return yearly && plan.price !== null && Number(plan.price) === yearly.monthly
     ? yearly.perMonth
     : null;
+}
+
+/**
+ * Websites per plan as offered to customers (founder's decision, 2026-12-26). The smaller of this
+ * and the plan's own limit is shown, so the page never promises more than the plan allows.
+ */
+const OFFERED_SITES: Record<PublicPlan["key"], number> = { free: 1, starter: 3, pro: 10 };
+
+export function offeredSites(plan: PublicPlan): number {
+  return Math.min(OFFERED_SITES[plan.key], plan.max_sites);
 }
 
 /** Checks switched on today; null when the price list could not be read. */

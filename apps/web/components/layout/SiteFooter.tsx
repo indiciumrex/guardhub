@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { COMPANY_NAME, Logo } from "@/components/brand/Logo";
 import { PoweredBy } from "@/components/brand/PoweredBy";
-import { CONTACT_HREF, START_HREF } from "@/lib/marketing-links";
+import { CONTACT_EMAIL, CONTACT_HREF, START_HREF } from "@/lib/marketing-links";
 
 const COLUMNS = [
   {
@@ -17,7 +17,7 @@ const COLUMNS = [
       ["scan", START_HREF],
     ],
   },
-  { key: "company", links: [["contact", CONTACT_HREF]] },
+  { key: "company", links: [] },
   {
     key: "legal",
     links: [
@@ -47,7 +47,18 @@ export function SiteFooter() {
               </h2>
               <ul aria-labelledby={`footer-${column.key}`} className="mt-3 text-sm">
                 {column.key === "company" ? (
-                  <li className="gh-muted py-1">{COMPANY_NAME}</li>
+                  <>
+                    <li className="gh-muted py-1">{COMPANY_NAME}</li>
+                    <li className="gh-muted py-1">
+                      {t("contact")}:{" "}
+                      <a
+                        href={CONTACT_HREF}
+                        className="break-all text-slate-700 underline underline-offset-2 dark:text-slate-200"
+                      >
+                        {CONTACT_EMAIL}
+                      </a>
+                    </li>
+                  </>
                 ) : null}
                 {column.links.map(([key, href]) => (
                   <li key={key}>

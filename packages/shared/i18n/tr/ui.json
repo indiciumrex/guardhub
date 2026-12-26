@@ -305,7 +305,7 @@
     "trust": {
       "label": "Güvenceler",
       "ownership": "Sahiplik doğrulaması zorunlu",
-      "privacy": "KVKK & GDPR uyumlu",
+      "privacy": "KVKK & GDPR gözetilerek tasarlandı",
       "refund": "14 gün koşulsuz iade",
       "currency": "TRY ile faturalama"
     },
@@ -1109,8 +1109,8 @@
       "plan": "En düşük plan",
       "plans": {
         "free": "Ücretsiz",
-        "starter": "Başlangıç",
-        "pro": "Pro",
+        "starter": "Pro",
+        "pro": "İşletme",
         "internal_full": "Dahili (Tam)"
       },
       "safeStopped7d": "Eksik (güvenli durma, 7 gün)"
@@ -2732,7 +2732,7 @@
       "kill": "platform durdurma anahtarının serbest bırakılması",
       "scanner": "aktif testi açık bir tarayıcı",
       "site_verified": "bu sitenin sahibi olduğunuzun kanıtı",
-      "plan": "aktif testleri kapsayan bir plan (Pro)"
+      "plan": "aktif testleri kapsayan bir plan (İşletme)"
     },
     "formLabel": "Aktif tarama başlat",
     "checksLabel": "Kontroller",
@@ -2751,8 +2751,8 @@
     "intro": "Planınız, sınırları ve bugün kullandıklarınız.",
     "plan": {
       "free": "Ücretsiz",
-      "starter": "Başlangıç",
-      "pro": "Pro",
+      "starter": "Pro",
+      "pro": "İşletme",
       "internal_full": "Dahili (Tam)"
     },
     "current": "Planınız: {plan}",
@@ -2838,8 +2838,8 @@
         "lastSynced": "Son denetim",
         "testRow": "Sandbox testi",
         "plans": {
-          "starter": "Başlangıç",
-          "pro": "Pro"
+          "starter": "Pro",
+          "pro": "İşletme"
         },
         "status": {
           "checkout": "Ödeme sayfası açık",
