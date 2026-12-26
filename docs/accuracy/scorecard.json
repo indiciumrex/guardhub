@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "3a30174869de",
+  "source": "48d0ea36c7cb",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -139,11 +139,17 @@
     "hh-referrer",
     "hh-xfo-allowfrom",
     "hq-cache",
+    "hq-coopbad",
+    "hq-corpbad",
     "hq-eval",
+    "hq-isook",
     "hq-nonce",
+    "hq-noncereuse",
+    "hq-nonceshort",
     "hq-noperm",
     "hq-object",
     "hq-private",
+    "hq-sdalone",
     "hq-tt",
     "hq-ttmiss",
     "hq-wasm",
@@ -337,8 +343,8 @@
   "checks": [
     {
       "check_id": "baas_config",
-      "targets": 314,
-      "clean_runs": 308,
+      "targets": 320,
+      "clean_runs": 314,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -410,8 +416,8 @@
     },
     {
       "check_id": "cloud_storage",
-      "targets": 313,
-      "clean_runs": 312,
+      "targets": 319,
+      "clean_runs": 318,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -460,8 +466,8 @@
     },
     {
       "check_id": "cms_exposure",
-      "targets": 314,
-      "clean_runs": 310,
+      "targets": 320,
+      "clean_runs": 316,
       "tp": 12,
       "fp": 0,
       "fn": 0,
@@ -584,8 +590,8 @@
     },
     {
       "check_id": "compute_console",
-      "targets": 314,
-      "clean_runs": 311,
+      "targets": 320,
+      "clean_runs": 317,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -634,8 +640,8 @@
     },
     {
       "check_id": "content_signals",
-      "targets": 314,
-      "clean_runs": 300,
+      "targets": 320,
+      "clean_runs": 306,
       "tp": 14,
       "fp": 0,
       "fn": 0,
@@ -755,8 +761,8 @@
     },
     {
       "check_id": "cookie_depth",
-      "targets": 314,
-      "clean_runs": 307,
+      "targets": 320,
+      "clean_runs": 313,
       "tp": 7,
       "fp": 0,
       "fn": 0,
@@ -839,8 +845,8 @@
     },
     {
       "check_id": "default_creds",
-      "targets": 314,
-      "clean_runs": 308,
+      "targets": 320,
+      "clean_runs": 314,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -1126,8 +1132,8 @@
     },
     {
       "check_id": "dns_depth",
-      "targets": 314,
-      "clean_runs": 292,
+      "targets": 320,
+      "clean_runs": 298,
       "tp": 22,
       "fp": 0,
       "fn": 0,
@@ -1335,8 +1341,8 @@
     },
     {
       "check_id": "dns_email",
-      "targets": 314,
-      "clean_runs": 305,
+      "targets": 320,
+      "clean_runs": 311,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -1446,8 +1452,8 @@
     },
     {
       "check_id": "domain_registration",
-      "targets": 314,
-      "clean_runs": 309,
+      "targets": 320,
+      "clean_runs": 315,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -1519,8 +1525,8 @@
     },
     {
       "check_id": "exposed_env",
-      "targets": 314,
-      "clean_runs": 312,
+      "targets": 320,
+      "clean_runs": 318,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -1580,8 +1586,8 @@
     },
     {
       "check_id": "exposed_files",
-      "targets": 314,
-      "clean_runs": 296,
+      "targets": 320,
+      "clean_runs": 302,
       "tp": 51,
       "fp": 0,
       "fn": 0,
@@ -1978,8 +1984,8 @@
     },
     {
       "check_id": "exposed_services",
-      "targets": 314,
-      "clean_runs": 306,
+      "targets": 320,
+      "clean_runs": 312,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -2094,8 +2100,8 @@
     },
     {
       "check_id": "form_security",
-      "targets": 314,
-      "clean_runs": 301,
+      "targets": 320,
+      "clean_runs": 307,
       "tp": 13,
       "fp": 0,
       "fn": 0,
@@ -2209,8 +2215,8 @@
     },
     {
       "check_id": "graphql_exposure",
-      "targets": 314,
-      "clean_runs": 309,
+      "targets": 320,
+      "clean_runs": 315,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -2302,15 +2308,15 @@
     },
     {
       "check_id": "header_quality",
-      "targets": 314,
+      "targets": 320,
       "clean_runs": 271,
-      "tp": 83,
+      "tp": 95,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
       "tolerated": 0,
       "errors": 0,
-      "max_requests": 0,
+      "max_requests": 2,
       "precision": 1,
       "recall": 1,
       "recall_all": 1,
@@ -2321,8 +2327,18 @@
           "fp": 0,
           "fn": 0
         },
+        "coop_invalid": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0
+        },
         "coop_missing": {
           "tp": 31,
+          "fp": 0,
+          "fn": 0
+        },
+        "corp_invalid": {
+          "tp": 1,
           "fp": 0,
           "fn": 0
         },
@@ -2331,8 +2347,23 @@
           "fp": 0,
           "fn": 0
         },
+        "csp_nonce_reused": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0
+        },
+        "csp_nonce_short": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0
+        },
         "csp_object_src_unrestricted": {
           "tp": 5,
+          "fp": 0,
+          "fn": 0
+        },
+        "csp_strict_dynamic_without_nonce": {
+          "tp": 1,
           "fp": 0,
           "fn": 0
         },
@@ -2364,6 +2395,12 @@
           "key": "permissions_policy_missing",
           "location": "http://airflow.lab.test:8080/login/?next=http://airflow.lab.test:8080/home",
           "why": "Header oracle (CI header-truth, 2026-12): HTML 200 at http://airflow.lab.test:8080/login/?next=http://airflow.lab.test:8080/home without a Permissions-Policy header, as Airflow ships."
+        },
+        {
+          "target": "cw-joomla",
+          "key": "coop_invalid",
+          "location": "https://cw-joomla.lab.test/",
+          "why": "nginx (good_headers.inc) and Joomla both send Cross-Origin-Opener-Policy: same-origin. Browsers read the repeated header as one value, \"same-origin, same-origin\", which does not parse, so COOP isolates nothing. The headers oracle (WHATWG fetch's joined header) agrees."
         },
         {
           "target": "drupal",
@@ -2414,6 +2451,18 @@
           "why": "Oracle fetch of / (lab run 2026-11-22): Set-Cookie __Host-sid with Cache-Control 'public, max-age=600' and no private/no-store/no-cache (RFC 9111 §5.2.2: shared caches may store it)."
         },
         {
+          "target": "hq-coopbad",
+          "key": "coop_invalid",
+          "location": "https://hq-coopbad.lab.test/",
+          "why": "The headers oracle reads the fetched COOP value: same-origin-only is not one of the HTML standard's four values, so browsers apply unsafe-none (hq-isook: same-origin with a report-to parameter, negative)."
+        },
+        {
+          "target": "hq-corpbad",
+          "key": "corp_invalid",
+          "location": "https://hq-corpbad.lab.test/",
+          "why": "Mozilla HTTP Observatory 1.4.8 cross-origin-resource-policy test: corp-header-invalid (hq-isook: cross-origin, corp-implemented-with-cross-origin, negative)."
+        },
+        {
           "target": "hq-eval",
           "key": "csp_unsafe_eval",
           "location": "https://hq-eval.lab.test/",
@@ -2432,6 +2481,18 @@
           "why": "The headers oracle (independent raw CSP3 parse) confirms this strict nonce + strict-dynamic policy has no `require-trusted-types-for 'script'`, so an injected DOM sink can still run (clean.lab.test and hq-tt.lab.test, which do require Trusted Types, are negative)."
         },
         {
+          "target": "hq-noncereuse",
+          "key": "csp_nonce_reused",
+          "location": "https://hq-noncereuse.lab.test/",
+          "why": "The headers oracle fetches the page twice itself and finds the same nonce in CSP Evaluator's parse of both answers' effective script-src (hq-nonce, hq-tt, hq-ttmiss: a new $request_id nonce each time, negative)."
+        },
+        {
+          "target": "hq-nonceshort",
+          "key": "csp_nonce_short",
+          "location": "https://hq-nonceshort.lab.test/",
+          "why": "Google CSP Evaluator 1.1.8 checkNonceLength: NONCE_LENGTH (\"Nonces should be at least 8 characters long\"); the nonce changes per request, so csp_nonce_reused is negative."
+        },
+        {
           "target": "hq-noperm",
           "key": "coop_missing",
           "location": "https://hq-noperm.lab.test/",
@@ -2448,6 +2509,12 @@
           "key": "csp_object_src_unrestricted",
           "location": "https://hq-object.lab.test/",
           "why": "Mozilla HTTP Observatory (@mdn/mdn-http-observatory 1.4.8, lab run 2026-11-22): policy.unsafeObjects=true (clean.lab.test: false)."
+        },
+        {
+          "target": "hq-sdalone",
+          "key": "csp_strict_dynamic_without_nonce",
+          "location": "https://hq-sdalone.lab.test/",
+          "why": "Google CSP Evaluator 1.1.8 checkStrictDynamicNotStandalone: \"'strict-dynamic' without a CSP nonce/hash will block all scripts\" (hq-nonce: nonce present, negative)."
         },
         {
           "target": "hq-ttmiss",
@@ -2523,15 +2590,51 @@
         },
         {
           "target": "ks-baas-inline",
+          "key": "csp_nonce_reused",
+          "location": "https://ks-baas-inline.lab.test/",
+          "why": "The headers oracle fetches the page twice and finds the same fixed nonce (ghlab7x, ks.conf) in CSP Evaluator's parse of both answers' script-src: a nonce known in advance protects nothing."
+        },
+        {
+          "target": "ks-baas-inline",
+          "key": "csp_nonce_short",
+          "location": "https://ks-baas-inline.lab.test/",
+          "why": "Google CSP Evaluator 1.1.8 checkNonceLength: NONCE_LENGTH, the 7-character nonce ghlab7x is under its 8-character minimum."
+        },
+        {
+          "target": "ks-baas-inline",
           "key": "csp_trusted_types_missing",
           "location": "https://ks-baas-inline.lab.test/",
           "why": "The headers oracle (independent raw CSP3 parse) confirms this nonce-based strict policy has no `require-trusted-types-for 'script'`; scanner and oracle agree (clean.lab.test, hq-tt: negative)."
         },
         {
           "target": "ks-inline",
+          "key": "csp_nonce_reused",
+          "location": "https://ks-inline.lab.test/",
+          "why": "The headers oracle fetches the page twice and finds the same fixed nonce (ghlab7x, ks.conf) in CSP Evaluator's parse of both answers' script-src: a nonce known in advance protects nothing."
+        },
+        {
+          "target": "ks-inline",
+          "key": "csp_nonce_short",
+          "location": "https://ks-inline.lab.test/",
+          "why": "Google CSP Evaluator 1.1.8 checkNonceLength: NONCE_LENGTH, the 7-character nonce ghlab7x is under its 8-character minimum."
+        },
+        {
+          "target": "ks-inline",
           "key": "csp_trusted_types_missing",
           "location": "https://ks-inline.lab.test/",
           "why": "The headers oracle (independent raw CSP3 parse) confirms this nonce-based strict policy has no `require-trusted-types-for 'script'`; scanner and oracle agree (clean.lab.test, hq-tt: negative)."
+        },
+        {
+          "target": "ks-public",
+          "key": "csp_nonce_reused",
+          "location": "https://ks-public.lab.test/",
+          "why": "The headers oracle fetches the page twice and finds the same fixed nonce (ghlab7x, ks.conf) in CSP Evaluator's parse of both answers' script-src: a nonce known in advance protects nothing."
+        },
+        {
+          "target": "ks-public",
+          "key": "csp_nonce_short",
+          "location": "https://ks-public.lab.test/",
+          "why": "Google CSP Evaluator 1.1.8 checkNonceLength: NONCE_LENGTH, the 7-character nonce ghlab7x is under its 8-character minimum."
         },
         {
           "target": "ks-public",
@@ -2857,8 +2960,8 @@
     },
     {
       "check_id": "http_hardening",
-      "targets": 314,
-      "clean_runs": 303,
+      "targets": 320,
+      "clean_runs": 309,
       "tp": 11,
       "fp": 0,
       "fn": 0,
@@ -2970,8 +3073,8 @@
     },
     {
       "check_id": "info_leak",
-      "targets": 314,
-      "clean_runs": 302,
+      "targets": 320,
+      "clean_runs": 308,
       "tp": 16,
       "fp": 0,
       "fn": 0,
@@ -3121,8 +3224,8 @@
     },
     {
       "check_id": "js_libraries",
-      "targets": 314,
-      "clean_runs": 297,
+      "targets": 320,
+      "clean_runs": 303,
       "tp": 28,
       "fp": 0,
       "fn": 0,
@@ -3380,8 +3483,8 @@
     },
     {
       "check_id": "js_secrets",
-      "targets": 314,
-      "clean_runs": 305,
+      "targets": 320,
+      "clean_runs": 311,
       "tp": 64,
       "fp": 0,
       "fn": 0,
@@ -3796,8 +3899,8 @@
     },
     {
       "check_id": "oidc_config",
-      "targets": 314,
-      "clean_runs": 305,
+      "targets": 320,
+      "clean_runs": 311,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -3903,8 +4006,8 @@
     },
     {
       "check_id": "open_admin",
-      "targets": 314,
-      "clean_runs": 286,
+      "targets": 320,
+      "clean_runs": 292,
       "tp": 33,
       "fp": 0,
       "fn": 0,
@@ -4303,8 +4406,8 @@
     },
     {
       "check_id": "security_headers",
-      "targets": 314,
-      "clean_runs": 284,
+      "targets": 320,
+      "clean_runs": 290,
       "tp": 64,
       "fp": 0,
       "fn": 0,
@@ -4729,8 +4832,8 @@
     },
     {
       "check_id": "security_txt",
-      "targets": 314,
-      "clean_runs": 170,
+      "targets": 320,
+      "clean_runs": 176,
       "tp": 145,
       "fp": 0,
       "fn": 0,
@@ -5646,8 +5749,8 @@
     },
     {
       "check_id": "source_maps",
-      "targets": 314,
-      "clean_runs": 294,
+      "targets": 320,
+      "clean_runs": 300,
       "tp": 32,
       "fp": 0,
       "fn": 0,
@@ -5808,7 +5911,7 @@
         {
           "target": "oa-jenkins",
           "key": "source_map_exposed",
-          "location": "http://oa-jenkins.lab.test:8080/static/eb76b593/jsbundles/styles.css.map",
+          "location": "http://oa-jenkins.lab.test:8080/static/f7f1ec8f/jsbundles/styles.css.map",
           "why": "Files oracle (same run): the dashboard stylesheet /static/\u003cresource hash\u003e/jsbundles/styles.css -\u003e styles.css.map, HTTP 200, version 3 with embedded sources. No location: Jenkins puts a per-start resource hash in the path (b63e2557 in the oracle's read, edf5815a in the scanner's)."
         },
         {
@@ -5865,8 +5968,8 @@
     },
     {
       "check_id": "ssh_config",
-      "targets": 314,
-      "clean_runs": 310,
+      "targets": 320,
+      "clean_runs": 316,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -5932,8 +6035,8 @@
     },
     {
       "check_id": "subdomain_takeover",
-      "targets": 314,
-      "clean_runs": 307,
+      "targets": 320,
+      "clean_runs": 313,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -6024,8 +6127,8 @@
     },
     {
       "check_id": "third_party_scripts",
-      "targets": 314,
-      "clean_runs": 307,
+      "targets": 320,
+      "clean_runs": 313,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -6114,8 +6217,8 @@
     },
     {
       "check_id": "tls_cert",
-      "targets": 314,
-      "clean_runs": 223,
+      "targets": 320,
+      "clean_runs": 229,
       "tp": 91,
       "fp": 0,
       "fn": 0,
@@ -6712,8 +6815,8 @@
     },
     {
       "check_id": "tls_config",
-      "targets": 314,
-      "clean_runs": 308,
+      "targets": 320,
+      "clean_runs": 314,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -6818,8 +6921,8 @@
     },
     {
       "check_id": "tls_depth",
-      "targets": 314,
-      "clean_runs": 309,
+      "targets": 320,
+      "clean_runs": 315,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -6895,8 +6998,8 @@
     },
     {
       "check_id": "weak_signing_keys",
-      "targets": 314,
-      "clean_runs": 302,
+      "targets": 320,
+      "clean_runs": 308,
       "tp": 12,
       "fp": 0,
       "fn": 0,

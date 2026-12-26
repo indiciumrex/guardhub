@@ -1,19 +1,24 @@
 # `header_quality` accuracy
 
-Lab source revision `3a30174869de`. Verdict: **meets the gate**.
+Lab source revision `48d0ea36c7cb`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 83 | 0 | 0 | 0 | 0 | 314 | 271 | 0 |
+| 100.0% | 100.0% | 100.0% | 95 | 0 | 0 | 0 | 0 | 320 | 271 | 0 |
 
 ## By finding
 
 | Finding key | TP | FP | FN |
 |---|---|---|---|
 | `cookie_response_cacheable` | 1 | 0 | 0 |
+| `coop_invalid` | 2 | 0 | 0 |
 | `coop_missing` | 31 | 0 | 0 |
+| `corp_invalid` | 1 | 0 | 0 |
 | `csp_base_uri_missing` | 1 | 0 | 0 |
+| `csp_nonce_reused` | 4 | 0 | 0 |
+| `csp_nonce_short` | 4 | 0 | 0 |
 | `csp_object_src_unrestricted` | 5 | 0 | 0 |
+| `csp_strict_dynamic_without_nonce` | 1 | 0 | 0 |
 | `csp_trusted_types_missing` | 10 | 0 | 0 |
 | `csp_unsafe_eval` | 2 | 0 | 0 |
 | `permissions_policy_missing` | 33 | 0 | 0 |
@@ -26,10 +31,11 @@ None.
 
 None.
 
-## True positives (83)
+## True positives (95)
 
 - `airflow` / `coop_missing` at `http://airflow.lab.test:8080/login/?next=http://airflow.lab.test:8080/home`: Header oracle (CI header-truth, 2026-12): HTML 200 at http://airflow.lab.test:8080/login/?next=http://airflow.lab.test:8080/home without a Cross-Origin-Opener-Policy header, as Airflow ships.
 - `airflow` / `permissions_policy_missing` at `http://airflow.lab.test:8080/login/?next=http://airflow.lab.test:8080/home`: Header oracle (CI header-truth, 2026-12): HTML 200 at http://airflow.lab.test:8080/login/?next=http://airflow.lab.test:8080/home without a Permissions-Policy header, as Airflow ships.
+- `cw-joomla` / `coop_invalid` at `https://cw-joomla.lab.test/`: nginx (good_headers.inc) and Joomla both send Cross-Origin-Opener-Policy: same-origin. Browsers read the repeated header as one value, "same-origin, same-origin", which does not parse, so COOP isolates nothing. The headers oracle (WHATWG fetch's joined header) agrees.
 - `drupal` / `coop_missing` at `http://drupal.lab.test/core/install.php`: Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://drupal.lab.test/core/install.php without a Cross-Origin-Opener-Policy header, as the app ships.
 - `drupal` / `permissions_policy_missing` at `http://drupal.lab.test/core/install.php`: Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://drupal.lab.test/core/install.php without a Permissions-Policy header, as the app ships.
 - `dvwa` / `coop_missing` at `http://dvwa.lab.test/login.php`: Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://dvwa.lab.test/login.php without a Cross-Origin-Opener-Policy header, as the app ships.
@@ -38,12 +44,17 @@ None.
 - `grafana` / `permissions_policy_missing` at `http://grafana.lab.test:3000/login`: Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://grafana.lab.test:3000/login without a Permissions-Policy header, as the app ships.
 - `hh-csp-strict` / `csp_trusted_types_missing` at `http://hh-csp-strict.lab.test/`: The headers oracle (independent raw CSP3 parse) confirms this nonce-based strict policy has no `require-trusted-types-for 'script'`; scanner and oracle agree (clean.lab.test, hq-tt: negative).
 - `hq-cache` / `cookie_response_cacheable` at `https://hq-cache.lab.test/#set-cookie=__Host-sid`: Oracle fetch of / (lab run 2026-11-22): Set-Cookie __Host-sid with Cache-Control 'public, max-age=600' and no private/no-store/no-cache (RFC 9111 §5.2.2: shared caches may store it).
+- `hq-coopbad` / `coop_invalid` at `https://hq-coopbad.lab.test/`: The headers oracle reads the fetched COOP value: same-origin-only is not one of the HTML standard's four values, so browsers apply unsafe-none (hq-isook: same-origin with a report-to parameter, negative).
+- `hq-corpbad` / `corp_invalid` at `https://hq-corpbad.lab.test/`: Mozilla HTTP Observatory 1.4.8 cross-origin-resource-policy test: corp-header-invalid (hq-isook: cross-origin, corp-implemented-with-cross-origin, negative).
 - `hq-eval` / `csp_unsafe_eval` at `https://hq-eval.lab.test/`: Mozilla HTTP Observatory (@mdn/mdn-http-observatory 1.4.8, lab run 2026-11-22): content-security-policy result csp-implemented-with-unsafe-eval, policy.unsafeEval=true (clean.lab.test: false).
 - `hq-nonce` / `csp_base_uri_missing` at `https://hq-nonce.lab.test/`: Google CSP Evaluator (csp_evaluator 1.1.8 checkMultipleMissingBaseUriDirective, lab run 2026-11-22): missing base-uri finding for the nonce policy (clean.lab.test: none).
 - `hq-nonce` / `csp_trusted_types_missing` at `https://hq-nonce.lab.test/`: The headers oracle (independent raw CSP3 parse) confirms this strict nonce + strict-dynamic policy has no `require-trusted-types-for 'script'`, so an injected DOM sink can still run (clean.lab.test and hq-tt.lab.test, which do require Trusted Types, are negative).
+- `hq-noncereuse` / `csp_nonce_reused` at `https://hq-noncereuse.lab.test/`: The headers oracle fetches the page twice itself and finds the same nonce in CSP Evaluator's parse of both answers' effective script-src (hq-nonce, hq-tt, hq-ttmiss: a new $request_id nonce each time, negative).
+- `hq-nonceshort` / `csp_nonce_short` at `https://hq-nonceshort.lab.test/`: Google CSP Evaluator 1.1.8 checkNonceLength: NONCE_LENGTH ("Nonces should be at least 8 characters long"); the nonce changes per request, so csp_nonce_reused is negative.
 - `hq-noperm` / `coop_missing` at `https://hq-noperm.lab.test/`: Oracle fetch of / (lab run 2026-11-22): HTML 200 without a Cross-Origin-Opener-Policy header (clean.lab.test sends one).
 - `hq-noperm` / `permissions_policy_missing` at `https://hq-noperm.lab.test/`: Oracle fetch of / (guardhub-lab oracle, node fetch, lab run 2026-11-22): HTML 200 without a Permissions-Policy header (clean.lab.test sends one).
 - `hq-object` / `csp_object_src_unrestricted` at `https://hq-object.lab.test/`: Mozilla HTTP Observatory (@mdn/mdn-http-observatory 1.4.8, lab run 2026-11-22): policy.unsafeObjects=true (clean.lab.test: false).
+- `hq-sdalone` / `csp_strict_dynamic_without_nonce` at `https://hq-sdalone.lab.test/`: Google CSP Evaluator 1.1.8 checkStrictDynamicNotStandalone: "'strict-dynamic' without a CSP nonce/hash will block all scripts" (hq-nonce: nonce present, negative).
 - `hq-ttmiss` / `csp_trusted_types_missing` at `https://hq-ttmiss.lab.test/`: The headers oracle (independent raw CSP3 parse) confirms a strict nonce policy with base-uri set but no `require-trusted-types-for 'script'`: the lone finding here isolates Trusted Types from base-uri (clean.lab.test: none).
 - `juice-shop` / `coop_missing` at `http://juice-shop.lab.test:3000/`: Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://juice-shop.lab.test:3000/ without a Cross-Origin-Opener-Policy header, as the app ships.
 - `juice-shop` / `permissions_policy_missing` at `http://juice-shop.lab.test:3000/`: Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://juice-shop.lab.test:3000/ without a Permissions-Policy header, as the app ships.
@@ -56,8 +67,14 @@ None.
 - `jupyter-token` / `coop_missing` at `http://jupyter-token.lab.test:8888/login?next=%2Flab%3F`: Header oracle (CI header-truth, 2026-12): HTML 200 at http://jupyter-token.lab.test:8888/login?next=%2Flab without a Cross-Origin-Opener-Policy header, as Jupyter ships.
 - `jupyter-token` / `csp_object_src_unrestricted` at `http://jupyter-token.lab.test:8888/login?next=%2Flab%3F`: Mozilla HTTP Observatory 1.4.8 (the header oracle with its port fix, local run against the image's exact jupyter_server 2.21.1 / jupyterlab 4.6.6, 2026-12-05): policy.unsafeObjects=true for "frame-ancestors 'self'; report-uri /api/security/csp-report" on the login page. CI's header-truth run could not say: Observatory's scan() dropped the port and read :80 ("The site seems to be down").
 - `jupyter-token` / `permissions_policy_missing` at `http://jupyter-token.lab.test:8888/login?next=%2Flab%3F`: Header oracle (CI header-truth, 2026-12): HTML 200 at http://jupyter-token.lab.test:8888/login?next=%2Flab without a Permissions-Policy header, as Jupyter ships.
+- `ks-baas-inline` / `csp_nonce_reused` at `https://ks-baas-inline.lab.test/`: The headers oracle fetches the page twice and finds the same fixed nonce (ghlab7x, ks.conf) in CSP Evaluator's parse of both answers' script-src: a nonce known in advance protects nothing.
+- `ks-baas-inline` / `csp_nonce_short` at `https://ks-baas-inline.lab.test/`: Google CSP Evaluator 1.1.8 checkNonceLength: NONCE_LENGTH, the 7-character nonce ghlab7x is under its 8-character minimum.
 - `ks-baas-inline` / `csp_trusted_types_missing` at `https://ks-baas-inline.lab.test/`: The headers oracle (independent raw CSP3 parse) confirms this nonce-based strict policy has no `require-trusted-types-for 'script'`; scanner and oracle agree (clean.lab.test, hq-tt: negative).
+- `ks-inline` / `csp_nonce_reused` at `https://ks-inline.lab.test/`: The headers oracle fetches the page twice and finds the same fixed nonce (ghlab7x, ks.conf) in CSP Evaluator's parse of both answers' script-src: a nonce known in advance protects nothing.
+- `ks-inline` / `csp_nonce_short` at `https://ks-inline.lab.test/`: Google CSP Evaluator 1.1.8 checkNonceLength: NONCE_LENGTH, the 7-character nonce ghlab7x is under its 8-character minimum.
 - `ks-inline` / `csp_trusted_types_missing` at `https://ks-inline.lab.test/`: The headers oracle (independent raw CSP3 parse) confirms this nonce-based strict policy has no `require-trusted-types-for 'script'`; scanner and oracle agree (clean.lab.test, hq-tt: negative).
+- `ks-public` / `csp_nonce_reused` at `https://ks-public.lab.test/`: The headers oracle fetches the page twice and finds the same fixed nonce (ghlab7x, ks.conf) in CSP Evaluator's parse of both answers' script-src: a nonce known in advance protects nothing.
+- `ks-public` / `csp_nonce_short` at `https://ks-public.lab.test/`: Google CSP Evaluator 1.1.8 checkNonceLength: NONCE_LENGTH, the 7-character nonce ghlab7x is under its 8-character minimum.
 - `ks-public` / `csp_trusted_types_missing` at `https://ks-public.lab.test/`: The headers oracle (independent raw CSP3 parse) confirms this nonce-based strict policy has no `require-trusted-types-for 'script'`; scanner and oracle agree (clean.lab.test, hq-tt: negative).
 - `leaky` / `coop_missing` at `http://leaky.lab.test/`: Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://leaky.lab.test/ without a Cross-Origin-Opener-Policy header, as the app ships.
 - `leaky` / `permissions_policy_missing` at `http://leaky.lab.test/`: Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://leaky.lab.test/ without a Permissions-Policy header, as the app ships.

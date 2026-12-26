@@ -1,10 +1,10 @@
 # `content_signals` accuracy
 
-Lab source revision `3a30174869de`. Verdict: **meets the gate**.
+Lab source revision `48d0ea36c7cb`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 14 | 0 | 0 | 0 | 0 | 314 | 300 | 0 |
+| 100.0% | 100.0% | 100.0% | 14 | 0 | 0 | 0 | 0 | 320 | 306 | 0 |
 
 ## By finding
 
