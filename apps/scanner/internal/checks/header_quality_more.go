@@ -108,8 +108,11 @@ var coopValues = map[string]bool{
 }
 
 // invalidCOOP: the header is present and its value (before any ;report-to
-// parameter) is not one browsers know. Case-insensitive on purpose: a value
-// that differs only in case is not reported.
+// parameter) is not one browsers know. v is every COOP header joined with
+// ", ", as browsers read it, so a repeated header ("same-origin, same-origin")
+// is reported: it no longer parses as one value and isolates nothing.
+// Case-insensitive on purpose: a value that differs only in case is not
+// reported.
 func invalidCOOP(v string) bool {
 	v = strings.TrimSpace(v)
 	if v == "" {

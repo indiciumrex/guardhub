@@ -4,6 +4,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"sync/atomic"
 	"testing"
 
@@ -126,12 +127,16 @@ func TestHeaderQualityIsolationValues(t *testing.T) {
 		{"same-origin-allow-popups", "Same-Site", nil},
 		{"noopener-allow-popups", " same-origin ", nil},
 		{"unsafe-none", "", nil},
+		// a repeated COOP header is one comma-joined value to a browser: ignored
+		{"same-origin\nsame-origin", "", []string{"coop_invalid"}},
 	}
 	for _, tc := range cases {
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Content-Type", "text/html")
 			w.Header().Set("Permissions-Policy", "geolocation=()")
-			w.Header().Set("Cross-Origin-Opener-Policy", tc.coop)
+			for _, v := range strings.Split(tc.coop, "\n") {
+				w.Header().Add("Cross-Origin-Opener-Policy", v)
+			}
 			if tc.corp != "" {
 				w.Header().Set("Cross-Origin-Resource-Policy", tc.corp)
 			}

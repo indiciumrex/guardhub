@@ -8,3 +8,9 @@ expect:
     key: cms_version_disclosed
     location: "https://cw-joomla.lab.test/administrator/manifests/files/joomla.xml"
     why: "Joomla's own manifest is public, as Joomla ships."
+  - check: header_quality
+    key: coop_invalid
+    why: >-
+      nginx (good_headers.inc) and Joomla both send Cross-Origin-Opener-Policy: same-origin. Browsers read the
+      repeated header as one value, "same-origin, same-origin", which does not parse, so COOP isolates nothing.
+      The headers oracle (WHATWG fetch's joined header) agrees.

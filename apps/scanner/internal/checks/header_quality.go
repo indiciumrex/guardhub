@@ -100,7 +100,10 @@ func (c HeaderQuality) Run(ctx context.Context, t Target) ([]evidence.Finding, e
 		if strings.TrimSpace(resp.Header.Get("Permissions-Policy")) == "" {
 			add("permissions_policy_missing", map[string]string{}, headerPayload(resp, "Permissions-Policy", "Feature-Policy"))
 		}
-		if coop := resp.Header.Get("Cross-Origin-Opener-Policy"); strings.TrimSpace(coop) == "" {
+		// Read like a browser: repeated COOP headers are one comma-joined value
+		// (Fetch "get a structured field value"), which no longer parses as a
+		// single item, so the policy falls back to unsafe-none.
+		if coop := strings.Join(resp.Header.Values("Cross-Origin-Opener-Policy"), ", "); strings.TrimSpace(coop) == "" {
 			add("coop_missing", map[string]string{}, headerPayload(resp, "Cross-Origin-Opener-Policy"))
 		} else if invalidCOOP(coop) {
 			add("coop_invalid", map[string]string{}, headerPayload(resp, "Cross-Origin-Opener-Policy"))

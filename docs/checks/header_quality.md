@@ -60,6 +60,9 @@ Report-Only policies are ignored, because browsers do not enforce them.
   reported when the second answer is not the same HTML page (a redirect, an error, another type).
   A CDN that caches the page with its nonce *is* reported: every visitor then gets the same nonce.
 - **Case:** COOP and CORP values are compared without regard to case, as Observatory reads CORP.
+- **Repeated headers:** two COOP headers are read as browsers read them, one comma-joined value that
+  no longer parses (`cw-joomla`: nginx and Joomla both send `same-origin`), so `coop_invalid` is reported.
+  CORP is read from its first header, as Observatory reads it, so a repeated CORP is not reported.
   `Same-Origin` is therefore not reported, even though browsers compare CORP byte for byte.
 - **`'strict-dynamic'` alone:** any `'nonce-…'` or `'sha…-'` source counts as present, even one with
   an unusual charset that CSP Evaluator would not count.
