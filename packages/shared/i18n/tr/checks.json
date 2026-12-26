@@ -469,7 +469,7 @@
   },
   "header_quality": {
     "name": "Başlık kalitesi",
-    "description": "\"Başlık var mı\" sorusunun ötesine geçer: İçerik Güvenliği Politikanızı saldırganların kullandığı zayıf noktalar (eval, base etiketi, eklentiler) açısından okur, yeni tarayıcı yalıtım başlıklarını kontrol eder ve çerez ayarlayıp aynı anda paylaşılan önbelleklere saklanabileceğini söyleyen sayfaları bulur.",
+    "description": "\"Başlık var mı\" sorusunun ötesine geçer: İçerik Güvenliği Politikanızı saldırganların kullandığı zayıf noktalar (eval, base etiketi, eklentiler, hiç değişmeyen veya çok kısa nonce değerleri) açısından okur, yeni tarayıcı yalıtım başlıklarını ve değerlerini kontrol eder ve çerez ayarlayıp aynı anda paylaşılan önbelleklere saklanabileceğini söyleyen sayfaları bulur.",
     "findings": {
       "csp_unsafe_eval": {
         "title": "İçerik Güvenliği Politikanız eval() kullanımına izin veriyor",
@@ -495,6 +495,24 @@
         "why": "nonce veya hash temelli bir CSP, enjekte edilen <script> etiketlerini durdurur ama DOM XSS'i durdurmaz: saldırganın kontrolündeki bir metni element.innerHTML veya document.write gibi bir çıkışa yazan kod yine çalışır. `require-trusted-types-for 'script'`, bu güvensiz atamaları bir Trusted Types politikasından geçmedikçe tarayıcıya reddettirir ve aksi hâlde katı olan bir sayfadaki son yaygın XSS yolunu kapatır. Bu bir açık değil, bir sıkılaştırma iyi uygulamasıdır.",
         "fix": "1. Content-Security-Policy'nize `require-trusted-types-for 'script'` ekleyin ve uygulamanızın oluşturduğu politikaları `trusted-types <ad> ...` ile tanımlayın.\n2. DOM çıkış atamalarını bir Trusted Types politikasına (`trustedTypes.createPolicy(...)`) sarın veya bunu yapan bir kütüphane kullanın.\n3. Önce `Content-Security-Policy-Report-Only` ile yayına alıp ihlalleri bulun, sonra zorunlu kılın.\n4. nginx: mevcut CSP `add_header` satırınıza `require-trusted-types-for 'script'` ekleyin.\n5. Taramayı tekrar çalıştırın."
       },
+      "csp_nonce_reused": {
+        "title": "CSP nonce değeriniz her sayfa yüklemesinde aynı",
+        "summary": "İçerik Güvenliği Politikanız betiklere nonce ile izin veriyor, ancak ana sayfanızın iki yüklemesi aynı nonce değerini taşıdı.",
+        "why": "Nonce yalnızca her yanıtta yenilenen bir sır olarak işe yarar: tarayıcı bir betiği yalnızca etiketinde bu yanıtın belirtecini taşıyorsa çalıştırır. Değer hiç değişmiyorsa herkes onu sayfanızdan bir kez okuyup enjekte ettiği bir <script> etiketine ekleyebilir ve tarayıcı o betiği sizinkiymiş gibi çalıştırır. Sabit bir nonce, 'unsafe-inline' ile aşağı yukarı aynı korumayı sağlar. Bu genellikle nonce bir yapılandırma dosyasına yazıldığında veya bir önbellek sayfayı başlığıyla birlikte sakladığında olur.",
+        "fix": "1. Nonce değerini sunucuda her yanıt için, güvenli bir rastgele kaynaktan en az 128 bit ile üretin (örneğin 16 rastgele bayt, base64 ile kodlanmış) ve aynı değeri hem başlığa hem kendi <script nonce=\"…\"> etiketlerinize koyun.\n2. Çoğu çatı bunu sizin için yapar (nonce ara katmanıyla helmet, Django CSP, Spring Security, ASP.NET nonce yardımcıları); değeri nginx veya Apache yapılandırmasına sabit yazmayın.\n3. HTML sayfalarınızı bir CDN veya vekil sunucu önbelleğe alıyorsa sayfayı nonce değeriyle birlikte saklamadığından emin olun ya da satır içi betikler için hash kullanın.\n4. Yayınlayın ve taramayı tekrar çalıştırın."
+      },
+      "csp_nonce_short": {
+        "title": "CSP nonce değeriniz çok kısa",
+        "summary": "İçerik Güvenliği Politikanızdaki bir nonce 8 karakterden kısa.",
+        "why": "Kısa bir nonce'un alabileceği değer sayısı azdır; bu yüzden tahmin edilmesi veya çakışması daha kolaydır. Google'ın CSP Evaluator aracı en az 8 karakter ister; CSP standardı ise en az 128 bit rastgelelik önerir, bu da yaklaşık 22 base64 karakterine denk gelir.",
+        "fix": "1. Her nonce değerini en az 16 rastgele bayttan üretip base64 ile kodlayın (yaklaşık 22 karakter).\n2. Her yanıt için aynı yeni değeri hem başlıkta hem kendi <script nonce=\"…\"> etiketlerinizde kullanın.\n3. Yayınlayın ve taramayı tekrar çalıştırın."
+      },
+      "csp_strict_dynamic_without_nonce": {
+        "title": "CSP'niz 'strict-dynamic' değerini nonce veya hash olmadan kullanıyor",
+        "summary": "Politikanız 'strict-dynamic' içeriyor ama yanında nonce veya hash yok; bu yüzden güncel tarayıcılar sayfanızın belirttiği tüm betikleri engelliyor.",
+        "why": "'strict-dynamic' tarayıcıya yalnızca bir nonce veya hash ile izin verilen betiklere ve onların yüklediği betiklere güvenmesini söyler. Bu değer varken güncel tarayıcılar 'self' ve https: gibi sunucu listelerini yok sayar. Hiç nonce veya hash yoksa hiçbir şeye güvenilmez: sayfalarınızın betikleri güncel tarayıcılarda engellenir, eski tarayıcılar ise sunucu listesine geri döner. Politika böylece amaçlanandan farklı davranır ve ekipler siteyi yeniden çalıştırmak için onu çoğu zaman aceleyle gevşetir.",
+        "fix": "1. Hangi politikayı istediğinize karar verin. Sıkı bir politika için her yanıtta yenilenen bir nonce ekleyin (`script-src 'nonce-…' 'strict-dynamic'`) ve bunu kendi <script> etiketlerinize koyun ya da satır içi betiklerinizin hash değerlerini listeleyin.\n2. Sunucu listesi tercih ediyorsanız 'strict-dynamic' değerini kaldırın; `script-src 'self'` ile betik yüklediğiniz sunucuları bırakın.\n3. Yayınlayın ve taramayı tekrar çalıştırın."
+      },
       "permissions_policy_missing": {
         "title": "Permissions-Policy başlığı yok",
         "summary": "Sayfalarınız, kendilerinin ve gömülü içeriklerin hangi güçlü tarayıcı özelliklerini (kamera, mikrofon, konum ve diğerleri) kullanabileceğini belirtmiyor.",
@@ -506,6 +524,18 @@
         "summary": "Sayfalarınız Cross-Origin-Opener-Policy belirlemiyor; bu yüzden sitenizi açılır pencerede açan bir site pencerenizle bağını korur.",
         "why": "Sayfanızı window.open() ile açan kötü niyetli bir site o pencereyi izleyebilir ve yönlendirebilir (örneğin çerçevelerini sayabilir veya daha sonra başka bir adrese gönderebilir); Spectre gibi eski yan kanal saldırıları da sayfalar aynı işlemi paylaştığında en iyi sonucu verir. `Cross-Origin-Opener-Policy: same-origin` bu bağı keser. Bu bir açık değil, iyi bir uygulamadır.",
         "fix": "1. HTML yanıtlarınıza `Cross-Origin-Opener-Policy: same-origin` ekleyin.\n2. Siteniz, geri yanıt vermesi gereken başka sitelere açılır pencerelerle çalışıyorsa (bazı ödeme veya giriş akışları), bunun yerine `same-origin-allow-popups` kullanın.\n3. nginx: `add_header Cross-Origin-Opener-Policy \"same-origin\" always;`\n4. Taramayı tekrar çalıştırın."
+      },
+      "coop_invalid": {
+        "title": "Cross-Origin-Opener-Policy değeriniz geçerli değil",
+        "summary": "Sayfalarınız Cross-Origin-Opener-Policy başlığı gönderiyor, ancak tarayıcılar değerini tanımıyor; bu yüzden hiçbir yalıtım uygulamıyorlar.",
+        "why": "Tarayıcılar yalnızca unsafe-none, same-origin-allow-popups, same-origin ve noopener-allow-popups değerlerini kabul eder. Başka her değer, çoğu zaman bir yazım hatası, yok sayılır ve unsafe-none gibi işlenir; böylece sitenizi açılır pencerede açan bir site, siz bu bağı kesmek isteseniz de pencerenizle bağını korur.",
+        "fix": "1. Değeri düzeltin; genellikle `Cross-Origin-Opener-Policy: same-origin` (siteniz geri yanıt vermesi gereken açılır pencereler açıyorsa, örneğin bazı ödeme veya giriş akışlarında, `same-origin-allow-popups`).\n2. nginx: `add_header Cross-Origin-Opener-Policy \"same-origin\" always;`\n3. Yayınlayın ve taramayı tekrar çalıştırın."
+      },
+      "corp_invalid": {
+        "title": "Cross-Origin-Resource-Policy değeriniz geçerli değil",
+        "summary": "Siteniz Cross-Origin-Resource-Policy başlığı gönderiyor, ancak tarayıcılar değerini tanımıyor; bu yüzden herhangi bir site kaynaklarınızı yüklemeye devam edebilir.",
+        "why": "Tarayıcılar yalnızca same-origin, same-site ve cross-origin değerlerini kabul eder. Başka her değer, çoğu zaman bir yazım hatası, yok sayılır; böylece eklemek istediğiniz koruma (başka sitelerin yanıtlarınızı gömememesi) yürürlükte olmaz. Mozilla Observatory bu başlığı geçersiz olarak bildirir.",
+        "fix": "1. Değeri düzeltin: bu yanıtları yalnızca kendi siteniz yükleyecekse `same-origin`, alt alan adlarınızı da kapsamak için `same-site`, başka siteler bunları meşru olarak gömüyorsa `cross-origin`.\n2. nginx: `add_header Cross-Origin-Resource-Policy \"same-origin\" always;`\n3. Yayınlayın ve taramayı tekrar çalıştırın."
       },
       "cookie_response_cacheable": {
         "title": "\"{cookie_name}\" çerezini ayarlayan bir sayfa paylaşılan önbelleklerde saklanabilir",

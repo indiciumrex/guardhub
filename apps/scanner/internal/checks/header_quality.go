@@ -3,7 +3,8 @@ package checks
 // header_quality (ADR-0007): the quality of browser-policy headers beyond
 // what security_headers (presence) and http_hardening (CSP that does not stop
 // injected scripts, framing, CORS, referrer) report. Passive: the cached GET
-// of the home page only.
+// of the home page, plus one uncached GET of it when its policy uses a script
+// nonce (csp_nonce_reused).
 //
 //   - csp_unsafe_eval: the effective script directive allows 'unsafe-eval'
 //     (Observatory deducts for it; strict-dynamic does not neutralise it).
@@ -15,6 +16,8 @@ package checks
 //   - csp_trusted_types_missing: a strict (nonce, or hash + strict-dynamic)
 //     script policy that does not require Trusted Types for scripts
 //     (require-trusted-types-for 'script'); an injected DOM sink can still run.
+//   - csp_nonce_reused, csp_nonce_short, csp_strict_dynamic_without_nonce,
+//     coop_invalid, corp_invalid: header_quality_more.go.
 //   - permissions_policy_missing / coop_missing: info, best practice.
 //   - cookie_response_cacheable: a response that sets a cookie explicitly
 //     allows shared caches (CDN, proxy) to store it: one visitor's cookie can
@@ -75,12 +78,35 @@ func (c HeaderQuality) Run(ctx context.Context, t Target) ([]evidence.Finding, e
 			if trustedTypesMissing(all) {
 				add("csp_trusted_types_missing", map[string]string{}, payload)
 			}
+			if shortNonce(all) {
+				add("csp_nonce_short", map[string]string{}, payload)
+			}
+			if strictDynamicAlone(all) {
+				add("csp_strict_dynamic_without_nonce", map[string]string{}, payload)
+			}
+			if first := scriptNonces(all); len(first) > 0 {
+				// one more plain GET of the same URL, uncached: is the nonce new?
+				// A failed or different answer (redirect, not HTML) reports nothing.
+				again, _ := f.getLarge(ctx, t.URL("/"), 0)
+				if again != nil && !again.RedirectRefused && isHTMLDocument(again) && again.URL.String() == loc {
+					h2, m2 := enforcedPolicies(again.Header, again.Body, true)
+					if sharesNonce(first, scriptNonces(append(h2, m2...))) {
+						add("csp_nonce_reused", map[string]string{}, payload+
+							"\n(second GET of the same URL)\n"+headerPayload(again, "Content-Security-Policy")+metaNote(m2))
+					}
+				}
+			}
 		}
 		if strings.TrimSpace(resp.Header.Get("Permissions-Policy")) == "" {
 			add("permissions_policy_missing", map[string]string{}, headerPayload(resp, "Permissions-Policy", "Feature-Policy"))
 		}
-		if strings.TrimSpace(resp.Header.Get("Cross-Origin-Opener-Policy")) == "" {
+		if coop := resp.Header.Get("Cross-Origin-Opener-Policy"); strings.TrimSpace(coop) == "" {
 			add("coop_missing", map[string]string{}, headerPayload(resp, "Cross-Origin-Opener-Policy"))
+		} else if invalidCOOP(coop) {
+			add("coop_invalid", map[string]string{}, headerPayload(resp, "Cross-Origin-Opener-Policy"))
+		}
+		if invalidCORP(resp.Header.Get("Cross-Origin-Resource-Policy")) {
+			add("corp_invalid", map[string]string{}, headerPayload(resp, "Cross-Origin-Resource-Policy"))
 		}
 	}
 

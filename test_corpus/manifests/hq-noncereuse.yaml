@@ -1,0 +1,10 @@
+target: hq-noncereuse
+origin: https://hq-noncereuse.lab.test
+description: >
+  Hardened like clean.lab.test (nginx/hq.conf); strict Trusted Types nonce policy, but the same fixed nonce on every response (positive: csp_nonce_reused).
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration, third_party_scripts]
+expect:
+  - check: header_quality
+    key: csp_nonce_reused
+    why: >-
+      The headers oracle fetches the page twice itself and finds the same nonce in CSP Evaluator's parse of both answers' effective script-src (hq-nonce, hq-tt, hq-ttmiss: a new $request_id nonce each time, negative).

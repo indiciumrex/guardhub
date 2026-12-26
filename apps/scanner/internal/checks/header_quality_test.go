@@ -1,14 +1,19 @@
 package checks
 
 import (
+	"crypto/rand"
+	"encoding/base64"
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 )
 
 // hqSite serves "/" as an HTML page with the given headers (and a
-// Permissions-Policy and COOP unless the test sets them itself).
+// Permissions-Policy and COOP unless the test sets them itself). "{nonce}" in
+// a header or the body becomes a fresh random nonce on every response, as a
+// correct server sends it.
 func hqSite(t *testing.T, headers map[string]string, body string) string {
 	t.Helper()
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -16,6 +21,9 @@ func hqSite(t *testing.T, headers map[string]string, body string) string {
 			http.NotFound(w, r)
 			return
 		}
+		var b [16]byte
+		_, _ = rand.Read(b[:])
+		nonce := base64.RawURLEncoding.EncodeToString(b[:])
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Header().Set("Permissions-Policy", "geolocation=()")
 		w.Header().Set("Cross-Origin-Opener-Policy", "same-origin")
@@ -24,12 +32,13 @@ func hqSite(t *testing.T, headers map[string]string, body string) string {
 				w.Header().Del(k)
 				continue
 			}
-			w.Header().Add(k, v)
+			w.Header().Add(k, strings.ReplaceAll(v, "{nonce}", nonce))
 		}
-		if body == "" {
-			body = "<!doctype html><title>t</title>"
+		page := body
+		if page == "" {
+			page = "<!doctype html><title>t</title>"
 		}
-		_, _ = io.WriteString(w, body)
+		_, _ = io.WriteString(w, strings.ReplaceAll(page, "{nonce}", nonce))
 	}))
 	t.Cleanup(srv.Close)
 	return srv.URL
@@ -51,7 +60,7 @@ func TestHeaderQualityUnsafeEval(t *testing.T) {
 	}{
 		{"default-src 'self'; script-src 'self' 'unsafe-eval'", true},
 		{"default-src 'self' 'unsafe-eval'", true},
-		{"script-src 'nonce-abc' 'strict-dynamic' 'unsafe-eval'; base-uri 'none'; object-src 'none'", true},
+		{"script-src 'nonce-{nonce}' 'strict-dynamic' 'unsafe-eval'; base-uri 'none'; object-src 'none'", true},
 		{"script-src 'self' 'wasm-unsafe-eval'; object-src 'none'", false},
 		// two policies: the stricter one blocks eval
 		{"script-src 'self' 'unsafe-eval'; object-src 'none', script-src 'self'", false},
@@ -75,7 +84,7 @@ func TestHeaderQualityUnsafeEval(t *testing.T) {
 func TestHeaderQualityBaseURI(t *testing.T) {
 	// a strict nonce policy without base-uri also lacks Trusted Types (both fire)
 	requireKeys(t, run(t, HeaderQuality{}, hqSite(t, map[string]string{
-		"Content-Security-Policy": "script-src 'nonce-r4nd0m' 'strict-dynamic'; object-src 'none'"}, "")),
+		"Content-Security-Policy": "script-src 'nonce-{nonce}' 'strict-dynamic'; object-src 'none'"}, "")),
 		"csp_base_uri_missing", "csp_trusted_types_missing")
 	// no nonce/hash: a <base> cannot defeat a host allowlist any more than the allowlist allows
 	requireKeys(t, run(t, HeaderQuality{}, hqSite(t, map[string]string{
@@ -93,11 +102,11 @@ func TestHeaderQualityBaseURI(t *testing.T) {
 func TestHeaderQualityTrustedTypes(t *testing.T) {
 	// strict nonce policy, base-uri set, no require-trusted-types-for: fires TT only
 	requireKeys(t, run(t, HeaderQuality{}, hqSite(t, map[string]string{
-		"Content-Security-Policy": "script-src 'nonce-abc' 'strict-dynamic'; base-uri 'none'; object-src 'none'"}, "")),
+		"Content-Security-Policy": "script-src 'nonce-{nonce}' 'strict-dynamic'; base-uri 'none'; object-src 'none'"}, "")),
 		"csp_trusted_types_missing")
 	// same, but Trusted Types required: no finding
 	requireKeys(t, run(t, HeaderQuality{}, hqSite(t, map[string]string{
-		"Content-Security-Policy": "script-src 'nonce-abc' 'strict-dynamic'; base-uri 'none'; object-src 'none'; require-trusted-types-for 'script'"}, "")))
+		"Content-Security-Policy": "script-src 'nonce-{nonce}' 'strict-dynamic'; base-uri 'none'; object-src 'none'; require-trusted-types-for 'script'"}, "")))
 	// hash + strict-dynamic is strict too
 	requireKeys(t, run(t, HeaderQuality{}, hqSite(t, map[string]string{
 		"Content-Security-Policy": "script-src 'sha256-AbC=' 'strict-dynamic'; base-uri 'none'; object-src 'none'"}, "")),
@@ -110,11 +119,11 @@ func TestHeaderQualityTrustedTypes(t *testing.T) {
 		"Content-Security-Policy": "script-src 'sha256-AbC='; base-uri 'none'; object-src 'none'"}, "")))
 	// require-trusted-types-for without 'script' does not count
 	requireKeys(t, run(t, HeaderQuality{}, hqSite(t, map[string]string{
-		"Content-Security-Policy": "script-src 'nonce-abc' 'strict-dynamic'; base-uri 'none'; object-src 'none'; require-trusted-types-for"}, "")),
+		"Content-Security-Policy": "script-src 'nonce-{nonce}' 'strict-dynamic'; base-uri 'none'; object-src 'none'; require-trusted-types-for"}, "")),
 		"csp_trusted_types_missing")
 	// a second policy supplying Trusted Types suppresses it
 	requireKeys(t, run(t, HeaderQuality{}, hqSite(t, map[string]string{
-		"Content-Security-Policy": "script-src 'nonce-abc' 'strict-dynamic'; base-uri 'none'; object-src 'none', require-trusted-types-for 'script'"}, "")))
+		"Content-Security-Policy": "script-src 'nonce-{nonce}' 'strict-dynamic'; base-uri 'none'; object-src 'none', require-trusted-types-for 'script'"}, "")))
 }
 
 func TestHeaderQualityObjectSrc(t *testing.T) {

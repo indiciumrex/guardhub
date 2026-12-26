@@ -98,7 +98,7 @@ check may derive a finding.
 | `clean` | nginx, hardened (TLS 1.2+, full chain, strict headers, flagged cookie) | false positives: must find nothing |
 | `tls-*` | `clean`, wrong in exactly one TLS property each | `tls_cert` |
 | `td-*` | `clean`, wrong in one certificate property (no SCT, SHA-1, 825-day lifetime, OCSP stapled / not stapled, HSTS preload ineligible) | `tls_depth` (truth: testssl.sh 3.2) |
-| `hq-*` | `clean`, wrong in one browser-policy header (`nginx/hq.conf`); `hq-wasm` and `hq-private` are look-alike negatives | `header_quality` (truth: `oracles/headers`) |
+| `hq-*` | `clean`, wrong in one browser-policy header (`nginx/hq.conf`); `hq-wasm`, `hq-private` and `hq-isook` are look-alike negatives; nonces are nginx's per-request `$request_id` except in `hq-noncereuse` | `header_quality` (truth: `oracles/headers`) |
 | `dd-*` | own zones under `dd.lab.test` (`dns/dd/`), signed at lab start by `labdns`; `dd-good` with one DNS or e-mail transport difference each; `dd-good`, `dd-www`, `dd-nomail` are negatives | `dns_depth` (truth: `oracles/dns`) |
 | `ck-*` | `clean`, different only in its `Set-Cookie` header (`nginx/ck.conf`); `ck-analytics` and `ck-foreign` are look-alike negatives | `cookie_depth` (truth: tough-cookie in `oracles/headers`) |
 | `ef-*` | `clean`'s headers and TLS with one forgotten file each (content from `ef-init.sh`, nginx `ef.conf`); `ef-schema`, `ef-phprun`, `ef-mapnames`, `ef-mapguessnames` and `ef-mapspa` are look-alike negatives; `ef-mapbig` (a map larger than the scanner's read) and `ef-mapguess` (a map without a reference) are source-map depth positives | `exposed_files` (truth: `oracles/files`) |

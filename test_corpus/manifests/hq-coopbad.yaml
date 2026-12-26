@@ -1,0 +1,10 @@
+target: hq-coopbad
+origin: https://hq-coopbad.lab.test
+description: >
+  Hardened like clean.lab.test (nginx/hq.conf); Cross-Origin-Opener-Policy with a value browsers do not know, same-origin-only (positive: coop_invalid).
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration, third_party_scripts]
+expect:
+  - check: header_quality
+    key: coop_invalid
+    why: >-
+      The headers oracle reads the fetched COOP value: same-origin-only is not one of the HTML standard's four values, so browsers apply unsafe-none (hq-isook: same-origin with a report-to parameter, negative).
