@@ -1,10 +1,10 @@
 # `security_txt` accuracy
 
-Lab source revision `8e31b35857b3`. Verdict: **meets the gate**.
+Lab source revision `3a30174869de`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 138 | 0 | 0 | 0 | 0 | 307 | 170 | 0 |
+| 100.0% | 100.0% | 100.0% | 145 | 0 | 0 | 0 | 0 | 314 | 170 | 0 |
 
 ## By finding
 
@@ -14,7 +14,7 @@ Lab source revision `8e31b35857b3`. Verdict: **meets the gate**.
 | `security_txt_expired` | 3 | 0 | 0 |
 | `security_txt_expires_invalid` | 4 | 0 | 0 |
 | `security_txt_legacy_location` | 3 | 0 | 0 |
-| `security_txt_missing` | 125 | 0 | 0 |
+| `security_txt_missing` | 132 | 0 | 0 |
 
 ## False positives (0)
 
@@ -24,7 +24,7 @@ None.
 
 None.
 
-## True positives (138)
+## True positives (145)
 
 - `airflow` / `security_txt_missing` at `http://airflow.lab.test:8080/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
 - `cs-img` / `security_txt_missing` at `https://cs-img.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
@@ -75,11 +75,18 @@ None.
 - `grafana` / `security_txt_missing` at `http://grafana.lab.test:3000/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
 - `hh-meta-csp` / `security_txt_missing` at `http://hh-meta-csp.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
 - `js-bootstrap` / `security_txt_missing` at `https://js-bootstrap.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `js-bundle` / `security_txt_missing` at `https://js-bundle.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
 - `js-cdn` / `security_txt_missing` at `https://js-cdn.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
 - `js-current` / `security_txt_missing` at `https://js-current.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
 - `js-jquery` / `security_txt_missing` at `https://js-jquery.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
 - `js-mention` / `security_txt_missing` at `https://js-mention.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
 - `js-moment` / `security_txt_missing` at `https://js-moment.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `js-more1` / `security_txt_missing` at `https://js-more1.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `js-more2` / `security_txt_missing` at `https://js-more2.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `js-more3` / `security_txt_missing` at `https://js-more3.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `js-morecdn` / `security_txt_missing` at `https://js-morecdn.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `js-morecurrent` / `security_txt_missing` at `https://js-morecurrent.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
+- `js-moremention` / `security_txt_missing` at `https://js-moremention.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
 - `js-renamed` / `security_txt_missing` at `https://js-renamed.lab.test/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.
 - `juice-shop` / `security_txt_expires_invalid` at `http://juice-shop.lab.test:3000/.well-known/security.txt`: security.txt oracle (sectxt 0.9.8, CI header-truth run 50509147536, 2026-12-19): the app serves its own file at /.well-known/security.txt and sectxt reports invalid_expiry for it (not an RFC 3339 date and time), as the app ships.
 - `jupyter-open` / `security_txt_missing` at `http://jupyter-open.lab.test:8888/.well-known/security.txt`: Neither /.well-known/security.txt nor /security.txt is on this site.

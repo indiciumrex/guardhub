@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "8e31b35857b3",
+  "source": "3a30174869de",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -148,11 +148,18 @@
     "hq-ttmiss",
     "hq-wasm",
     "js-bootstrap",
+    "js-bundle",
     "js-cdn",
     "js-current",
     "js-jquery",
     "js-mention",
     "js-moment",
+    "js-more1",
+    "js-more2",
+    "js-more3",
+    "js-morecdn",
+    "js-morecurrent",
+    "js-moremention",
     "js-renamed",
     "juice-shop",
     "jupyter-open",
@@ -330,8 +337,8 @@
   "checks": [
     {
       "check_id": "baas_config",
-      "targets": 307,
-      "clean_runs": 301,
+      "targets": 314,
+      "clean_runs": 308,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -403,8 +410,8 @@
     },
     {
       "check_id": "cloud_storage",
-      "targets": 306,
-      "clean_runs": 305,
+      "targets": 313,
+      "clean_runs": 312,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -453,8 +460,8 @@
     },
     {
       "check_id": "cms_exposure",
-      "targets": 307,
-      "clean_runs": 303,
+      "targets": 314,
+      "clean_runs": 310,
       "tp": 12,
       "fp": 0,
       "fn": 0,
@@ -577,8 +584,8 @@
     },
     {
       "check_id": "compute_console",
-      "targets": 307,
-      "clean_runs": 304,
+      "targets": 314,
+      "clean_runs": 311,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -627,9 +634,9 @@
     },
     {
       "check_id": "content_signals",
-      "targets": 307,
-      "clean_runs": 294,
-      "tp": 13,
+      "targets": 314,
+      "clean_runs": 300,
+      "tp": 14,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
@@ -652,7 +659,7 @@
           "fn": 0
         },
         "sri_missing": {
-          "tp": 10,
+          "tp": 11,
           "fp": 0,
           "fn": 0
         }
@@ -687,6 +694,12 @@
           "key": "sri_missing",
           "location": "https://js-cdn.lab.test/",
           "why": "Mozilla HTTP Observatory 1.4.8 subresource-integrity test (CI header-truth run 45163435593, 2026-11-23): sri-not-implemented-but-external-scripts-loaded-securely; https://code.jquery.com/ui/1.12.1/jquery-ui.min.js without integrity. Missing from this manifest at first; the oracle surfaced it."
+        },
+        {
+          "target": "js-morecdn",
+          "key": "sri_missing",
+          "location": "https://js-morecdn.lab.test/",
+          "why": "As js-cdn: Mozilla HTTP Observatory 1.4.8 subresource-integrity test, external scripts (cdnjs.cloudflare.com) without integrity."
         },
         {
           "target": "tp-cname",
@@ -742,8 +755,8 @@
     },
     {
       "check_id": "cookie_depth",
-      "targets": 307,
-      "clean_runs": 300,
+      "targets": 314,
+      "clean_runs": 307,
       "tp": 7,
       "fp": 0,
       "fn": 0,
@@ -826,8 +839,8 @@
     },
     {
       "check_id": "default_creds",
-      "targets": 307,
-      "clean_runs": 301,
+      "targets": 314,
+      "clean_runs": 308,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -1113,8 +1126,8 @@
     },
     {
       "check_id": "dns_depth",
-      "targets": 307,
-      "clean_runs": 285,
+      "targets": 314,
+      "clean_runs": 292,
       "tp": 22,
       "fp": 0,
       "fn": 0,
@@ -1322,8 +1335,8 @@
     },
     {
       "check_id": "dns_email",
-      "targets": 307,
-      "clean_runs": 298,
+      "targets": 314,
+      "clean_runs": 305,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -1433,8 +1446,8 @@
     },
     {
       "check_id": "domain_registration",
-      "targets": 307,
-      "clean_runs": 302,
+      "targets": 314,
+      "clean_runs": 309,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -1506,8 +1519,8 @@
     },
     {
       "check_id": "exposed_env",
-      "targets": 307,
-      "clean_runs": 305,
+      "targets": 314,
+      "clean_runs": 312,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -1567,8 +1580,8 @@
     },
     {
       "check_id": "exposed_files",
-      "targets": 307,
-      "clean_runs": 289,
+      "targets": 314,
+      "clean_runs": 296,
       "tp": 51,
       "fp": 0,
       "fn": 0,
@@ -1965,8 +1978,8 @@
     },
     {
       "check_id": "exposed_services",
-      "targets": 307,
-      "clean_runs": 299,
+      "targets": 314,
+      "clean_runs": 306,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -2081,8 +2094,8 @@
     },
     {
       "check_id": "form_security",
-      "targets": 307,
-      "clean_runs": 294,
+      "targets": 314,
+      "clean_runs": 301,
       "tp": 13,
       "fp": 0,
       "fn": 0,
@@ -2196,8 +2209,8 @@
     },
     {
       "check_id": "graphql_exposure",
-      "targets": 307,
-      "clean_runs": 302,
+      "targets": 314,
+      "clean_runs": 309,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -2289,8 +2302,8 @@
     },
     {
       "check_id": "header_quality",
-      "targets": 307,
-      "clean_runs": 264,
+      "targets": 314,
+      "clean_runs": 271,
       "tp": 83,
       "fp": 0,
       "fn": 0,
@@ -2844,8 +2857,8 @@
     },
     {
       "check_id": "http_hardening",
-      "targets": 307,
-      "clean_runs": 296,
+      "targets": 314,
+      "clean_runs": 303,
       "tp": 11,
       "fp": 0,
       "fn": 0,
@@ -2957,8 +2970,8 @@
     },
     {
       "check_id": "info_leak",
-      "targets": 307,
-      "clean_runs": 295,
+      "targets": 314,
+      "clean_runs": 302,
       "tp": 16,
       "fp": 0,
       "fn": 0,
@@ -3108,67 +3121,193 @@
     },
     {
       "check_id": "js_libraries",
-      "targets": 307,
-      "clean_runs": 295,
-      "tp": 7,
+      "targets": 314,
+      "clean_runs": 297,
+      "tp": 28,
       "fp": 0,
       "fn": 0,
-      "fn_outside": 7,
+      "fn_outside": 9,
       "tolerated": 0,
       "errors": 0,
       "max_requests": 6,
       "precision": 1,
       "recall": 1,
-      "recall_all": 0.5,
+      "recall_all": 0.7567567567567568,
       "meets_gate": true,
       "by_key": {
         "vulnerable_js_library": {
-          "tp": 7,
+          "tp": 28,
           "fp": 0,
-          "fn": 7
+          "fn": 9
         }
       },
       "true_positives": [
         {
           "target": "airflow",
           "key": "vulnerable_js_library",
-          "location": "http://airflow.lab.test:8080/static/appbuilder/js/bootstrap.min.js",
+          "location": "http://airflow.lab.test:8080/static/appbuilder/js/bootstrap.min.js#bootstrap",
           "why": "JS oracle (retire.js, CI header-truth, 2026-12): bootstrap 3.4.1 by file content, CVE-2024-6485 and CVE-2025-1647. It is the 4th script of /login/ (Flask-AppBuilder 4.5.4 init.html), 39680 bytes, banner \"Bootstrap v3.4.1 (https://getbootstrap.com/)\" at byte 0. OSV (recorded 2026-12-05, test_corpus/osv): npm bootstrap@3.4.1 has 2 advisories (GHSA-vxmc-5x29-h64v, GHSA-q58r-hwc8-rm9j)."
         },
         {
           "target": "js-bootstrap",
           "key": "vulnerable_js_library",
-          "location": "https://js-bootstrap.lab.test/static/bootstrap.min.js",
+          "location": "https://js-bootstrap.lab.test/static/bootstrap.min.js#bootstrap",
           "why": "JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local lab run 2026-11-23): /static/bootstrap.min.js is bootstrap 3.3.7 by its content, 8 vulnerabilities incl. CVE-2018-14040, CVE-2018-14042, CVE-2019-8331. OSV (recorded 2026-11-23, test_corpus/osv): npm bootstrap@3.3.7 has 7 advisories."
+        },
+        {
+          "target": "js-bundle",
+          "key": "vulnerable_js_library",
+          "location": "https://js-bundle.lab.test/static/vendor.js#bootstrap-select",
+          "why": "JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local run 2026-12-26): /static/vendor.js (bundle) is bootstrap-select 1.13.5 (filecontent), 2 vulnerabilities. OSV (recorded 2026-12-25, test_corpus/osv): npm bootstrap-select@1.13.5 has 2 advisories."
+        },
+        {
+          "target": "js-bundle",
+          "key": "vulnerable_js_library",
+          "location": "https://js-bundle.lab.test/static/vendor.js#underscore",
+          "why": "JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local run 2026-12-26): /static/vendor.js (bundle) is underscore.js 1.12.0 (filecontent), 2 vulnerabilities. OSV (recorded 2026-12-25, test_corpus/osv): npm underscore@1.12.0 has 2 advisories."
         },
         {
           "target": "js-cdn",
           "key": "vulnerable_js_library",
-          "location": "https://code.jquery.com/ui/1.12.1/jquery-ui.min.js",
+          "location": "https://code.jquery.com/ui/1.12.1/jquery-ui.min.js#jquery-ui",
           "why": "JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local lab run 2026-11-23): the script URL is jquery-ui 1.12.1 (uri), 4 vulnerabilities: CVE-2021-41182, CVE-2021-41183, CVE-2021-41184, CVE-2022-31160. OSV (recorded 2026-11-23, test_corpus/osv): npm jquery-ui@1.12.1 has 4 advisories."
         },
         {
           "target": "js-jquery",
           "key": "vulnerable_js_library",
-          "location": "https://js-jquery.lab.test/static/jquery.min.js",
+          "location": "https://js-jquery.lab.test/static/jquery.min.js#jquery",
           "why": "JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local lab run 2026-11-23): /static/jquery.min.js is jquery 1.12.4 by its content (filecontent), 6 vulnerabilities incl. CVE-2015-9251, CVE-2019-11358, CVE-2020-11022, CVE-2020-11023. OSV (recorded 2026-11-23, test_corpus/osv): npm jquery@1.12.4 has 4 advisories."
         },
         {
           "target": "js-moment",
           "key": "vulnerable_js_library",
-          "location": "https://js-moment.lab.test/static/moment.js",
+          "location": "https://js-moment.lab.test/static/moment.js#moment",
           "why": "JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local lab run 2026-11-23): /static/moment.js is moment.js 2.18.1 by its content, 3 vulnerabilities: CVE-2017-18214, CVE-2022-24785, CVE-2022-31129. OSV (recorded 2026-11-23, test_corpus/osv): npm moment@2.18.1 has 3 advisories."
+        },
+        {
+          "target": "js-more1",
+          "key": "vulnerable_js_library",
+          "location": "https://js-more1.lab.test/static/Chart.min.js#chart.js",
+          "why": "JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local run 2026-12-26): /static/Chart.min.js is chart.js 2.9.3 (filecontent), 1 vulnerabilities. OSV (recorded 2026-12-25, test_corpus/osv): npm chart.js@2.9.3 has 1 advisory."
+        },
+        {
+          "target": "js-more1",
+          "key": "vulnerable_js_library",
+          "location": "https://js-more1.lab.test/static/axios.min.js#axios",
+          "why": "JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local run 2026-12-26): /static/axios.min.js is axios 0.21.0 (filecontent), 26 vulnerabilities. OSV (recorded 2026-12-25, test_corpus/osv): npm axios@0.21.0 has 26 advisories."
+        },
+        {
+          "target": "js-more1",
+          "key": "vulnerable_js_library",
+          "location": "https://js-more1.lab.test/static/jquery.validate.min.js#jquery-validation",
+          "why": "JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local run 2026-12-26): /static/jquery.validate.min.js is jquery-validation 1.19.2 (filecontent), 5 vulnerabilities. OSV (recorded 2026-12-25, test_corpus/osv): npm jquery-validation@1.19.2 has 4 advisories."
+        },
+        {
+          "target": "js-more1",
+          "key": "vulnerable_js_library",
+          "location": "https://js-more1.lab.test/static/markdown-it.min.js#markdown-it",
+          "why": "JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local run 2026-12-26): /static/markdown-it.min.js is markdown-it 12.3.0 (filecontent), 6 vulnerabilities. OSV (recorded 2026-12-25, test_corpus/osv): npm markdown-it@12.3.0 has 5 advisories."
+        },
+        {
+          "target": "js-more1",
+          "key": "vulnerable_js_library",
+          "location": "https://js-more1.lab.test/static/select2.min.js#select2",
+          "why": "JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local run 2026-12-26): /static/select2.min.js is select2 4.0.5 (filecontent), 1 vulnerabilities. OSV (recorded 2026-12-25, test_corpus/osv): npm select2@4.0.5 has 1 advisory."
+        },
+        {
+          "target": "js-more1",
+          "key": "vulnerable_js_library",
+          "location": "https://js-more1.lab.test/static/ua-parser.min.js#ua-parser-js",
+          "why": "JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local run 2026-12-26): /static/ua-parser.min.js is ua-parser-js 0.7.21 (filecontent), 4 vulnerabilities. OSV (recorded 2026-12-25, test_corpus/osv): npm ua-parser-js@0.7.21 has 3 advisories."
+        },
+        {
+          "target": "js-more2",
+          "key": "vulnerable_js_library",
+          "location": "https://js-more2.lab.test/static/jquery.dataTables.min.js#datatables.net",
+          "why": "JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local run 2026-12-26): /static/jquery.dataTables.min.js is jquery.datatables 1.10.20 (filecontent), 5 vulnerabilities. OSV (recorded 2026-12-25, test_corpus/osv): npm datatables.net@1.10.20 has 2 advisories."
+        },
+        {
+          "target": "js-more2",
+          "key": "vulnerable_js_library",
+          "location": "https://js-more2.lab.test/static/jszip.min.js#jszip",
+          "why": "JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local run 2026-12-26): /static/jszip.min.js is jszip 3.1.5 (filecontent), 2 vulnerabilities. OSV (recorded 2026-12-25, test_corpus/osv): npm jszip@3.1.5 has 2 advisories."
+        },
+        {
+          "target": "js-more2",
+          "key": "vulnerable_js_library",
+          "location": "https://js-more2.lab.test/static/quill.min.js#quill",
+          "why": "JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local run 2026-12-26): /static/quill.min.js is quill 1.3.7 (filecontent), 1 vulnerabilities. OSV (recorded 2026-12-25, test_corpus/osv): npm quill@1.3.7 has 1 advisory."
+        },
+        {
+          "target": "js-more2",
+          "key": "vulnerable_js_library",
+          "location": "https://js-more2.lab.test/static/react-dom.production.min.js#react-dom",
+          "why": "JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local run 2026-12-26): /static/react-dom.production.min.js is react-dom 16.4.0 (filecontent), 1 vulnerabilities. OSV (recorded 2026-12-25, test_corpus/osv): npm react-dom@16.4.0 has 1 advisory."
+        },
+        {
+          "target": "js-more2",
+          "key": "vulnerable_js_library",
+          "location": "https://js-more2.lab.test/static/swiper-bundle.min.js#swiper",
+          "why": "JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local run 2026-12-26): /static/swiper-bundle.min.js is swiper 6.4.0 (filecontent), 1 vulnerabilities. OSV (recorded 2026-12-25, test_corpus/osv): npm swiper@6.4.0 has 1 advisory."
+        },
+        {
+          "target": "js-more2",
+          "key": "vulnerable_js_library",
+          "location": "https://js-more2.lab.test/static/video.min.js#video.js",
+          "why": "JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local run 2026-12-26): /static/video.min.js is video.js 7.13.3 (filecontent), 1 vulnerabilities. OSV (recorded 2026-12-25, test_corpus/osv): npm video.js@7.13.3 has 1 advisory."
+        },
+        {
+          "target": "js-more3",
+          "key": "vulnerable_js_library",
+          "location": "https://js-more3.lab.test/static/highcharts.js#highcharts",
+          "why": "JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local run 2026-12-26): /static/highcharts.js is highcharts 7.1.0 (filecontent), 4 vulnerabilities. OSV (recorded 2026-12-25, test_corpus/osv): npm highcharts@7.1.0 has 4 advisories."
+        },
+        {
+          "target": "js-morecdn",
+          "key": "vulnerable_js_library",
+          "location": "https://cdnjs.cloudflare.com/ajax/libs/Swiper/6.4.0/swiper-bundle.min.js#swiper",
+          "why": "JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local run 2026-12-26): the script URL is swiper 6.4.0 (uri), 1 vulnerabilities. OSV (recorded 2026-12-25, test_corpus/osv): npm swiper@6.4.0 has 1 advisory."
+        },
+        {
+          "target": "js-morecdn",
+          "key": "vulnerable_js_library",
+          "location": "https://cdnjs.cloudflare.com/ajax/libs/UAParser.js/0.7.21/ua-parser.min.js#ua-parser-js",
+          "why": "JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local run 2026-12-26): the script URL is ua-parser-js 0.7.21 (uri), 4 vulnerabilities. OSV (recorded 2026-12-25, test_corpus/osv): npm ua-parser-js@0.7.21 has 3 advisories."
+        },
+        {
+          "target": "js-morecdn",
+          "key": "vulnerable_js_library",
+          "location": "https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.2/jquery.validate.min.js#jquery-validation",
+          "why": "JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local run 2026-12-26): the script URL is jquery-validation 1.19.2 (uri), 5 vulnerabilities. OSV (recorded 2026-12-25, test_corpus/osv): npm jquery-validation@1.19.2 has 4 advisories."
+        },
+        {
+          "target": "js-morecdn",
+          "key": "vulnerable_js_library",
+          "location": "https://cdnjs.cloudflare.com/ajax/libs/quill/1.3.7/quill.min.js#quill",
+          "why": "JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local run 2026-12-26): the script URL is quill 1.3.7 (uri), 1 vulnerabilities. OSV (recorded 2026-12-25, test_corpus/osv): npm quill@1.3.7 has 1 advisory."
+        },
+        {
+          "target": "js-morecdn",
+          "key": "vulnerable_js_library",
+          "location": "https://cdnjs.cloudflare.com/ajax/libs/react-dom/16.4.0/umd/react-dom.production.min.js#react-dom",
+          "why": "JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local run 2026-12-26): the script URL is react-dom 16.4.0 (uri), 1 vulnerabilities. OSV (recorded 2026-12-25, test_corpus/osv): npm react-dom@16.4.0 has 1 advisory."
+        },
+        {
+          "target": "js-morecdn",
+          "key": "vulnerable_js_library",
+          "location": "https://cdnjs.cloudflare.com/ajax/libs/underscore.js/1.12.0/underscore-min.js#underscore",
+          "why": "JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local run 2026-12-26): the script URL is underscore.js 1.12.0 (uri), 2 vulnerabilities. OSV (recorded 2026-12-25, test_corpus/osv): npm underscore@1.12.0 has 2 advisories."
         },
         {
           "target": "juice-shop",
           "key": "vulnerable_js_library",
-          "location": "http://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.4/jquery.min.js",
+          "location": "http://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.4/jquery.min.js#jquery",
           "why": "JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local lab run 2026-11-23): the home page loads //cdnjs.cloudflare.com/ajax/libs/jquery/2.2.4/jquery.min.js, jquery 2.2.4 by its URL, 6 vulnerabilities incl. CVE-2015-9251, CVE-2019-11358, CVE-2020-11022, CVE-2020-11023. OSV (recorded 2026-11-23, test_corpus/osv): npm jquery@2.2.4 has 4 advisories."
         },
         {
           "target": "oa-solr",
           "key": "vulnerable_js_library",
-          "location": "http://oa-solr.lab.test:8983/solr/libs/angular.min.js?_=10.1.0",
+          "location": "http://oa-solr.lab.test:8983/solr/libs/angular.min.js?_=10.1.0#angular",
           "why": "JS oracle (retire.js, same run): AngularJS 1.8.0 by file content (the minified banner 'AngularJS v1.8.0 (c) 2010-2020 Google'). OSV (recorded 2026-12-24, test_corpus/osv): npm angular@1.8.0 has 10 advisories."
         }
       ],
@@ -3177,58 +3316,72 @@
         {
           "target": "airflow",
           "key": "vulnerable_js_library",
-          "location": "http://airflow.lab.test:8080/static/dist/moment.fc306188ce639c2310c3.js",
+          "location": "http://airflow.lab.test:8080/static/dist/moment.fc306188ce639c2310c3.js#moment",
           "outside": true,
           "why": "JS oracle (retire.js, CI header-truth, 2026-12): moment.js 2.30.1 by file content, CVE-2026-17495. OSV (recorded 2026-11-23, test_corpus/osv): npm moment@2.30.1 has 1 advisory."
         },
         {
           "target": "grafana",
           "key": "vulnerable_js_library",
-          "location": "http://grafana.lab.test:3000/public/build/4315.04038860e30ccfb6f1fb.js",
+          "location": "http://grafana.lab.test:3000/public/build/4315.04038860e30ccfb6f1fb.js#dompurify",
           "outside": true,
-          "why": "JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local lab run 2026-11-23): the bundle (909850 bytes) contains DOMPurify 3.2.4 (22 vulnerabilities) and lodash 4.17.21 (2 vulnerabilities: CVE-2025-13465, CVE-2026-4800). OSV (recorded 2026-11-23, test_corpus/osv): npm dompurify@3.2.4 has 22 advisories."
+          "why": "JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local lab run 2026-11-23): the bundle (909850 bytes) contains DOMPurify 3.2.4 (22 vulnerabilities). OSV (recorded 2026-11-23, test_corpus/osv): npm dompurify@3.2.4 has 22 advisories."
         },
         {
           "target": "grafana",
           "key": "vulnerable_js_library",
-          "location": "http://grafana.lab.test:3000/public/build/6029.0549a3fcb50e73c4b256.js",
+          "location": "http://grafana.lab.test:3000/public/build/4315.04038860e30ccfb6f1fb.js#lodash",
+          "outside": true,
+          "why": "JS oracle (as above): the same bundle contains lodash 4.17.21 (2 vulnerabilities: CVE-2025-13465, CVE-2026-4800)."
+        },
+        {
+          "target": "grafana",
+          "key": "vulnerable_js_library",
+          "location": "http://grafana.lab.test:3000/public/build/6029.0549a3fcb50e73c4b256.js#moment",
           "outside": true,
           "why": "JS oracle (retire.js 6.1.1, repository pinned at RetireJS commit 0a99704, local lab run 2026-11-23): the bundle (409895 bytes) contains moment.js 2.30.1, 1 vulnerability (CVE-2026-17495). OSV (recorded 2026-11-23, test_corpus/osv): npm moment@2.30.1 has 1 advisory."
         },
         {
           "target": "mongo-express",
           "key": "vulnerable_js_library",
-          "location": "http://mongo-express.lab.test:8081/public/vendor-93f5fc3ae20e0dfd68cb.min.js",
+          "location": "http://mongo-express.lab.test:8081/public/vendor-93f5fc3ae20e0dfd68cb.min.js#bootstrap",
           "outside": true,
           "why": "JS oracle (retire.js, CI header-truth, 2026-12): the bundle (131153 bytes, read from the pinned image's /app/build) contains bootstrap 3.4.1 (CVE-2024-6485, CVE-2025-1647) and jquery 3.6.3 (none), by file content. OSV (recorded, test_corpus/osv): npm bootstrap@3.4.1 has 2 advisories."
         },
         {
           "target": "oa-flink",
           "key": "vulnerable_js_library",
-          "location": "http://oa-flink.lab.test:8081/main.a877f62051d76ab2.js",
+          "location": "http://oa-flink.lab.test:8081/main.a877f62051d76ab2.js#@angular/core",
           "outside": true,
           "why": "JS oracle (retire.js, same run): @angular/core 20.1.3 by file content inside the dashboard's webpack main bundle, 6 CVEs. Outside: @angular/core (Angular 2+) is not in js_libraries' catalogue, and the bundle carries no library banner."
         },
         {
           "target": "oa-nomad",
           "key": "vulnerable_js_library",
-          "location": "http://oa-nomad.lab.test:4646/ui/assets/vendor-4b3e7c408fb42152a83056755a483c83.js",
+          "location": "http://oa-nomad.lab.test:4646/ui/assets/vendor-4b3e7c408fb42152a83056755a483c83.js#moment",
           "outside": true,
           "why": "JS oracle (retire.js, same run): moment.js 2.30.1 by file content inside the Ember vendor bundle, CVE-2026-17495. Outside: moment is bundled into vendor-*.js, not shipped as its own file; js_libraries reads a script's first 256 KiB for the library's banner (docs/checks/js_libraries.md, Limits)."
         },
         {
           "target": "portainer",
           "key": "vulnerable_js_library",
-          "location": "http://portainer.lab.test:9000/vendor.21cefab7228e04e3f0a8.js",
+          "location": "http://portainer.lab.test:9000/vendor.21cefab7228e04e3f0a8.js#bootstrap",
           "outside": true,
-          "why": "JS oracle (retire.js, CI header-truth, 2026-12): the bundle contains moment.js 2.30.1 (CVE-2026-17495) and bootstrap 3.4.1 (CVE-2024-6485, CVE-2025-1647), by file content. OSV (recorded, test_corpus/osv): npm moment@2.30.1 and bootstrap@3.4.1 have advisories."
+          "why": "JS oracle (retire.js, CI header-truth, 2026-12): the bundle contains bootstrap 3.4.1 (CVE-2024-6485, CVE-2025-1647), by file content. OSV (recorded, test_corpus/osv): npm bootstrap@3.4.1 has advisories."
+        },
+        {
+          "target": "portainer",
+          "key": "vulnerable_js_library",
+          "location": "http://portainer.lab.test:9000/vendor.21cefab7228e04e3f0a8.js#moment",
+          "outside": true,
+          "why": "JS oracle (retire.js, CI header-truth, 2026-12): the bundle contains moment.js 2.30.1 (CVE-2026-17495), by file content. OSV (recorded, test_corpus/osv): npm moment@2.30.1 has advisories."
         }
       ]
     },
     {
       "check_id": "js_secrets",
-      "targets": 307,
-      "clean_runs": 298,
+      "targets": 314,
+      "clean_runs": 305,
       "tp": 64,
       "fp": 0,
       "fn": 0,
@@ -3643,8 +3796,8 @@
     },
     {
       "check_id": "oidc_config",
-      "targets": 307,
-      "clean_runs": 298,
+      "targets": 314,
+      "clean_runs": 305,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -3750,8 +3903,8 @@
     },
     {
       "check_id": "open_admin",
-      "targets": 307,
-      "clean_runs": 279,
+      "targets": 314,
+      "clean_runs": 286,
       "tp": 33,
       "fp": 0,
       "fn": 0,
@@ -4150,8 +4303,8 @@
     },
     {
       "check_id": "security_headers",
-      "targets": 307,
-      "clean_runs": 277,
+      "targets": 314,
+      "clean_runs": 284,
       "tp": 64,
       "fp": 0,
       "fn": 0,
@@ -4576,9 +4729,9 @@
     },
     {
       "check_id": "security_txt",
-      "targets": 307,
+      "targets": 314,
       "clean_runs": 170,
-      "tp": 138,
+      "tp": 145,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
@@ -4611,7 +4764,7 @@
           "fn": 0
         },
         "security_txt_missing": {
-          "tp": 125,
+          "tp": 132,
           "fp": 0,
           "fn": 0
         }
@@ -4912,6 +5065,12 @@
           "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
         },
         {
+          "target": "js-bundle",
+          "key": "security_txt_missing",
+          "location": "https://js-bundle.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
           "target": "js-cdn",
           "key": "security_txt_missing",
           "location": "https://js-cdn.lab.test/.well-known/security.txt",
@@ -4939,6 +5098,42 @@
           "target": "js-moment",
           "key": "security_txt_missing",
           "location": "https://js-moment.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "js-more1",
+          "key": "security_txt_missing",
+          "location": "https://js-more1.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "js-more2",
+          "key": "security_txt_missing",
+          "location": "https://js-more2.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "js-more3",
+          "key": "security_txt_missing",
+          "location": "https://js-more3.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "js-morecdn",
+          "key": "security_txt_missing",
+          "location": "https://js-morecdn.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "js-morecurrent",
+          "key": "security_txt_missing",
+          "location": "https://js-morecurrent.lab.test/.well-known/security.txt",
+          "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
+        },
+        {
+          "target": "js-moremention",
+          "key": "security_txt_missing",
+          "location": "https://js-moremention.lab.test/.well-known/security.txt",
           "why": "Neither /.well-known/security.txt nor /security.txt is on this site."
         },
         {
@@ -5451,8 +5646,8 @@
     },
     {
       "check_id": "source_maps",
-      "targets": 307,
-      "clean_runs": 287,
+      "targets": 314,
+      "clean_runs": 294,
       "tp": 32,
       "fp": 0,
       "fn": 0,
@@ -5613,7 +5808,7 @@
         {
           "target": "oa-jenkins",
           "key": "source_map_exposed",
-          "location": "http://oa-jenkins.lab.test:8080/static/0f3534c1/jsbundles/styles.css.map",
+          "location": "http://oa-jenkins.lab.test:8080/static/eb76b593/jsbundles/styles.css.map",
           "why": "Files oracle (same run): the dashboard stylesheet /static/\u003cresource hash\u003e/jsbundles/styles.css -\u003e styles.css.map, HTTP 200, version 3 with embedded sources. No location: Jenkins puts a per-start resource hash in the path (b63e2557 in the oracle's read, edf5815a in the scanner's)."
         },
         {
@@ -5670,8 +5865,8 @@
     },
     {
       "check_id": "ssh_config",
-      "targets": 307,
-      "clean_runs": 303,
+      "targets": 314,
+      "clean_runs": 310,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -5737,8 +5932,8 @@
     },
     {
       "check_id": "subdomain_takeover",
-      "targets": 307,
-      "clean_runs": 300,
+      "targets": 314,
+      "clean_runs": 307,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -5829,8 +6024,8 @@
     },
     {
       "check_id": "third_party_scripts",
-      "targets": 307,
-      "clean_runs": 300,
+      "targets": 314,
+      "clean_runs": 307,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -5919,8 +6114,8 @@
     },
     {
       "check_id": "tls_cert",
-      "targets": 307,
-      "clean_runs": 216,
+      "targets": 314,
+      "clean_runs": 223,
       "tp": 91,
       "fp": 0,
       "fn": 0,
@@ -6517,8 +6712,8 @@
     },
     {
       "check_id": "tls_config",
-      "targets": 307,
-      "clean_runs": 301,
+      "targets": 314,
+      "clean_runs": 308,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -6623,8 +6818,8 @@
     },
     {
       "check_id": "tls_depth",
-      "targets": 307,
-      "clean_runs": 302,
+      "targets": 314,
+      "clean_runs": 309,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -6700,8 +6895,8 @@
     },
     {
       "check_id": "weak_signing_keys",
-      "targets": 307,
-      "clean_runs": 295,
+      "targets": 314,
+      "clean_runs": 302,
       "tp": 12,
       "fp": 0,
       "fn": 0,
