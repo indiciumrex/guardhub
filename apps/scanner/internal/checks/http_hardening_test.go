@@ -161,7 +161,9 @@ func TestHTTPHardeningSendsOnlyGETWithoutCookies(t *testing.T) {
 			t.Fatalf("method %s sent", m)
 		}
 	}
-	if len(methods) == 0 || len(methods) > 3 {
-		t.Fatalf("requests: %v (want 1-3 GETs)", methods)
+	// the cached page, any origin, null, two look-alikes and a subdomain (an
+	// http:// origin is asked of https sites only: at most 7 there)
+	if len(methods) == 0 || len(methods) > 6 {
+		t.Fatalf("requests: %v (want 1-6 GETs)", methods)
 	}
 }

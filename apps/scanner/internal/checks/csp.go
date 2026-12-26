@@ -80,9 +80,9 @@ func enforcedPolicies(h http.Header, body []byte, document bool) (headerPolicies
 // language-neutral CSP syntax (they become a finding param shown in every
 // locale); an empty list means it does. Rules (CSP3):
 //   - scripts are governed by script-src, else default-src; neither = unrestricted;
-//   - 'unsafe-inline' is ignored when a nonce or hash is present;
+//   - 'unsafe-inline' is ignored when a nonce, a hash or 'strict-dynamic' is present;
 //   - with 'strict-dynamic', host and scheme sources (incl. '*', https:) are ignored;
-//   - '*', http:, https: and data: let any site's (or inline data:) script run.
+//   - '*', http:, https:, http://*, https://* and data: let any site's (or inline data:) script run.
 //
 // 'unsafe-eval' alone is not reported (common in frameworks, needs a separate
 // injection sink), nor is a missing object-src (browsers no longer run plugins).
@@ -106,12 +106,14 @@ func scriptWeaknesses(p cspPolicy) []string {
 			strictDynamic = true
 		case s == "'unsafe-inline'":
 			unsafeInline = true
-		case s == "*", s == "http:", s == "https:", s == "data:":
+		case s == "*", s == "http:", s == "https:", s == "data:", s == "http://*", s == "https://*":
 			anySite = append(anySite, s)
 		}
 	}
 	var out []string
-	if unsafeInline && !nonceOrHash {
+	// CSP3 "does a source list allow all inline behavior": a nonce, a hash or
+	// 'strict-dynamic' each make browsers ignore 'unsafe-inline'.
+	if unsafeInline && !nonceOrHash && !strictDynamic {
 		out = append(out, directive+" 'unsafe-inline'")
 	}
 	if len(anySite) > 0 && !strictDynamic {

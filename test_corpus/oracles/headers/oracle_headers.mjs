@@ -20,6 +20,24 @@
 // never stored); cookie_samesite_invalid = a SameSite value that is not Strict/Lax/None (browsers
 // fall back to Lax). Both are read straight from the attributes (rawSameSiteSecure), independent
 // of the scanner.
+// Ground truth for http_hardening (hard_keys), independent of the scanner's Go code:
+//  - csp_ineffective: Google's CSP Evaluator on each enforced policy (header and <meta>), CSP3 effective
+//    policy (getEffectiveCsp: a nonce/hash drops 'unsafe-inline', 'strict-dynamic' drops host and
+//    scheme sources): weak = the effective script directive (script-src, else default-src) has
+//    'unsafe-inline' (checkScriptUnsafeInline), a plain scheme (checkPlainUrlSchemes) or a wildcard
+//    (checkWildcards), or there is no script-src/default-src (checkMissingScriptSrcDirective). Every
+//    enforced policy applies, so it is ineffective only when all are weak.
+//  - xfo_ineffective: the HTML standard's X-Frame-Options processing, written here from the standard:
+//    values split on commas, trimmed, lowercased, deduplicated; several values containing deny,
+//    sameorigin or allowall block framing; one value protects only if deny or sameorigin; any
+//    frame-ancestors in a header policy makes X-Frame-Options moot.
+//  - referrer_policy_unsafe_url: Observatory's referrer-policy reading of the headers (the last token it
+//    knows), then each <meta name="referrer"> parse5 finds in document order replaces it (HTML
+//    standard, legacy never/default/always/origin-when-crossorigin mapped).
+//  - cors_*: this oracle's own GETs with Origin headers (its own look-alike label, not the scanner's):
+//    any origin, null, then a look-alike that only starts or only ends with the site's name (one key,
+//    and nothing more is asked), else any subdomain and, for https sites, the http:// origin.
+//    Credentialed = Access-Control-Allow-Origin equals the Origin sent and Allow-Credentials is true.
 // Ground truth for content_signals' sri_missing (content_keys): Observatory's
 // subresource-integrity test lists the scripts it counts as foreign with their integrity
 // attribute; a listed script without integrity that loads over https (resolved against the page)
@@ -33,10 +51,19 @@
 import { retrieve } from "@mdn/mdn-http-observatory/src/retriever/retriever.js";
 import { ALL_TESTS } from "@mdn/mdn-http-observatory/src/constants.js";
 import { CspParser } from "csp_evaluator/dist/parser.js";
-import { checkMultipleMissingBaseUriDirective, checkNonceLength } from "csp_evaluator/dist/checks/security_checks.js";
+import {
+  checkMultipleMissingBaseUriDirective,
+  checkNonceLength,
+  checkScriptUnsafeInline,
+  checkPlainUrlSchemes,
+  checkWildcards,
+  checkMissingScriptSrcDirective,
+} from "csp_evaluator/dist/checks/security_checks.js";
 import { checkStrictDynamicNotStandalone } from "csp_evaluator/dist/checks/strictcsp_checks.js";
 import { Type as CspFindingType } from "csp_evaluator/dist/finding.js";
-import { NONCE_PATTERN } from "csp_evaluator/dist/csp.js";
+import { NONCE_PATTERN, Version } from "csp_evaluator/dist/csp.js";
+import { referrerPolicyTest } from "@mdn/mdn-http-observatory/src/analyzer/tests/referrer-policy.js";
+import { parse as parseHtml } from "parse5";
 import { CookieJar, Cookie } from "tough-cookie";
 import { noscriptOnly } from "./noscript.mjs";
 
@@ -177,6 +204,81 @@ function enforcedOf(r, body) {
   return [...(r.headers.get("content-security-policy") || "").split(",").map((s) => s.trim()).filter(Boolean), ...metaCsps(body)];
 }
 
+// http_hardening helpers (see the header comment)
+function cspWeak(raw) {
+  const parsed = new CspParser(raw).csp;
+  if (checkMissingScriptSrcDirective(parsed).length) return true;
+  const eff = parsed.getEffectiveCsp(Version.CSP3);
+  const directive = eff.getEffectiveDirective("script-src");
+  return [...checkScriptUnsafeInline(eff), ...checkPlainUrlSchemes(eff), ...checkWildcards(eff)].some((f) => f.directive === directive);
+}
+
+function xfoFrameable(raw) {
+  const set = new Set(raw.split(",").map((v) => v.trim().toLowerCase()).filter(Boolean));
+  if (!set.size) return false;
+  if (set.size > 1) return !["deny", "sameorigin", "allowall"].some((v) => set.has(v));
+  return !set.has("deny") && !set.has("sameorigin");
+}
+
+const REFERRER_LEGACY = { never: "no-referrer", default: "strict-origin-when-cross-origin", always: "unsafe-url", "origin-when-crossorigin": "origin-when-cross-origin" };
+const REFERRER_TOKENS = ["no-referrer", "no-referrer-when-downgrade", "origin", "origin-when-cross-origin", "same-origin", "strict-origin", "strict-origin-when-cross-origin", "unsafe-url"];
+
+function referrerPolicy(r, body, notes) {
+  // Observatory's own test, fed the headers alone (its http-equiv reading is not a browser's)
+  const obsHeaders = {};
+  const rp = r.headers.get("referrer-policy");
+  if (rp !== null) obsHeaders["referrer-policy"] = rp;
+  const t = referrerPolicyTest({ responses: { auto: { headers: obsHeaders, httpEquiv: new Map() } } });
+  let policy = "";
+  if (t.data) policy = t.data.split(",").map((e) => e.trim().toLowerCase()).filter((e) => REFERRER_TOKENS.includes(e)).reverse()[0] ?? "";
+  notes.push(`observatory referrer: ${t.result} (${t.data ?? "-"})`);
+  const walk = (node) => {
+    if (node.tagName === "meta") {
+      const a = Object.fromEntries(node.attrs.map((x) => [x.name, x.value]));
+      if ((a.name ?? "").trim().toLowerCase() === "referrer" && "content" in a) {
+        let v = a.content.trim().toLowerCase();
+        v = REFERRER_LEGACY[v] ?? v;
+        if (REFERRER_TOKENS.includes(v)) {
+          policy = v;
+          notes.push(`meta referrer: ${v}`);
+        }
+      }
+    }
+    for (const child of node.childNodes || []) walk(child);
+    if (node.content) walk(node.content);
+  };
+  walk(parseHtml(body));
+  return policy;
+}
+
+async function credentialedFor(url, origin) {
+  const o = await fetch(url, { redirect: "manual", headers: { "User-Agent": "guardhub-lab-oracle", Origin: origin } });
+  await o.arrayBuffer();
+  const acao = (o.headers.get("access-control-allow-origin") ?? "").trim();
+  const acac = (o.headers.get("access-control-allow-credentials") ?? "").trim().toLowerCase();
+  return acao.toLowerCase() === origin.toLowerCase() && acac === "true";
+}
+
+async function corsTruth(origin, url, notes) {
+  const u = new URL(origin);
+  const scheme = u.protocol; // "https:"
+  const label = "guardhub-oracle";
+  const ask = async (o) => {
+    const yes = await credentialedFor(url, o);
+    notes.push(`cors ${o}: ${yes ? "trusted with credentials" : "not trusted"}`);
+    return yes;
+  };
+  if (await ask("https://guardhub-oracle-origin.example")) return ["cors_any_origin_with_credentials"];
+  const keys = [];
+  if (await ask("null")) keys.push("cors_null_origin_with_credentials");
+  for (const o of [`${scheme}//${u.hostname}.${label}.invalid`, `${scheme}//${label}${u.host}`]) {
+    if (await ask(o)) return [...keys, "cors_lookalike_origin_with_credentials"];
+  }
+  if (await ask(`${scheme}//${label}.${u.host}`)) keys.push("cors_subdomain_with_credentials");
+  if (scheme === "https:" && (await ask(`http://${u.host}`))) keys.push("cors_http_origin_with_credentials");
+  return keys;
+}
+
 const COOP_VALUES = ["unsafe-none", "same-origin-allow-popups", "same-origin", "noopener-allow-popups"];
 
 const SHOWN_HEADERS = [
@@ -186,7 +288,7 @@ const SHOWN_HEADERS = [
 
 const result = {};
 for (const origin of process.argv.slice(2)) {
-  const target = { keys: [], cookie_keys: [], content_keys: [], notes: [] };
+  const target = { keys: [], cookie_keys: [], content_keys: [], hard_keys: [], notes: [] };
   result[origin] = target;
   try {
     const { r, body, url, refused } = await fetchRoot(origin);
@@ -203,6 +305,7 @@ for (const origin of process.argv.slice(2)) {
       target.notes.push(
         `cors with Origin https://guardhub-oracle-origin.example: allow-origin=${o.headers.get("access-control-allow-origin") ?? "-"} allow-credentials=${o.headers.get("access-control-allow-credentials") ?? "-"}`,
       );
+      target.hard_keys.push(...(await corsTruth(origin, url, target.notes)));
     }
     if (doc) {
       const headerCsps = (r.headers.get("content-security-policy") || "").split(",").map((s) => s.trim()).filter(Boolean);
@@ -283,6 +386,12 @@ for (const origin of process.argv.slice(2)) {
         const hasTT = enf.some((d) => (d["require-trusted-types-for"] || []).some((v) => v.toLowerCase() === "'script'"));
         if (strict && !hasTT) target.keys.push("csp_trusted_types_missing");
       }
+      // http_hardening's document verdicts
+      if (all.length && all.every(cspWeak)) target.hard_keys.push("csp_ineffective");
+      const xfo = r.headers.get("x-frame-options");
+      const headerFrameAncestors = headerCsps.some((p) => "frame-ancestors" in new CspParser(p).csp.directives);
+      if (xfo !== null && !headerFrameAncestors && xfoFrameable(xfo)) target.hard_keys.push("xfo_ineffective");
+      if (referrerPolicy(r, body, target.notes) === "unsafe-url") target.hard_keys.push("referrer_policy_unsafe_url");
       if (!(r.headers.get("permissions-policy") || "").trim()) target.keys.push("permissions_policy_missing");
       const coop = (r.headers.get("cross-origin-opener-policy") || "").trim();
       if (!coop) target.keys.push("coop_missing");

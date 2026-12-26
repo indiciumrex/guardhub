@@ -271,7 +271,7 @@
   },
   "http_hardening": {
     "name": "Browser policies (CORS, CSP quality, framing, referrer)",
-    "description": "Checks whether the policies that tell browsers how to treat your site actually protect it: who may read your pages with your visitors' logins, whether your Content-Security-Policy really blocks injected scripts, and how links and framing are handled.",
+    "description": "Checks whether the policies that tell browsers how to treat your site actually protect it: who may read your pages with your visitors' logins (including look-alike sites, subdomains and plain-HTTP origins), whether your Content-Security-Policy really blocks injected scripts, and how links and framing are handled.",
     "findings": {
       "cors_any_origin_with_credentials": {
         "title": "Any website can read your pages as your logged-in visitors",
@@ -284,6 +284,24 @@
         "summary": "Your site answers Origin: null with Access-Control-Allow-Origin: null and Access-Control-Allow-Credentials: true.",
         "why": "Browsers send Origin: null from sandboxed iframes, local files and some redirects, and any attacker can create such a page. Trusting \"null\" lets those pages read your responses with your visitor's cookies, for example their account data.",
         "fix": "1. Remove \"null\" from the origins your CORS setup accepts. It is often added by mistake while testing local files.\n2. Allow only an explicit list of real origins (https://app.example.com), and send credentials only for them.\n3. Deploy and run the scan again."
+      },
+      "cors_lookalike_origin_with_credentials": {
+        "title": "Look-alike websites can read your pages as your logged-in visitors",
+        "summary": "Your site answered a look-alike origin ({origin}) with Access-Control-Allow-Origin set to it and Access-Control-Allow-Credentials: true.",
+        "why": "Your CORS check compares the origin with your site's name loosely, for example \"starts with https://example.com\" or \"ends with example.com\". Anyone can register a domain that passes such a test (example.com.attacker.net, attackerexample.com). A logged-in visitor who opens a page there lets it read your responses with their cookies: account data, API keys or anything else your site shows them. It is as dangerous as trusting every origin.",
+        "fix": "1. Compare the whole origin with an explicit list, exactly: `origin === 'https://app.example.com'`. Do not use startsWith, endsWith, contains or an unanchored regular expression.\n2. If you must use a regular expression, anchor both ends and escape the dots: `^https://(app|admin)\\.example\\.com$`.\n3. Send Access-Control-Allow-Credentials: true only for the listed origins.\n4. Deploy and run the scan again."
+      },
+      "cors_subdomain_with_credentials": {
+        "title": "Every subdomain of your site can read your pages as your logged-in visitors",
+        "summary": "Your site answered a subdomain origin ({origin}) with Access-Control-Allow-Origin set to it and Access-Control-Allow-Credentials: true.",
+        "why": "Your CORS setup trusts any subdomain, not only the ones that need access. That is safe only as long as every subdomain is: one forgotten subdomain taken over (a dangling DNS record), or one cross-site scripting flaw on any of them, is enough to read your responses with your visitors' cookies.",
+        "fix": "1. List the subdomains that really need access (for example https://app.example.com and https://admin.example.com) instead of allowing every subdomain.\n2. Send Access-Control-Allow-Credentials: true only for those.\n3. Remove DNS records of subdomains you no longer use.\n4. Deploy and run the scan again."
+      },
+      "cors_http_origin_with_credentials": {
+        "title": "Your HTTPS site trusts its own unencrypted http:// origin with logins",
+        "summary": "Your HTTPS site answered the origin {origin} (plain HTTP) with Access-Control-Allow-Origin set to it and Access-Control-Allow-Credentials: true.",
+        "why": "Pages served over plain HTTP can be changed by anyone on the visitor's network, such as public Wi-Fi. Such an attacker injects a script into the http:// page, and because your HTTPS site trusts that origin with credentials, the script reads your HTTPS responses with the visitor's cookies. HTTPS no longer protects that data.",
+        "fix": "1. Remove http:// origins from the list of origins your CORS setup accepts; allow only https:// origins.\n2. Redirect all plain HTTP traffic to HTTPS and send Strict-Transport-Security.\n3. Deploy and run the scan again."
       },
       "csp_ineffective": {
         "title": "Your Content-Security-Policy does not stop injected scripts",

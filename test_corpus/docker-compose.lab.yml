@@ -135,6 +135,18 @@ services:
       - hq-coopbad.lab.test:valid
       - hq-corpbad.lab.test:valid
       - hq-isook.lab.test:valid
+      - hh-corssuffix.lab.test:valid
+      - hh-corsprefix.lab.test:valid
+      - hh-corssub.lab.test:valid
+      - hh-corshttp.lab.test:valid
+      - hh-corsexact.lab.test:valid
+      - hh-xfodup.lab.test:valid
+      - hh-xfoconflict.lab.test:valid
+      - hh-xfoallowall.lab.test:valid
+      - hh-cspwild.lab.test:valid
+      - hh-sdinline.lab.test:valid
+      - hh-refmeta.lab.test:valid
+      - hh-refmetabad.lab.test:valid
       - cst-public.lab.test:valid
       - cst-objects.lab.test:valid
       - cst-private.lab.test:valid
@@ -358,8 +370,8 @@ services:
   # ---- http_hardening: one nginx, one server block per name (nginx/hh.conf) ----
   hh:
     <<: *nginx
-    volumes: [./nginx/hh.conf:/etc/nginx/conf.d/default.conf:ro, ./nginx:/etc/nginx/lab:ro, ./site:/usr/share/nginx/html:ro]
-    networks: { lab: { aliases: [hh-cors-cred.lab.test, hh-cors-null.lab.test, hh-cors-public.lab.test, hh-csp-weak.lab.test, hh-csp-strict.lab.test, hh-meta-csp.lab.test, hh-xfo-allowfrom.lab.test, hh-referrer.lab.test, hh-csrf-cookie.lab.test] } }
+    volumes: [./nginx/hh.conf:/etc/nginx/conf.d/default.conf:ro, ./nginx:/etc/nginx/lab:ro, ./site:/usr/share/nginx/html:ro, pki:/pki:ro]
+    networks: { lab: { aliases: [hh-cors-cred.lab.test, hh-cors-null.lab.test, hh-cors-public.lab.test, hh-csp-weak.lab.test, hh-csp-strict.lab.test, hh-meta-csp.lab.test, hh-xfo-allowfrom.lab.test, hh-referrer.lab.test, hh-csrf-cookie.lab.test, hh-corssuffix.lab.test, hh-corsprefix.lab.test, hh-corssub.lab.test, hh-corshttp.lab.test, hh-corsexact.lab.test, hh-xfodup.lab.test, hh-xfoconflict.lab.test, hh-xfoallowall.lab.test, hh-cspwild.lab.test, hh-sdinline.lab.test, hh-refmeta.lab.test, hh-refmetabad.lab.test] } }
   # ---- exposed_files: clean's headers, one forgotten file each (content from ef-init.sh) ----
   ef-init:
     image: nginx:1.27-alpine
@@ -1093,6 +1105,7 @@ services:
         td-nosct.lab.test,td-sha1.lab.test,td-longlife.lab.test,td-ocsp.lab.test,td-ocspmiss.lab.test,td-preload.lab.test,
         hq-eval.lab.test,hq-wasm.lab.test,hq-nonce.lab.test,hq-object.lab.test,hq-noperm.lab.test,hq-cache.lab.test,hq-private.lab.test,hq-ttmiss.lab.test,hq-tt.lab.test,hq-noncereuse.lab.test,hq-nonceshort.lab.test,hq-sdalone.lab.test,hq-coopbad.lab.test,hq-corpbad.lab.test,hq-isook.lab.test,
         hh-cors-cred.lab.test,hh-cors-null.lab.test,hh-cors-public.lab.test,hh-csp-weak.lab.test,hh-csp-strict.lab.test,hh-meta-csp.lab.test,hh-xfo-allowfrom.lab.test,hh-referrer.lab.test,hh-csrf-cookie.lab.test,
+        hh-corssuffix.lab.test,hh-corsprefix.lab.test,hh-corssub.lab.test,hh-corshttp.lab.test,hh-corsexact.lab.test,hh-xfodup.lab.test,hh-xfoconflict.lab.test,hh-xfoallowall.lab.test,hh-cspwild.lab.test,hh-sdinline.lab.test,hh-refmeta.lab.test,hh-refmetabad.lab.test,
         good.dns.lab.test,nospf.dns.lab.test,plusall.dns.lab.test,chunked.dns.lab.test,twospf.dns.lab.test,toomany.dns.lab.test,nodmarc.dns.lab.test,pnone.dns.lab.test,nullmx.dns.lab.test,nomail.dns.lab.test,axfr.dns.lab.test,openres.dns.lab.test,dkimonly.dns.lab.test,dkimreject.dns.lab.test,ns.dns.lab.test,ns-open.dns.lab.test,
         ct.lab.test,s3pos.st.lab.test,azpos.st.lab.test,bbpos.st.lab.test,surgepos.st.lab.test,dangpos.st.lab.test,chainpos.st.lab.test,claimed.st.lab.test,edgecase.st.lab.test,plain.st.lab.test,scope.st.lab.test,newprov.st.lab.test,
         assets.s3pos.st.lab.test,cdn.chainpos.st.lab.test,files.claimed.st.lab.test,docs.bbpos.st.lab.test,docs.claimed.st.lab.test,www.surgepos.st.lab.test,blog.edgecase.st.lab.test,help.edgecase.st.lab.test,feedback.newprov.st.lab.test,www.newprov.st.lab.test,status.newprov.st.lab.test,docs.newprov.st.lab.test,kb.claimed.st.lab.test,
