@@ -61,6 +61,8 @@ UA = "guardhub-lab-oracle/infoleak"
 CTX = ssl.create_default_context()
 CTX.check_hostname = False
 CTX.verify_mode = ssl.CERT_NONE  # content, not TLS, is judged here (tls_cert has its own oracle)
+CTX.minimum_version = ssl.TLSVersion.TLSv1  # the tls-* targets offer only old protocols / non-PFS ciphers
+CTX.set_ciphers("DEFAULT@SECLEVEL=0")
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):

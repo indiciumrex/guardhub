@@ -234,6 +234,8 @@ def expected_keys(manifest: dict, check: str) -> set[str]:
         if e.get("check") != check:
             continue
         loc = e.get("location") or ""
+        if check == "info_leak" and e.get("outside"):
+            continue  # outside the pages info_leak reads (root, one 404 probe, asset folders): no oracle key
         if check == "graphql_exposure":
             if not e.get("outside"):  # outside the check's declared GET scope: the oracle notes it, no key
                 keys.add(f"{e['key']}:{urlparse(loc).path or '/'}")
