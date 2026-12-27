@@ -275,12 +275,26 @@ def zap_api(zap: str, path: str, **q) -> dict:
         return json.load(r)
 
 
+# The passive rules this oracle reads (mapped or noted below); every other rule is
+# switched off so ZAP's queue drains in time on a few thousand records.
+ZAP_RULES = "2,10023,10033,10036,10037,10061,90022"
+
+
+def zap_rules(zap: str) -> None:
+    zap_api(zap, "pscan/action/disableAllScanners")
+    zap_api(zap, "pscan/action/enableScanners", ids=ZAP_RULES)
+
+
 def zap_drain(zap: str) -> None:
-    start = time.time()
-    while int(zap_api(zap, "pscan/view/recordsToScan")["recordsToScan"]) > 0:
-        if time.time() - start > 300:
-            raise SystemExit("ZAP passive scan did not drain within 300s")
-        time.sleep(1)
+    start, last = time.time(), 0.0
+    while (left := int(zap_api(zap, "pscan/view/recordsToScan")["recordsToScan"])) > 0:
+        now = time.time()
+        if now - start > 1200:
+            raise SystemExit(f"ZAP passive scan did not drain within 1200s ({left} records left)")
+        if now - last > 60:
+            print(f"zap: {left} records left to scan", file=sys.stderr)
+            last = now
+        time.sleep(2)
 
 
 def zap_fetch(origin: str, missing: str, zap: str) -> str | None:
@@ -327,6 +341,7 @@ def main() -> int:
         mine = dict(zip(origins, pool.map(lambda o: own(o, missing), origins)))
     zap_notes: dict[str, list[str]] = {o: [] for o in origins}
     if zap:
+        zap_rules(zap)
         with ThreadPoolExecutor(4) as pool:
             for o, n in zip(origins, pool.map(lambda o: zap_fetch(o, missing, zap), origins)):
                 if n:
