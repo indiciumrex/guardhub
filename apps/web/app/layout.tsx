@@ -1,6 +1,6 @@
 /**
- * Root layout: html lang from the cookie locale, intl provider, branded header and footer on
- * every page. Reading cookies/headers makes every route dynamic, which the per-request CSP
+ * Root layout: html lang from the cookie locale, intl provider and the service notice. The header
+ * and footer come from each area's layout (SiteChrome). Reading cookies/headers makes every route dynamic, which the per-request CSP
  * nonce requires anyway.
  */
 import type { Metadata, Viewport } from "next";
@@ -9,8 +9,6 @@ import { headers } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { PlatformBanner } from "@/components/layout/PlatformBanner";
-import { SiteFooter } from "@/components/layout/SiteFooter";
-import { SiteHeader } from "@/components/layout/SiteHeader";
 import { BrowserErrorReporting } from "@/components/observability/BrowserErrorReporting";
 import { errorTrackingConfig } from "@/lib/observability/config";
 import "./globals.css";
@@ -45,11 +43,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         ) : null}
         <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
           <PlatformBanner />
-          <SiteHeader />
-          <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
-            {children}
-          </main>
-          <SiteFooter />
+          {children}
         </NextIntlClientProvider>
       </body>
     </html>

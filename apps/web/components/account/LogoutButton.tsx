@@ -4,7 +4,11 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { apiFetch } from "@/lib/api";
 
-export function LogoutButton() {
+export function LogoutButton({
+  className = "gh-btn-secondary min-h-9 py-1",
+}: {
+  className?: string;
+}) {
   const t = useTranslations("account");
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -21,12 +25,7 @@ export function LogoutButton() {
   }
 
   return (
-    <button
-      type="button"
-      onClick={logout}
-      disabled={busy}
-      className="gh-btn-secondary min-h-9 py-1"
-    >
+    <button type="button" onClick={logout} disabled={busy} className={className}>
       {t("logout")}
     </button>
   );

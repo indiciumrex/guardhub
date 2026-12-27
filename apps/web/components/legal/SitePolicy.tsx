@@ -1,5 +1,5 @@
 /**
- * A public site policy (Terms of Service, Privacy Policy, Refund Policy) exactly as published: the
+ * A public site policy (Terms of Service, Privacy Policy, Refund Policy, KVKK notice) exactly as published: the
  * API serves the text only while its SHA-256 matches the pinned one (apps/api/guardhub_api/legal.py).
  * The texts are never in this repository; until one is published, its page says so.
  */
@@ -7,7 +7,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { ApiError } from "@/lib/api";
 import { serverApiFetch } from "@/lib/api-server";
 
-export type PolicyKind = "terms" | "privacy" | "refunds";
+export type PolicyKind = "terms" | "privacy" | "refunds" | "kvkk";
 
 interface PublishedText {
   version: string;
@@ -16,7 +16,7 @@ interface PublishedText {
   text: string;
 }
 
-async function load(kind: PolicyKind, locale: string): Promise<PublishedText | null> {
+export async function loadPolicy(kind: PolicyKind, locale: string): Promise<PublishedText | null> {
   try {
     return await serverApiFetch<PublishedText>(`/legal/${kind}`, {
       query: { locale: locale === "tr" ? "tr" : "en" },
@@ -34,7 +34,7 @@ export async function policyTitle(kind: PolicyKind): Promise<string> {
 
 export async function SitePolicy({ kind }: { kind: PolicyKind }) {
   const locale = await getLocale();
-  const doc = await load(kind, locale);
+  const doc = await loadPolicy(kind, locale);
   const t = await getTranslations("sitePolicy");
   return (
     <div className="gh-container max-w-3xl py-12">

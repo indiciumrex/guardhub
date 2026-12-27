@@ -33,6 +33,8 @@ const RULES: [string, Area][] = [
   ["/admin/risk", "security"],
   ["/admin/alerts", "security"],
   ["/admin/audit", "security"],
+  ["/admin/system", "verify"],
+  ["/admin/legal", "reports"],
   ["/admin/customers", "account"],
   ["/admin/support", "account"],
   ["/admin/users", "account"],

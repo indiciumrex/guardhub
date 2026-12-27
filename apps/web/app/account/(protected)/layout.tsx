@@ -13,9 +13,5 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default async function ProtectedAccountLayout({ children }: { children: ReactNode }) {
   const user = await requireUser();
-  return (
-    <AppShell user={user} console={false}>
-      {children}
-    </AppShell>
-  );
+  return <AppShell user={user}>{children}</AppShell>;
 }

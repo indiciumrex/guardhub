@@ -18,8 +18,8 @@ export function Logo({ className = "", markOnly = false }: LogoProps) {
   return (
     <span className={`inline-flex items-center gap-2 ${className}`}>
       <ShieldMark className="h-8 w-8 shrink-0" />
-      <span className="text-xl font-bold tracking-tight text-navy-900 dark:text-white">
-        Guard<span className="text-teal-700 dark:text-teal-300">Hub</span>
+      <span className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+        {BRAND_NAME}
       </span>
     </span>
   );
