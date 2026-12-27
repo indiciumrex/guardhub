@@ -92,6 +92,9 @@
       "finding_keys": [
         { "key": "cors_any_origin_with_credentials", "severity": "high", "params": ["origin"] },
         { "key": "cors_null_origin_with_credentials", "severity": "medium", "params": [] },
+        { "key": "cors_lookalike_origin_with_credentials", "severity": "high", "params": ["origin"] },
+        { "key": "cors_subdomain_with_credentials", "severity": "low", "params": ["origin"] },
+        { "key": "cors_http_origin_with_credentials", "severity": "low", "params": ["origin"] },
         { "key": "csp_ineffective", "severity": "low", "params": ["reasons"] },
         { "key": "xfo_ineffective", "severity": "low", "params": ["value"] },
         { "key": "referrer_policy_unsafe_url", "severity": "low", "params": [] }

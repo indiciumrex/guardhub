@@ -1,4 +1,4 @@
-"""Compare the oracles' output with the manifests' header_quality, cookie_depth, exposed_files, source_maps, js_libraries, content_signals, js_secrets, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration, third_party_scripts and open_admin expectations.
+"""Compare the oracles' output with the manifests' header_quality, cookie_depth, exposed_files, source_maps, js_libraries, content_signals, js_secrets, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration, third_party_scripts, open_admin and http_hardening expectations.
 
     python3 compare.py OUT_DIR
 
@@ -28,7 +28,7 @@ import yaml
 HERE = os.path.dirname(os.path.abspath(__file__))
 MANIFESTS = os.path.join(HERE, "..", "..", "manifests")
 # check -> the oracle output field holding its keys
-CHECKS = {"header_quality": "keys", "cookie_depth": "cookie_keys", "exposed_files": "file_keys", "source_maps": "map_keys", "js_libraries": "js_keys", "content_signals": "content_keys", "js_secrets": "secret_keys", "graphql_exposure": "gql_keys", "security_txt": "sectxt_keys", "exposed_services": "service_keys", "weak_signing_keys": "signing_keys", "cms_exposure": "cms_keys", "form_security": "form_keys", "baas_config": "baas_keys", "oidc_config": "oidc_keys", "ssh_config": "ssh_keys", "domain_registration": "domain_keys", "third_party_scripts": "script_keys", "open_admin": "admin_keys"}
+CHECKS = {"header_quality": "keys", "cookie_depth": "cookie_keys", "exposed_files": "file_keys", "source_maps": "map_keys", "js_libraries": "js_keys", "content_signals": "content_keys", "js_secrets": "secret_keys", "graphql_exposure": "gql_keys", "security_txt": "sectxt_keys", "exposed_services": "service_keys", "weak_signing_keys": "signing_keys", "cms_exposure": "cms_keys", "form_security": "form_keys", "baas_config": "baas_keys", "oidc_config": "oidc_keys", "ssh_config": "ssh_keys", "domain_registration": "domain_keys", "third_party_scripts": "script_keys", "open_admin": "admin_keys", "http_hardening": "hard_keys"}
 # source_maps owns source_map_exposed (apps/scanner/internal/checks/ownership.go): the files
 # oracle's source-map keys are its truth, the rest stays exposed_files' truth
 MAP_KEY = "source_map_exposed:"
@@ -292,7 +292,7 @@ def main() -> int:
     bad = [r for r in rows if r["status"] not in ("ok", "SKIPPED")]
     n_skip = sum(r["status"] == "SKIPPED" for r in rows)
     lines = [
-        "# header_quality, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration, third_party_scripts and open_admin ground truth vs manifests",
+        "# header_quality, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration, third_party_scripts, open_admin and http_hardening ground truth vs manifests",
         "",
         f"{len(rows)} target/check pairs, {len(rows) - len(bad) - n_skip} agree, {len(bad)} do not"
         + (f", {n_skip} skipped (heavy apps, light run)." if n_skip else "."),

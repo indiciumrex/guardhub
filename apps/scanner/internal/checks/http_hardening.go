@@ -2,8 +2,9 @@ package checks
 
 // http_hardening: how well the site's browser-facing policies hold up, beyond
 // whether the headers exist (security_headers). Passive: the cached GET of the
-// home page, plus at most two GETs of the home page with an Origin header
-// (exactly what any browser sends for a cross-origin request). It never sends
+// home page, plus at most six GETs of the home page with an Origin header
+// (exactly what any browser sends for a cross-origin request): any origin,
+// null, and the lax allow-list probes of http_hardening_more.go. It never sends
 // cookies, never sends PUT/DELETE/TRACE, and never submits anything.
 //
 // Deliberately NOT checked: which HTTP methods are "allowed". Proving that
@@ -58,8 +59,12 @@ func (c HTTPHardening) Run(ctx context.Context, t Target) ([]evidence.Finding, e
 		if v, bad := ineffectiveXFO(resp, headerPolicies); bad {
 			add("xfo_ineffective", map[string]string{"value": v}, headerPayload(resp, "X-Frame-Options", "Content-Security-Policy"))
 		}
-		if unsafeURLReferrer(resp.Header.Values("Referrer-Policy")) {
-			add("referrer_policy_unsafe_url", map[string]string{}, headerPayload(resp, "Referrer-Policy"))
+		if policy, fromMeta := effectiveReferrerPolicy(resp, true); policy == "unsafe-url" {
+			payload := headerPayload(resp, "Referrer-Policy")
+			if fromMeta {
+				payload += "\n(<meta name=\"referrer\"> in the page sets unsafe-url, replacing the header)"
+			}
+			add("referrer_policy_unsafe_url", map[string]string{}, payload)
 		}
 	}
 
@@ -87,7 +92,46 @@ func (c HTTPHardening) Run(ctx context.Context, t Target) ([]evidence.Finding, e
 		out = append(out, evidence.New(c.ID(), "cors_null_origin_with_credentials", map[string]string{},
 			evidence.KindHttpHeader, nullResp.URL.String(), corsPayload(nullResp, "null")))
 	}
+
+	// A lax allow-list: a look-alike first (as bad as any origin: one finding,
+	// it also covers subdomains and http), else subdomains and http:// each.
+	scheme, host, hostPort := t.Origin.Scheme, t.Host(), strings.ToLower(t.Origin.Host)
+	for _, v := range corsLookalikes(scheme, host, hostPort) {
+		hit, err := c.corsTrusts(ctx, t, v)
+		if err != nil || hit != nil {
+			return append(out, hit...), err
+		}
+	}
+	rest := []corsVariant{corsSubdomain(scheme, hostPort)}
+	if scheme == "https" {
+		rest = append(rest, corsHTTPOrigin(hostPort))
+	}
+	for _, v := range rest {
+		hit, err := c.corsTrusts(ctx, t, v)
+		out = append(out, hit...)
+		if err != nil {
+			return out, err
+		}
+	}
 	return out, nil
+}
+
+// corsTrusts asks the home page with v's Origin and returns v's finding when
+// the answer lets that origin read it with credentials. A failed request is
+// no finding (fatal errors are returned).
+func (c HTTPHardening) corsTrusts(ctx context.Context, t Target, v corsVariant) ([]evidence.Finding, error) {
+	resp, err := t.Probe.GetWithOrigin(ctx, t.URL("/"), v.origin)
+	if err != nil {
+		if isFatal(ctx, err) {
+			return nil, err
+		}
+		return nil, nil
+	}
+	if !allowsWithCredentials(resp, v.origin) {
+		return nil, nil
+	}
+	return []evidence.Finding{evidence.New(c.ID(), v.key, map[string]string{"origin": v.origin},
+		evidence.KindHttpHeader, resp.URL.String(), corsPayload(resp, v.origin))}, nil
 }
 
 // weakestReasons: every enforced policy applies, so scripts are stopped if ANY
@@ -114,38 +158,20 @@ func metaNote(meta []cspPolicy) string {
 	return "\n(plus a policy in <meta http-equiv=\"Content-Security-Policy\">)"
 }
 
-// ineffectiveXFO: X-Frame-Options is present but not DENY/SAMEORIGIN (e.g. the
-// obsolete ALLOW-FROM, which browsers ignore), and no header CSP sets
-// frame-ancestors, so the page can be framed. A missing XFO is
+// ineffectiveXFO: X-Frame-Options is present but, as the HTML standard reads
+// it (xfoFrameable), does not stop framing (e.g. the obsolete ALLOW-FROM,
+// which browsers ignore), and no header CSP sets frame-ancestors. A repeated
+// "SAMEORIGIN" protects and is not reported. A missing XFO is
 // security_headers' clickjacking_unprotected.
 func ineffectiveXFO(resp *probe.Response, headerPolicies []cspPolicy) (string, bool) {
 	vals := resp.Header.Values("X-Frame-Options")
 	if len(vals) == 0 || frameAncestors(headerPolicies) {
 		return "", false
 	}
-	v := strings.TrimSpace(strings.Join(vals, ", "))
-	switch strings.ToUpper(v) {
-	case "DENY", "SAMEORIGIN":
+	if !xfoFrameable(vals) {
 		return "", false
 	}
-	return evidence.Truncate(v, 120), true
-}
-
-// unsafeURLReferrer: browsers use the LAST policy token they recognise.
-func unsafeURLReferrer(values []string) bool {
-	known := map[string]bool{"no-referrer": true, "no-referrer-when-downgrade": true, "origin": true,
-		"origin-when-cross-origin": true, "same-origin": true, "strict-origin": true,
-		"strict-origin-when-cross-origin": true, "unsafe-url": true}
-	last := ""
-	for _, v := range values {
-		for _, tok := range strings.Split(v, ",") {
-			tok = strings.ToLower(strings.TrimSpace(tok))
-			if known[tok] {
-				last = tok
-			}
-		}
-	}
-	return last == "unsafe-url"
+	return evidence.Truncate(strings.TrimSpace(strings.Join(vals, ", ")), 120), true
 }
 
 // allowsWithCredentials: the response lets origin read it WITH the visitor's

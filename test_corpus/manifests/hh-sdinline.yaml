@@ -1,0 +1,10 @@
+target: hh-sdinline
+origin: https://hh-sdinline.lab.test
+description: >
+  Hardened like clean.lab.test (nginx/hh.conf, https): CSP script-src 'strict-dynamic' 'unsafe-inline' https: without a nonce: CSP3 ignores all three, no script runs (NEGATIVE for csp_ineffective).
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration, third_party_scripts]
+expect:
+  - check: header_quality
+    key: csp_strict_dynamic_without_nonce
+    why: >-
+      'strict-dynamic' with no nonce or hash: CSP Evaluator's checkStrictDynamicNotStandalone flags it (no script runs in CSP3 browsers).

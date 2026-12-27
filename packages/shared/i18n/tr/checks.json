@@ -271,7 +271,7 @@
   },
   "http_hardening": {
     "name": "Tarayıcı politikaları (CORS, CSP kalitesi, çerçeveleme, yönlendiren)",
-    "description": "Tarayıcılara sitenize nasıl davranacaklarını söyleyen politikaların sitenizi gerçekten koruyup korumadığını kontrol eder: sayfalarınızı ziyaretçilerinizin oturumlarıyla kimlerin okuyabileceği, Content-Security-Policy'nizin enjekte edilen betikleri gerçekten durdurup durdurmadığı, bağlantıların ve çerçevelemenin nasıl ele alındığı.",
+    "description": "Tarayıcılara sitenize nasıl davranacaklarını söyleyen politikaların sitenizi gerçekten koruyup korumadığını kontrol eder: sayfalarınızı ziyaretçilerinizin oturumlarıyla kimlerin okuyabileceği (benzer adlı siteler, alt alan adları ve düz HTTP kaynakları dahil), Content-Security-Policy'nizin enjekte edilen betikleri gerçekten durdurup durdurmadığı, bağlantıların ve çerçevelemenin nasıl ele alındığı.",
     "findings": {
       "cors_any_origin_with_credentials": {
         "title": "Herhangi bir web sitesi sayfalarınızı oturum açmış ziyaretçileriniz gibi okuyabiliyor",
@@ -284,6 +284,24 @@
         "summary": "Siteniz Origin: null isteğine Access-Control-Allow-Origin: null ve Access-Control-Allow-Credentials: true ile cevap veriyor.",
         "why": "Tarayıcılar korumalı (sandbox) iframe'lerden, yerel dosyalardan ve bazı yönlendirmelerden Origin: null gönderir ve her saldırgan böyle bir sayfa oluşturabilir. \"null\" kaynağına güvenmek, bu sayfaların yanıtlarınızı ziyaretçinizin çerezleriyle, örneğin hesap verileriyle, okumasına izin verir.",
         "fix": "1. CORS ayarınızın kabul ettiği kaynaklardan \"null\" değerini kaldırın. Genellikle yerel dosyalarla test yaparken yanlışlıkla eklenir.\n2. Yalnızca gerçek kaynakların açık bir listesine (https://app.example.com) izin verin ve kimlik bilgilerini yalnızca onlara gönderin.\n3. Yayına alın ve taramayı tekrar çalıştırın."
+      },
+      "cors_lookalike_origin_with_credentials": {
+        "title": "Benzer adlı web siteleri sayfalarınızı oturum açmış ziyaretçileriniz gibi okuyabiliyor",
+        "summary": "Siteniz benzer adlı bir kaynağa ({origin}) Access-Control-Allow-Origin değerini o kaynak yaparak ve Access-Control-Allow-Credentials: true göndererek cevap verdi.",
+        "why": "CORS denetiminiz kaynağı sitenizin adıyla gevşek biçimde karşılaştırıyor, örneğin \"https://example.com ile başlıyor\" veya \"example.com ile bitiyor\". Bu testi geçen bir alan adını herkes kaydedebilir (example.com.attacker.net, attackerexample.com). Oturum açmış bir ziyaretçi orada bir sayfa açtığında o sayfa yanıtlarınızı ziyaretçinin çerezleriyle okuyabilir: hesap verileri, API anahtarları veya sitenizin o kişiye gösterdiği her şey. Her kaynağa güvenmek kadar tehlikelidir.",
+        "fix": "1. Kaynağın tamamını açık bir listeyle birebir karşılaştırın: `origin === 'https://app.example.com'`. startsWith, endsWith, contains veya iki ucu sabitlenmemiş bir düzenli ifade kullanmayın.\n2. Düzenli ifade kullanmanız gerekiyorsa iki ucu da sabitleyin ve noktaları kaçışlayın: `^https://(app|admin)\\.example\\.com$`.\n3. Access-Control-Allow-Credentials: true değerini yalnızca listedeki kaynaklara gönderin.\n4. Yayına alın ve taramayı tekrar çalıştırın."
+      },
+      "cors_subdomain_with_credentials": {
+        "title": "Sitenizin her alt alan adı sayfalarınızı oturum açmış ziyaretçileriniz gibi okuyabiliyor",
+        "summary": "Siteniz bir alt alan adı kaynağına ({origin}) Access-Control-Allow-Origin değerini o kaynak yaparak ve Access-Control-Allow-Credentials: true göndererek cevap verdi.",
+        "why": "CORS ayarınız yalnızca erişmesi gerekenlere değil, her alt alan adına güveniyor. Bu ancak her alt alan adı güvenli olduğu sürece güvenlidir: unutulmuş bir alt alan adının ele geçirilmesi (sahipsiz kalmış bir DNS kaydı) veya herhangi birindeki tek bir siteler arası betik (XSS) açığı, yanıtlarınızı ziyaretçilerinizin çerezleriyle okumaya yeter.",
+        "fix": "1. Her alt alan adına izin vermek yerine gerçekten erişmesi gerekenleri listeleyin (örneğin https://app.example.com ve https://admin.example.com).\n2. Access-Control-Allow-Credentials: true değerini yalnızca bunlara gönderin.\n3. Artık kullanmadığınız alt alan adlarının DNS kayıtlarını silin.\n4. Yayına alın ve taramayı tekrar çalıştırın."
+      },
+      "cors_http_origin_with_credentials": {
+        "title": "HTTPS siteniz şifresiz http:// kaynağına oturumlarla güveniyor",
+        "summary": "HTTPS siteniz {origin} kaynağına (düz HTTP) Access-Control-Allow-Origin değerini o kaynak yaparak ve Access-Control-Allow-Credentials: true göndererek cevap verdi.",
+        "why": "Düz HTTP ile sunulan sayfaları, ziyaretçiyle aynı ağdaki herkes (örneğin halka açık Wi-Fi) değiştirebilir. Böyle bir saldırgan http:// sayfasına bir betik ekler; HTTPS siteniz bu kaynağa kimlik bilgileriyle güvendiği için betik HTTPS yanıtlarınızı ziyaretçinin çerezleriyle okur. HTTPS artık bu verileri korumaz.",
+        "fix": "1. CORS ayarınızın kabul ettiği kaynaklardan http:// kaynaklarını çıkarın; yalnızca https:// kaynaklarına izin verin.\n2. Tüm düz HTTP trafiğini HTTPS'e yönlendirin ve Strict-Transport-Security gönderin.\n3. Yayına alın ve taramayı tekrar çalıştırın."
       },
       "csp_ineffective": {
         "title": "Content-Security-Policy'niz enjekte edilen betikleri durdurmuyor",

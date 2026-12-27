@@ -91,6 +91,9 @@ CHECK_FINDING_KEYS: dict[str, dict[str, Severity]] = {
     'http_hardening': {
         'cors_any_origin_with_credentials': 'high',
         'cors_null_origin_with_credentials': 'medium',
+        'cors_lookalike_origin_with_credentials': 'high',
+        'cors_subdomain_with_credentials': 'low',
+        'cors_http_origin_with_credentials': 'low',
         'csp_ineffective': 'low',
         'xfo_ineffective': 'low',
         'referrer_policy_unsafe_url': 'low',
