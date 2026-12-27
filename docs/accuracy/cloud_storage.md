@@ -1,10 +1,10 @@
 # `cloud_storage` accuracy
 
-Lab source revision `48d0ea36c7cb`. Verdict: **meets the gate**.
+Lab source revision `f36484081726`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 3 | 0 | 0 | 0 | 0 | 319 | 318 | 0 |
+| 100.0% | 100.0% | 100.0% | 3 | 0 | 0 | 0 | 0 | 331 | 330 | 0 |
 
 ## By finding
 

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "48d0ea36c7cb",
+  "source": "f36484081726",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -132,12 +132,24 @@
     "hh-cors-cred",
     "hh-cors-null",
     "hh-cors-public",
+    "hh-corsexact",
+    "hh-corshttp",
+    "hh-corsprefix",
+    "hh-corssub",
+    "hh-corssuffix",
     "hh-csp-strict",
     "hh-csp-weak",
+    "hh-cspwild",
     "hh-csrf-cookie",
     "hh-meta-csp",
     "hh-referrer",
+    "hh-refmeta",
+    "hh-refmetabad",
+    "hh-sdinline",
     "hh-xfo-allowfrom",
+    "hh-xfoallowall",
+    "hh-xfoconflict",
+    "hh-xfodup",
     "hq-cache",
     "hq-coopbad",
     "hq-corpbad",
@@ -343,8 +355,8 @@
   "checks": [
     {
       "check_id": "baas_config",
-      "targets": 320,
-      "clean_runs": 314,
+      "targets": 332,
+      "clean_runs": 326,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -416,8 +428,8 @@
     },
     {
       "check_id": "cloud_storage",
-      "targets": 319,
-      "clean_runs": 318,
+      "targets": 331,
+      "clean_runs": 330,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -466,8 +478,8 @@
     },
     {
       "check_id": "cms_exposure",
-      "targets": 320,
-      "clean_runs": 316,
+      "targets": 332,
+      "clean_runs": 328,
       "tp": 12,
       "fp": 0,
       "fn": 0,
@@ -590,8 +602,8 @@
     },
     {
       "check_id": "compute_console",
-      "targets": 320,
-      "clean_runs": 317,
+      "targets": 332,
+      "clean_runs": 329,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -640,8 +652,8 @@
     },
     {
       "check_id": "content_signals",
-      "targets": 320,
-      "clean_runs": 306,
+      "targets": 332,
+      "clean_runs": 318,
       "tp": 14,
       "fp": 0,
       "fn": 0,
@@ -761,8 +773,8 @@
     },
     {
       "check_id": "cookie_depth",
-      "targets": 320,
-      "clean_runs": 313,
+      "targets": 332,
+      "clean_runs": 325,
       "tp": 7,
       "fp": 0,
       "fn": 0,
@@ -845,8 +857,8 @@
     },
     {
       "check_id": "default_creds",
-      "targets": 320,
-      "clean_runs": 314,
+      "targets": 332,
+      "clean_runs": 326,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -1132,8 +1144,8 @@
     },
     {
       "check_id": "dns_depth",
-      "targets": 320,
-      "clean_runs": 298,
+      "targets": 332,
+      "clean_runs": 310,
       "tp": 22,
       "fp": 0,
       "fn": 0,
@@ -1341,8 +1353,8 @@
     },
     {
       "check_id": "dns_email",
-      "targets": 320,
-      "clean_runs": 311,
+      "targets": 332,
+      "clean_runs": 323,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -1452,8 +1464,8 @@
     },
     {
       "check_id": "domain_registration",
-      "targets": 320,
-      "clean_runs": 315,
+      "targets": 332,
+      "clean_runs": 327,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -1525,8 +1537,8 @@
     },
     {
       "check_id": "exposed_env",
-      "targets": 320,
-      "clean_runs": 318,
+      "targets": 332,
+      "clean_runs": 330,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -1586,15 +1598,15 @@
     },
     {
       "check_id": "exposed_files",
-      "targets": 320,
-      "clean_runs": 302,
+      "targets": 332,
+      "clean_runs": 314,
       "tp": 51,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
       "tolerated": 0,
       "errors": 0,
-      "max_requests": 102,
+      "max_requests": 101,
       "precision": 1,
       "recall": 1,
       "recall_all": 1,
@@ -1984,8 +1996,8 @@
     },
     {
       "check_id": "exposed_services",
-      "targets": 320,
-      "clean_runs": 312,
+      "targets": 332,
+      "clean_runs": 324,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -2100,8 +2112,8 @@
     },
     {
       "check_id": "form_security",
-      "targets": 320,
-      "clean_runs": 307,
+      "targets": 332,
+      "clean_runs": 319,
       "tp": 13,
       "fp": 0,
       "fn": 0,
@@ -2215,8 +2227,8 @@
     },
     {
       "check_id": "graphql_exposure",
-      "targets": 320,
-      "clean_runs": 315,
+      "targets": 332,
+      "clean_runs": 327,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -2308,9 +2320,9 @@
     },
     {
       "check_id": "header_quality",
-      "targets": 320,
-      "clean_runs": 271,
-      "tp": 95,
+      "targets": 332,
+      "clean_runs": 282,
+      "tp": 96,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
@@ -2363,7 +2375,7 @@
           "fn": 0
         },
         "csp_strict_dynamic_without_nonce": {
-          "tp": 1,
+          "tp": 2,
           "fp": 0,
           "fn": 0
         },
@@ -2443,6 +2455,12 @@
           "key": "csp_trusted_types_missing",
           "location": "http://hh-csp-strict.lab.test/",
           "why": "The headers oracle (independent raw CSP3 parse) confirms this nonce-based strict policy has no `require-trusted-types-for 'script'`; scanner and oracle agree (clean.lab.test, hq-tt: negative)."
+        },
+        {
+          "target": "hh-sdinline",
+          "key": "csp_strict_dynamic_without_nonce",
+          "location": "https://hh-sdinline.lab.test/",
+          "why": "'strict-dynamic' with no nonce or hash: CSP Evaluator's checkStrictDynamicNotStandalone flags it (no script runs in CSP3 browsers)."
         },
         {
           "target": "hq-cache",
@@ -2960,15 +2978,15 @@
     },
     {
       "check_id": "http_hardening",
-      "targets": 320,
-      "clean_runs": 309,
-      "tp": 11,
+      "targets": 332,
+      "clean_runs": 314,
+      "tp": 18,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
       "tolerated": 0,
       "errors": 0,
-      "max_requests": 6,
+      "max_requests": 15,
       "precision": 1,
       "recall": 1,
       "recall_all": 1,
@@ -2979,23 +2997,38 @@
           "fp": 0,
           "fn": 0
         },
+        "cors_http_origin_with_credentials": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "cors_lookalike_origin_with_credentials": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0
+        },
         "cors_null_origin_with_credentials": {
           "tp": 1,
           "fp": 0,
           "fn": 0
         },
+        "cors_subdomain_with_credentials": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
         "csp_ineffective": {
-          "tp": 6,
+          "tp": 7,
           "fp": 0,
           "fn": 0
         },
         "referrer_policy_unsafe_url": {
-          "tp": 1,
+          "tp": 2,
           "fp": 0,
           "fn": 0
         },
         "xfo_ineffective": {
-          "tp": 1,
+          "tp": 2,
           "fp": 0,
           "fn": 0
         }
@@ -3014,10 +3047,40 @@
           "why": "Origin null gets Access-Control-Allow-Origin: null + Allow-Credentials: true; other origins are not echoed."
         },
         {
+          "target": "hh-corshttp",
+          "key": "cors_http_origin_with_credentials",
+          "location": "https://hh-corshttp.lab.test/",
+          "why": "http://hh-corshttp.lab.test is echoed with Allow-Credentials: true on this https site (map ^https?://...$); nothing else is. The headers oracle asks the same origin itself."
+        },
+        {
+          "target": "hh-corsprefix",
+          "key": "cors_lookalike_origin_with_credentials",
+          "location": "https://hh-corsprefix.lab.test/",
+          "why": "Origin https://guardhub-cors-checkhh-corsprefix.lab.test passes the map's unanchored hh-corsprefix\\\\.lab\\\\.test$ and is echoed with Allow-Credentials: true; the headers oracle's own look-alike (https://guardhub-oraclehh-corsprefix.lab.test) too."
+        },
+        {
+          "target": "hh-corssub",
+          "key": "cors_subdomain_with_credentials",
+          "location": "https://hh-corssub.lab.test/",
+          "why": "Any https subdomain (https://guardhub-cors-check.hh-corssub.lab.test) is echoed with Allow-Credentials: true; look-alikes and http:// are not (anchored map). The headers oracle's own subdomain origin agrees."
+        },
+        {
+          "target": "hh-corssuffix",
+          "key": "cors_lookalike_origin_with_credentials",
+          "location": "https://hh-corssuffix.lab.test/",
+          "why": "Origin https://hh-corssuffix.lab.test.guardhub-cors-check.invalid passes the map's unanchored ^https://hh-corssuffix\\\\.lab\\\\.test and is echoed with Allow-Credentials: true; the headers oracle's own look-alike (https://hh-corssuffix.lab.test.guardhub-oracle.invalid) too."
+        },
+        {
           "target": "hh-csp-weak",
           "key": "csp_ineffective",
           "location": "http://hh-csp-weak.lab.test/",
           "why": "script-src 'self' 'unsafe-inline' https: with no nonce/hash and no strict-dynamic."
+        },
+        {
+          "target": "hh-cspwild",
+          "key": "csp_ineffective",
+          "location": "https://hh-cspwild.lab.test/",
+          "why": "script-src 'self' https://* lets any https host's script run; CSP Evaluator flags the wildcard (checkWildcards) in the effective script-src."
         },
         {
           "target": "hh-referrer",
@@ -3026,10 +3089,22 @@
           "why": "Referrer-Policy: unsafe-url (the only policy token)."
         },
         {
+          "target": "hh-refmetabad",
+          "key": "referrer_policy_unsafe_url",
+          "location": "https://hh-refmetabad.lab.test/",
+          "why": "The header says strict-origin-when-cross-origin, but \u003cmeta name=\"referrer\" content=\"unsafe-url\"\u003e in the page replaces it (HTML standard); the headers oracle reads the meta with parse5."
+        },
+        {
           "target": "hh-xfo-allowfrom",
           "key": "xfo_ineffective",
           "location": "http://hh-xfo-allowfrom.lab.test/",
           "why": "X-Frame-Options: ALLOW-FROM https://partner.lab.test, CSP default-src 'self' without frame-ancestors."
+        },
+        {
+          "target": "hh-xfoallowall",
+          "key": "xfo_ineffective",
+          "location": "https://hh-xfoallowall.lab.test/",
+          "why": "X-Frame-Options: ALLOWALL and no frame-ancestors: by the HTML standard's processing only deny/sameorigin protect, so the page can be framed (headers oracle, written from the standard)."
         },
         {
           "target": "jupyter-open",
@@ -3073,8 +3148,8 @@
     },
     {
       "check_id": "info_leak",
-      "targets": 320,
-      "clean_runs": 308,
+      "targets": 332,
+      "clean_runs": 320,
       "tp": 16,
       "fp": 0,
       "fn": 0,
@@ -3224,8 +3299,8 @@
     },
     {
       "check_id": "js_libraries",
-      "targets": 320,
-      "clean_runs": 303,
+      "targets": 332,
+      "clean_runs": 315,
       "tp": 28,
       "fp": 0,
       "fn": 0,
@@ -3483,8 +3558,8 @@
     },
     {
       "check_id": "js_secrets",
-      "targets": 320,
-      "clean_runs": 311,
+      "targets": 332,
+      "clean_runs": 323,
       "tp": 64,
       "fp": 0,
       "fn": 0,
@@ -3899,8 +3974,8 @@
     },
     {
       "check_id": "oidc_config",
-      "targets": 320,
-      "clean_runs": 311,
+      "targets": 332,
+      "clean_runs": 323,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -4006,8 +4081,8 @@
     },
     {
       "check_id": "open_admin",
-      "targets": 320,
-      "clean_runs": 292,
+      "targets": 332,
+      "clean_runs": 304,
       "tp": 33,
       "fp": 0,
       "fn": 0,
@@ -4406,8 +4481,8 @@
     },
     {
       "check_id": "security_headers",
-      "targets": 320,
-      "clean_runs": 290,
+      "targets": 332,
+      "clean_runs": 302,
       "tp": 64,
       "fp": 0,
       "fn": 0,
@@ -4832,8 +4907,8 @@
     },
     {
       "check_id": "security_txt",
-      "targets": 320,
-      "clean_runs": 176,
+      "targets": 332,
+      "clean_runs": 188,
       "tp": 145,
       "fp": 0,
       "fn": 0,
@@ -5749,8 +5824,8 @@
     },
     {
       "check_id": "source_maps",
-      "targets": 320,
-      "clean_runs": 300,
+      "targets": 332,
+      "clean_runs": 312,
       "tp": 32,
       "fp": 0,
       "fn": 0,
@@ -5911,7 +5986,7 @@
         {
           "target": "oa-jenkins",
           "key": "source_map_exposed",
-          "location": "http://oa-jenkins.lab.test:8080/static/f7f1ec8f/jsbundles/styles.css.map",
+          "location": "http://oa-jenkins.lab.test:8080/static/8a9de607/jsbundles/styles.css.map",
           "why": "Files oracle (same run): the dashboard stylesheet /static/\u003cresource hash\u003e/jsbundles/styles.css -\u003e styles.css.map, HTTP 200, version 3 with embedded sources. No location: Jenkins puts a per-start resource hash in the path (b63e2557 in the oracle's read, edf5815a in the scanner's)."
         },
         {
@@ -5968,8 +6043,8 @@
     },
     {
       "check_id": "ssh_config",
-      "targets": 320,
-      "clean_runs": 316,
+      "targets": 332,
+      "clean_runs": 328,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -6035,8 +6110,8 @@
     },
     {
       "check_id": "subdomain_takeover",
-      "targets": 320,
-      "clean_runs": 313,
+      "targets": 332,
+      "clean_runs": 325,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -6127,8 +6202,8 @@
     },
     {
       "check_id": "third_party_scripts",
-      "targets": 320,
-      "clean_runs": 313,
+      "targets": 332,
+      "clean_runs": 325,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -6217,8 +6292,8 @@
     },
     {
       "check_id": "tls_cert",
-      "targets": 320,
-      "clean_runs": 229,
+      "targets": 332,
+      "clean_runs": 241,
       "tp": 91,
       "fp": 0,
       "fn": 0,
@@ -6815,8 +6890,8 @@
     },
     {
       "check_id": "tls_config",
-      "targets": 320,
-      "clean_runs": 314,
+      "targets": 332,
+      "clean_runs": 326,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -6921,8 +6996,8 @@
     },
     {
       "check_id": "tls_depth",
-      "targets": 320,
-      "clean_runs": 315,
+      "targets": 332,
+      "clean_runs": 327,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -6998,8 +7073,8 @@
     },
     {
       "check_id": "weak_signing_keys",
-      "targets": 320,
-      "clean_runs": 308,
+      "targets": 332,
+      "clean_runs": 320,
       "tp": 12,
       "fp": 0,
       "fn": 0,

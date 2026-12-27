@@ -1,10 +1,10 @@
 # `header_quality` accuracy
 
-Lab source revision `48d0ea36c7cb`. Verdict: **meets the gate**.
+Lab source revision `f36484081726`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 95 | 0 | 0 | 0 | 0 | 320 | 271 | 0 |
+| 100.0% | 100.0% | 100.0% | 96 | 0 | 0 | 0 | 0 | 332 | 282 | 0 |
 
 ## By finding
 
@@ -18,7 +18,7 @@ Lab source revision `48d0ea36c7cb`. Verdict: **meets the gate**.
 | `csp_nonce_reused` | 4 | 0 | 0 |
 | `csp_nonce_short` | 4 | 0 | 0 |
 | `csp_object_src_unrestricted` | 5 | 0 | 0 |
-| `csp_strict_dynamic_without_nonce` | 1 | 0 | 0 |
+| `csp_strict_dynamic_without_nonce` | 2 | 0 | 0 |
 | `csp_trusted_types_missing` | 10 | 0 | 0 |
 | `csp_unsafe_eval` | 2 | 0 | 0 |
 | `permissions_policy_missing` | 33 | 0 | 0 |
@@ -31,7 +31,7 @@ None.
 
 None.
 
-## True positives (95)
+## True positives (96)
 
 - `airflow` / `coop_missing` at `http://airflow.lab.test:8080/login/?next=http://airflow.lab.test:8080/home`: Header oracle (CI header-truth, 2026-12): HTML 200 at http://airflow.lab.test:8080/login/?next=http://airflow.lab.test:8080/home without a Cross-Origin-Opener-Policy header, as Airflow ships.
 - `airflow` / `permissions_policy_missing` at `http://airflow.lab.test:8080/login/?next=http://airflow.lab.test:8080/home`: Header oracle (CI header-truth, 2026-12): HTML 200 at http://airflow.lab.test:8080/login/?next=http://airflow.lab.test:8080/home without a Permissions-Policy header, as Airflow ships.
@@ -43,6 +43,7 @@ None.
 - `grafana` / `coop_missing` at `http://grafana.lab.test:3000/login`: Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://grafana.lab.test:3000/login without a Cross-Origin-Opener-Policy header, as the app ships.
 - `grafana` / `permissions_policy_missing` at `http://grafana.lab.test:3000/login`: Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://grafana.lab.test:3000/login without a Permissions-Policy header, as the app ships.
 - `hh-csp-strict` / `csp_trusted_types_missing` at `http://hh-csp-strict.lab.test/`: The headers oracle (independent raw CSP3 parse) confirms this nonce-based strict policy has no `require-trusted-types-for 'script'`; scanner and oracle agree (clean.lab.test, hq-tt: negative).
+- `hh-sdinline` / `csp_strict_dynamic_without_nonce` at `https://hh-sdinline.lab.test/`: 'strict-dynamic' with no nonce or hash: CSP Evaluator's checkStrictDynamicNotStandalone flags it (no script runs in CSP3 browsers).
 - `hq-cache` / `cookie_response_cacheable` at `https://hq-cache.lab.test/#set-cookie=__Host-sid`: Oracle fetch of / (lab run 2026-11-22): Set-Cookie __Host-sid with Cache-Control 'public, max-age=600' and no private/no-store/no-cache (RFC 9111 §5.2.2: shared caches may store it).
 - `hq-coopbad` / `coop_invalid` at `https://hq-coopbad.lab.test/`: The headers oracle reads the fetched COOP value: same-origin-only is not one of the HTML standard's four values, so browsers apply unsafe-none (hq-isook: same-origin with a report-to parameter, negative).
 - `hq-corpbad` / `corp_invalid` at `https://hq-corpbad.lab.test/`: Mozilla HTTP Observatory 1.4.8 cross-origin-resource-policy test: corp-header-invalid (hq-isook: cross-origin, corp-implemented-with-cross-origin, negative).
