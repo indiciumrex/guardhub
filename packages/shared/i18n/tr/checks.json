@@ -193,7 +193,7 @@
   },
   "info_leak": {
     "name": "Bilgi sızıntıları",
-    "description": "Sitenizin ziyaretçilere gösterdiği yazılım sürümlerini, hata ayrıntılarını, hata ayıklama modunu ve dosya listelerini arar.",
+    "description": "Sitenizin ziyaretçilere gösterdiği yazılım sürümlerini, iç ağ adreslerini, hata ayrıntılarını, hata ayıklama modunu ve dosya listelerini arar.",
     "findings": {
       "server_version_disclosed": {
         "title": "Sunucu sürümü görünüyor: {value}",
@@ -207,17 +207,23 @@
         "why": "Bu başlık saldırganlara hangi framework'ü ve hangi sürümü kullandığınızı söyler; böylece o sürüme ait bilinen açıkları (CVE) bulup uygun saldırıyı seçebilirler. Ziyaretçilerinize ise hiçbir faydası yoktur.",
         "fix": "1. Framework'ü güncel tutun; en önemlisi budur.\n2. Başlığı kaldırın. Express: `app.disable('x-powered-by')` ya da `helmet()` kullanın. Next.js: `next.config.js` içinde `poweredByHeader: false`. PHP: php.ini içinde `expose_php = Off`. ASP.NET: web.config içinde `<httpRuntime enableVersionHeader=\"false\" />` ve customHeaders altında X-Powered-By'ı kaldırın.\n3. Başlığı proxy katmanında da silebilirsiniz: nginx `proxy_hide_header X-Powered-By;` veya `fastcgi_hide_header X-Powered-By;`.\n4. {header} başlığının kaldırıldığını doğrulamak için taramayı yeniden çalıştırın."
       },
+      "internal_ip_disclosed": {
+        "title": "Siteniz bir iç ağ adresini gösteriyor: {value}",
+        "summary": "Sitenizin {header} başlığı özel (iç) IP adresi {value} değerini içeriyor.",
+        "why": "Özel adresler (10.x, 172.16–31.x, 192.168.x) iç ağınıza aittir ve ziyaretçilere asla ulaşmamalıdır. Tek başına küçük bir risktir; ancak saldırgana ağınızın yapısını anlatır: hangi arka uç sunucunun cevap verdiğini ve sunucunuzu bu adreslere istek göndermeye zorlamanın (sunucu taraflı istek sahteciliği, SSRF) ya da içeride bir dayanak edinmenin bir yolunu bulursa hangi adresleri hedef alacağını.",
+        "fix": "1. {header} başlığını neyin yazdığını bulun: çoğunlukla isteği ilettiği arka ucu adlandıran bir yük dengeleyici, ters vekil sunucu veya uygulama sunucusudur.\n2. Başlığı uçta kaldırın (nginx: `proxy_hide_header {header};`; Apache: `Header unset {header}`) ya da arka ucu kendi adresi yerine herkese açık alan adınızı kullanacak şekilde ayarlayın (yönlendirmeler için: herkese açık alan adını tanımlayın veya vekil sunucunun `X-Forwarded-Host` başlığına güvenin).\n3. Yayına alın ve {header} başlığının artık iç adres içermediğini doğrulamak için taramayı yeniden çalıştırın."
+      },
       "stack_trace_exposed": {
         "title": "Hata sayfası teknik ayrıntı gösteriyor",
         "summary": "{path} adresinde bir hata oluştuğunda siteniz yığın izi (stack trace) gösteriyor: iç kod yolları, dosya adları ve bazen ayarlar.",
         "why": "Yığın izleri saldırgana kodunuzun nasıl kurulduğunu, hangi kütüphaneleri ve sürümleri kullandığınızı, bazen de veritabanı sorgularını veya gizli bilgileri gösterir. Bu, bir zayıflığı bulup istismar etmeyi çok kolaylaştırır.",
-        "fix": "1. Canlı ortamda ayrıntılı hata gösterimini kapatın (framework'ünüze göre: Django `DEBUG = False`, Laravel `APP_DEBUG=false`, Rails `RAILS_ENV=production`, Express'te `NODE_ENV=production` ve kendi hata işleyiciniz, ASP.NET'te `customErrors` açık).\n2. Ziyaretçilere bunun yerine sade ve anlaşılır bir hata sayfası gösterin.\n3. Hatanın tüm ayrıntılarını yalnızca ekibinizin görebileceği loglara veya bir hata izleme aracına (ör. Sentry) gönderin.\n4. {path} adresinin artık yığın izi göstermediğini doğrulamak için taramayı yeniden çalıştırın."
+        "fix": "1. Canlı ortamda ayrıntılı hata gösterimini kapatın (framework'ünüze göre: Django `DEBUG = False`, Laravel `APP_DEBUG=false`, Rails `RAILS_ENV=production`, Express'te `NODE_ENV=production` ve kendi hata işleyiciniz, ASP.NET'te `customErrors` açık, Go'da panikleri yığını yanıta yazmadan yakalayın).\n2. Ziyaretçilere bunun yerine sade ve anlaşılır bir hata sayfası gösterin.\n3. Hatanın tüm ayrıntılarını yalnızca ekibinizin görebileceği loglara veya bir hata izleme aracına (ör. Sentry) gönderin.\n4. {path} adresinin artık yığın izi göstermediğini doğrulamak için taramayı yeniden çalıştırın."
       },
       "debug_mode_enabled": {
         "title": "{framework} hata ayıklama modunda çalışıyor",
         "summary": "Siteniz canlı ortamda {framework} hata ayıklama modu açık şekilde çalışıyor gibi görünüyor.",
         "why": "Hata ayıklama modu; kaynak kodu, ayarları ve çoğu zaman ortam değişkenlerini veya gizli anahtarları içeren ayrıntılı hata sayfaları gösterir. Eski Laravel Ignition sürümleri gibi bazı hata ayıklama araçları, saldırganların sunucuda kod çalıştırmasına bile olanak tanımıştır.",
-        "fix": "1. Hata ayıklama modunu kapatın. Django: `DEBUG = False` (ve `ALLOWED_HOSTS` ayarlayın). Laravel: ortam değişkenlerinde `APP_DEBUG=false` ve `APP_ENV=production`, ardından `php artisan config:cache`. Rails: `consider_all_requests_local` false olsun diye `RAILS_ENV=production` ile çalıştırın. Flask: `FLASK_DEBUG` veya `debug=True` kullanmayın.\n2. Yeniden yayına alın ve hata sayfalarının artık kod veya ayar göstermediğini kontrol edin.\n3. Hata ayıklama sayfaları herhangi bir gizli anahtar veya şifre gösterdiyse bunları yenileyin (değiştirin).\n4. {framework} hata ayıklama modunun kapandığını doğrulamak için taramayı yeniden çalıştırın."
+        "fix": "1. Hata ayıklama modunu kapatın. Django: `DEBUG = False` (ve `ALLOWED_HOSTS` ayarlayın). Laravel: ortam değişkenlerinde `APP_DEBUG=false` ve `APP_ENV=production`, ardından `php artisan config:cache`. Rails: `consider_all_requests_local` false olsun diye `RAILS_ENV=production` ile çalıştırın. Flask: `FLASK_DEBUG` veya `debug=True` kullanmayın. ASP.NET Core: `ASPNETCORE_ENVIRONMENT=Production` ile çalıştırın ve `UseDeveloperExceptionPage()` çağrısını Development dışında yapmayın. Symfony: `APP_ENV=prod` ve `APP_DEBUG=0`, ardından önbelleği temizleyin.\n2. Yeniden yayına alın ve hata sayfalarının artık kod veya ayar göstermediğini kontrol edin.\n3. Hata ayıklama sayfaları herhangi bir gizli anahtar veya şifre gösterdiyse bunları yenileyin (değiştirin).\n4. {framework} hata ayıklama modunun kapandığını doğrulamak için taramayı yeniden çalıştırın."
       },
       "directory_listing_enabled": {
         "title": "Klasör içeriği herkese açık listeleniyor",

@@ -1,4 +1,4 @@
-"""Compare the oracles' output with the manifests' header_quality, cookie_depth, exposed_files, source_maps, js_libraries, content_signals, js_secrets, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration, third_party_scripts, open_admin and http_hardening expectations.
+"""Compare the oracles' output with the manifests' header_quality, cookie_depth, exposed_files, source_maps, js_libraries, content_signals, js_secrets, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration, third_party_scripts, open_admin, http_hardening and info_leak expectations.
 
     python3 compare.py OUT_DIR
 
@@ -28,7 +28,7 @@ import yaml
 HERE = os.path.dirname(os.path.abspath(__file__))
 MANIFESTS = os.path.join(HERE, "..", "..", "manifests")
 # check -> the oracle output field holding its keys
-CHECKS = {"header_quality": "keys", "cookie_depth": "cookie_keys", "exposed_files": "file_keys", "source_maps": "map_keys", "js_libraries": "js_keys", "content_signals": "content_keys", "js_secrets": "secret_keys", "graphql_exposure": "gql_keys", "security_txt": "sectxt_keys", "exposed_services": "service_keys", "weak_signing_keys": "signing_keys", "cms_exposure": "cms_keys", "form_security": "form_keys", "baas_config": "baas_keys", "oidc_config": "oidc_keys", "ssh_config": "ssh_keys", "domain_registration": "domain_keys", "third_party_scripts": "script_keys", "open_admin": "admin_keys", "http_hardening": "hard_keys"}
+CHECKS = {"header_quality": "keys", "cookie_depth": "cookie_keys", "exposed_files": "file_keys", "source_maps": "map_keys", "js_libraries": "js_keys", "content_signals": "content_keys", "js_secrets": "secret_keys", "graphql_exposure": "gql_keys", "security_txt": "sectxt_keys", "exposed_services": "service_keys", "weak_signing_keys": "signing_keys", "cms_exposure": "cms_keys", "form_security": "form_keys", "baas_config": "baas_keys", "oidc_config": "oidc_keys", "ssh_config": "ssh_keys", "domain_registration": "domain_keys", "third_party_scripts": "script_keys", "open_admin": "admin_keys", "http_hardening": "hard_keys", "info_leak": "info_keys"}
 # source_maps owns source_map_exposed (apps/scanner/internal/checks/ownership.go): the files
 # oracle's source-map keys are its truth, the rest stays exposed_files' truth
 MAP_KEY = "source_map_exposed:"
@@ -132,6 +132,13 @@ def load_truth(out: str) -> dict[str, dict]:
                 entry = truth.setdefault(origin, {"keys": [], "notes": []})
                 entry["admin_keys"] = t["admin_keys"]
                 entry["notes"] = entry.get("notes", []) + t["notes"]
+    # info_leak truth (oracles/infoleak, stdlib + OWASP ZAP's passive rules): keys per origin
+    for path in sorted(glob.glob(os.path.join(out, "infoleak-*.json"))):
+        with open(path, encoding="utf-8") as f:
+            for origin, t in json.load(f).items():
+                entry = truth.setdefault(origin, {"keys": [], "notes": []})
+                entry["info_keys"] = t["info_keys"]
+                entry["notes"] = entry.get("notes", []) + t["notes"]
     # form_security truth (oracles/forms, Chromium submitting): "<key>:<path>" per origin
     for path in sorted(glob.glob(os.path.join(out, "forms-*.json"))):
         with open(path, encoding="utf-8") as f:
@@ -209,6 +216,9 @@ def load_truth(out: str) -> dict[str, dict]:
                 if "admin_keys" in before:  # nor the admin oracle (certificates not verified)
                     t["admin_keys"] = before["admin_keys"]
                     t["notes"] += [n for n in before.get("notes", []) if n.startswith("fetch failed (admin")]
+                if "info_keys" in before:  # nor the infoleak oracle (certificates not verified)
+                    t["info_keys"] = before["info_keys"]
+                    t["notes"] += [n for n in before.get("notes", []) if n.startswith("fetch failed (infoleak")]
                 if "domain_keys" in before:  # nor has the registry
                     t["domain_keys"], t["script_keys"] = before["domain_keys"], before["script_keys"]
                     t["notes"] += [n for n in before.get("notes", []) if n.startswith("fetch failed (registry")]
@@ -292,7 +302,7 @@ def main() -> int:
     bad = [r for r in rows if r["status"] not in ("ok", "SKIPPED")]
     n_skip = sum(r["status"] == "SKIPPED" for r in rows)
     lines = [
-        "# header_quality, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration, third_party_scripts, open_admin and http_hardening ground truth vs manifests",
+        "# header_quality, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration, third_party_scripts, open_admin, http_hardening and info_leak ground truth vs manifests",
         "",
         f"{len(rows)} target/check pairs, {len(rows) - len(bad) - n_skip} agree, {len(bad)} do not"
         + (f", {n_skip} skipped (heavy apps, light run)." if n_skip else "."),

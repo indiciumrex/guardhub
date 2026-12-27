@@ -1,0 +1,13 @@
+panic: assignment to entry in nil map
+
+goroutine 1 [running]:
+runtime/debug.Stack()
+	/usr/local/go/src/runtime/debug/stack.go:26 +0x5e
+main.handler.func1()
+	/app/main.go:14 +0x65
+panic({0x7ff77445a420?, 0x7ff774609d80?})
+	/usr/local/go/src/runtime/panic.go:783 +0x132
+main.handler({0x7ff7744d1bb0?, 0xc000008168?}, 0xc000069f40?)
+	/app/main.go:18 +0x67
+main.main()
+	/app/main.go:23 +0x30

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Ground truth for header_quality, cookie_depth, exposed_files (oracles/files) js_libraries (oracles/js), content_signals (oracles/content + Observatory), js_secrets (oracles/secrets), graphql_exposure (oracles/graphql), security_txt (oracles/securitytxt) exposed_services (oracles/services), weak_signing_keys (oracles/signing), cms_exposure (oracles/cms), form_security (oracles/forms), baas_config (oracles/baas), oidc_config (oracles/oidc), ssh_config (oracles/ssh), domain_registration and third_party_scripts (oracles/registry), open_admin (oracles/admin) on every lab site target, from Mozilla's HTTP
+# Ground truth for header_quality, cookie_depth, exposed_files (oracles/files) js_libraries (oracles/js), content_signals (oracles/content + Observatory), js_secrets (oracles/secrets), graphql_exposure (oracles/graphql), security_txt (oracles/securitytxt) exposed_services (oracles/services), weak_signing_keys (oracles/signing), cms_exposure (oracles/cms), form_security (oracles/forms), baas_config (oracles/baas), oidc_config (oracles/oidc), ssh_config (oracles/ssh), domain_registration and third_party_scripts (oracles/registry), open_admin (oracles/admin), info_leak (oracles/infoleak + OWASP ZAP's passive rules) on every lab site target, from Mozilla's HTTP
 # Observatory and Google's CSP Evaluator (oracle_headers.mjs), then a comparison
 # with the manifests (compare.py). Used by CI's header-truth job.
 #
@@ -14,7 +14,10 @@ OUT="$(mkdir -p "$1" && cd "$1" && pwd)"
 cd "$HERE/../.."
 LAB=(docker compose -f docker-compose.lab.yml)
 NET=guardhub-lab_lab
-cleanup() { "${LAB[@]}" --profile run down -v --remove-orphans >/dev/null 2>&1 || true; }
+cleanup() {
+  docker rm -f gh-zap-pscan >/dev/null 2>&1 || true
+  "${LAB[@]}" --profile run down -v --remove-orphans >/dev/null 2>&1 || true
+}
 trap cleanup EXIT
 cleanup
 
@@ -67,6 +70,7 @@ docker build -q -t gh-oracle-oidc "$HERE/../oidc" >/dev/null
 docker build -q -t gh-oracle-ssh "$HERE/../ssh" >/dev/null
 docker build -q -t gh-oracle-registry "$HERE/../registry" >/dev/null
 docker build -q -t gh-oracle-admin "$HERE/../admin" >/dev/null
+docker build -q -t gh-oracle-infoleak "$HERE/../infoleak" >/dev/null
 files_oracle() { # files_oracle OUTFILE origins...   (exposed_files truth, curl + libmagic)
   local out=$1; shift
   docker run --rm --network "$NET" gh-oracle-files "$@" > "$out"
@@ -164,6 +168,28 @@ admin_oracle() { # admin_oracle OUTFILE origins...   (open_admin truth, the prod
   local out=$1; shift
   docker run --rm --network "$NET" gh-oracle-admin "$@" > "$out"
 }
+# OWASP ZAP 2.17.0 (the image active-lab pins), passive rules only: one daemon for the whole run,
+# on the lab network; the infoleak oracle fetches its URLs through it and reads its alerts.
+ZAP_IMAGE=zaproxy/zap-stable:2.17.0@sha256:9624669db72f54d86c4b46a7064518bd9bf79d8c61a4c31befa9923489f328af
+ZAP_URL=http://zap-pscan.lab.test:8090
+zap_start() {
+  docker pull -q "$ZAP_IMAGE" >/dev/null
+  docker run -d --name gh-zap-pscan --network "$NET" --network-alias zap-pscan.lab.test "$ZAP_IMAGE" \
+    zap.sh -daemon -host 0.0.0.0 -port 8090 -config api.disablekey=true \
+    -config api.addrs.addr.name=.* -config api.addrs.addr.regex=true >/dev/null
+  docker run --rm --network "$NET" --entrypoint python3 gh-oracle-infoleak -c '
+import sys, time, urllib.request
+for _ in range(180):
+    try:
+        urllib.request.urlopen(sys.argv[1] + "/JSON/core/view/version/", timeout=5).read(); sys.exit(0)
+    except Exception:
+        time.sleep(2)
+sys.exit("ZAP daemon never started")' "$ZAP_URL"
+}
+infoleak_oracle() { # infoleak_oracle OUTFILE origins...   (info_leak truth, stdlib + ZAP passive rules)
+  local out=$1; shift
+  docker run --rm --network "$NET" -e ZAP_PROXY="$ZAP_URL" gh-oracle-infoleak "$@" > "$out"
+}
 RELAX=(-e NODE_TLS_REJECT_UNAUTHORIZED=0 -e "NODE_OPTIONS=--tls-min-v1.0 --tls-cipher-list=DEFAULT@SECLEVEL=0")
 oracle() { # oracle OUTFILE [docker -e ...] -- origins...
   local out=$1; shift; local env=()
@@ -184,6 +210,7 @@ done
 echo "light services: ${light_services[*]}"
 "${LAB[@]}" up -d --build --quiet-pull "${light_services[@]}"
 wait_ready --soft "${light[@]}"
+zap_start
 oracle "$OUT/light.json" -- "${light[@]}"
 files_oracle "$OUT/files-light.json" "${light[@]}"
 js_oracle "$OUT/js-light.json" "${light[@]}"
@@ -200,6 +227,7 @@ oidc_oracle "$OUT/oidc-light.json" "${light[@]}"
 ssh_oracle "$OUT/ssh-light.json" "${light[@]}"
 registry_oracle "$OUT/registry-light.json" "${light[@]}"
 admin_oracle "$OUT/admin-light.json" "${light[@]}"
+infoleak_oracle "$OUT/infoleak-light.json" "${light[@]}"
 # targets whose TLS Node refuses (expired, self-signed, SHA-1, legacy ciphers...): read
 # again with certificate checks relaxed, marked as such in the notes
 mapfile -t refused < <(python3 -c 'import json,sys
@@ -235,6 +263,7 @@ for app in "${HEAVY_ORDER[@]}"; do
   ssh_oracle "$OUT/ssh-app-$app.json" "$o"
   registry_oracle "$OUT/registry-app-$app.json" "$o"
   admin_oracle "$OUT/admin-app-$app.json" "$o"
+  infoleak_oracle "$OUT/infoleak-app-$app.json" "$o"
   "${LAB[@]}" rm -s -f -v "${svcs[@]}" >/dev/null
   echo "removed: ${svcs[*]}"
 done

@@ -136,6 +136,7 @@ var FindingKeys = map[string]map[string]Severity{
 	"info_leak": {
 		"server_version_disclosed":    SeverityLow,
 		"framework_version_disclosed": SeverityLow,
+		"internal_ip_disclosed":       SeverityLow,
 		"stack_trace_exposed":         SeverityMedium,
 		"debug_mode_enabled":          SeverityHigh,
 		"directory_listing_enabled":   SeverityMedium,
