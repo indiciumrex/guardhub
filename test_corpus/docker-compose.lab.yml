@@ -370,8 +370,13 @@ services:
   # ---- http_hardening: one nginx, one server block per name (nginx/hh.conf) ----
   hh:
     <<: *nginx
-    volumes: [./nginx/hh.conf:/etc/nginx/conf.d/default.conf:ro, ./nginx:/etc/nginx/lab:ro, ./site:/usr/share/nginx/html:ro, pki:/pki:ro]
-    networks: { lab: { aliases: [hh-cors-cred.lab.test, hh-cors-null.lab.test, hh-cors-public.lab.test, hh-csp-weak.lab.test, hh-csp-strict.lab.test, hh-meta-csp.lab.test, hh-xfo-allowfrom.lab.test, hh-referrer.lab.test, hh-csrf-cookie.lab.test, hh-corssuffix.lab.test, hh-corsprefix.lab.test, hh-corssub.lab.test, hh-corshttp.lab.test, hh-corsexact.lab.test, hh-xfodup.lab.test, hh-xfoconflict.lab.test, hh-xfoallowall.lab.test, hh-cspwild.lab.test, hh-sdinline.lab.test, hh-refmeta.lab.test, hh-refmetabad.lab.test] } }
+    volumes: [./nginx/hh.conf:/etc/nginx/conf.d/default.conf:ro, ./nginx:/etc/nginx/lab:ro, ./site:/usr/share/nginx/html:ro]
+    networks: { lab: { aliases: [hh-cors-cred.lab.test, hh-cors-null.lab.test, hh-cors-public.lab.test, hh-csp-weak.lab.test, hh-csp-strict.lab.test, hh-meta-csp.lab.test, hh-xfo-allowfrom.lab.test, hh-referrer.lab.test, hh-csrf-cookie.lab.test] } }
+  # ---- http_hardening https targets: own nginx so the http-only hh-* names keep 443 closed (nginx/hhs.conf) ----
+  hhs:
+    <<: *nginx
+    volumes: [./nginx/hhs.conf:/etc/nginx/conf.d/default.conf:ro, ./nginx:/etc/nginx/lab:ro, ./site:/usr/share/nginx/html:ro, pki:/pki:ro]
+    networks: { lab: { aliases: [hh-corssuffix.lab.test, hh-corsprefix.lab.test, hh-corssub.lab.test, hh-corshttp.lab.test, hh-corsexact.lab.test, hh-xfodup.lab.test, hh-xfoconflict.lab.test, hh-xfoallowall.lab.test, hh-cspwild.lab.test, hh-sdinline.lab.test, hh-refmeta.lab.test, hh-refmetabad.lab.test] } }
   # ---- exposed_files: clean's headers, one forgotten file each (content from ef-init.sh) ----
   ef-init:
     image: nginx:1.27-alpine

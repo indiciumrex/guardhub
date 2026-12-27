@@ -106,7 +106,7 @@ scanner's code:
 | `xfo_ineffective` | the HTML standard's X-Frame-Options processing, written in the oracle from the standard, with `frame-ancestors` read by CSP Evaluator's parser |
 | `referrer_policy_unsafe_url` | Mozilla Observatory's referrer-policy test on the headers, then `<meta name="referrer">` read with parse5 |
 
-Lab targets (`nginx/hh.conf`): `hh-corssuffix`, `hh-corsprefix`, `hh-corssub`, `hh-corshttp`,
+Lab targets (`nginx/hhs.conf`): `hh-corssuffix`, `hh-corsprefix`, `hh-corssub`, `hh-corshttp`,
 `hh-xfoallowall`, `hh-cspwild` and `hh-refmetabad` are positives; `hh-corsexact` (an exact list),
 `hh-xfodup` (SAMEORIGIN twice), `hh-xfoconflict` (DENY and ALLOW-FROM), `hh-sdinline`
 (`'strict-dynamic' 'unsafe-inline'` without a nonce) and `hh-refmeta` (header unsafe-url replaced
