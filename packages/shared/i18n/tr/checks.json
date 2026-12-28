@@ -235,7 +235,7 @@
   },
   "tls_config": {
     "name": "TLS yapılandırması",
-    "description": "HTTPS'in sertifikanın ötesinde ne kadar iyi kurulduğunu kontrol eder: sunucunuzun kabul ettiği şifreleme yöntemleri, anahtarınız bir gün sızarsa kaydedilmiş trafiğin gizli kalıp kalmayacağı, gönderdiğiniz sertifika zinciri ve anahtar gücünüz.",
+    "description": "HTTPS'in sertifikanın ötesinde ne kadar iyi kurulduğunu kontrol eder: sunucunuzun kabul ettiği şifreleme yöntemleri ve protokol sürümleri (SSL 3.0 dahil), anahtarınız bir gün sızarsa kaydedilmiş trafiğin gizli kalıp kalmayacağı, Diffie-Hellman grubunuzun gücü, TLS sıkıştırması, gönderdiğiniz sertifika zinciri ve anahtar gücünüz.",
     "findings": {
       "weak_cipher_insecure": {
         "title": "Sunucunuz kırık bir şifrelemeyi kabul ediyor ({suite})",
@@ -266,6 +266,24 @@
         "summary": "Sertifikanız {bits} bitlik bir {key_type} anahtarı kullanıyor; bu, bugünkü alt sınırın (RSA 2048 bit, EC 256 bit) altında.",
         "why": "Kısa anahtarlar yeterli işlem gücüyle kırılabilir. Anahtarınızı kıran biri sitenizin kimliğine bürünebilir ya da ileri gizlilik yoksa kaydedilmiş trafiği çözebilir. Genel sertifika otoriteleri yıllardır bu tür anahtarlara sertifika vermiyor ve birçok istemci bunları reddediyor.",
         "fix": "1. En az RSA 2048 bit veya EC P-256 yeni bir anahtar oluşturun (örneğin `openssl ecparam -genkey -name prime256v1` ya da anahtarı certbot'a oluşturtun).\n2. Bu anahtar için yeni bir sertifika alın ve zincirin tamamıyla birlikte yükleyin.\n3. Eski sertifika genel bir otoriteden alındıysa iptal ettirin, sonra taramayı tekrar çalıştırın."
+      },
+      "weak_dh_params": {
+        "title": "Sunucunuz zayıf bir Diffie-Hellman grubu kullanıyor ({bits} bit)",
+        "summary": "Ziyaretçinin yazılımı DHE anahtar değişimi istediğinde sunucunuz yalnızca {bits} bitlik bir Diffie-Hellman grubu kullanıyor.",
+        "why": "Diffie-Hellman grubu her bağlantının anahtarlarını korur. 1024 bit veya daha küçük gruplar, kaynağı bol saldırganların erişebileceği düzeydedir. \"Logjam\" araştırması, yaygın olarak paylaşılan birkaç 1024 bitlik grubun bir kez kırılıp ardından bu grupları kullanan her sunucuya karşı kullanılabileceğini gösterdi. Trafiği kaydeden bir saldırgan bu durumda onu çözebilir. Modern tarayıcılar bu kadar küçük grupları artık kabul etmiyor; ancak başka istemciler (eski uygulamalar, cihazlar ve kütüphaneler) hâlâ kabul ediyor.",
+        "fix": "1. En az 2048 bitlik bir Diffie-Hellman grubu kullanın. nginx'te `ssl_dhparam` değerini `openssl dhparam -out dhparam.pem 2048` ile oluşturulmuş bir dosyaya veya RFC 7919 grubu ffdhe2048'e (ssl-config.mozilla.org bunu sağlar) ayarlayın.\n2. Apache'de `SSLOpenSSLConfCmd DHParameters` değerini aynı dosyaya ayarlayın.\n3. Daha da basiti: DHE şifre takımlarını kaldırıp ECDHE olanları bırakın; güncel istemcilerin hepsi bunları destekler.\n4. Yeniden yükleyin ve taramayı tekrar çalıştırın."
+      },
+      "tls_compression_enabled": {
+        "title": "Sunucunuz şifreli trafiği sıkıştırıyor (CRIME)",
+        "summary": "Sunucunuz, ziyaretçinin yazılımı önerdiğinde TLS düzeyinde sıkıştırmayı (DEFLATE) kabul ediyor.",
+        "why": "Şifreli veri sıkıştırıldığında boyutu, aynı mesajdaki başka verilere ne kadar benzediğini ele verir. \"CRIME\" saldırısında, ziyaretçinin yazılımına istek gönderttirebilen ve bunların boyutunu izleyebilen bir saldırgan oturum çerezleri gibi sırları karakter karakter ele geçirir. Tarayıcılar 2012'de TLS sıkıştırması önermeyi bıraktı; ancak hâlâ öneren başka istemciler risk altındadır.",
+        "fix": "1. TLS sıkıştırmasını kapatın. Güncel OpenSSL sürümleri söylenmedikçe sıkıştırma yapmaz; `SSL_OP_NO_COMPRESSION` seçeneğinin kaldırılıp kaldırılmadığına, `SSLCompression on` ayarına (Apache: `off` yapın) veya eski bir TLS kütüphanesine bakın.\n2. Varsayılan olarak sıkıştırma yapan eski sunucuları, proxy'leri ve TLS kütüphanelerini (OpenSSL 1.0.x ve öncesi) güncelleyin.\n3. Yeniden yükleyin ve taramayı tekrar çalıştırın."
+      },
+      "sslv3_supported": {
+        "title": "Sunucunuz hâlâ SSL 3.0 kabul ediyor ({suite})",
+        "summary": "Sunucunuz bir SSL 3.0 bağlantı isteğine SSL 3.0 ile cevap verdi ve {suite} kullanmayı kabul etti.",
+        "why": "SSL 3.0 1996'dan kalmadır ve 2015'te kullanımdan kaldırıldı (RFC 7568). \"POODLE\" saldırısı, ağdaki bir saldırganın SSL 3.0 bağlantılarından oturum çerezleri gibi sırları ele geçirmesini sağlar; SSL 3.0 sonraki sürümlerin eklediği korumalardan da yoksundur. Tarayıcılar artık kullanmıyor; ancak hâlâ kullanan eski istemciler ve cihazlar saldırıya açıktır.",
+        "fix": "1. SSL 3.0'ı ve onunla birlikte TLS 1.0 ve 1.1'i kapatın. nginx'te `ssl_protocols TLSv1.2 TLSv1.3;` ayarlayın. Apache'de `SSLProtocol -all +TLSv1.2 +TLSv1.3` ayarlayın.\n2. Varsayılan olarak SSL 3.0 sunacak kadar eskiyse TLS kütüphanesini güncelleyin (OpenSSL 1.0.x ve öncesi).\n3. Yeniden yükleyin ve taramayı tekrar çalıştırın."
       },
       "tls13_unsupported": {
         "title": "TLS 1.3 açık değil",

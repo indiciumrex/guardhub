@@ -235,7 +235,7 @@
   },
   "tls_config": {
     "name": "TLS configuration",
-    "description": "Checks how well HTTPS is set up beyond the certificate: which encryption methods your server accepts, whether recorded traffic stays private if your key ever leaks, the certificate chain you send, and your key strength.",
+    "description": "Checks how well HTTPS is set up beyond the certificate: which encryption methods and protocol versions your server accepts (including SSL 3.0), whether recorded traffic stays private if your key ever leaks, the strength of your Diffie-Hellman group, TLS compression, the certificate chain you send, and your key strength.",
     "findings": {
       "weak_cipher_insecure": {
         "title": "Your server accepts broken encryption ({suite})",
@@ -266,6 +266,24 @@
         "summary": "Your certificate uses a {bits}-bit {key_type} key, below today's minimum (RSA 2048-bit, EC 256-bit).",
         "why": "Short keys can be broken with enough computing power. Anyone who breaks your key can impersonate your site or, without forward secrecy, decrypt recorded traffic. Public certificate authorities have not issued such keys for years, and many clients refuse them.",
         "fix": "1. Create a new key of at least RSA 2048-bit or EC P-256 (for example `openssl ecparam -genkey -name prime256v1`, or let certbot create it).\n2. Get a new certificate for that key and install it with the full chain.\n3. Revoke the old certificate if it was publicly issued, then run the scan again."
+      },
+      "weak_dh_params": {
+        "title": "Your server uses a weak Diffie-Hellman group ({bits} bits)",
+        "summary": "When a visitor's software asks for a DHE key exchange, your server uses a Diffie-Hellman group of only {bits} bits.",
+        "why": "The Diffie-Hellman group protects the keys of each connection. Groups of 1024 bits or fewer are within reach of well-funded attackers, and the \"Logjam\" research showed that a few widely shared 1024-bit groups can be broken once and then used against every server that uses them. An attacker who records the traffic can then decrypt it. Modern browsers no longer accept such small groups, but other clients (older apps, devices and libraries) still do.",
+        "fix": "1. Use a Diffie-Hellman group of at least 2048 bits. On nginx, set `ssl_dhparam` to a file created with `openssl dhparam -out dhparam.pem 2048`, or to the RFC 7919 group ffdhe2048 (ssl-config.mozilla.org ships it).\n2. On Apache, set `SSLOpenSSLConfCmd DHParameters` to the same file.\n3. Simpler still: remove the DHE cipher suites and keep the ECDHE ones, which every current client supports.\n4. Reload and run the scan again."
+      },
+      "tls_compression_enabled": {
+        "title": "Your server compresses encrypted traffic (CRIME)",
+        "summary": "Your server agrees to TLS-level compression (DEFLATE) when the visitor's software offers it.",
+        "why": "When encrypted data is compressed, its length leaks how similar it is to other data in the same message. With the \"CRIME\" attack, an attacker who can make the visitor's software send requests and can watch their size recovers secrets such as session cookies, one character at a time. Browsers stopped offering TLS compression in 2012, but other clients that still offer it are exposed.",
+        "fix": "1. Switch TLS compression off. Current OpenSSL versions do not compress unless told to; look for `SSL_OP_NO_COMPRESSION` being cleared, `SSLCompression on` (Apache: set it to `off`) or an old TLS library.\n2. Upgrade old servers, proxies and TLS libraries (OpenSSL 1.0.x and older) that compress by default.\n3. Reload and run the scan again."
+      },
+      "sslv3_supported": {
+        "title": "Your server still accepts SSL 3.0 ({suite})",
+        "summary": "Your server answered an SSL 3.0 connection request with SSL 3.0 and agreed to use {suite}.",
+        "why": "SSL 3.0 is from 1996 and was withdrawn in 2015 (RFC 7568). The \"POODLE\" attack lets an attacker on the network recover secrets such as session cookies from SSL 3.0 connections, and SSL 3.0 also lacks the protections later versions added. Browsers no longer use it, but older clients and devices that still do can be attacked.",
+        "fix": "1. Switch SSL 3.0 off, and TLS 1.0 and 1.1 with it. On nginx, set `ssl_protocols TLSv1.2 TLSv1.3;`. On Apache, set `SSLProtocol -all +TLSv1.2 +TLSv1.3`.\n2. Upgrade the TLS library if it is old enough to offer SSL 3.0 by default (OpenSSL 1.0.x and older).\n3. Reload and run the scan again."
       },
       "tls13_unsupported": {
         "title": "TLS 1.3 is not enabled",

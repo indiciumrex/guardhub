@@ -31,6 +31,9 @@ COMPARED = {
     "chain_incomplete": "tls_config",
     "cert_weak_key": "tls_config",
     "tls13_unsupported": "tls_config",
+    "sslv3_supported": "tls_config",
+    "tls_compression_enabled": "tls_config",
+    "weak_dh_params": "tls_config",
     "cert_weak_signature": "tls_depth",
     "cert_lifetime_too_long": "tls_depth",
     "cert_no_sct": "tls_depth",
@@ -55,9 +58,18 @@ def tls_keys(records: list[dict]) -> set[str]:
 
     offered = lambda sev, fin: fin.lower().startswith("offered") or fin.lower().startswith("vulnerable")  # noqa: E731
     keys: set[str] = set()
-    # SSLv2/SSLv3 CRITICAL/HIGH "offered"; TLS1/TLS1_1 LOW "offered (deprecated)"
-    if any(any_rec(p, offered) for p in ("SSLv2", "SSLv3", "TLS1", "TLS1_1")):
+    # SSLv2 CRITICAL "offered"; TLS1/TLS1_1 LOW "offered (deprecated)"
+    if any(any_rec(p, offered) for p in ("SSLv2", "TLS1", "TLS1_1")):
         keys.add("legacy_tls_supported")
+    # SSLv3 HIGH "offered" (tls_config's own key: tls_cert's crypto/tls cannot speak SSL 3.0)
+    if any_rec("SSLv3", offered):
+        keys.add("sslv3_supported")
+    # CRIME_TLS HIGH "VULNERABLE" (MEDIUM "VULNERABLE, but not using HTTP"): the server compresses
+    if any_rec("CRIME_TLS", lambda s, f: s in PROBLEM and f.upper().startswith("VULNERABLE")):
+        keys.add("tls_compression_enabled")
+    # DH_groups (run_fs): MEDIUM or worse for <= 1280 bits (pr_dh_quality), OK for >= 2048 and ffdhe
+    if any_rec("DH_groups", lambda s, f: s in ("MEDIUM", "HIGH", "CRITICAL")):
+        keys.add("weak_dh_params")
     # TLS1_3 LOW "not offered"
     if any_rec("TLS1_3", lambda s, f: f.lower().startswith("not offered")):
         keys.add("tls13_unsupported")

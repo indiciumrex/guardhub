@@ -87,6 +87,9 @@ CHECK_FINDING_KEYS: dict[str, dict[str, Severity]] = {
         'no_forward_secrecy': 'medium',
         'chain_incomplete': 'medium',
         'cert_weak_key': 'medium',
+        'weak_dh_params': 'medium',
+        'tls_compression_enabled': 'medium',
+        'sslv3_supported': 'medium',
         'tls13_unsupported': 'info',
     },
     'http_hardening': {

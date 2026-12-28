@@ -83,6 +83,9 @@
         { "key": "no_forward_secrecy", "severity": "medium", "params": ["suite"] },
         { "key": "chain_incomplete", "severity": "medium", "params": ["issuer"] },
         { "key": "cert_weak_key", "severity": "medium", "params": ["key_type", "bits"] },
+        { "key": "weak_dh_params", "severity": "medium", "params": ["bits"] },
+        { "key": "tls_compression_enabled", "severity": "medium", "params": [] },
+        { "key": "sslv3_supported", "severity": "medium", "params": ["suite"] },
         { "key": "tls13_unsupported", "severity": "info", "params": [] }
       ]
     },
