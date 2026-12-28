@@ -193,7 +193,7 @@
   },
   "info_leak": {
     "name": "Information leaks",
-    "description": "Looks for software versions, error details, debug mode and file listings that your site reveals to visitors.",
+    "description": "Looks for software versions, internal network addresses, error details, debug mode and file listings that your site reveals to visitors.",
     "findings": {
       "server_version_disclosed": {
         "title": "Server version is visible: {value}",
@@ -207,17 +207,23 @@
         "why": "This tells attackers which framework and version you run, so they can look up known vulnerabilities (CVEs) for it and pick matching attacks. It gives nothing useful to your visitors.",
         "fix": "1. Keep the framework updated; that matters most.\n2. Remove the header. Express: `app.disable('x-powered-by')` or use `helmet()`. Next.js: `poweredByHeader: false` in `next.config.js`. PHP: `expose_php = Off` in php.ini. ASP.NET: `<httpRuntime enableVersionHeader=\"false\" />` in web.config and remove X-Powered-By under customHeaders.\n3. You can also strip it at your proxy: nginx `proxy_hide_header X-Powered-By;` or `fastcgi_hide_header X-Powered-By;`.\n4. Run the scan again to confirm {header} is gone."
       },
+      "internal_ip_disclosed": {
+        "title": "Your site reveals an internal network address: {value}",
+        "summary": "Your site's {header} header contains the private (internal) IP address {value}.",
+        "why": "Private addresses (10.x, 172.16–31.x, 192.168.x) belong to your internal network and should never reach visitors. On its own this is a small risk, but it tells an attacker how your network is laid out: which backend server answered, and which addresses to aim at if they find a way to make your server send requests for them (server-side request forgery) or get a foothold inside.",
+        "fix": "1. Find what writes the {header} header: usually a load balancer, reverse proxy or application server that names the backend it forwarded to.\n2. Remove the header at the edge (nginx: `proxy_hide_header {header};`; Apache: `Header unset {header}`), or configure the backend to use your public host name instead of its own address (for redirects: set the public host name or trust the proxy's `X-Forwarded-Host`).\n3. Deploy and run the scan again to confirm {header} no longer contains an internal address."
+      },
       "stack_trace_exposed": {
         "title": "Error page shows technical details",
         "summary": "When an error happens at {path}, your site shows a stack trace: internal code paths, file names and sometimes settings.",
         "why": "Stack traces show attackers how your code is built, which libraries and versions you use, and sometimes database queries or secrets. This makes it much easier to find and exploit a weakness.",
-        "fix": "1. Turn off detailed errors in production (see your framework: Django `DEBUG = False`, Laravel `APP_DEBUG=false`, Rails `RAILS_ENV=production`, Express `NODE_ENV=production` with your own error handler, ASP.NET `customErrors` on).\n2. Show a simple, friendly error page to visitors instead.\n3. Send the full error details to your logs or an error tracker (for example Sentry) where only your team can see them.\n4. Run the scan again to confirm {path} no longer shows a stack trace."
+        "fix": "1. Turn off detailed errors in production (see your framework: Django `DEBUG = False`, Laravel `APP_DEBUG=false`, Rails `RAILS_ENV=production`, Express `NODE_ENV=production` with your own error handler, ASP.NET `customErrors` on, Go: recover panics without writing the stack to the response).\n2. Show a simple, friendly error page to visitors instead.\n3. Send the full error details to your logs or an error tracker (for example Sentry) where only your team can see them.\n4. Run the scan again to confirm {path} no longer shows a stack trace."
       },
       "debug_mode_enabled": {
         "title": "{framework} is running in debug mode",
         "summary": "Your site appears to be running {framework} with debug mode turned on in production.",
         "why": "Debug mode shows detailed error pages with source code, settings and often environment variables or secret keys. Some debug tools, such as older Laravel Ignition versions, have even allowed attackers to run code on the server.",
-        "fix": "1. Turn off debug mode. Django: `DEBUG = False` (and set `ALLOWED_HOSTS`). Laravel: `APP_DEBUG=false` and `APP_ENV=production` in your environment, then `php artisan config:cache`. Rails: run with `RAILS_ENV=production` so `consider_all_requests_local` is false. Flask: do not set `FLASK_DEBUG` or `debug=True`.\n2. Redeploy and check that error pages no longer show code or settings.\n3. If the debug pages showed any secret keys or passwords, rotate (change) them.\n4. Run the scan again to confirm {framework} debug mode is off."
+        "fix": "1. Turn off debug mode. Django: `DEBUG = False` (and set `ALLOWED_HOSTS`). Laravel: `APP_DEBUG=false` and `APP_ENV=production` in your environment, then `php artisan config:cache`. Rails: run with `RAILS_ENV=production` so `consider_all_requests_local` is false. Flask: do not set `FLASK_DEBUG` or `debug=True`. ASP.NET Core: run with `ASPNETCORE_ENVIRONMENT=Production` and do not call `UseDeveloperExceptionPage()` outside Development. Symfony: `APP_ENV=prod` and `APP_DEBUG=0`, then clear the cache.\n2. Redeploy and check that error pages no longer show code or settings.\n3. If the debug pages showed any secret keys or passwords, rotate (change) them.\n4. Run the scan again to confirm {framework} debug mode is off."
       },
       "directory_listing_enabled": {
         "title": "Folder contents are listed publicly",

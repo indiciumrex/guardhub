@@ -1,10 +1,10 @@
 # `exposed_files` accuracy
 
-Lab source revision `f36484081726`. Verdict: **meets the gate**.
+Lab source revision `6d187c0717c5`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 51 | 0 | 0 | 0 | 0 | 332 | 314 | 0 |
+| 100.0% | 100.0% | 100.0% | 51 | 0 | 0 | 0 | 0 | 339 | 321 | 0 |
 
 ## By finding
 

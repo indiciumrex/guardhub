@@ -76,6 +76,7 @@ CHECK_FINDING_KEYS: dict[str, dict[str, Severity]] = {
     'info_leak': {
         'server_version_disclosed': 'low',
         'framework_version_disclosed': 'low',
+        'internal_ip_disclosed': 'low',
         'stack_trace_exposed': 'medium',
         'debug_mode_enabled': 'high',
         'directory_listing_enabled': 'medium',

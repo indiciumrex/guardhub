@@ -67,6 +67,7 @@
       "finding_keys": [
         { "key": "server_version_disclosed", "severity": "low", "params": ["header", "value"] },
         { "key": "framework_version_disclosed", "severity": "low", "params": ["header", "value"] },
+        { "key": "internal_ip_disclosed", "severity": "low", "params": ["header", "value"] },
         { "key": "stack_trace_exposed", "severity": "medium", "params": ["path"] },
         { "key": "debug_mode_enabled", "severity": "high", "params": ["framework"] },
         { "key": "directory_listing_enabled", "severity": "medium", "params": ["path"] }

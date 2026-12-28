@@ -1,0 +1,8 @@
+target: il-gopanic
+origin: http://il-gopanic.lab.test
+description: >
+  A Go handler that writes its recovered panic and runtime/debug.Stack() (real Go 1.25 output) as the 500 (positive: stack_trace_exposed) (nginx/il.conf).
+checks: [exposed_env, security_headers, tls_cert, open_admin, default_creds, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, compute_console, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration, third_party_scripts]
+expect:
+  - {check: tls_cert, key: https_unavailable, why: "Plain HTTP only: nothing listens on 443."}
+  - {check: info_leak, key: stack_trace_exposed, why: "Go runtime traceback (goroutine 1 [running]:, frames, /app/main.go:14) on the 404 probe."}
