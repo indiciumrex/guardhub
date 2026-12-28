@@ -5,7 +5,9 @@ package checks
 // like a normal client (SNI, supported_groups, ec_point_formats,
 // signature_algorithms, renegotiation SCSV), so a server's answer reflects its
 // configuration, not an odd hello. A suite counts as accepted only when the
-// ServerHello picks one of the suites we offered.
+// ServerHello picks one of the suites we offered. Two variants (helloOpts):
+// DEFLATE offered next to null compression, and an SSL 3.0 hello as old
+// clients sent it.
 
 import (
 	"bytes"
@@ -37,7 +39,21 @@ var (
 	}
 	// static RSA key exchange: no forward secrecy.
 	suitesStaticRSA = []uint16{0x009C, 0x009D, 0x003C, 0x003D, 0x002F, 0x0035}
+	// finite-field DHE only (RSA and DSS authenticated): the server's DH group
+	// is then in its ServerKeyExchange.
+	suitesDHE = []uint16{0x009E, 0x009F, 0x00A2, 0x00A3, 0xCCAA, 0x0067, 0x006B, 0x0033, 0x0039, 0x0032, 0x0038, 0x0016, 0x0013}
+	// what an SSL 3.0 server can choose (SSL 3.0 has no GCM, ChaCha20 or SHA-256 suites).
+	suitesSSL3 = []uint16{0xC013, 0xC014, 0xC009, 0xC00A, 0x0033, 0x0039, 0x002F, 0x0035, 0x000A, 0x0016, 0x0005, 0x0004}
 )
+
+// helloOpts varies the ClientHello. The zero value is the TLS 1.2 hello.
+type helloOpts struct {
+	// deflate offers DEFLATE compression (method 1) before null.
+	deflate bool
+	// ssl3 builds an SSL 3.0 ClientHello: record and client version 3.0, no
+	// extensions (SSL 3.0 has none), the renegotiation SCSV only.
+	ssl3 bool
+}
 
 const scsvRenegotiation = 0x00FF
 
@@ -45,8 +61,16 @@ const scsvRenegotiation = 0x00FF
 // offers exactly suites (plus the renegotiation SCSV). serverName is sent as
 // SNI unless it is an IP address.
 func buildClientHello(serverName string, suites []uint16) []byte {
+	return buildHello(serverName, suites, helloOpts{})
+}
+
+func buildHello(serverName string, suites []uint16, o helloOpts) []byte {
+	version := uint16(0x0303) // client_version TLS 1.2
+	if o.ssl3 {
+		version = 0x0300
+	}
 	var body bytes.Buffer
-	_ = binary.Write(&body, binary.BigEndian, uint16(0x0303)) // client_version TLS 1.2
+	_ = binary.Write(&body, binary.BigEndian, version)
 	random := make([]byte, 32)
 	_, _ = rand.Read(random)
 	body.Write(random)
@@ -56,7 +80,16 @@ func buildClientHello(serverName string, suites []uint16) []byte {
 		_ = binary.Write(&body, binary.BigEndian, s)
 	}
 	_ = binary.Write(&body, binary.BigEndian, uint16(scsvRenegotiation))
-	body.Write([]byte{1, 0}) // compression: null only
+	if o.deflate {
+		body.Write([]byte{2, 1, 0}) // compression: DEFLATE, null
+	} else {
+		body.Write([]byte{1, 0}) // compression: null only
+	}
+	if o.ssl3 {
+		hs := []byte{1, byte(body.Len() >> 16), byte(body.Len() >> 8), byte(body.Len())}
+		hs = append(hs, body.Bytes()...)
+		return append([]byte{22, 3, 0, byte(len(hs) >> 8), byte(len(hs))}, hs...)
+	}
 
 	var ext bytes.Buffer
 	if serverName != "" && net.ParseIP(serverName) == nil {

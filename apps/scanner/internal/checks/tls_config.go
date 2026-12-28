@@ -5,8 +5,11 @@ package checks
 //   - one normal handshake (crypto/tls): negotiated version, certificate key,
 //     served chain;
 //   - one raw ClientHello per cipher category (insecure, 3DES and, when TLS 1.3
-//     is unavailable, forward secrecy), reading only the server's first answer.
-// About 4-5 connections per scan, through the probe client's guard, budget,
+//     is unavailable, forward secrecy), reading only the server's first answer;
+//   - one DHE-only hello read on to the ServerKeyExchange (DH group size), one
+//     hello offering DEFLATE compression and one SSL 3.0 hello.
+// Passive handshake reads only: no Heartbleed/ROBOT/CCS-style probing, no
+// renegotiation. About 6-8 connections per scan, through the probe client's guard, budget,
 // rate limit and timeouts. Nothing is reported when the target has no HTTPS at
 // all (tls_cert reports that). Deliberately NOT reported: missing OCSP
 // stapling (Let's Encrypt ended OCSP in 2025; it is optional for CAs) and
@@ -43,6 +46,11 @@ func (TLSConfig) ID() string { return evidence.CheckTlsConfig }
 const (
 	minRSABits = 2048
 	minECBits  = 256
+	// maxWeakDHBits: DHE groups this small are reported (testssl.sh rates
+	// <= 1280 bits MEDIUM or worse; in practice the 512/768/1024-bit groups
+	// Logjam showed breakable). 1536-bit groups are below the 2048 advice but
+	// not practically broken, so they are not reported.
+	maxWeakDHBits = 1280
 )
 
 // Run implements Check.
@@ -102,6 +110,42 @@ func (c TLSConfig) Run(ctx context.Context, t Target) ([]evidence.Finding, error
 		}
 	}
 
+	// DH group size (Logjam): offer only finite-field DHE suites and read the
+	// group's prime from the ServerKeyExchange.
+	dh, err := c.helloKX(ctx, t, host, port, suitesDHE)
+	if err != nil {
+		return out, err
+	}
+	if dh != nil && dh.Outcome == probe.HelloAccepted && offered(suitesDHE, dh.CipherSuite) && dh.Version <= tls.VersionTLS12 &&
+		dh.DHPrimeBits > 0 && dh.DHPrimeBits <= maxWeakDHBits {
+		add("weak_dh_params", map[string]string{"bits": strconv.Itoa(dh.DHPrimeBits)},
+			fmt.Sprintf("Offered only DHE cipher suites.\nServer accepted: %s (%s) with a %d-bit DH group (prime p in its ServerKeyExchange)",
+				suiteName(dh.CipherSuite), tls.VersionName(dh.Version), dh.DHPrimeBits))
+	}
+
+	// TLS compression (CRIME): DEFLATE offered before null, with the suites
+	// almost every TLS 1.2 server takes.
+	modern := append(append([]uint16{}, suitesForwardSecret...), suitesStaticRSA...)
+	comp, err := c.helloWith(ctx, t, host, port, modern, helloOpts{deflate: true})
+	if err != nil {
+		return out, err
+	}
+	if comp != nil && comp.Outcome == probe.HelloAccepted && offered(modern, comp.CipherSuite) && comp.Compression == 1 {
+		add("tls_compression_enabled", map[string]string{},
+			fmt.Sprintf("Offered DEFLATE and null compression.\nServer chose: DEFLATE (method 1), %s (%s)", suiteName(comp.CipherSuite), tls.VersionName(comp.Version)))
+	}
+
+	// SSL 3.0 (POODLE): an SSL 3.0 hello as old clients sent it. Only a
+	// ServerHello that answers with version 3.0 and one of our suites counts.
+	s3, err := c.helloWith(ctx, t, host, port, suitesSSL3, helloOpts{ssl3: true})
+	if err != nil {
+		return out, err
+	}
+	if s3 != nil && s3.Outcome == probe.HelloAccepted && s3.Version == tls.VersionSSL30 && offered(suitesSSL3, s3.CipherSuite) { //nolint:staticcheck // detecting SSL 3.0 is the point
+		add("sslv3_supported", map[string]string{"suite": suiteName(s3.CipherSuite)},
+			fmt.Sprintf("Sent an SSL 3.0 ClientHello.\nServer answered with SSL 3.0 and accepted: %s", suiteName(s3.CipherSuite)))
+	}
+
 	// Forward secrecy matters only when the server cannot give it to everyone:
 	// every TLS 1.3 session has it.
 	if base.Version < tls.VersionTLS13 {
@@ -126,14 +170,29 @@ func (c TLSConfig) Run(ctx context.Context, t Target) ([]evidence.Finding, error
 // hello sends one raw ClientHello. A non-fatal failure (timeout, odd answer)
 // returns (nil, nil): that probe is skipped, never guessed.
 func (c TLSConfig) hello(ctx context.Context, t Target, host, port string, suites []uint16) (*probe.HelloResult, error) {
-	res, err := t.Probe.RawTLSHello(ctx, host, port, buildClientHello(host, suites))
-	if err != nil {
-		if isFatal(ctx, err) {
-			return nil, err
+	return c.helloWith(ctx, t, host, port, suites, helloOpts{})
+}
+
+func (c TLSConfig) helloWith(ctx context.Context, t Target, host, port string, suites []uint16, o helloOpts) (*probe.HelloResult, error) {
+	return skipSoft(ctx)(t.Probe.RawTLSHello(ctx, host, port, buildHello(host, suites, o)))
+}
+
+// helloKX is hello read on through the ServerKeyExchange (DHE group size).
+func (c TLSConfig) helloKX(ctx context.Context, t Target, host, port string, suites []uint16) (*probe.HelloResult, error) {
+	return skipSoft(ctx)(t.Probe.RawTLSHelloKX(ctx, host, port, buildClientHello(host, suites), true))
+}
+
+// skipSoft turns a non-fatal probe failure into (nil, nil): skipped, never guessed.
+func skipSoft(ctx context.Context) func(*probe.HelloResult, error) (*probe.HelloResult, error) {
+	return func(res *probe.HelloResult, err error) (*probe.HelloResult, error) {
+		if err != nil {
+			if isFatal(ctx, err) {
+				return nil, err
+			}
+			return nil, nil
 		}
-		return nil, nil
+		return res, nil
 	}
-	return res, nil
 }
 
 func helloPayload(label string, res *probe.HelloResult) string {

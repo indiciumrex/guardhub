@@ -32,6 +32,9 @@ def test_each_problem_maps_to_its_key():
         "cert_lifetime_too_long": [rec("cert_extlifeSpan", "MEDIUM", "800 >= 398 days")],
         "cert_no_sct": [rec("certificate_transparency", "INFO", "--")],
         "ocsp_stapling_missing": [rec("OCSP_stapling", "LOW", "not offered")],
+        "sslv3_supported": [rec("SSLv3", "HIGH", "offered")],
+        "tls_compression_enabled": [rec("CRIME_TLS", "HIGH", "VULNERABLE")],
+        "weak_dh_params": [rec("DH_groups", "MEDIUM", "Unknown DH group (1024 bits)")],
     }
     for key, recs in cases.items():
         assert key in tls_keys(recs), key
@@ -49,3 +52,13 @@ def test_expiry_is_one_finding_not_also_untrusted():
 
 def test_ocsp_info_without_responder_is_not_missing_stapling():
     assert tls_keys([rec("OCSP_stapling", "INFO", "not offered")]) == set()
+
+
+def test_sslv3_is_not_also_legacy():
+    assert tls_keys([rec("SSLv3", "HIGH", "offered")]) == {"sslv3_supported"}
+
+
+def test_dh_and_crime_negatives():
+    r = [rec("DH_groups", "OK", "Unknown DH group (2048 bits)"), rec("DH_groups", "INFO", "Unknown DH group (1536 bits)"),
+         rec("CRIME_TLS", "OK", "not vulnerable"), rec("CRIME_TLS", "WARN", "Check failed, couldn't connect")]
+    assert tls_keys(r) == set()
