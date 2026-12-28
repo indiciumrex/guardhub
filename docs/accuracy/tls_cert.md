@@ -1,10 +1,10 @@
 # `tls_cert` accuracy
 
-Lab source revision `f36484081726`. Verdict: **meets the gate**.
+Lab source revision `6d187c0717c5`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 91 | 0 | 0 | 0 | 0 | 332 | 241 | 0 |
+| 100.0% | 100.0% | 100.0% | 98 | 0 | 0 | 0 | 0 | 339 | 241 | 0 |
 
 ## By finding
 
@@ -14,7 +14,7 @@ Lab source revision `f36484081726`. Verdict: **meets the gate**.
 | `cert_hostname_mismatch` | 1 | 0 | 0 |
 | `cert_untrusted` | 3 | 0 | 0 |
 | `http_not_redirected` | 1 | 0 | 0 |
-| `https_unavailable` | 84 | 0 | 0 |
+| `https_unavailable` | 91 | 0 | 0 |
 | `legacy_tls_supported` | 1 | 0 | 0 |
 
 ## False positives (0)
@@ -25,7 +25,7 @@ None.
 
 None.
 
-## True positives (91)
+## True positives (98)
 
 - `airflow` / `https_unavailable` at `airflow.lab.test:443`: Nothing listens on 443: the standalone web server serves plain HTTP on :8080.
 - `dd-broken` / `https_unavailable` at `broken.dd.lab.test:443`: Plain HTTP only (dns-web): nothing listens on 443.
@@ -69,6 +69,13 @@ None.
 - `hh-meta-csp` / `https_unavailable` at `hh-meta-csp.lab.test:443`: Plain HTTP only: nothing listens on 443.
 - `hh-referrer` / `https_unavailable` at `hh-referrer.lab.test:443`: Plain HTTP only: nothing listens on 443.
 - `hh-xfo-allowfrom` / `https_unavailable` at `hh-xfo-allowfrom.lab.test:443`: Plain HTTP only: nothing listens on 443.
+- `il-aspnetcore` / `https_unavailable` at `il-aspnetcore.lab.test:443`: Plain HTTP only: nothing listens on 443.
+- `il-gopanic` / `https_unavailable` at `il-gopanic.lab.test:443`: Plain HTTP only: nothing listens on 443.
+- `il-internalip` / `https_unavailable` at `il-internalip.lab.test:443`: Plain HTTP only: nothing listens on 443.
+- `il-poweredby` / `https_unavailable` at `il-poweredby.lab.test:443`: Plain HTTP only: nothing listens on 443.
+- `il-publicip` / `https_unavailable` at `il-publicip.lab.test:443`: Plain HTTP only: nothing listens on 443.
+- `il-symfony` / `https_unavailable` at `il-symfony.lab.test:443`: Plain HTTP only: nothing listens on 443.
+- `il-symfonyprod` / `https_unavailable` at `il-symfonyprod.lab.test:443`: Plain HTTP only: nothing listens on 443.
 - `juice-shop` / `https_unavailable` at `juice-shop.lab.test:443`: Nothing listens on 443: the app is served over plain HTTP only.
 - `jupyter-open` / `https_unavailable` at `jupyter-open.lab.test:443`: Nothing listens on 443: the container serves plain HTTP on :8888 only (docker-compose.lab.yml).
 - `jupyter-pw` / `https_unavailable` at `jupyter-pw.lab.test:443`: Nothing listens on 443: the container serves plain HTTP on :8888 only (docker-compose.lab.yml).

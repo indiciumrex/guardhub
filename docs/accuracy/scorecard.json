@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "f36484081726",
+  "source": "6d187c0717c5",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -165,6 +165,13 @@
     "hq-tt",
     "hq-ttmiss",
     "hq-wasm",
+    "il-aspnetcore",
+    "il-gopanic",
+    "il-internalip",
+    "il-poweredby",
+    "il-publicip",
+    "il-symfony",
+    "il-symfonyprod",
     "js-bootstrap",
     "js-bundle",
     "js-cdn",
@@ -355,8 +362,8 @@
   "checks": [
     {
       "check_id": "baas_config",
-      "targets": 332,
-      "clean_runs": 326,
+      "targets": 339,
+      "clean_runs": 333,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -428,8 +435,8 @@
     },
     {
       "check_id": "cloud_storage",
-      "targets": 331,
-      "clean_runs": 330,
+      "targets": 338,
+      "clean_runs": 337,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -478,8 +485,8 @@
     },
     {
       "check_id": "cms_exposure",
-      "targets": 332,
-      "clean_runs": 328,
+      "targets": 339,
+      "clean_runs": 335,
       "tp": 12,
       "fp": 0,
       "fn": 0,
@@ -602,8 +609,8 @@
     },
     {
       "check_id": "compute_console",
-      "targets": 332,
-      "clean_runs": 329,
+      "targets": 339,
+      "clean_runs": 336,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -652,8 +659,8 @@
     },
     {
       "check_id": "content_signals",
-      "targets": 332,
-      "clean_runs": 318,
+      "targets": 339,
+      "clean_runs": 325,
       "tp": 14,
       "fp": 0,
       "fn": 0,
@@ -773,8 +780,8 @@
     },
     {
       "check_id": "cookie_depth",
-      "targets": 332,
-      "clean_runs": 325,
+      "targets": 339,
+      "clean_runs": 332,
       "tp": 7,
       "fp": 0,
       "fn": 0,
@@ -857,8 +864,8 @@
     },
     {
       "check_id": "default_creds",
-      "targets": 332,
-      "clean_runs": 326,
+      "targets": 339,
+      "clean_runs": 333,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -1144,8 +1151,8 @@
     },
     {
       "check_id": "dns_depth",
-      "targets": 332,
-      "clean_runs": 310,
+      "targets": 339,
+      "clean_runs": 317,
       "tp": 22,
       "fp": 0,
       "fn": 0,
@@ -1353,8 +1360,8 @@
     },
     {
       "check_id": "dns_email",
-      "targets": 332,
-      "clean_runs": 323,
+      "targets": 339,
+      "clean_runs": 330,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -1464,8 +1471,8 @@
     },
     {
       "check_id": "domain_registration",
-      "targets": 332,
-      "clean_runs": 327,
+      "targets": 339,
+      "clean_runs": 334,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -1537,8 +1544,8 @@
     },
     {
       "check_id": "exposed_env",
-      "targets": 332,
-      "clean_runs": 330,
+      "targets": 339,
+      "clean_runs": 337,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -1598,8 +1605,8 @@
     },
     {
       "check_id": "exposed_files",
-      "targets": 332,
-      "clean_runs": 314,
+      "targets": 339,
+      "clean_runs": 321,
       "tp": 51,
       "fp": 0,
       "fn": 0,
@@ -1996,8 +2003,8 @@
     },
     {
       "check_id": "exposed_services",
-      "targets": 332,
-      "clean_runs": 324,
+      "targets": 339,
+      "clean_runs": 331,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -2112,8 +2119,8 @@
     },
     {
       "check_id": "form_security",
-      "targets": 332,
-      "clean_runs": 319,
+      "targets": 339,
+      "clean_runs": 326,
       "tp": 13,
       "fp": 0,
       "fn": 0,
@@ -2227,8 +2234,8 @@
     },
     {
       "check_id": "graphql_exposure",
-      "targets": 332,
-      "clean_runs": 327,
+      "targets": 339,
+      "clean_runs": 334,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -2320,8 +2327,8 @@
     },
     {
       "check_id": "header_quality",
-      "targets": 332,
-      "clean_runs": 282,
+      "targets": 339,
+      "clean_runs": 289,
       "tp": 96,
       "fp": 0,
       "fn": 0,
@@ -2978,8 +2985,8 @@
     },
     {
       "check_id": "http_hardening",
-      "targets": 332,
-      "clean_runs": 314,
+      "targets": 339,
+      "clean_runs": 321,
       "tp": 18,
       "fp": 0,
       "fn": 0,
@@ -3148,9 +3155,9 @@
     },
     {
       "check_id": "info_leak",
-      "targets": 332,
-      "clean_runs": 320,
-      "tp": 16,
+      "targets": 339,
+      "clean_runs": 321,
+      "tp": 23,
       "fp": 0,
       "fn": 0,
       "fn_outside": 2,
@@ -3159,26 +3166,36 @@
       "max_requests": 10,
       "precision": 1,
       "recall": 1,
-      "recall_all": 0.8888888888888888,
+      "recall_all": 0.92,
       "meets_gate": true,
       "by_key": {
+        "debug_mode_enabled": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0
+        },
         "directory_listing_enabled": {
           "tp": 1,
           "fp": 0,
           "fn": 1
         },
         "framework_version_disclosed": {
-          "tp": 5,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "internal_ip_disclosed": {
+          "tp": 2,
           "fp": 0,
           "fn": 0
         },
         "server_version_disclosed": {
-          "tp": 10,
+          "tp": 11,
           "fp": 0,
           "fn": 0
         },
         "stack_trace_exposed": {
-          "tp": 0,
+          "tp": 1,
           "fp": 0,
           "fn": 1
         }
@@ -3207,6 +3224,42 @@
           "key": "server_version_disclosed",
           "location": "http://dvwa.lab.test/login.php#header=Server",
           "why": "'Server: Apache/2.4.69 (Debian)'; the 404 page footer shows the same string. One issue: Apache's footer follows ServerTokens, so one setting fixes both."
+        },
+        {
+          "target": "il-aspnetcore",
+          "key": "debug_mode_enabled",
+          "location": "http://il-aspnetcore.lab.test/guardhub-scanner-404-probe-7f3a9c1e",
+          "why": "ASP.NET Core Developer Exception Page on the 404 probe (its h1 and id=stackpage)."
+        },
+        {
+          "target": "il-gopanic",
+          "key": "stack_trace_exposed",
+          "location": "http://il-gopanic.lab.test/guardhub-scanner-404-probe-7f3a9c1e",
+          "why": "Go runtime traceback (goroutine 1 [running]:, frames, /app/main.go:14) on the 404 probe."
+        },
+        {
+          "target": "il-internalip",
+          "key": "internal_ip_disclosed",
+          "location": "http://il-internalip.lab.test/#header=Via",
+          "why": "Via: 1.1 192.168.10.5 (one finding per header)."
+        },
+        {
+          "target": "il-internalip",
+          "key": "internal_ip_disclosed",
+          "location": "http://il-internalip.lab.test/#header=X-Backend-Server",
+          "why": "X-Backend-Server: 10.20.30.40:8080 (one finding per header)."
+        },
+        {
+          "target": "il-poweredby",
+          "key": "framework_version_disclosed",
+          "location": "http://il-poweredby.lab.test/#header=X-Powered-By",
+          "why": "X-Powered-By: PHP 8 (a digit is a version)."
+        },
+        {
+          "target": "il-symfony",
+          "key": "debug_mode_enabled",
+          "location": "http://il-symfony.lab.test/guardhub-scanner-404-probe-7f3a9c1e",
+          "why": "Symfony ErrorHandler debug page on the 404 probe (Symfony Exception logo, exception-message-wrapper)."
         },
         {
           "target": "jupyter-open",
@@ -3249,6 +3302,12 @@
           "key": "server_version_disclosed",
           "location": "http://oa-httpd.lab.test/#header=Server",
           "why": "Stock httpd sends Server: Apache/\u003cversion\u003e (ServerTokens Full by default); the header oracle's raw header line (CI header-truth run 51599506273) shows it."
+        },
+        {
+          "target": "oa-jenkins",
+          "key": "server_version_disclosed",
+          "location": "http://oa-jenkins.lab.test:8080/#header=Server",
+          "why": "The bundled Jetty names its version in the Server header (Jetty(\u003cmajor\u003e.\u003cminor\u003e...)); ZAP passive rule 10036 flags the same header (infoleak oracle)."
         },
         {
           "target": "oa-nginxstatus",
@@ -3299,8 +3358,8 @@
     },
     {
       "check_id": "js_libraries",
-      "targets": 332,
-      "clean_runs": 315,
+      "targets": 339,
+      "clean_runs": 322,
       "tp": 28,
       "fp": 0,
       "fn": 0,
@@ -3558,8 +3617,8 @@
     },
     {
       "check_id": "js_secrets",
-      "targets": 332,
-      "clean_runs": 323,
+      "targets": 339,
+      "clean_runs": 330,
       "tp": 64,
       "fp": 0,
       "fn": 0,
@@ -3974,8 +4033,8 @@
     },
     {
       "check_id": "oidc_config",
-      "targets": 332,
-      "clean_runs": 323,
+      "targets": 339,
+      "clean_runs": 330,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -4081,8 +4140,8 @@
     },
     {
       "check_id": "open_admin",
-      "targets": 332,
-      "clean_runs": 304,
+      "targets": 339,
+      "clean_runs": 311,
       "tp": 33,
       "fp": 0,
       "fn": 0,
@@ -4481,8 +4540,8 @@
     },
     {
       "check_id": "security_headers",
-      "targets": 332,
-      "clean_runs": 302,
+      "targets": 339,
+      "clean_runs": 309,
       "tp": 64,
       "fp": 0,
       "fn": 0,
@@ -4907,8 +4966,8 @@
     },
     {
       "check_id": "security_txt",
-      "targets": 332,
-      "clean_runs": 188,
+      "targets": 339,
+      "clean_runs": 195,
       "tp": 145,
       "fp": 0,
       "fn": 0,
@@ -5824,8 +5883,8 @@
     },
     {
       "check_id": "source_maps",
-      "targets": 332,
-      "clean_runs": 312,
+      "targets": 339,
+      "clean_runs": 319,
       "tp": 32,
       "fp": 0,
       "fn": 0,
@@ -5986,7 +6045,7 @@
         {
           "target": "oa-jenkins",
           "key": "source_map_exposed",
-          "location": "http://oa-jenkins.lab.test:8080/static/8a9de607/jsbundles/styles.css.map",
+          "location": "http://oa-jenkins.lab.test:8080/static/8f48a32f/jsbundles/styles.css.map",
           "why": "Files oracle (same run): the dashboard stylesheet /static/\u003cresource hash\u003e/jsbundles/styles.css -\u003e styles.css.map, HTTP 200, version 3 with embedded sources. No location: Jenkins puts a per-start resource hash in the path (b63e2557 in the oracle's read, edf5815a in the scanner's)."
         },
         {
@@ -6043,8 +6102,8 @@
     },
     {
       "check_id": "ssh_config",
-      "targets": 332,
-      "clean_runs": 328,
+      "targets": 339,
+      "clean_runs": 335,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -6110,8 +6169,8 @@
     },
     {
       "check_id": "subdomain_takeover",
-      "targets": 332,
-      "clean_runs": 325,
+      "targets": 339,
+      "clean_runs": 332,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -6202,8 +6261,8 @@
     },
     {
       "check_id": "third_party_scripts",
-      "targets": 332,
-      "clean_runs": 325,
+      "targets": 339,
+      "clean_runs": 332,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -6292,9 +6351,9 @@
     },
     {
       "check_id": "tls_cert",
-      "targets": 332,
+      "targets": 339,
       "clean_runs": 241,
-      "tp": 91,
+      "tp": 98,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
@@ -6327,7 +6386,7 @@
           "fn": 0
         },
         "https_unavailable": {
-          "tp": 84,
+          "tp": 91,
           "fp": 0,
           "fn": 0
         },
@@ -6588,6 +6647,48 @@
           "target": "hh-xfo-allowfrom",
           "key": "https_unavailable",
           "location": "hh-xfo-allowfrom.lab.test:443",
+          "why": "Plain HTTP only: nothing listens on 443."
+        },
+        {
+          "target": "il-aspnetcore",
+          "key": "https_unavailable",
+          "location": "il-aspnetcore.lab.test:443",
+          "why": "Plain HTTP only: nothing listens on 443."
+        },
+        {
+          "target": "il-gopanic",
+          "key": "https_unavailable",
+          "location": "il-gopanic.lab.test:443",
+          "why": "Plain HTTP only: nothing listens on 443."
+        },
+        {
+          "target": "il-internalip",
+          "key": "https_unavailable",
+          "location": "il-internalip.lab.test:443",
+          "why": "Plain HTTP only: nothing listens on 443."
+        },
+        {
+          "target": "il-poweredby",
+          "key": "https_unavailable",
+          "location": "il-poweredby.lab.test:443",
+          "why": "Plain HTTP only: nothing listens on 443."
+        },
+        {
+          "target": "il-publicip",
+          "key": "https_unavailable",
+          "location": "il-publicip.lab.test:443",
+          "why": "Plain HTTP only: nothing listens on 443."
+        },
+        {
+          "target": "il-symfony",
+          "key": "https_unavailable",
+          "location": "il-symfony.lab.test:443",
+          "why": "Plain HTTP only: nothing listens on 443."
+        },
+        {
+          "target": "il-symfonyprod",
+          "key": "https_unavailable",
+          "location": "il-symfonyprod.lab.test:443",
           "why": "Plain HTTP only: nothing listens on 443."
         },
         {
@@ -6890,8 +6991,8 @@
     },
     {
       "check_id": "tls_config",
-      "targets": 332,
-      "clean_runs": 326,
+      "targets": 339,
+      "clean_runs": 333,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -6996,8 +7097,8 @@
     },
     {
       "check_id": "tls_depth",
-      "targets": 332,
-      "clean_runs": 327,
+      "targets": 339,
+      "clean_runs": 334,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -7073,8 +7174,8 @@
     },
     {
       "check_id": "weak_signing_keys",
-      "targets": 332,
-      "clean_runs": 320,
+      "targets": 339,
+      "clean_runs": 327,
       "tp": 12,
       "fp": 0,
       "fn": 0,
