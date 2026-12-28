@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "6d187c0717c5",
+  "source": "d09b2df44c01",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -303,6 +303,9 @@
     "td-preload",
     "td-sha1",
     "tls-3des",
+    "tls-comp",
+    "tls-dh1024",
+    "tls-dh2048",
     "tls-expired",
     "tls-httponly",
     "tls-legacy",
@@ -312,6 +315,7 @@
     "tls-rc4",
     "tls-rsa1024",
     "tls-selfsigned",
+    "tls-ssl3",
     "tls-weak",
     "tls-wronghost",
     "tp-cname",
@@ -362,8 +366,8 @@
   "checks": [
     {
       "check_id": "baas_config",
-      "targets": 339,
-      "clean_runs": 333,
+      "targets": 343,
+      "clean_runs": 337,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -435,8 +439,8 @@
     },
     {
       "check_id": "cloud_storage",
-      "targets": 338,
-      "clean_runs": 337,
+      "targets": 342,
+      "clean_runs": 341,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -485,8 +489,8 @@
     },
     {
       "check_id": "cms_exposure",
-      "targets": 339,
-      "clean_runs": 335,
+      "targets": 343,
+      "clean_runs": 339,
       "tp": 12,
       "fp": 0,
       "fn": 0,
@@ -609,8 +613,8 @@
     },
     {
       "check_id": "compute_console",
-      "targets": 339,
-      "clean_runs": 336,
+      "targets": 343,
+      "clean_runs": 340,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -659,8 +663,8 @@
     },
     {
       "check_id": "content_signals",
-      "targets": 339,
-      "clean_runs": 325,
+      "targets": 343,
+      "clean_runs": 329,
       "tp": 14,
       "fp": 0,
       "fn": 0,
@@ -780,8 +784,8 @@
     },
     {
       "check_id": "cookie_depth",
-      "targets": 339,
-      "clean_runs": 332,
+      "targets": 343,
+      "clean_runs": 336,
       "tp": 7,
       "fp": 0,
       "fn": 0,
@@ -864,8 +868,8 @@
     },
     {
       "check_id": "default_creds",
-      "targets": 339,
-      "clean_runs": 333,
+      "targets": 343,
+      "clean_runs": 337,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -1151,8 +1155,8 @@
     },
     {
       "check_id": "dns_depth",
-      "targets": 339,
-      "clean_runs": 317,
+      "targets": 343,
+      "clean_runs": 321,
       "tp": 22,
       "fp": 0,
       "fn": 0,
@@ -1360,8 +1364,8 @@
     },
     {
       "check_id": "dns_email",
-      "targets": 339,
-      "clean_runs": 330,
+      "targets": 343,
+      "clean_runs": 334,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -1471,8 +1475,8 @@
     },
     {
       "check_id": "domain_registration",
-      "targets": 339,
-      "clean_runs": 334,
+      "targets": 343,
+      "clean_runs": 338,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -1544,8 +1548,8 @@
     },
     {
       "check_id": "exposed_env",
-      "targets": 339,
-      "clean_runs": 337,
+      "targets": 343,
+      "clean_runs": 341,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -1605,8 +1609,8 @@
     },
     {
       "check_id": "exposed_files",
-      "targets": 339,
-      "clean_runs": 321,
+      "targets": 343,
+      "clean_runs": 325,
       "tp": 51,
       "fp": 0,
       "fn": 0,
@@ -2003,8 +2007,8 @@
     },
     {
       "check_id": "exposed_services",
-      "targets": 339,
-      "clean_runs": 331,
+      "targets": 343,
+      "clean_runs": 335,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -2119,8 +2123,8 @@
     },
     {
       "check_id": "form_security",
-      "targets": 339,
-      "clean_runs": 326,
+      "targets": 343,
+      "clean_runs": 330,
       "tp": 13,
       "fp": 0,
       "fn": 0,
@@ -2234,8 +2238,8 @@
     },
     {
       "check_id": "graphql_exposure",
-      "targets": 339,
-      "clean_runs": 334,
+      "targets": 343,
+      "clean_runs": 338,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -2327,8 +2331,8 @@
     },
     {
       "check_id": "header_quality",
-      "targets": 339,
-      "clean_runs": 289,
+      "targets": 343,
+      "clean_runs": 293,
       "tp": 96,
       "fp": 0,
       "fn": 0,
@@ -2985,8 +2989,8 @@
     },
     {
       "check_id": "http_hardening",
-      "targets": 339,
-      "clean_runs": 321,
+      "targets": 343,
+      "clean_runs": 325,
       "tp": 18,
       "fp": 0,
       "fn": 0,
@@ -3155,8 +3159,8 @@
     },
     {
       "check_id": "info_leak",
-      "targets": 339,
-      "clean_runs": 321,
+      "targets": 343,
+      "clean_runs": 325,
       "tp": 23,
       "fp": 0,
       "fn": 0,
@@ -3358,8 +3362,8 @@
     },
     {
       "check_id": "js_libraries",
-      "targets": 339,
-      "clean_runs": 322,
+      "targets": 343,
+      "clean_runs": 326,
       "tp": 28,
       "fp": 0,
       "fn": 0,
@@ -3617,8 +3621,8 @@
     },
     {
       "check_id": "js_secrets",
-      "targets": 339,
-      "clean_runs": 330,
+      "targets": 343,
+      "clean_runs": 334,
       "tp": 64,
       "fp": 0,
       "fn": 0,
@@ -4033,8 +4037,8 @@
     },
     {
       "check_id": "oidc_config",
-      "targets": 339,
-      "clean_runs": 330,
+      "targets": 343,
+      "clean_runs": 334,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -4140,8 +4144,8 @@
     },
     {
       "check_id": "open_admin",
-      "targets": 339,
-      "clean_runs": 311,
+      "targets": 343,
+      "clean_runs": 315,
       "tp": 33,
       "fp": 0,
       "fn": 0,
@@ -4540,8 +4544,8 @@
     },
     {
       "check_id": "security_headers",
-      "targets": 339,
-      "clean_runs": 309,
+      "targets": 343,
+      "clean_runs": 313,
       "tp": 64,
       "fp": 0,
       "fn": 0,
@@ -4966,8 +4970,8 @@
     },
     {
       "check_id": "security_txt",
-      "targets": 339,
-      "clean_runs": 195,
+      "targets": 343,
+      "clean_runs": 199,
       "tp": 145,
       "fp": 0,
       "fn": 0,
@@ -5883,8 +5887,8 @@
     },
     {
       "check_id": "source_maps",
-      "targets": 339,
-      "clean_runs": 319,
+      "targets": 343,
+      "clean_runs": 323,
       "tp": 32,
       "fp": 0,
       "fn": 0,
@@ -6045,7 +6049,7 @@
         {
           "target": "oa-jenkins",
           "key": "source_map_exposed",
-          "location": "http://oa-jenkins.lab.test:8080/static/8f48a32f/jsbundles/styles.css.map",
+          "location": "http://oa-jenkins.lab.test:8080/static/2eb7b1e6/jsbundles/styles.css.map",
           "why": "Files oracle (same run): the dashboard stylesheet /static/\u003cresource hash\u003e/jsbundles/styles.css -\u003e styles.css.map, HTTP 200, version 3 with embedded sources. No location: Jenkins puts a per-start resource hash in the path (b63e2557 in the oracle's read, edf5815a in the scanner's)."
         },
         {
@@ -6102,8 +6106,8 @@
     },
     {
       "check_id": "ssh_config",
-      "targets": 339,
-      "clean_runs": 335,
+      "targets": 343,
+      "clean_runs": 339,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -6169,8 +6173,8 @@
     },
     {
       "check_id": "subdomain_takeover",
-      "targets": 339,
-      "clean_runs": 332,
+      "targets": 343,
+      "clean_runs": 336,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -6261,8 +6265,8 @@
     },
     {
       "check_id": "third_party_scripts",
-      "targets": 339,
-      "clean_runs": 332,
+      "targets": 343,
+      "clean_runs": 336,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -6351,8 +6355,8 @@
     },
     {
       "check_id": "tls_cert",
-      "targets": 339,
-      "clean_runs": 241,
+      "targets": 343,
+      "clean_runs": 245,
       "tp": 98,
       "fp": 0,
       "fn": 0,
@@ -6991,15 +6995,15 @@
     },
     {
       "check_id": "tls_config",
-      "targets": 339,
+      "targets": 343,
       "clean_runs": 333,
-      "tp": 9,
+      "tp": 16,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
       "tolerated": 0,
       "errors": 0,
-      "max_requests": 5,
+      "max_requests": 8,
       "precision": 1,
       "recall": 1,
       "recall_all": 1,
@@ -7020,8 +7024,18 @@
           "fp": 0,
           "fn": 0
         },
+        "sslv3_supported": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
         "tls13_unsupported": {
-          "tp": 3,
+          "tp": 7,
+          "fp": 0,
+          "fn": 0
+        },
+        "tls_compression_enabled": {
+          "tp": 1,
           "fp": 0,
           "fn": 0
         },
@@ -7032,6 +7046,11 @@
         },
         "weak_cipher_insecure": {
           "tp": 2,
+          "fp": 0,
+          "fn": 0
+        },
+        "weak_dh_params": {
+          "tp": 1,
           "fp": 0,
           "fn": 0
         }
@@ -7048,6 +7067,36 @@
           "key": "weak_cipher_3des",
           "location": "tls-3des.lab.test:443",
           "why": "labtls verify (full crypto/tls handshake): accepted TLS_ECDHE_RSA_WITH_3DES_EDE_CBC_SHA."
+        },
+        {
+          "target": "tls-comp",
+          "key": "tls13_unsupported",
+          "location": "tls-comp.lab.test:443",
+          "why": "OpenSSL 1.0.2 has no TLS 1.3 (testssl: TLS1_3 not offered)."
+        },
+        {
+          "target": "tls-comp",
+          "key": "tls_compression_enabled",
+          "location": "tls-comp.lab.test:443",
+          "why": "openssl 1.0.2u s_client: Compression: 1 (zlib compression) (testssl: CRIME_TLS VULNERABLE)."
+        },
+        {
+          "target": "tls-dh1024",
+          "key": "tls13_unsupported",
+          "location": "tls-dh1024.lab.test:443",
+          "why": "OpenSSL 1.0.2 has no TLS 1.3 (testssl: TLS1_3 not offered)."
+        },
+        {
+          "target": "tls-dh1024",
+          "key": "weak_dh_params",
+          "location": "tls-dh1024.lab.test:443",
+          "why": "ssl_dhparam 1024 bits; openssl 1.0.2u s_client -cipher DHE-RSA-AES128-GCM-SHA256: Server Temp Key: DH, 1024 bits (testssl: DH_groups MEDIUM)."
+        },
+        {
+          "target": "tls-dh2048",
+          "key": "tls13_unsupported",
+          "location": "tls-dh2048.lab.test:443",
+          "why": "OpenSSL 1.0.2 has no TLS 1.3 (testssl: TLS1_3 not offered)."
         },
         {
           "target": "tls-nochain",
@@ -7086,6 +7135,18 @@
           "why": "openssl x509: 'Public-Key: (1024 bit)'."
         },
         {
+          "target": "tls-ssl3",
+          "key": "sslv3_supported",
+          "location": "tls-ssl3.lab.test:443",
+          "why": "ssl_protocols SSLv3 TLSv1.2; openssl 1.0.2u s_client -ssl3: Protocol SSLv3, ECDHE-RSA-AES128-SHA (testssl: SSLv3 offered)."
+        },
+        {
+          "target": "tls-ssl3",
+          "key": "tls13_unsupported",
+          "location": "tls-ssl3.lab.test:443",
+          "why": "OpenSSL 1.0.2 has no TLS 1.3 (testssl: TLS1_3 not offered)."
+        },
+        {
           "target": "tls-weak",
           "key": "weak_cipher_insecure",
           "location": "tls-weak.lab.test:443",
@@ -7097,8 +7158,8 @@
     },
     {
       "check_id": "tls_depth",
-      "targets": 339,
-      "clean_runs": 334,
+      "targets": 343,
+      "clean_runs": 338,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -7174,8 +7235,8 @@
     },
     {
       "check_id": "weak_signing_keys",
-      "targets": 339,
-      "clean_runs": 327,
+      "targets": 343,
+      "clean_runs": 331,
       "tp": 12,
       "fp": 0,
       "fn": 0,
