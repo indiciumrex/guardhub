@@ -1,10 +1,11 @@
 #!/bin/sh
 # A real OpenSSH server on port 22 of an ss-* lab target (ssh_config). Host keys are made now, nobody can log
-# in. Arguments: extra sshd options, one "Keyword=value" each.
+# in. Arguments: extra sshd options, one "Keyword=value" each. RSA_BITS: the RSA host key's size (default 3072).
 set -eu
 mkdir -p /tmp/ss /run/sshd /var/empty
 chmod 700 /tmp/ss
-for t in ed25519 rsa; do ssh-keygen -q -t "$t" -N '' -f "/tmp/ss/$t"; done
+ssh-keygen -q -t ed25519 -N '' -f /tmp/ss/ed25519
+ssh-keygen -q -t rsa -b "${RSA_BITS:-3072}" -N '' -f /tmp/ss/rsa
 {
   echo "Port 22"
   echo "HostKey /tmp/ss/ed25519"

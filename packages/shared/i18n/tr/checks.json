@@ -1274,6 +1274,12 @@
         "summary": "{port} numaralı porttaki SSH sunucusu kullanımdan kaldırılmış {count} algoritmayı hâlâ kabul ediyor: {algorithms}.",
         "why": "Güncel SSH programları bu algoritmaları seçmez; bu yüzden kendi oturumlarınız normalde etkilenmez. Eski veya yanlış ayarlanmış bir program yine de bunları kullanabilir ve o zaman bağlantıyı kırmak kolaylaşır.",
         "fix": "1. /etc/ssh/sshd_config dosyasını (ve sshd_config.d içindeki dosyaları) açın; KexAlgorithms, HostKeyAlgorithms, Ciphers ve MACs satırlarını arayın.\n2. Listelenen algoritmaları çıkarın veya bu satırları tümüyle silin: güncel OpenSSH'ın varsayılanlarında bunların hiçbiri yoktur.\n3. \"sshd -t\" ile test edin, SSH hizmetini yeniden başlatın ve yeni bir giriş çalışana kadar mevcut oturumunuzu açık tutun."
+      },
+      "ssh_weak_host_key": {
+        "title": "SSH sunucunuzun anahtarı çok kısa",
+        "summary": "{port} numaralı porttaki SSH sunucusu kimliğini {bits} bitlik bir RSA anahtarıyla kanıtlıyor.",
+        "why": "Her SSH bağlantısı, sahte bir sunucuya değil sizin sunucunuza ulaştığından emin olmak için bu anahtarı denetler. 2048 bitten kısa RSA anahtarları artık güvenli sayılmıyor: anahtarı kırmayı başaran biri sunucunuz gibi davranıp gönderilenleri okuyabilir ya da değiştirebilir.",
+        "fix": "1. Yeni bir sunucu anahtarı oluşturun: ssh-keygen -t ed25519 -f /etc/ssh/ssh_host_ed25519_key (RSA için ssh-keygen -t rsa -b 3072 -f /etc/ssh/ssh_host_rsa_key).\n2. /etc/ssh/sshd_config içinde yalnızca yeni anahtarlar için HostKey satırları bırakın, kısa RSA anahtarını kaldırın.\n3. \"sshd -t\" ile sınayın ve SSH hizmetini yeniden başlatın; yeni bir giriş çalışana kadar açık oturumunuzu kapatmayın.\n4. Kullanıcılarınıza haber verin: SSH programları bir kez sunucu anahtarının değiştiği uyarısını gösterecek."
       }
     }
   },

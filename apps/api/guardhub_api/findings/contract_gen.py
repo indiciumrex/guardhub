@@ -268,6 +268,7 @@ CHECK_FINDING_KEYS: dict[str, dict[str, Severity]] = {
         'ssh_protocol_1_enabled': 'high',
         'ssh_terrapin_vulnerable': 'medium',
         'ssh_weak_algorithms': 'low',
+        'ssh_weak_host_key': 'medium',
     },
     'domain_registration': {
         'domain_expired': 'high',

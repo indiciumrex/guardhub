@@ -9,6 +9,8 @@ Not the scanner's method: ssh-audit, a separate SSH client, reads the server's o
                              retire it for: a 1024-bit group or key, SHA-1 in a group exchange the client can steer
                              (RFC 9142), RC4 (RFC 8758), a 64-bit block (CVE-2016-2183), MD5 (RFC 6151), no encryption
     ssh_protocol_1_enabled   the protocol version in the name line, read here from the socket (RFC 4253 section 5.1)
+    ssh_weak_host_key        ssh-audit's own key exchange for each host-key type: an RSA host key it reports as shorter
+                             than 2048 bits and marks as failed
 
 service-ports.txt names the targets with a server on port 22; those are waited for, so a slow start cannot pass
 for "no server".
@@ -32,6 +34,7 @@ PORT = int(os.environ.get("SSH_PORT", "22"))
 PORTS_FILE = "/o/service-ports.txt"
 # names by the property they are retired for; ssh-audit must agree that the algorithm is a failure
 RETIRED = re.compile(r"group1-sha1|group-exchange-sha1|rsa1024|ssh-dss|arcfour|(^|[^a-z])(3?des|blowfish|cast128|idea)-cbc|md5|^none$")
+RSA_KEY = re.compile(r"^(rsa-sha2-(256|512)|ssh-rsa)$")
 
 
 def name_line(host: str) -> str:
@@ -67,6 +70,9 @@ def judge(report: dict) -> set[str]:
                 keys.add("ssh_terrapin_vulnerable")
             if notes.get("fail") and RETIRED.search(a["algorithm"]):
                 keys.add("ssh_weak_algorithms")
+            if (kind == "key" and RSA_KEY.match(a["algorithm"]) and notes.get("fail")
+                    and isinstance(a.get("keysize"), int) and a["keysize"] < 2048):
+                keys.add("ssh_weak_host_key")
     return keys
 
 
