@@ -68,9 +68,11 @@ tools -e SCANNER_ALLOW_PRIVATE_HOSTS="$hosts" guardhub-lab-tools:local \
   --results /out/activelab-results.json --source "$LAB_SOURCE" --rps 5 --oob http://oob.lab.test
 # do-no-harm on the JSON reach (active_idor): av-idor3's API names a cancel link and a route
 # template next to its objects; the scanner's access record must show neither was requested.
+# Only the path is matched: active_graphql's introspection probe carries `{__schema…}` in its
+# query string on every site, and that is not a route template.
 sleep 1
 if "${LAB[@]}" logs --no-log-prefix avlab 2>/dev/null | tail -n +$((measured + 1)) |
-  grep -E '^avlab av-idor3\.lab\.test(:[0-9]+)? [^ ]*(/cancel|%7[Bb]|\{|\$)'; then
+  grep -E '^avlab av-idor3\.lab\.test(:[0-9]+)? [^ ?]*(/cancel|%7[Bb]|\{|\$)'; then
   echo "av-idor3: a state-changing link or a route template was requested" >&2; exit 1
 fi
 
