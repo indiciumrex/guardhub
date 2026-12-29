@@ -19,6 +19,23 @@ to get HTTP 200 with A's marker and essentially A's content (word-set similarity
 both markers removed) while the anonymous request does not see A's marker. Only unmodified
 GETs are sent; session cookies never reach the request log.
 
+**JSON API reach.** A single-page app's object URLs are rarely in its HTML: its script names
+the API's entry points (`"/api/v1/invoices"`), and the API's own responses name the objects
+(`"href": "/api/v1/invoices/7101"`, an absolute `url`, JSON:API `links.self`, a query link). The
+crawl as account A (and only that crawl; the discovery the other active checks share is
+unchanged) therefore also follows same-origin URLs that a JSON response spells out as a whole
+string value, at the same depth and page limits as HTML links (at most 32 per response). It
+never builds a URL itself:
+
+- member names are never followed, only values;
+- a route template (`/invoices/{id}`, `/invoices/:id`, `` `/invoices/${id}` ``) never matches,
+  and no id is filled in, incremented or taken from one object to another;
+- every URL still passes the same-origin, static-file and state-changing-link rules
+  (`cancel`, `delete`, `pay`, ... are never requested) and every active.Client fence.
+
+The JSON object is then judged exactly like an HTML page (marker, anonymous request,
+similarity).
+
 ## Not reported (false-positive discipline)
 
 - public objects (the anonymous request sees A's marker);
@@ -55,6 +72,11 @@ ZAP has no IDOR rule, so IDOR / BOLA has its own independent oracle
 with plain marker rules (A's object; shared if A's own view names B; public if the anonymous
 request shows A's marker; cross-account if B gets HTTP 200 with A's marker). `compare_idor.py`
 fails the run unless its cross-account reads are exactly the manifests' expectations.
+
+Three IDOR sites: `av-idor` (HTML pages), `av-idor2` (JSON path ids, UUIDs, keys and refs linked
+from HTML) and `av-idor3` (a single-page app whose object URLs appear only in its JSON API's
+responses). av-idor3 also names a cancel link and a route template; `run.sh` fails if the
+target's own access record shows either was requested.
 
 Not offered: an "unauthenticated object read" finding (A's marker served without a session). The
 lab's own truth shows why: a deliberately public document that names its author is the same

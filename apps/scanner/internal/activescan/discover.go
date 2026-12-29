@@ -39,6 +39,11 @@ type DiscoveryLimits struct {
 	MaxDepth   int // link depth from the start URLs (default 2)
 	MaxPoints  int // injection points kept (default 30)
 	MaxJSFiles int // same-origin <script src> files fetched for endpoint harvesting (default 6)
+	// FollowJSON: same-origin URLs a JSON response names as string values (an API's own
+	// "href", "url", "links.self", ...) are candidates too, like an HTML page's links. Off for
+	// the shared discovery; IDOR's own crawl as account A sets it (an API's object URLs are
+	// usually only named in its list responses).
+	FollowJSON bool
 }
 
 func (l DiscoveryLimits) withDefaults() DiscoveryLimits {
@@ -145,6 +150,14 @@ func DiscoverAs(ctx context.Context, c *active.Client, origin *url.URL, start []
 			continue
 		}
 		pages = append(pages, Page{URL: resp.URL, Resp: resp})
+		if lim.FollowJSON && isJSON(resp) {
+			if it.depth < lim.MaxDepth {
+				for _, l := range harvestJSON(origin, resp.URL, resp.Body) {
+					enqueueLink(l, it.depth+1)
+				}
+			}
+			continue
+		}
 		if !isHTML(resp) {
 			continue
 		}
@@ -418,6 +431,11 @@ func unsafeLink(u *url.URL) bool {
 		}
 	}
 	return false
+}
+
+func isJSON(r *active.Response) bool {
+	ct := strings.ToLower(r.Header.Get("Content-Type"))
+	return strings.Contains(ct, "application/json") || strings.Contains(ct, "+json")
 }
 
 func isHTML(r *active.Response) bool {

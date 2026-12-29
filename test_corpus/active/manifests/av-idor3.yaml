@@ -1,0 +1,27 @@
+target: av-idor3
+origin: http://av-idor3.lab.test
+active: true
+sessions: av-idor-session.json # the av-idor accounts (login-avidor.sh); avlab keeps one session table
+description: >
+  Gate M third IDOR sample (avlab.py, site_idor3): a single-page app over a JSON API, logged in
+  as the av-idor lab accounts. The HTML names no object and the script names only the API's
+  entry points; every object URL is named in the API's own JSON responses (an href, an absolute
+  url, a JSON:API links.self and a query link). Objects any signed-in account reads by a path id
+  and by a query id, next to an owner-checked card (403), an owner-checked note (HTTP 200 with a
+  refusal), a folder shared by both accounts and a public guide. A route template and a cancel
+  link are named too and must never be requested. Ground truth: the VULN lines of avlab.py;
+  OWASP ZAP has no IDOR rule, the idor oracle measures it from objects.tsv.
+checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql, active_auth, active_forms, active_crlf]
+expect:
+  - check: active_idor
+    key: idor_cross_account_read
+    location: http://av-idor3.lab.test/api/v1/invoices/7101
+    why: "/api/v1/invoices/<id> (named by href in the invoice list) returns any invoice to any signed-in account."
+  - check: active_idor
+    key: idor_cross_account_read
+    location: http://av-idor3.lab.test/api/v1/users/2001
+    why: "/api/v1/users/<id> (named by /api/v1/me's self link) returns any account's profile to any signed-in account."
+  - check: active_idor
+    key: idor_cross_account_read
+    location: http://av-idor3.lab.test/api/v1/export
+    why: "/api/v1/export?export_id= (named in /api/v1/me's links) returns any export to any signed-in account."
