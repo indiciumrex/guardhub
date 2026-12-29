@@ -8,6 +8,11 @@ cst-private	s3	gh-lab-private	gh-lab-private	cname
 cst-private	azure	ghlabstore/private	private	cname
 cst-missing	s3	gh-lab-missing	gh-lab-missing	cname
 cst-missing	azure	ghlabstore/missing	missing	cname
+cst-public	gcs	gcs.cst-public.lab.test	gcs.cst-public.lab.test	cname
+cst-objects	gcs	gcs.cst-objects.lab.test	gcs.cst-objects.lab.test	cname
+cst-private	gcs	gcs.cst-private.lab.test	gcs.cst-private.lab.test	cname
+cst-missing	gcs	gcs.cst-missing.lab.test	gcs.cst-missing.lab.test	cname
+cst-raw	gcs	gcs.cst-public.lab.test	gcs.cst-public.lab.test	raw
 cst-raw	s3	gh-lab-public-list	gh-lab-public-list	raw
 cst-raw	s3	gh-lab-public-two	gh-lab-public-two	raw
 cst-raw	azure	ghlabstore/public-list	public-list	raw

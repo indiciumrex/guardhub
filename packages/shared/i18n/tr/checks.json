@@ -967,7 +967,7 @@
   },
   "cloud_storage": {
     "name": "Herkesin listeleyebildiği bulut depolama kovaları",
-    "description": "Doğrulanmış alan adınız altındaki, sitenizin ana sayfasının kullandığı ve DNS kaydı (CNAME) bir depolama kovasını (Amazon S3, Azure Blob Storage) gösteren adlara bakar; bu kovaların her birine bir kez, anonim olarak, dosya listesinden tek bir kayıt sorar. Sayfanızın yalnızca bağlantı verdiği başka tarafların kovalarına hiç sorulmaz. Hiçbir şey indirilmez, yazılmaz ya da tahmin edilmez; dosya adları saklanmaz.",
+    "description": "Doğrulanmış alan adınız altındaki, sitenizin ana sayfasının kullandığı ve DNS kaydı (CNAME) bir depolama kovasını (Amazon S3, Azure Blob Storage, Google Cloud Storage) gösteren adlara bakar; bu kovaların her birine bir kez, anonim olarak, dosya listesinden tek bir kayıt sorar. Sayfanızın yalnızca bağlantı verdiği başka tarafların kovalarına hiç sorulmaz. Hiçbir şey indirilmez, yazılmaz ya da tahmin edilmez; dosya adları saklanmaz.",
     "findings": {
       "bucket_listing_public": {
         "title": "{provider} kovası {bucket} içindeki dosyaları herkes listeleyebiliyor",

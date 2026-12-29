@@ -19,7 +19,7 @@ openres.dns.lab.test:53 {
 st.lab.test:53 {
     file /zones/st.lab.test.db
 }
-s3.amazonaws.com:53 s3-website-eu-west-1.amazonaws.com:53 blob.core.windows.net:53 bitbucket.io:53 surge.sh:53 github.io:53 elasticbeanstalk.com:53 pages-host.test:53 canny.io:53 pantheonsite.io:53 pingdom.com:53 readthedocs.io:53 {
+s3.amazonaws.com:53 s3-website-eu-west-1.amazonaws.com:53 blob.core.windows.net:53 storage.googleapis.com:53 bitbucket.io:53 surge.sh:53 github.io:53 elasticbeanstalk.com:53 pages-host.test:53 canny.io:53 pantheonsite.io:53 pingdom.com:53 readthedocs.io:53 {
     file /zones/provider-live.db
 }
 azurewebsites.net:53 gone-cdn.test:53 {
@@ -151,6 +151,22 @@ dkim512.dd.lab.test:53 {
     template IN A files.cst-missing.lab.test {
         match "^files[.]cst-missing[.]lab[.]test[.]$"
         answer "{{ .Name }} 60 IN CNAME ghlabstore.blob.core.windows.net."
+    }
+    template IN A gcs.cst-public.lab.test {
+        match "^gcs[.]cst-public[.]lab[.]test[.]$"
+        answer "{{ .Name }} 60 IN CNAME c.storage.googleapis.com."
+    }
+    template IN A gcs.cst-objects.lab.test {
+        match "^gcs[.]cst-objects[.]lab[.]test[.]$"
+        answer "{{ .Name }} 60 IN CNAME c.storage.googleapis.com."
+    }
+    template IN A gcs.cst-private.lab.test {
+        match "^gcs[.]cst-private[.]lab[.]test[.]$"
+        answer "{{ .Name }} 60 IN CNAME c.storage.googleapis.com."
+    }
+    template IN A gcs.cst-missing.lab.test {
+        match "^gcs[.]cst-missing[.]lab[.]test[.]$"
+        answer "{{ .Name }} 60 IN CNAME c.storage.googleapis.com."
     }
     template IN CAA lab.test {
         match "^lab[.]test[.]$"

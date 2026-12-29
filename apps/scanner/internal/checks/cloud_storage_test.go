@@ -53,6 +53,11 @@ func TestBucketsBehind(t *testing.T) {
 		{[]string{"shop.s3.amazonaws.com.evil.example"}, nil, ""},
 		{[]string{"acct.web.core.windows.net"}, []string{"public"}, ""},
 		{[]string{"lb.example.net"}, nil, ""},
+		{[]string{"c.storage.googleapis.com."}, []string{"public"}, "gcs:x.example.test"},
+		{[]string{"cdn.example.net", "c.storage.googleapis.com"}, nil, "gcs:x.example.test"},
+		{[]string{"storage.googleapis.com"}, nil, ""},
+		{[]string{"c.storage.googleapis.com.evil.example"}, nil, ""},
+		{[]string{"evil-c.storage.googleapis.com"}, nil, ""},
 	} {
 		var got []string
 		for _, b := range bucketsBehind("x.example.test", c.chain, c.segs) {
@@ -82,6 +87,13 @@ func TestListingAllowed(t *testing.T) {
 	}
 	if ok, entries := listingAllowed(az, resp(200, "application/xml", azureList)); !ok || !entries {
 		t.Error("Azure public listing not recognised")
+	}
+	gcs := bucketRef{provider: "gcs", bucket: "assets.example.test"}
+	if ok, entries := listingAllowed(gcs, resp(200, "application/xml", strings.ReplaceAll(s3List, "shop-assets", "assets.example.test"))); !ok || !entries {
+		t.Error("GCS public listing not recognised")
+	}
+	if ok, _ := listingAllowed(gcs, resp(200, "application/xml", s3List)); ok {
+		t.Error("a GCS listing of another bucket was accepted")
 	}
 	empty := `<ListBucketResult><Name>shop-assets</Name><KeyCount>0</KeyCount></ListBucketResult>`
 	if ok, entries := listingAllowed(s3, resp(200, "application/xml", empty)); !ok || entries {
@@ -124,6 +136,11 @@ func TestCloudStorageScan(t *testing.T) {
 			_, _ = w.Write([]byte(`<ListBucketResult><Name>gh-empty</Name><KeyCount>0</KeyCount></ListBucketResult>`))
 		case "/public":
 			_, _ = w.Write([]byte(azureList))
+		case "/assets.example.test", "/gcs-raw":
+			if r.URL.Query().Get("list-type") != "2" {
+				t.Errorf("GCS list request without list-type=2: %s", r.URL)
+			}
+			_, _ = w.Write([]byte(strings.ReplaceAll(s3List, "shop-assets", strings.TrimPrefix(r.URL.Path, "/"))))
 		case "/gh-priv":
 			w.WriteHeader(403)
 			_, _ = w.Write([]byte(s3Denied))
@@ -135,19 +152,21 @@ func TestCloudStorageScan(t *testing.T) {
 	defer storage.Close()
 	page := []byte(`<img src="https://media.example.test/logo.png"><img src="https://empty.example.test/a.png">` +
 		`<script src="https://files.example.test/public/app.js"></script><img src="https://priv.example.test/b.png">` +
-		`<img src="https://gh-raw.s3.amazonaws.com/c.png"><img src="https://media.sibling.test/d.png">`)
+		`<img src="https://gh-raw.s3.amazonaws.com/c.png"><img src="https://media.sibling.test/d.png">` +
+		`<img src="https://assets.example.test/e.png"><img src="https://storage.googleapis.com/gcs-raw/f.png">`)
 	d := newFakeDNS(t)
 	d.configure(func(f *fakeDNS) {
 		f.add("media.example.test. 300 IN CNAME gh-pub.s3.amazonaws.com.", "gh-pub.s3.amazonaws.com. 300 IN A 192.0.2.10",
 			"empty.example.test. 300 IN CNAME gh-empty.s3.us-east-2.amazonaws.com.", "gh-empty.s3.us-east-2.amazonaws.com. 300 IN A 192.0.2.10",
 			"files.example.test. 300 IN CNAME shopdata.blob.core.windows.net.", "shopdata.blob.core.windows.net. 300 IN A 192.0.2.11",
 			"priv.example.test. 300 IN CNAME gh-priv.s3.amazonaws.com.", "gh-priv.s3.amazonaws.com. 300 IN A 192.0.2.10",
-			"media.sibling.test. 300 IN CNAME gh-sib.s3.amazonaws.com.", "gh-sib.s3.amazonaws.com. 300 IN A 192.0.2.10")
+			"media.sibling.test. 300 IN CNAME gh-sib.s3.amazonaws.com.", "gh-sib.s3.amazonaws.com. 300 IN A 192.0.2.10",
+			"assets.example.test. 300 IN CNAME c.storage.googleapis.com.", "c.storage.googleapis.com. 300 IN A 192.0.2.12")
 	})
 	su, _ := url.Parse(storage.URL)
 	pc := probe.New(probe.Options{Timeout: 3 * time.Second, AllowPrivateHosts: []string{"127.0.0.1"}, MaxRequests: 50, DNSServer: d.addr})
 	defer pc.Close()
-	c := CloudStorage{Endpoints: map[string]string{"s3": storage.URL, "azure": storage.URL}}
+	c := CloudStorage{Endpoints: map[string]string{"s3": storage.URL, "azure": storage.URL, "gcs": storage.URL}}
 	fs, err := c.scan(context.Background(), Target{Origin: su, Probe: pc}, "example.test", page)
 	if err != nil {
 		t.Fatal(err)
@@ -162,12 +181,12 @@ func TestCloudStorageScan(t *testing.T) {
 		}
 	}
 	sort.Strings(got)
-	want := "bucket_listing_public:azure:shopdata/public,bucket_listing_public:s3:gh-pub,bucket_listing_public_empty:s3:gh-empty"
+	want := "bucket_listing_public:azure:shopdata/public,bucket_listing_public:gcs:assets.example.test,bucket_listing_public:s3:gh-pub,bucket_listing_public_empty:s3:gh-empty"
 	if strings.Join(got, ",") != want {
 		t.Fatalf("got %v want %s", got, want)
 	}
 	sort.Strings(asked)
-	if strings.Join(asked, ",") != "/gh-empty,/gh-priv,/gh-pub,/public" {
+	if strings.Join(asked, ",") != "/assets.example.test,/gh-empty,/gh-priv,/gh-pub,/public" {
 		t.Errorf("asked %v: one request per in-scope bucket, never the raw URL's or the sibling's", asked)
 	}
 }

@@ -967,7 +967,7 @@
   },
   "cloud_storage": {
     "name": "Cloud storage buckets anyone can list",
-    "description": "Looks at the names under your verified domain that your own site's home page uses and whose DNS points (CNAME) at a storage bucket (Amazon S3, Azure Blob Storage), and asks each such bucket, once and anonymously, for a single entry of its file list. Buckets of other parties that your page merely links to are never asked. Nothing is downloaded, written or guessed; file names are not kept.",
+    "description": "Looks at the names under your verified domain that your own site's home page uses and whose DNS points (CNAME) at a storage bucket (Amazon S3, Azure Blob Storage, Google Cloud Storage), and asks each such bucket, once and anonymously, for a single entry of its file list. Buckets of other parties that your page merely links to are never asked. Nothing is downloaded, written or guessed; file names are not kept.",
     "findings": {
       "bucket_listing_public": {
         "title": "Anyone can list the files in the {provider} bucket {bucket}",

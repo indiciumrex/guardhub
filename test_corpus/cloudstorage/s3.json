@@ -10,7 +10,9 @@
       "actions": [
         "Read:gh-lab-public-list", "List:gh-lab-public-list",
         "Read:gh-lab-public-two", "List:gh-lab-public-two",
-        "Read:gh-lab-objects-only"
+        "Read:gh-lab-objects-only",
+        "Read:gcs.cst-public.lab.test", "List:gcs.cst-public.lab.test",
+        "Read:gcs.cst-objects.lab.test"
       ]
     }
   ]

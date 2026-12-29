@@ -52,7 +52,7 @@ type Config struct {
 	// subdomain_takeover (SCANNER_CT_URL): empty = crt.sh, "off" = none.
 	CTURL string
 	// StorageEndpoints are stand-in endpoints for cloud_storage
-	// (SCANNER_STORAGE_ENDPOINTS="s3=http://...,azure=http://..."), for the
+	// (SCANNER_STORAGE_ENDPOINTS="s3=http://...,azure=http://...,gcs=http://..."), for the
 	// validation lab only. Empty = the providers' own endpoints.
 	StorageEndpoints map[string]string
 	// GitHubAPIURL and OSVURL are the repo-scan endpoints (ADR-0006;
@@ -166,8 +166,8 @@ func FromLookup(lookup func(string) (string, bool)) (Config, error) {
 		cfg.StorageEndpoints = map[string]string{}
 		for _, kv := range strings.Split(raw, ",") {
 			k, v, ok := strings.Cut(strings.TrimSpace(kv), "=")
-			if !ok || (k != "s3" && k != "azure") || (!strings.HasPrefix(v, "http://") && !strings.HasPrefix(v, "https://")) {
-				return Config{}, fmt.Errorf("SCANNER_STORAGE_ENDPOINTS: want s3=<url>,azure=<url>, got %q", kv)
+			if !ok || (k != "s3" && k != "azure" && k != "gcs") || (!strings.HasPrefix(v, "http://") && !strings.HasPrefix(v, "https://")) {
+				return Config{}, fmt.Errorf("SCANNER_STORAGE_ENDPOINTS: want s3=<url>,azure=<url>,gcs=<url>, got %q", kv)
 			}
 			cfg.StorageEndpoints[k] = v
 		}

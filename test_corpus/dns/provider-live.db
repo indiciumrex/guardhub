@@ -1,5 +1,5 @@
 ; Stand-in for provider zones where every resource name exists (wildcard), loaded for
-; s3.amazonaws.com, s3-website-eu-west-1.amazonaws.com, bitbucket.io, surge.sh, github.io,
+; s3.amazonaws.com, s3-website-eu-west-1.amazonaws.com, storage.googleapis.com, bitbucket.io, surge.sh, github.io,
 ; elasticbeanstalk.com, pages-host.test, canny.io, pantheonsite.io, pingdom.com and readthedocs.io
 ; (Corefile.res). Whether a resource is CLAIMED is
 ; decided by its web answer (nginx/providers.conf), as at the real providers.
