@@ -140,6 +140,14 @@ CHECK_FINDING_KEYS: dict[str, dict[str, Severity]] = {
         'coop_invalid': 'info',
         'corp_invalid': 'info',
         'cookie_response_cacheable': 'medium',
+        'cors_any_origin_with_credentials': 'high',
+        'cors_null_origin_with_credentials': 'medium',
+        'cors_lookalike_origin_with_credentials': 'high',
+        'cors_subdomain_with_credentials': 'low',
+        'cors_http_origin_with_credentials': 'low',
+        'csp_ineffective': 'low',
+        'xfo_ineffective': 'low',
+        'referrer_policy_unsafe_url': 'low',
     },
     'dns_depth': {
         'dnssec_broken': 'medium',
@@ -339,6 +347,7 @@ SITE_CHECK_IDS: tuple[str, ...] = tuple(c for c in CHECK_IDS if c not in REPO_CH
 FINDING_OWNERS: dict[str, dict[str, str]] = {
     'exposed_env': {'env_file_exposed': 'exposed_files', 'git_repository_exposed': 'exposed_files', 'cloud_credentials_exposed': 'exposed_files'},
     'default_creds': {'installer_exposed': 'open_admin', 'setup_wizard_exposed': 'open_admin', 'default_login_product': 'open_admin'},
+    'http_hardening': {'cors_any_origin_with_credentials': 'header_quality', 'cors_null_origin_with_credentials': 'header_quality', 'cors_lookalike_origin_with_credentials': 'header_quality', 'cors_subdomain_with_credentials': 'header_quality', 'cors_http_origin_with_credentials': 'header_quality', 'csp_ineffective': 'header_quality', 'xfo_ineffective': 'header_quality', 'referrer_policy_unsafe_url': 'header_quality'},
     'exposed_files': {'source_map_exposed': 'source_maps'},
     'compute_console': {'jupyter_open': 'open_admin', 'jupyter_login_exposed': 'open_admin'},
     'active_graphql': {'graphql_introspection_enabled': 'graphql_exposure'},
@@ -348,6 +357,7 @@ FINDING_OWNERS: dict[str, dict[str, str]] = {
 RETIRED_CHECKS: dict[str, str] = {
     'exposed_env': 'exposed_files',
     'default_creds': 'open_admin',
+    'http_hardening': 'header_quality',
     'compute_console': 'open_admin',
 }
 # Observe-only site checks (check-ids.json "observe": true): the only ones without an ownership proof.

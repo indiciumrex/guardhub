@@ -477,7 +477,7 @@ func redirectsToCanary(r *active.Response) bool {
 
 // ---- CORS ----
 
-// CORS: a discovered endpoint (not the home page: http_hardening covers it)
+// CORS: a discovered endpoint (not the home page: header_quality covers it)
 // grants a foreign origin credentialed access by echoing it.
 type CORS struct{}
 

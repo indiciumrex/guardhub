@@ -188,18 +188,26 @@ var FindingKeys = map[string]map[string]Severity{
 		"hsts_preload_ineligible": SeverityLow,
 	},
 	"header_quality": {
-		"csp_unsafe_eval":                  SeverityLow,
-		"csp_base_uri_missing":             SeverityLow,
-		"csp_object_src_unrestricted":      SeverityInfo,
-		"csp_trusted_types_missing":        SeverityInfo,
-		"csp_nonce_reused":                 SeverityLow,
-		"csp_nonce_short":                  SeverityInfo,
-		"csp_strict_dynamic_without_nonce": SeverityInfo,
-		"permissions_policy_missing":       SeverityInfo,
-		"coop_missing":                     SeverityInfo,
-		"coop_invalid":                     SeverityInfo,
-		"corp_invalid":                     SeverityInfo,
-		"cookie_response_cacheable":        SeverityMedium,
+		"csp_unsafe_eval":                        SeverityLow,
+		"csp_base_uri_missing":                   SeverityLow,
+		"csp_object_src_unrestricted":            SeverityInfo,
+		"csp_trusted_types_missing":              SeverityInfo,
+		"csp_nonce_reused":                       SeverityLow,
+		"csp_nonce_short":                        SeverityInfo,
+		"csp_strict_dynamic_without_nonce":       SeverityInfo,
+		"permissions_policy_missing":             SeverityInfo,
+		"coop_missing":                           SeverityInfo,
+		"coop_invalid":                           SeverityInfo,
+		"corp_invalid":                           SeverityInfo,
+		"cookie_response_cacheable":              SeverityMedium,
+		"cors_any_origin_with_credentials":       SeverityHigh,
+		"cors_null_origin_with_credentials":      SeverityMedium,
+		"cors_lookalike_origin_with_credentials": SeverityHigh,
+		"cors_subdomain_with_credentials":        SeverityLow,
+		"cors_http_origin_with_credentials":      SeverityLow,
+		"csp_ineffective":                        SeverityLow,
+		"xfo_ineffective":                        SeverityLow,
+		"referrer_policy_unsafe_url":             SeverityLow,
 	},
 	"dns_depth": {
 		"dnssec_broken":         SeverityMedium,
@@ -417,6 +425,7 @@ var ActiveChecks = map[string]bool{
 var FindingOwners = map[string]map[string]string{
 	"exposed_env":     {"env_file_exposed": "exposed_files", "git_repository_exposed": "exposed_files", "cloud_credentials_exposed": "exposed_files"},
 	"default_creds":   {"installer_exposed": "open_admin", "setup_wizard_exposed": "open_admin", "default_login_product": "open_admin"},
+	"http_hardening":  {"cors_any_origin_with_credentials": "header_quality", "cors_null_origin_with_credentials": "header_quality", "cors_lookalike_origin_with_credentials": "header_quality", "cors_subdomain_with_credentials": "header_quality", "cors_http_origin_with_credentials": "header_quality", "csp_ineffective": "header_quality", "xfo_ineffective": "header_quality", "referrer_policy_unsafe_url": "header_quality"},
 	"exposed_files":   {"source_map_exposed": "source_maps"},
 	"compute_console": {"jupyter_open": "open_admin", "jupyter_login_exposed": "open_admin"},
 	"active_graphql":  {"graphql_introspection_enabled": "graphql_exposure"},
@@ -427,14 +436,16 @@ var FindingOwners = map[string]map[string]string{
 var RetiredChecks = map[string]string{
 	"exposed_env":     "exposed_files",
 	"default_creds":   "open_admin",
+	"http_hardening":  "header_quality",
 	"compute_console": "open_admin",
 }
 
 // FingerprintAs: check id -> finding key -> the retired check id its fingerprint uses
 // (check-ids.json "fingerprint_as"), so a merged finding keeps its identity.
 var FingerprintAs = map[string]map[string]string{
-	"open_admin":    {"installer_exposed": "default_creds", "setup_wizard_exposed": "default_creds", "default_login_product": "default_creds", "jupyter_open": "compute_console", "jupyter_login_exposed": "compute_console"},
-	"exposed_files": {"env_file_exposed": "exposed_env", "git_repository_exposed": "exposed_env", "cloud_credentials_exposed": "exposed_env"},
+	"open_admin":     {"installer_exposed": "default_creds", "setup_wizard_exposed": "default_creds", "default_login_product": "default_creds", "jupyter_open": "compute_console", "jupyter_login_exposed": "compute_console"},
+	"header_quality": {"cors_any_origin_with_credentials": "http_hardening", "cors_null_origin_with_credentials": "http_hardening", "cors_lookalike_origin_with_credentials": "http_hardening", "cors_subdomain_with_credentials": "http_hardening", "cors_http_origin_with_credentials": "http_hardening", "csp_ineffective": "http_hardening", "xfo_ineffective": "http_hardening", "referrer_policy_unsafe_url": "http_hardening"},
+	"exposed_files":  {"env_file_exposed": "exposed_env", "git_repository_exposed": "exposed_env", "cloud_credentials_exposed": "exposed_env"},
 }
 
 // ObserveChecks holds the observe-only site checks (check-ids.json "observe": true).

@@ -27,8 +27,10 @@ import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MANIFESTS = os.path.join(HERE, "..", "..", "manifests")
-# check -> the oracle output field holding its keys
-CHECKS = {"header_quality": "keys", "cookie_depth": "cookie_keys", "exposed_files": "file_keys", "source_maps": "map_keys", "js_libraries": "js_keys", "content_signals": "content_keys", "js_secrets": "secret_keys", "graphql_exposure": "gql_keys", "security_txt": "sectxt_keys", "exposed_services": "service_keys", "weak_signing_keys": "signing_keys", "cms_exposure": "cms_keys", "form_security": "form_keys", "baas_config": "baas_keys", "oidc_config": "oidc_keys", "ssh_config": "ssh_keys", "domain_registration": "domain_keys", "third_party_scripts": "script_keys", "open_admin": "admin_keys", "http_hardening": "hard_keys", "info_leak": "info_keys"}
+# check -> the oracle output field(s) holding its keys. header_quality's truth is both its own
+# fields: http_hardening (oracle field hard_keys) is merged into header_quality (check-ids.json
+# "retired_into"), so the oracle's http_hardening verdicts are now header_quality's.
+CHECKS = {"header_quality": ("keys", "hard_keys"), "cookie_depth": "cookie_keys", "exposed_files": "file_keys", "source_maps": "map_keys", "js_libraries": "js_keys", "content_signals": "content_keys", "js_secrets": "secret_keys", "graphql_exposure": "gql_keys", "security_txt": "sectxt_keys", "exposed_services": "service_keys", "weak_signing_keys": "signing_keys", "cms_exposure": "cms_keys", "form_security": "form_keys", "baas_config": "baas_keys", "oidc_config": "oidc_keys", "ssh_config": "ssh_keys", "domain_registration": "domain_keys", "third_party_scripts": "script_keys", "open_admin": "admin_keys", "info_leak": "info_keys"}
 # source_maps owns source_map_exposed (apps/scanner/internal/checks/ownership.go): the files
 # oracle's source-map keys are its truth, the rest stays exposed_files' truth
 MAP_KEY = "source_map_exposed:"
@@ -289,7 +291,8 @@ def main() -> int:
             elif t is None or any(n.startswith("fetch failed") for n in t["notes"]):
                 status, got = "UNMEASURED", set()
             else:
-                got = set(t.get(field, []))
+                fields = field if isinstance(field, tuple) else (field,)
+                got = set().union(*(t.get(f, []) for f in fields))
                 status = "ok" if agree(check, got, want) else "MISMATCH"
             rows.append(
                 {

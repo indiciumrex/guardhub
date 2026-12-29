@@ -86,7 +86,6 @@ func DefaultWith(o Options) *Registry {
 		OpenAdmin{},
 		InfoLeak{},
 		TLSConfig{Roots: o.Roots},
-		HTTPHardening{},
 		DNSEmail{RecursionProbe: o.DNSRecursionProbe},
 		SubdomainTakeover{CTURL: o.CTURL},
 		TLSDepth{Roots: o.Roots},

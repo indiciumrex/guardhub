@@ -2,7 +2,7 @@ target: jupyter-open
 origin: http://jupyter-open.lab.test:8888
 description: >
   JupyterLab 4.6.6 (quay.io/jupyter/base-notebook, pinned) started with --IdentityProvider.token= and no password: every API answers without authentication.
-checks: [security_headers, tls_cert, open_admin, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration, third_party_scripts]
+checks: [security_headers, tls_cert, open_admin, info_leak, tls_config, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration, third_party_scripts]
 expect:
   - {check: security_txt, key: security_txt_missing, location: "http://jupyter-open.lab.test:8888/.well-known/security.txt", why: "Neither /.well-known/security.txt nor /security.txt is on this site."}
   - {check: open_admin, key: jupyter_open, why: "JupyterLab with an empty token and no password: /api/kernelspecs (authenticated by default) answers 200 with the kernelspec document, so anyone can start a kernel."}
@@ -20,7 +20,7 @@ expect:
   - check: info_leak
     key: server_version_disclosed
     why: "'Server: TornadoServer/6.6.2' on every response (curl, local run of the image's exact jupyter_server 2.21.1 / tornado 6.6.2, 2026-12-05)."
-  - check: http_hardening
+  - check: header_quality
     key: csp_ineffective
     why: >-
       Jupyter Server's only CSP is "frame-ancestors 'self'; report-uri /api/security/csp-report": no script-src or

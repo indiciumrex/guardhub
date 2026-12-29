@@ -39,6 +39,7 @@ def test_every_retired_check_hands_every_key_over() -> None:
         "exposed_env": "exposed_files",
         "default_creds": "open_admin",
         "compute_console": "open_admin",
+        "http_hardening": "header_quality",
     }
     for retired, into in RETIRED_CHECKS.items():
         for key, sev in CHECK_FINDING_KEYS[retired].items():

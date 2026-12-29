@@ -98,17 +98,18 @@
     },
     {
       "id": "http_hardening",
+      "retired_into": "header_quality",
       "category": "hardening",
       "observe": true,
       "finding_keys": [
-        { "key": "cors_any_origin_with_credentials", "severity": "high", "params": ["origin"] },
-        { "key": "cors_null_origin_with_credentials", "severity": "medium", "params": [] },
-        { "key": "cors_lookalike_origin_with_credentials", "severity": "high", "params": ["origin"] },
-        { "key": "cors_subdomain_with_credentials", "severity": "low", "params": ["origin"] },
-        { "key": "cors_http_origin_with_credentials", "severity": "low", "params": ["origin"] },
-        { "key": "csp_ineffective", "severity": "low", "params": ["reasons"] },
-        { "key": "xfo_ineffective", "severity": "low", "params": ["value"] },
-        { "key": "referrer_policy_unsafe_url", "severity": "low", "params": [] }
+        { "key": "cors_any_origin_with_credentials", "severity": "high", "params": ["origin"], "owner": "header_quality" },
+        { "key": "cors_null_origin_with_credentials", "severity": "medium", "params": [], "owner": "header_quality" },
+        { "key": "cors_lookalike_origin_with_credentials", "severity": "high", "params": ["origin"], "owner": "header_quality" },
+        { "key": "cors_subdomain_with_credentials", "severity": "low", "params": ["origin"], "owner": "header_quality" },
+        { "key": "cors_http_origin_with_credentials", "severity": "low", "params": ["origin"], "owner": "header_quality" },
+        { "key": "csp_ineffective", "severity": "low", "params": ["reasons"], "owner": "header_quality" },
+        { "key": "xfo_ineffective", "severity": "low", "params": ["value"], "owner": "header_quality" },
+        { "key": "referrer_policy_unsafe_url", "severity": "low", "params": [], "owner": "header_quality" }
       ]
     },
     {
@@ -160,7 +161,15 @@
         { "key": "coop_missing", "severity": "info", "params": [] },
         { "key": "coop_invalid", "severity": "info", "params": [] },
         { "key": "corp_invalid", "severity": "info", "params": [] },
-        { "key": "cookie_response_cacheable", "severity": "medium", "params": ["cookie_name", "cache_control"] }
+        { "key": "cookie_response_cacheable", "severity": "medium", "params": ["cookie_name", "cache_control"] },
+        { "key": "cors_any_origin_with_credentials", "severity": "high", "params": ["origin"], "fingerprint_as": "http_hardening" },
+        { "key": "cors_null_origin_with_credentials", "severity": "medium", "params": [], "fingerprint_as": "http_hardening" },
+        { "key": "cors_lookalike_origin_with_credentials", "severity": "high", "params": ["origin"], "fingerprint_as": "http_hardening" },
+        { "key": "cors_subdomain_with_credentials", "severity": "low", "params": ["origin"], "fingerprint_as": "http_hardening" },
+        { "key": "cors_http_origin_with_credentials", "severity": "low", "params": ["origin"], "fingerprint_as": "http_hardening" },
+        { "key": "csp_ineffective", "severity": "low", "params": ["reasons"], "fingerprint_as": "http_hardening" },
+        { "key": "xfo_ineffective", "severity": "low", "params": ["value"], "fingerprint_as": "http_hardening" },
+        { "key": "referrer_policy_unsafe_url", "severity": "low", "params": [], "fingerprint_as": "http_hardening" }
       ]
     },
     {

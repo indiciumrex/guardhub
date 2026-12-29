@@ -83,7 +83,7 @@ func TestHTTPHardeningCORSAllowList(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			srv, _ := corsSite(t, tc.tls, tc.trust)
-			got := keysOf(run(t, HTTPHardening{}, srv.URL))
+			got := keysOf(run(t, hardening{}, srv.URL))
 			if strings.Join(got, ",") != strings.Join(tc.want, ",") {
 				t.Fatalf("got %v, want %v", got, tc.want)
 			}
@@ -93,7 +93,7 @@ func TestHTTPHardeningCORSAllowList(t *testing.T) {
 
 func TestHTTPHardeningCORSOrigins(t *testing.T) {
 	srv, seen := corsSite(t, true, func(string, string) bool { return false })
-	run(t, HTTPHardening{}, srv.URL)
+	run(t, hardening{}, srv.URL)
 	host, hostPort := hostOf(t, srv.URL)
 	want := []string{
 		"https://guardhub-cors-check.invalid", "null",
@@ -107,7 +107,7 @@ func TestHTTPHardeningCORSOrigins(t *testing.T) {
 	}
 	// the finding names the origin it was given
 	srv2, _ := corsSite(t, true, func(o, h string) bool { return o == "http://"+h })
-	fs := run(t, HTTPHardening{}, srv2.URL)
+	fs := run(t, hardening{}, srv2.URL)
 	_, hp2 := hostOf(t, srv2.URL)
 	if f := findKey(t, fs, "cors_http_origin_with_credentials"); f.Params["origin"] != "http://"+hp2 {
 		t.Fatalf("origin param %v", f.Params)
@@ -148,7 +148,7 @@ func TestHTTPHardeningXFORepeated(t *testing.T) {
 		_, _ = io.WriteString(w, "<!doctype html><title>t</title>")
 	}))
 	defer srv.Close()
-	if fs := run(t, HTTPHardening{}, srv.URL); hasKey(fs, "xfo_ineffective") {
+	if fs := run(t, hardening{}, srv.URL); hasKey(fs, "xfo_ineffective") {
 		t.Fatalf("repeated SAMEORIGIN reported: %v", keysOf(fs))
 	}
 }
@@ -180,7 +180,7 @@ func TestHTTPHardeningReferrerMeta(t *testing.T) {
 			}
 			_, _ = io.WriteString(w, c.body)
 		}))
-		fs := run(t, HTTPHardening{}, srv.URL)
+		fs := run(t, hardening{}, srv.URL)
 		srv.Close()
 		if got := hasKey(fs, "referrer_policy_unsafe_url"); got != c.want {
 			t.Errorf("header %q body %q: got %v, want %v", c.header, c.body, got, c.want)

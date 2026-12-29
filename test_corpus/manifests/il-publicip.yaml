@@ -2,6 +2,6 @@ target: il-publicip
 origin: http://il-publicip.lab.test
 description: >
   Look-alikes of internal addresses: a backend name, a public (TEST-NET-3) hop, 172.32.x (outside 172.16/12) and a request-echo header (negative) (nginx/il.conf).
-checks: [security_headers, tls_cert, open_admin, info_leak, tls_config, http_hardening, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration, third_party_scripts]
+checks: [security_headers, tls_cert, open_admin, info_leak, tls_config, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration, third_party_scripts]
 expect:
   - {check: tls_cert, key: https_unavailable, why: "Plain HTTP only: nothing listens on 443."}
