@@ -97,6 +97,7 @@ func TestManifestValidation(t *testing.T) {
 			Expect: []Expectation{{Check: "info_leak", Key: "nope", Why: "y"}}},
 		{Target: "x", Origin: "http://x", Checks: []string{"info_leak"}, // expectation for an unscored check
 			Expect: []Expectation{{Check: "security_headers", Key: "csp_missing", Why: "y"}}},
+		{Target: "x", Origin: "http://x", Checks: []string{"exposed_env"}}, // retired into exposed_files
 	}
 	for i, m := range bad {
 		if m.Validate() == nil {

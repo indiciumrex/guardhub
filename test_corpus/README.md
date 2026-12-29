@@ -115,7 +115,7 @@ check may derive a finding.
 | `ss-*` | `clean`'s headers and TLS with an SSH server on the same address (nginx `ss.conf`, `ss/`): real OpenSSH 8.6 (defaults; set up for old clients) and 10.3 with retired algorithms, a stand-in whose name says 1.99; `ss-safe` (10.3 defaults), `ss-hard` (8.6, AES-GCM and AES-CTR only) and `ss-alike` (HTTP on port 22) are negatives | `ssh_config` (truth: `oracles/ssh`, ssh-audit) |
 | `dr-*` | `clean`'s headers and TLS (nginx `dr.conf`); the registry stand-in `dr/rdap.py` holds the differences: expired, ending in 3, 6 and 10 days, no transfer lock; `dr-good`, `dr-month` (20 days), `dr-registry` (locked by the registry), `dr-nodate` and `dr-unknown` (404) are negatives | `domain_registration` (truth: `oracles/registry`, whoisit) |
 | `tp-*` | `clean`'s headers and TLS (nginx `tp.conf`), pages in `tp/` that load scripts from unregistered domains (directly and through a CNAME) and from domains about to be deleted; `tp-live`, `tp-oldname`, `tp-nodns` (registered, no DNS), `tp-sri`, `tp-inert` and `tp-own` are negatives | `third_party_scripts` (truth: `oracles/registry`, html5lib + dig + whoisit) |
-| `leaky` | a careless static deployment (.env, .git, .aws, autoindex) | `exposed_env`, `info_leak` |
+| `leaky` | a careless static deployment (.env, .git, .aws, autoindex) | `exposed_files`, `info_leak` |
 | `juice-shop` | OWASP Juice Shop (SPA: 200 for every path) | soft-404 trap, `info_leak`, `open_admin` |
 | `dvwa` | DVWA + MariaDB | headers, versions, cookies |
 | `webgoat` | OWASP WebGoat (empty 404 at `/`) | non-document trap |

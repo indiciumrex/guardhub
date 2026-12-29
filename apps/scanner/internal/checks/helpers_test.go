@@ -189,7 +189,7 @@ func validateFindings(t *testing.T, fs []evidence.Finding) {
 		if len(f.Evidence.RedactedPayload) > evidence.MaxPayloadLen || f.Evidence.Location == "" || f.Evidence.RedactedPayload == "" {
 			t.Fatalf("%s: bad evidence %+v", f.FindingKey, f.Evidence)
 		}
-		if !hex64.MatchString(f.Fingerprint) || f.Fingerprint != evidence.Fingerprint(f.CheckID, f.FindingKey, f.Evidence.Location) {
+		if !hex64.MatchString(f.Fingerprint) || f.Fingerprint != evidence.Fingerprint(fingerprintCheck(f.CheckID, f.FindingKey), f.FindingKey, f.Evidence.Location) {
 			t.Fatalf("%s: bad fingerprint", f.FindingKey)
 		}
 		if seen[f.Fingerprint] {
@@ -209,10 +209,20 @@ func TestRegistryMatchesCatalog(t *testing.T) {
 	rr := DefaultRepo(RepoOptions{})
 	// active checks (ADR-0008) run in activescan, never in a site or repo registry;
 	// activescan's own test matches them with the catalogue
-	if len(r.IDs())+len(rr.IDs())+len(evidence.ActiveChecks) != len(cat) {
-		t.Fatalf("registries have %v + %v (+%d active), catalog has %d checks", r.IDs(), rr.IDs(), len(evidence.ActiveChecks), len(cat))
+	// retired checks (check-ids.json "retired_into") stay in the catalog for history but never run
+	if len(r.IDs())+len(rr.IDs())+len(evidence.ActiveChecks)+len(evidence.RetiredChecks) != len(cat) {
+		t.Fatalf("registries have %v + %v (+%d active, +%d retired), catalog has %d checks", r.IDs(), rr.IDs(), len(evidence.ActiveChecks), len(evidence.RetiredChecks), len(cat))
 	}
 	for id := range cat {
+		if into := evidence.RetiredChecks[id]; into != "" {
+			if _, ok := r.Get(id); ok {
+				t.Fatalf("retired check %s must not be registered (merged into %s)", id, into)
+			}
+			if _, ok := r.Get(into); !ok {
+				t.Fatalf("%s is retired into %s, which is not registered", id, into)
+			}
+			continue
+		}
 		if evidence.ActiveChecks[id] {
 			if _, site := r.Get(id); site {
 				t.Fatalf("active check %s must not be a site check", id)
@@ -264,7 +274,7 @@ func TestChecksAreDeterministic(t *testing.T) {
 		"/server-status": html("<title>Apache Status</title><h1>Apache Server Status for x</h1>"),
 		"/":              html("<title>x</title>"),
 	})
-	for _, c := range []Check{ExposedEnv{}, OpenAdmin{}, InfoLeak{}, SecurityHeaders{}, DefaultCreds{}} {
+	for _, c := range []Check{ExposedFiles{}, OpenAdmin{}, InfoLeak{}, SecurityHeaders{}, DefaultCreds{}} {
 		a := run(t, c, srv.URL)
 		b := run(t, c, srv.URL)
 		ja, _ := json.Marshal(a)
@@ -273,4 +283,12 @@ func TestChecksAreDeterministic(t *testing.T) {
 			t.Fatalf("%s not deterministic:\n%s\n%s", c.ID(), ja, jb)
 		}
 	}
+}
+
+// fingerprintCheck: the check id a fingerprint uses (a retired check's for a merged key).
+func fingerprintCheck(checkID, key string) string {
+	if legacy := evidence.FingerprintAs[checkID][key]; legacy != "" {
+		return legacy
+	}
+	return checkID
 }

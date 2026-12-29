@@ -45,7 +45,10 @@ async def customer_scan(owner: httpx.AsyncClient, redis: Redis, scanner: FakeSca
     assert (await owner.post(f"/api/v1/projects/{project_id}/verify")).json()["verified"] is True
     scanner.findings = [
         raw_finding(
-            "exposed_env", "env_file_exposed", f"https://{host}/.env", {"path": "/.env", "secret_count": "2"}
+            "exposed_files",
+            "env_file_exposed",
+            f"https://{host}/.env",
+            {"path": "/.env", "secret_count": "2"},
         ),
         raw_finding("security_headers", "csp_missing", f"https://{host}/"),
     ]
@@ -99,7 +102,7 @@ async def test_overview_findings_triage_risk_and_rerun(redis: Redis, scanner: Fa
         assert any(a["ip_hash"] for a in ov["recent_audit"])
         assert all("198.51.100.7" not in json.dumps(a) for a in ov["recent_audit"])
 
-        groups = (await client.get(f"{ADMIN}/findings", params={"check_id": "exposed_env"})).json()
+        groups = (await client.get(f"{ADMIN}/findings", params={"check_id": "exposed_files"})).json()
         env = next(g for g in groups if g["finding_key"] == "env_file_exposed")
         assert env["triage"] == "new" and env["occurrences"] >= 1
         assert "CWE-538" in env["classification"]["cwe"]
@@ -116,7 +119,7 @@ async def test_overview_findings_triage_risk_and_rerun(redis: Redis, scanner: Fa
         fp = (await client.get(f"{ADMIN}/findings", params={"triage": "false_positive"})).json()
         assert any(g["fingerprint"] == env["fingerprint"] for g in fp)
         stats = {s["check_id"]: s for s in (await client.get(f"{ADMIN}/modules/stats")).json()}
-        assert stats["exposed_env"]["triage"]["false_positive"] >= 1
+        assert stats["exposed_files"]["triage"]["false_positive"] >= 1
         trail = (
             await client.get(f"{ADMIN}/audit", params={"action": "finding.", "target": env["fingerprint"]})
         ).json()
@@ -242,22 +245,22 @@ async def test_orchestration_reports_active_testing_off(client: httpx.AsyncClien
 
 async def test_a_safe_stop_is_incomplete_not_a_module_failure(redis: Redis, scanner: FakeScanner) -> None:
     """A check the scanner stopped on purpose (request budget) is kept apart from failures."""
-    scanner.failed_checks, scanner.fail_reason = {"exposed_env"}, "budget_exceeded"
+    scanner.failed_checks, scanner.fail_reason = {"exposed_files"}, "budget_exceeded"
     try:
         async with new_client("198.51.100.183") as owner, new_client() as client:
             scan_id = await customer_scan(owner, redis, scanner)
             progress = (await owner.get(f"/api/v1/scans/{scan_id}")).json()["progress"]
-            item = next(p for p in progress if p["check_id"] == "exposed_env")
+            item = next(p for p in progress if p["check_id"] == "exposed_files")
             assert item["status"] == "failed" and item["reason"] == "budget_exceeded"
             async with db_session(DbContext.system()) as session:
                 scan = await session.get(Scan, uuid.UUID(scan_id))
-                assert scan is not None and scan.check_errors == {"exposed_env": "budget_exceeded"}
+                assert scan is not None and scan.check_errors == {"exposed_files": "budget_exceeded"}
             await make_admin(client)
             rates = {m["check_id"]: m for m in (await client.get(f"{ADMIN}/overview")).json()["modules"]}
-            ef = rates["exposed_env"]
+            ef = rates["exposed_files"]
             assert ef["safe_stopped"] >= 1
             assert ef["runs"] - ef["safe_stopped"] - ef["failed"] >= 0
             stats = {s["check_id"]: s for s in (await client.get(f"{ADMIN}/modules/stats")).json()}
-            assert stats["exposed_env"]["safe_stopped_7d"] >= 1
+            assert stats["exposed_files"]["safe_stopped_7d"] >= 1
     finally:
         scanner.failed_checks, scanner.fail_reason = set(), "timeout"

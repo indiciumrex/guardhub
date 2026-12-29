@@ -66,7 +66,7 @@ func newEnv(t *testing.T, allow []string, resolver probe.Resolver) *env {
 	svc := &Service{
 		RDB:              rdb,
 		Consumer:         "test-consumer",
-		Registry:         checks.NewRegistry(checks.ExposedEnv{}, checks.SecurityHeaders{}, panicCheck{}),
+		Registry:         checks.NewRegistry(checks.ExposedFiles{}, checks.SecurityHeaders{}, panicCheck{}),
 		NewScanProbe:     func() *probe.Client { return probe.New(opts) },
 		NewVerifyProbe:   func() *probe.Client { v := opts; v.InsecureSkipVerify = false; return probe.New(v) },
 		Workers:          2,
@@ -162,7 +162,7 @@ func TestScanJobEndToEnd(t *testing.T) {
 	defer srv.Close()
 
 	e := newEnv(t, []string{"127.0.0.1"}, nil)
-	e.enqueue(t, scanJob(srv.URL, "exposed_env", "security_headers", "info_leak", "bogus_check"))
+	e.enqueue(t, scanJob(srv.URL, "exposed_files", "security_headers", "info_leak", "bogus_check"))
 	e.processOne(t)
 
 	evs := e.events(t)
@@ -178,7 +178,7 @@ func TestScanJobEndToEnd(t *testing.T) {
 		t.Fatalf("findings: %v", findings)
 	}
 	f := findings[0].(map[string]any)
-	if f["check_id"] != "exposed_env" || f["finding_key"] != "env_file_exposed" || f["severity"] != "critical" {
+	if f["check_id"] != "exposed_files" || f["finding_key"] != "env_file_exposed" || f["severity"] != "critical" {
 		t.Fatalf("finding: %v", f)
 	}
 	raw, _ := json.Marshal(completed)
@@ -191,7 +191,7 @@ func TestScanJobEndToEnd(t *testing.T) {
 		id, status string
 		err        any
 	}{
-		{"exposed_env", "done", nil},
+		{"exposed_files", "done", nil},
 		{"security_headers", "done", nil},
 		{"info_leak", "failed", "internal"},
 		{"bogus_check", "failed", "unknown_check"},
@@ -210,7 +210,7 @@ func TestScanJobEndToEnd(t *testing.T) {
 	}
 
 	key := "gh:scan:scan-1:progress"
-	for id, st := range map[string]string{"exposed_env": "done", "security_headers": "done", "info_leak": "failed", "bogus_check": "failed"} {
+	for id, st := range map[string]string{"exposed_files": "done", "security_headers": "done", "info_leak": "failed", "bogus_check": "failed"} {
 		if got := e.mr.HGet(key, id); got != st {
 			t.Errorf("progress %s = %q, want %q", id, got, st)
 		}
@@ -228,7 +228,7 @@ func TestScanJobBlockedTarget(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { hits.Add(1) }))
 	defer srv.Close()
 	e := newEnv(t, nil, nil) // no allowlist: 127.0.0.1 is private
-	e.enqueue(t, scanJob(srv.URL, "exposed_env"))
+	e.enqueue(t, scanJob(srv.URL, "exposed_files"))
 	e.processOne(t)
 	evs := e.events(t)
 	if len(evs) != 2 || evs[1]["type"] != EventScanFailed || evs[1]["error"] != ErrCodeTargetBlocked {
@@ -237,7 +237,7 @@ func TestScanJobBlockedTarget(t *testing.T) {
 	if hits.Load() != 0 {
 		t.Fatal("blocked target was contacted")
 	}
-	if e.mr.HGet("gh:scan:scan-1:progress", "exposed_env") != "failed" {
+	if e.mr.HGet("gh:scan:scan-1:progress", "exposed_files") != "failed" {
 		t.Fatal("progress should be failed")
 	}
 	if e.pendingCount(t) != 0 {
@@ -250,7 +250,7 @@ func TestScanJobUnreachableTarget(t *testing.T) {
 	addr := l.Addr().String()
 	_ = l.Close()
 	e := newEnv(t, []string{"127.0.0.1"}, nil)
-	e.enqueue(t, scanJob("http://"+addr, "exposed_env"))
+	e.enqueue(t, scanJob("http://"+addr, "exposed_files"))
 	e.processOne(t)
 	evs := e.events(t)
 	if len(evs) != 2 || evs[1]["type"] != EventScanFailed || evs[1]["error"] != ErrCodeTargetUnreachable {
@@ -270,7 +270,7 @@ func TestScanDeadlineEnforced(t *testing.T) {
 	}))
 	defer srv.Close()
 	e := newEnv(t, []string{"127.0.0.1"}, nil)
-	job := scanJob(srv.URL, "exposed_env")
+	job := scanJob(srv.URL, "exposed_files")
 	job["deadline_seconds"] = 1
 	e.enqueue(t, job)
 	start := time.Now()

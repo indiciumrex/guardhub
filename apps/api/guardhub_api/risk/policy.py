@@ -53,7 +53,17 @@ _RULE_ID = re.compile(r"^[a-z][a-z0-9_]{1,47}$")
 # Finding kinds that expose a usable secret (check_id, or check_id/finding_key). Test-mode keys
 # (repo_secrets/test_mode_secret, js_secrets/test_secret_in_javascript) are deliberately left out.
 SECRET_KINDS: Final[frozenset[str]] = frozenset(
-    {"repo_secrets", "js_secrets", "exposed_env", "baas_config", "oidc_config/oidc_private_key_published"}
+    {
+        "repo_secrets",
+        "js_secrets",
+        "exposed_env",
+        "baas_config",
+        "oidc_config/oidc_private_key_published",
+        # exposed_env's secret files, merged into exposed_files (the rest of exposed_files is not a secret)
+        "exposed_files/env_file_exposed",
+        "exposed_files/git_repository_exposed",
+        "exposed_files/cloud_credentials_exposed",
+    }
 )
 SECRET_EXCLUDED: Final[frozenset[str]] = frozenset(
     {"repo_secrets/test_mode_secret", "js_secrets/test_secret_in_javascript"}
@@ -220,7 +230,7 @@ class Facts(BaseModel):
 
 def is_secret(check_id: str, finding_key: str) -> bool:
     kind = f"{check_id}/{finding_key}"
-    return check_id in SECRET_KINDS and kind not in SECRET_EXCLUDED
+    return (check_id in SECRET_KINDS or kind in SECRET_KINDS) and kind not in SECRET_EXCLUDED
 
 
 def _yn(ok: bool) -> str:

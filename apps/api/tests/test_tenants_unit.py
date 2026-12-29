@@ -13,11 +13,11 @@ from guardhub_api.admin import approvals
 from guardhub_api.admin import tenants as admin_tenants
 from guardhub_api.auth import rbac
 from guardhub_api.db.models import CustomerExport, TenantProfile, User
-from guardhub_api.findings.contract_gen import ACTIVE_CHECK_IDS, SITE_CHECK_IDS
+from guardhub_api.findings.contract_gen import ACTIVE_CHECK_IDS, RETIRED_CHECKS, SITE_CHECK_IDS
 from guardhub_api.main import app
 from guardhub_api.tenants import exports, policy
 
-SITE = list(SITE_CHECK_IDS)
+SITE = [c for c in SITE_CHECK_IDS if c not in RETIRED_CHECKS]  # the checks that still run
 ACTIVE = ACTIVE_CHECK_IDS[0]
 
 
@@ -43,6 +43,15 @@ def test_an_override_can_never_enable_an_active_module() -> None:
     out = policy.apply_overrides(ordered, [SITE[0], ACTIVE], {ACTIVE: False}, lambda _k: True)
     assert ACTIVE in out
     assert policy.is_active_module("active_something_new")
+
+
+def test_a_retired_check_never_runs_whatever_is_stored() -> None:
+    retired = next(iter(RETIRED_CHECKS))
+    ordered = list(SITE_CHECK_IDS)
+    out = policy.apply_overrides(ordered, [retired, SITE[0]], {retired: True}, lambda _k: True)
+    assert retired not in out and SITE[0] in out
+    assert policy.override_refusal(retired, True) == "override_module_retired"
+    assert policy.override_refusal(retired, False) is None  # off is always allowed
 
 
 def test_override_refusals(monkeypatch: pytest.MonkeyPatch) -> None:

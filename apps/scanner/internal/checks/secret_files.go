@@ -1,9 +1,11 @@
 package checks
 
-// exposed_env: looks for publicly downloadable secret files (.env variants,
-// the .git directory, AWS credentials). Detection is by file content, never
-// by status code; the evidence shows at most a few lines with every value
-// masked to its last 4 characters.
+// Secret files, the part of exposed_files that was the exposed_env check until the two were
+// merged (check-ids.json "retired_into"): publicly downloadable .env variants, the .git
+// directory and AWS credentials. Detection is by file content, never by status code; the
+// evidence shows at most a few lines with every value masked to its last 4 characters. The
+// finding keys keep exposed_env's fingerprints ("fingerprint_as"), so a known exposure is not
+// reported as new after the merge.
 
 import (
 	"context"
@@ -15,14 +17,12 @@ import (
 	"github.com/hksolutions/guardhub/apps/scanner/internal/probe"
 )
 
-// ExposedEnv implements the exposed_env check.
-type ExposedEnv struct{}
-
-// ID implements Check.
-func (ExposedEnv) ID() string { return evidence.CheckExposedEnv }
-
 // envPaths are probed in this order.
 var envPaths = []string{"/.env", "/.env.local", "/.env.production", "/.env.backup"}
+
+// secretFileProbes is the most requests secretFiles sends: the four dotenv paths, up to three
+// Git paths and the AWS credentials file (the baseline is counted by the caller).
+const secretFileProbes = 8
 
 const maxEvidenceLines = 5
 
@@ -32,13 +32,8 @@ var (
 	awsKeyLineRe = regexp.MustCompile(`(?im)^\s*aws_access_key_id\s*=\s*\S+`)
 )
 
-// Run implements Check.
-func (c ExposedEnv) Run(ctx context.Context, t Target) ([]evidence.Finding, error) {
-	f := newFetcher(t)
-	base, err := f.baseline(ctx)
-	if err != nil {
-		return nil, err
-	}
+// secretFiles probes the secret files for check id (exposed_files) and returns what it found.
+func secretFiles(ctx context.Context, f *fetcher, t Target, base *probe.Response, id string) ([]evidence.Finding, error) {
 	var out []evidence.Finding
 
 	for _, p := range envPaths {
@@ -47,7 +42,7 @@ func (c ExposedEnv) Run(ctx context.Context, t Target) ([]evidence.Finding, erro
 			return out, err
 		}
 		if count, ok := envFileSignature(resp, base); ok {
-			out = append(out, evidence.New(c.ID(), "env_file_exposed",
+			out = append(out, evidence.New(id, "env_file_exposed",
 				map[string]string{"path": p, "secret_count": strconv.Itoa(count)},
 				evidence.KindHttpResponse, t.URL(p), maskedExcerpt(resp.Body)))
 		}
@@ -58,17 +53,17 @@ func (c ExposedEnv) Run(ctx context.Context, t Target) ([]evidence.Finding, erro
 	if resp, err := f.get(ctx, "/.git/HEAD"); err != nil {
 		return out, err
 	} else if gitHeadSignature(resp, base) {
-		out = append(out, evidence.New(c.ID(), "git_repository_exposed", map[string]string{"path": "/.git/HEAD"},
+		out = append(out, evidence.New(id, "git_repository_exposed", map[string]string{"path": "/.git/HEAD"},
 			evidence.KindHttpResponse, t.URL("/.git/HEAD"), maskedExcerpt(resp.Body)))
 	} else if resp, err := f.get(ctx, "/.git/config"); err != nil {
 		return out, err
 	} else if gitConfigSignature(resp, base) {
-		out = append(out, evidence.New(c.ID(), "git_repository_exposed", map[string]string{"path": "/.git/config"},
+		out = append(out, evidence.New(id, "git_repository_exposed", map[string]string{"path": "/.git/config"},
 			evidence.KindHttpResponse, t.URL("/.git/config"), maskedExcerpt(resp.Body)))
 	} else if resp, err := f.get(ctx, "/.git/index"); err != nil {
 		return out, err
 	} else if gitIndexSignature(resp, base) {
-		out = append(out, evidence.New(c.ID(), "git_repository_exposed", map[string]string{"path": "/.git/index"},
+		out = append(out, evidence.New(id, "git_repository_exposed", map[string]string{"path": "/.git/index"},
 			evidence.KindHttpResponse, t.URL("/.git/index"),
 			"GET /.git/index -> HTTP 200, the Git index signature (\"DIRC\" + supported version). No contents are stored."))
 	}
@@ -78,10 +73,10 @@ func (c ExposedEnv) Run(ctx context.Context, t Target) ([]evidence.Finding, erro
 		return out, err
 	}
 	if awsCredentialsSignature(resp, base) {
-		out = append(out, evidence.New(c.ID(), "cloud_credentials_exposed", map[string]string{"path": "/.aws/credentials"},
+		out = append(out, evidence.New(id, "cloud_credentials_exposed", map[string]string{"path": "/.aws/credentials"},
 			evidence.KindHttpResponse, t.URL("/.aws/credentials"), maskedExcerpt(resp.Body)))
 	}
-	return out, f.done()
+	return out, nil
 }
 
 // usableFileResponse filters out errors, HTML pages (SPA/soft-404 shells)

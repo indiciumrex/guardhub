@@ -153,7 +153,7 @@ def body_html(msg: EmailMessage) -> str:
 
 
 ENV = raw_finding(
-    "exposed_env", "env_file_exposed", "https://mon.example/.env", {"path": "/.env", "secret_count": "3"}
+    "exposed_files", "env_file_exposed", "https://mon.example/.env", {"path": "/.env", "secret_count": "3"}
 )
 CSP = raw_finding("security_headers", "csp_missing", "https://mon.example/")
 HSTS = raw_finding("security_headers", "hsts_missing", "https://mon.example/")
@@ -284,18 +284,18 @@ async def test_schedule_scan_diff_and_change_alerts(
         assert r.json()["error"]["code"] == "invalid_comparison"
 
         # 8) a check that FAILED is not reported fixed (and nothing is sent)
-        scanner.failed_checks = {"exposed_env"}
+        scanner.failed_checks = {"exposed_files"}
         failed_id = (await client.post(f"/api/v1/projects/{pid}/scans")).json()["id"]
         await ingest(redis)
         await run_jobs()
         assert len(mailbox.to(address)) == 3
         summary = (await client.get(f"/api/v1/projects/{pid}/scans")).json()[0]
-        assert summary["id"] == failed_id and summary["failed_checks"] == ["exposed_env"]
+        assert summary["id"] == failed_id and summary["failed_checks"] == ["exposed_files"]
         diff = (await client.get(f"/api/v1/scans/{failed_id}/diff")).json()
-        assert diff["fixed"] == [] and "exposed_env" in diff["skipped_checks"]
-        assert "exposed_env" not in diff["compared_checks"]
+        assert diff["fixed"] == [] and "exposed_files" in diff["skipped_checks"]
+        assert "exposed_files" not in diff["compared_checks"]
         progress = (await client.get(f"/api/v1/scans/{failed_id}")).json()["progress"]
-        env = next(p for p in progress if p["check_id"] == "exposed_env")
+        env = next(p for p in progress if p["check_id"] == "exposed_files")
         assert env["status"] == "failed" and env["reason"] == "timeout"  # the reason is kept
         assert all(p["reason"] is None for p in progress if p["status"] == "done")
         scanner.failed_checks = set()

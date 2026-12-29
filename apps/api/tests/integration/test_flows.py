@@ -64,14 +64,14 @@ async def test_register_2fa_project_verify_rescan_report(redis: Redis, scanner: 
 
         scanner.findings = [
             raw_finding(
-                "exposed_env",
+                "exposed_files",
                 "env_file_exposed",
                 "https://shop.example.com/.env",
                 {"path": "/.env", "secret_count": "4"},
             ),
             raw_finding("security_headers", "csp_missing", "https://shop.example.com/"),
             raw_finding(
-                "exposed_env", "made_up_key", "https://shop.example.com/x"
+                "exposed_files", "made_up_key", "https://shop.example.com/x"
             ),  # dropped: not in catalog
         ]
         r = await client.post(f"/api/v1/projects/{project['id']}/scans")
@@ -201,7 +201,8 @@ async def test_admin_requires_role_and_toggles_are_audited(redis: Redis, scanner
         r = await client.patch("/api/v1/admin/modules/info_leak", json={"enabled_global": False})
         assert r.status_code == 200 and r.json()["enabled_global"] is False
         checks = {c["id"]: c["enabled"] for c in (await client.get("/api/v1/checks")).json()}
-        assert checks["info_leak"] is False and checks["exposed_env"] is True
+        assert checks["info_leak"] is False and checks["exposed_files"] is True
+        assert checks["exposed_env"] is False  # retired into exposed_files (migration 0066)
 
         audit = (await client.get("/api/v1/admin/audit?limit=20")).json()
         assert any(a["action"] == "module.toggle" and a["target"] == "info_leak" for a in audit)

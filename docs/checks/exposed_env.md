@@ -1,6 +1,14 @@
-# Check `exposed_env` — exposed secret files
+# Check `exposed_env` — exposed secret files (retired: merged into `exposed_files`)
 
-- **Code:** `apps/scanner/internal/checks/exposed_env.go` · tests: `exposed_env_test.go`
+> **Retired (migration 0066, check-ids.json `"retired_into": "exposed_files"`).** These tests now
+> run inside [`exposed_files`](exposed_files.md), unchanged: the same requests, signatures,
+> masking, finding keys and severities, and the same fingerprints (`"fingerprint_as"`), so a
+> known exposure is not reported as new and its triage is kept. The `exposed_env` id stays in the
+> catalogue for good, so past scans keep rendering; it is never registered in the scanner, never
+> selected for a scan and cannot be switched on again (`module_retired`). Its scan history is
+> compared as `exposed_files`'. What follows describes the tests as they still run.
+
+- **Code:** `apps/scanner/internal/checks/secret_files.go` (called first by `exposed_files.go`) · tests: `secret_files_test.go`
 - **Category:** exposure · **i18n:** `packages/shared/i18n/<locale>/checks.json` → `exposed_env`
 
 ## What it detects

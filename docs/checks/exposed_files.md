@@ -9,13 +9,16 @@
 
 | Finding key | Severity | Params | When |
 |---|---|---|---|
+| `env_file_exposed` | critical | `path`, `secret_count` | a dotenv file at `/.env`, `/.env.local`, `/.env.production` or `/.env.backup` (merged from `exposed_env`, see below) |
+| `git_repository_exposed` | high | `path` | the `.git` directory: `HEAD`, else `config`, else `index` (merged from `exposed_env`) |
+| `cloud_credentials_exposed` | critical | `path` | `/.aws/credentials` with an `aws_access_key_id` line (merged from `exposed_env`) |
 | `database_dump_exposed` | critical | `path` | an SQL dump **with data rows** (`INSERT INTO`, or `COPY … FROM stdin`) after a dump header or `CREATE TABLE`, plain or gzip-compressed |
 | `source_backup_exposed` | high | `path` | a backup copy of PHP source whose body starts with `<?php` (served as text, not run) |
 | `archive_backup_exposed` | high | `path` | ZIP or gzip magic bytes at a backup-archive path |
 | `ds_store_exposed` | low | `path` | the `.DS_Store` signature (`\x00\x00\x00\x01Bud1`) |
 | `source_map_exposed` | low | `path`, `source_count` | **owned by [`source_maps`](source_maps.md)**: reported here only while that module does not run in the same scan (`ownership.go`). A same-origin version 3 source map of one of the home page's first 3 same-origin scripts, embedding original source (`sourcesContent`). The map is found by its reference (`SourceMap` / `X-SourceMap` header or `sourceMappingURL` comment) or, when the script has none, at the script's address + `.map`. A map is read up to 16 MiB; a larger one is judged on what was read: `source_count` then ends in `+` (at least that many) |
 | `default_page_exposed` | info | `server` | the home page is the stock welcome page of nginx, Apache (Ubuntu, Debian, RHEL family, plain httpd), IIS or Caddy |
-| `vcs_metadata_exposed` | high | `path`, `system` | a Subversion working copy (`/.svn/wc.db`, the SQLite signature) or a Mercurial repository (`/.hg/requires`, its format keywords). Git stays with `exposed_env` |
+| `vcs_metadata_exposed` | high | `path`, `system` | a Subversion working copy (`/.svn/wc.db`, the SQLite signature) or a Mercurial repository (`/.hg/requires`, its format keywords). Git is `git_repository_exposed` above |
 | `api_docs_exposed` | low | `path` | an OpenAPI/Swagger specification (its `openapi`/`swagger` JSON version key) or a Swagger-UI / ReDoc HTML page (its bundle marker) |
 | `ci_config_exposed` | low | `path` | a CI/CD pipeline file (GitLab, Travis, CircleCI, Jenkins, Bitbucket), each confirmed by keywords unique to that system |
 | `phpinfo_exposed` | medium | `path` | the HTML output of `phpinfo()` (its `<title>phpinfo()` title, or "PHP Version" + "Zend Engine") |
@@ -24,6 +27,18 @@
 | `config_file_exposed` | medium | `path`, `kind` | `web.config` (a known section under `<configuration>`), a Docker Compose file (`services:` with image/build), a Dockerfile (`FROM` + build instructions), Rails `database.yml` (environments with an `adapter`), .NET `appsettings` (`ConnectionStrings` or `Logging.LogLevel`), JetBrains `dataSources.xml` |
 | `log_file_exposed` | medium | `path`, `format` | at least two lines of one log format: Laravel, PHP error log, nginx error log, Apache error log, access log (common/combined), Rails; npm (its first line) and Yarn (its sections) |
 | `ide_config_exposed` | low | `path` | a JetBrains project workspace file (`<project version=…>` with components) |
+
+**Secret files (merged from `exposed_env`, migration 0066).** The former `exposed_env` check is
+part of this one: [its page](exposed_env.md) still documents the requests (at most 8 plus the
+shared baseline), the content signatures and the evidence masking, all unchanged. Single owner:
+`exposed_env` is retired into `exposed_files` (check-ids.json `"retired_into"`) and these three
+keys keep `exposed_env`'s fingerprints (`"fingerprint_as"`), so diffs, triage and the risk
+register carry on across the merge. They are sent **first**, from a share of the scan budget held
+for them from the start (`ReservedProbes`, 9 requests), so the bulk path list below, or
+`open_admin` before it, can never crowd them out. If none of those first nine requests is
+answered, the target is reported unreachable and the bulk list is not sent. Ground truth: the
+files oracle reads them its own way (configparser for Git config and AWS credentials, libmagic
+for the Git index).
 
 **Severity (ADR-0007 rubric):**
 

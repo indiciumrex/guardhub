@@ -32,6 +32,14 @@ _BY_CHECK: dict[str, _Entry] = {
         (798, 538), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", 9.8
     ),
     "exposed_files": _Entry((530, 538), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N", 7.5),
+    # the secret files merged from exposed_env (check-ids.json "retired_into"): same entries as before
+    "exposed_files/env_file_exposed": _Entry((538, 200), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N", 7.5),
+    "exposed_files/git_repository_exposed": _Entry(
+        (538, 200), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N", 7.5
+    ),
+    "exposed_files/cloud_credentials_exposed": _Entry(
+        (798, 538), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", 9.8
+    ),
     "exposed_files/source_map_exposed": _Entry((540,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N", 5.3),
     "exposed_files/ds_store_exposed": _Entry((538,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N", 5.3),
     "exposed_files/default_page_exposed": _Entry(

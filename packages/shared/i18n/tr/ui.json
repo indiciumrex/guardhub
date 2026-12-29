@@ -125,6 +125,7 @@
     "invalid_plan": "Planlardan birini seçin.",
     "active_testing_not_approved": "Aktif testler kurucunun kontrol noktasına kadar kapalı kalır.",
     "module_not_measured": "Bu kontrolün kapıyı geçen bir laboratuvar ölçümü henüz yok.",
+    "module_retired": "Bu kontrol başka bir kontrolle birleştirildi; testlerini artık o çalıştırıyor.",
     "active_module_off": "Seçilen aktif testlerden biri kapalı ya da bakımda.",
     "oob_not_configured": "SSRF için bant dışı toplayıcı gerekir; henüz kurulmadı.",
     "ssrf_not_live": "SSRF müşteri sitelerinde henüz sunulmuyor.",
@@ -217,6 +218,7 @@
     "not_archived": "Bu müşteri arşivde değil.",
     "override_active_module": "Aktif test modülleri kendi canlıya alma eşiğine tabidir ve müşteri bazında değiştirilemez.",
     "override_gate_not_met": "Bu modül doğruluk eşiğini karşılamıyor, bu yüzden açılamaz.",
+    "override_module_retired": "Bu kontrol başka bir modülle birleştirildi ve artık tek başına çalışmıyor.",
     "export_pending": "Zaten bir dışa aktarım hazırlanıyor.",
     "export_limit": "Günde en fazla 3 dışa aktarım isteyebilirsiniz. Yarın yeniden deneyin.",
     "export_not_found": "Bu dışa aktarım yok ya da süresi dolmuş.",
@@ -1103,7 +1105,8 @@
       "blocked": {
         "active_testing_not_approved": "Aktif testler kurucunun kontrol noktasına kadar kapalı kalır.",
         "module_not_measured": "Henüz laboratuvar ölçümü yok.",
-        "gate_not_met": "Laboratuvar ölçümü kapıyı geçmiyor."
+        "gate_not_met": "Laboratuvar ölçümü kapıyı geçmiyor.",
+        "module_retired": "Başka bir kontrolle birleştirildi; testlerini o çalıştırıyor."
       },
       "maintenance": "Bakım (yeni taramalara katma)",
       "plan": "En düşük plan",

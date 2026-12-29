@@ -73,6 +73,50 @@ def _owners(catalog: dict) -> dict[str, dict[str, str]]:
     return out
 
 
+def _retired(catalog: dict) -> dict[str, str]:
+    """Retired check id -> the check it was merged into ("retired_into", the consolidation rule).
+
+    A retired check stays in the catalog for good (ids are permanent: its history and texts
+    must keep rendering), but it no longer runs. Every one of its finding keys must name the
+    merged-into check as "owner", and that check must declare the key with "fingerprint_as"
+    naming the retired check, so a finding keeps its fingerprint (diffs, triage, risk register)
+    across the merge."""
+    by_id = {c["id"]: c for c in catalog["checks"]}
+    out: dict[str, str] = {}
+    for c in catalog["checks"]:
+        into = c.get("retired_into")
+        if into is None:
+            continue
+        if into == c["id"] or into not in by_id or by_id[into].get("retired_into"):
+            raise SystemExit(f"check-ids.json: {c['id']} retired_into {into!r}, which is not a live check")
+        if c.get("target", "site") != by_id[into].get("target", "site"):
+            raise SystemExit(f"check-ids.json: {c['id']} retired into a check with another target")
+        into_keys = {fk["key"]: fk for fk in by_id[into]["finding_keys"]}
+        for fk in c["finding_keys"]:
+            if fk.get("owner") != into:
+                raise SystemExit(f"check-ids.json: retired {c['id']}.{fk['key']} must name owner {into!r}")
+            if into_keys[fk["key"]].get("fingerprint_as") != c["id"]:
+                raise SystemExit(f"check-ids.json: {into}.{fk['key']} must carry fingerprint_as {c['id']!r}")
+        out[c["id"]] = into
+    for c in catalog["checks"]:
+        for fk in c["finding_keys"]:
+            legacy = fk.get("fingerprint_as")
+            if legacy is not None and out.get(legacy) != c["id"]:
+                raise SystemExit(f"check-ids.json: {c['id']}.{fk['key']} fingerprint_as {legacy!r}, which is not retired into it")
+    return out
+
+
+def _fingerprint_as(catalog: dict) -> dict[str, dict[str, str]]:
+    """check id -> finding key -> the retired check id its fingerprint is computed with."""
+    _retired(catalog)  # validates the pairs
+    out: dict[str, dict[str, str]] = {}
+    for c in catalog["checks"]:
+        for fk in c["finding_keys"]:
+            if fk.get("fingerprint_as"):
+                out.setdefault(c["id"], {})[fk["key"]] = fk["fingerprint_as"]
+    return out
+
+
 def _camel(name: str) -> str:
     return "".join(part.capitalize() for part in name.split("_"))
 
@@ -178,6 +222,12 @@ def gen_python(schema: dict, catalog: dict) -> str:
     for cid, keys in _owners(catalog).items():
         lines.append(f"    {cid!r}: {{" + ", ".join(f"{k!r}: {o!r}" for k, o in keys.items()) + "},")
     lines.append("}")
+    lines.append('# Consolidation rule (check-ids.json "retired_into"): retired check id -> the check it was merged into.')
+    lines.append("# A retired check never runs again; it stays in the catalog so its history keeps rendering.")
+    lines.append("RETIRED_CHECKS: dict[str, str] = {")
+    for cid, into in _retired(catalog).items():
+        lines.append(f"    {cid!r}: {into!r},")
+    lines.append("}")
     observe = _observe_ids(catalog)
     lines.append('# Observe-only site checks (check-ids.json "observe": true): the only ones without an ownership proof.')
     lines.append(
@@ -254,6 +304,18 @@ def gen_go(schema: dict, catalog: dict) -> str:
     for cid, keys in _owners(catalog).items():
         lines.append(f'\t"{cid}": {{' + ", ".join(f'"{k}": "{o}"' for k, o in keys.items()) + "},")
     lines += ["}", ""]
+    lines.append('// RetiredChecks: retired check id -> the check it was merged into (check-ids.json "retired_into").')
+    lines.append("// A retired check is never registered or run; its ids stay for history.")
+    lines.append("var RetiredChecks = map[string]string{")
+    for cid, into in _retired(catalog).items():
+        lines.append(f'\t"{cid}": "{into}",')
+    lines += ["}", ""]
+    lines.append('// FingerprintAs: check id -> finding key -> the retired check id its fingerprint uses')
+    lines.append('// (check-ids.json "fingerprint_as"), so a merged finding keeps its identity.')
+    lines.append("var FingerprintAs = map[string]map[string]string{")
+    for cid, keys in _fingerprint_as(catalog).items():
+        lines.append(f'\t"{cid}": {{' + ", ".join(f'"{k}": "{o}"' for k, o in keys.items()) + "},")
+    lines += ["}", ""]
     lines.append('// ObserveChecks holds the observe-only site checks (check-ids.json "observe": true).')
     lines.append("var ObserveChecks = map[string]bool{")
     for i in _observe_ids(catalog):
@@ -303,6 +365,13 @@ def gen_ts(schema: dict, catalog: dict) -> str:
         "export const SITE_CHECK_IDS: readonly CheckId[] = ["
         + ", ".join(f'"{i}"' for i in ids if i not in repo and i not in active)
         + "];"
+    )
+    retired = _retired(catalog)
+    lines.append('/** Retired checks (check-ids.json "retired_into"): merged into another check, kept for history. */')
+    lines.append(
+        "export const RETIRED_CHECKS: Readonly<Partial<Record<CheckId, CheckId>>> = {"
+        + ", ".join(f"{i}: \"{o}\"" for i, o in retired.items())
+        + "};"
     )
     lines.append('/** Observe-only site checks (check-ids.json "observe": true). */')
     lines.append(

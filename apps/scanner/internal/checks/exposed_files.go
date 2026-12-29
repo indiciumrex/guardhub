@@ -1,7 +1,6 @@
 package checks
 
-// exposed_files (ADR-0007): forgotten files a web server hands to anyone,
-// beyond exposed_env's secret files. A fixed list of well-known paths (no
+// exposed_files (ADR-0007): forgotten files a web server hands to anyone. A fixed list of well-known paths (no
 // brute force, no wordlists), every hit confirmed by the file's CONTENT, never
 // by the status code, and never equal to the site's answer for a path that
 // does not exist (soft-404 baseline).
@@ -20,13 +19,18 @@ package checks
 //   - default_page_exposed: the home page is a web server's stock welcome page.
 //   - vcs_metadata_exposed: a Subversion working-copy database (.svn/wc.db, the
 //     SQLite signature) or a Mercurial repository requirements file
-//     (.hg/requires, its format keywords). Git stays with exposed_env.
+//     (.hg/requires, its format keywords). Git is in the secret files below.
 //   - api_docs_exposed: an OpenAPI/Swagger specification (its "openapi"/"swagger"
 //     JSON key) or a Swagger-UI / ReDoc HTML page (its bundle marker).
 //   - ci_config_exposed: a CI/CD pipeline file (GitLab, Travis, CircleCI,
 //     Jenkins, Bitbucket), each confirmed by keywords unique to that system.
 //   - phpinfo_exposed: the HTML output of phpinfo() (its title / PHP Version +
 //     Zend Engine markers), not merely a page that mentions PHP.
+//
+//   - env_file_exposed, git_repository_exposed, cloud_credentials_exposed: the
+//     secret files (secret_files.go), formerly the exposed_env check, merged
+//     here. They are probed first, from a share of the budget held for them
+//     (ReservedProbes), so the bulk path list below can never crowd them out.
 //
 // Bodies are read up to the probe's cap (256 KiB); evidence never contains
 // file contents beyond names (tables, defined constants, source file names).
@@ -55,6 +59,10 @@ func (ExposedFiles) ID() string { return evidence.CheckExposedFiles }
 
 // BulkProbe implements BulkProber (dozens of file and directory paths).
 func (ExposedFiles) BulkProbe() {}
+
+// ReservedProbes implements Reserver: the baseline and the secret files are sent first, from
+// a share held for them, whatever the other bulk prober (open_admin) has spent.
+func (ExposedFiles) ReservedProbes() int { return 1 + secretFileProbes }
 
 var (
 	dumpPaths    = []string{"/backup.sql", "/dump.sql", "/db.sql", "/database.sql", "/backup.sql.gz", "/db.sql.gz"}
@@ -132,11 +140,19 @@ const maxScripts = 3
 // Run implements Check.
 func (c ExposedFiles) Run(ctx context.Context, t Target) ([]evidence.Finding, error) {
 	f := newFetcher(t)
-	base, err := f.baseline(ctx)
+	// the reserved requests (ReservedProbes) do not yield: the baseline, then the secret files
+	reserved := probe.WithoutYield(ctx)
+	base, err := f.baseline(reserved)
 	if err != nil {
 		return nil, err
 	}
-	var out []evidence.Finding
+	out, err := secretFiles(reserved, f, t, base, c.ID())
+	if err != nil {
+		return out, err
+	}
+	if err := f.done(); err != nil {
+		return out, err // not one of the first nine requests was answered: the target is down
+	}
 	add := func(key string, params map[string]string, path, payload string) {
 		out = append(out, evidence.New(c.ID(), key, params, evidence.KindHttpResponse, t.URL(path), payload))
 	}
@@ -186,7 +202,7 @@ func (c ExposedFiles) Run(ctx context.Context, t Target) ([]evidence.Finding, er
 	}
 
 	// Version control: Subversion working copy and Mercurial repository
-	// metadata (git stays with exposed_env, which probes .git/HEAD|config|index).
+	// metadata (Git: .git/HEAD|config|index, in the secret files above).
 	if resp, err := f.get(ctx, "/.svn/wc.db"); err != nil {
 		return out, err
 	} else if hit(resp) && bytes.HasPrefix(resp.Body, sqliteMagic) {

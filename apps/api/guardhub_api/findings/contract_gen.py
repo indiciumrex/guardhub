@@ -171,6 +171,9 @@ CHECK_FINDING_KEYS: dict[str, dict[str, Severity]] = {
         'config_file_exposed': 'medium',
         'log_file_exposed': 'medium',
         'ide_config_exposed': 'low',
+        'env_file_exposed': 'critical',
+        'git_repository_exposed': 'high',
+        'cloud_credentials_exposed': 'critical',
     },
     'js_libraries': {
         'vulnerable_js_library': 'medium',
@@ -329,8 +332,14 @@ ACTIVE_CHECK_IDS: tuple[str, ...] = ('active_xss', 'active_sqli', 'active_path_t
 SITE_CHECK_IDS: tuple[str, ...] = tuple(c for c in CHECK_IDS if c not in REPO_CHECK_IDS and c not in ACTIVE_CHECK_IDS)
 # Single-owner rule (check-ids.json "owner"): check id -> finding key -> the newer check that owns it.
 FINDING_OWNERS: dict[str, dict[str, str]] = {
+    'exposed_env': {'env_file_exposed': 'exposed_files', 'git_repository_exposed': 'exposed_files', 'cloud_credentials_exposed': 'exposed_files'},
     'exposed_files': {'source_map_exposed': 'source_maps'},
     'active_graphql': {'graphql_introspection_enabled': 'graphql_exposure'},
+}
+# Consolidation rule (check-ids.json "retired_into"): retired check id -> the check it was merged into.
+# A retired check never runs again; it stays in the catalog so its history keeps rendering.
+RETIRED_CHECKS: dict[str, str] = {
+    'exposed_env': 'exposed_files',
 }
 # Observe-only site checks (check-ids.json "observe": true): the only ones without an ownership proof.
 OBSERVE_CHECK_IDS: tuple[str, ...] = ('security_headers', 'tls_cert', 'tls_config', 'http_hardening', 'tls_depth', 'header_quality', 'dns_depth', 'cookie_depth', 'js_libraries', 'content_signals')
