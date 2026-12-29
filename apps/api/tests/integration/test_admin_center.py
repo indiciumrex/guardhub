@@ -45,7 +45,10 @@ async def customer_scan(owner: httpx.AsyncClient, redis: Redis, scanner: FakeSca
     assert (await owner.post(f"/api/v1/projects/{project_id}/verify")).json()["verified"] is True
     scanner.findings = [
         raw_finding(
-            "exposed_files", "env_file_exposed", f"https://{host}/.env", {"path": "/.env", "secret_count": "2"}
+            "exposed_files",
+            "env_file_exposed",
+            f"https://{host}/.env",
+            {"path": "/.env", "secret_count": "2"},
         ),
         raw_finding("security_headers", "csp_missing", f"https://{host}/"),
     ]

@@ -162,3 +162,27 @@ func TestReservedShareSurvivesAnotherBulkProber(t *testing.T) {
 		}
 	}
 }
+
+// The reserved share is held against the bulk probers before the reserver,
+// not against the reserver's own list: alone, it spends the whole remainder.
+func TestReservedShareIsNotLostToTheReserversOwnList(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
+	defer srv.Close()
+	var filesGot, filesFirst, hdrGot int
+	reg := checks.NewRegistry(
+		spender{id: evidence.CheckSecurityHeaders, want: 5, got: &hdrGot},
+		reservedSpender{spender: spender{id: evidence.CheckExposedFiles, want: 100, got: &filesGot}, reserved: 9, first: &filesFirst},
+	)
+	client := probe.New(probe.Options{AllowPrivateHosts: []string{"127.0.0.1"}, HostRPS: 1000, HostBurst: 100,
+		BackoffBase: time.Millisecond, Timeout: 2 * time.Second, MaxRequests: 40})
+	defer client.Close()
+	target, err := checks.NewTarget(srv.URL, client)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := &Service{Registry: reg}
+	s.RunChecks(context.Background(), target, reg.IDs())
+	if hdrGot != 5 || filesFirst != 9 || filesFirst+filesGot != 40-5 {
+		t.Fatalf("security_headers %d/5, exposed_files reserved %d/9, total %d/%d", hdrGot, filesFirst, filesFirst+filesGot, 40-5)
+	}
+}

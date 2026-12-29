@@ -54,20 +54,25 @@ func (b *budgetShare) order(ids []string) []int {
 }
 
 // begin returns the context check id runs with: yielding for a bulk prober.
+// A bulk prober's own reserved share is released as it starts: it was held
+// only against the bulk probers before it (checks run one at a time), and
+// holding it through its own run would take it out of that prober's own
+// yielding list as well.
 func (b *budgetShare) begin(ctx context.Context, id string) context.Context {
-	if b.bulk[id] {
-		return probe.WithYield(ctx)
+	if !b.bulk[id] {
+		return ctx
 	}
-	return ctx
+	if n := b.reserved[id]; n > 0 {
+		b.client.Release(n)
+		delete(b.reserved, id) // released once
+	}
+	return probe.WithYield(ctx)
 }
 
-// end releases what was held for id once it has finished.
+// end releases what was held for a non-bulk check once it has finished.
 func (b *budgetShare) end(id string) {
 	if !b.bulk[id] {
 		b.client.Release(heldPerCheck)
-	} else if n := b.reserved[id]; n > 0 {
-		b.client.Release(n)
-		delete(b.reserved, id) // released once
 	}
 }
 
