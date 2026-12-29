@@ -27,3 +27,7 @@ av-idor3	http://av-idor3.lab.test/api/v1/cards/6601
 av-idor3	http://av-idor3.lab.test/api/v1/notes/9d8c7b6a-5f4e-4d3c-8b2a-1f0e9d8c7b6a
 av-idor3	http://av-idor3.lab.test/api/v1/folders/88
 av-idor3	http://av-idor3.lab.test/api/v1/guides/4e5f6a7b-8c9d-4e0f-a1b2-c3d4e5f6a7b8
+av-idor3	http://av-idor3.lab.test/api/v1/orders?owner=2001
+av-idor3	http://av-idor3.lab.test/api/v1/payments?account=2001
+av-idor3	http://av-idor3.lab.test/api/v1/activity?user=2001
+av-idor3	http://av-idor3.lab.test/api/v1/team?org=5001

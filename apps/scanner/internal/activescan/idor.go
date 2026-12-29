@@ -22,10 +22,18 @@ import (
 //
 // Only unmodified GETs are sent (no payload): A's pages are discovered as A;
 // a page whose URL names an object (id-like parameter or numeric/UUID path
-// segment) and shows A's marker is then requested anonymously and as B. It is
+// segment, or an owner-filter parameter such as ?owner=<id>, as list
+// endpoints filtered by an owner id name it) and shows A's marker is then
+// requested anonymously and as B. It is
 // reported when B gets HTTP 200 with A's marker and essentially A's content,
 // while an anonymous request does not see A's marker (the object is not
 // public). Pages that look state-changing are never requested (unsafeLink).
+//
+// Lists: only a list filtered by an owner id the app itself put in A's URL is
+// tried (the URL names A's id; A's view shows A's marker and not B's). A list
+// both accounts see each other in (a team directory) is never reported: a
+// shared list cannot be told from a leaking one without knowing the accounts
+// are isolated (founder decision 2026-12-29).
 type IDOR struct{}
 
 // ID implements Check.
@@ -33,17 +41,20 @@ func (IDOR) ID() string { return evidence.CheckActiveIdor }
 
 var (
 	idParamRe = regexp.MustCompile(`(?i)^(id|uid|gid|pid|oid|key|ref|no|num|number|[a-z]+[_-]?(id|no|num|number|key|ref))$`)
-	idValueRe = regexp.MustCompile(`(?i)^([0-9]{1,12}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-f]{24})$`)
+	// a bare owner filter (?owner=, ?user=, ...): lists filtered by an owner id
+	ownerParamRe = regexp.MustCompile(`(?i)^(user|owner|account|customer|member|tenant|org|organization)$`)
+	idValueRe    = regexp.MustCompile(`(?i)^([0-9]{1,12}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-f]{24})$`)
 )
 
 // idorMaxObjects bounds the objects tried per scan (each costs 2 requests).
 const idorMaxObjects = 15
 
-// namesObject reports whether u identifies an object: an id-like query
-// parameter with an id-like value, or a numeric/UUID path segment.
+// namesObject reports whether u identifies an object (or an owner's list): an
+// id-like or owner-filter query parameter with an id-like value, or a
+// numeric/UUID path segment.
 func namesObject(u *url.URL) (string, bool) {
 	for k, vs := range u.Query() {
-		if idParamRe.MatchString(k) && len(vs) > 0 && idValueRe.MatchString(vs[0]) {
+		if (idParamRe.MatchString(k) || ownerParamRe.MatchString(k)) && len(vs) > 0 && idValueRe.MatchString(vs[0]) {
 			return k, true
 		}
 	}
