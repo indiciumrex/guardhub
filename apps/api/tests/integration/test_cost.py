@@ -88,8 +88,8 @@ async def test_usage_prices_and_masking(redis: Redis, scanner: FakeScanner) -> N
         assert tenant["usage"]["estimate"] is None
 
         mods = {m["check_id"]: m for m in view["modules"]}
-        assert mods["exposed_env"]["runs"] >= 1 and mods["exposed_env"]["findings"] >= 1
-        assert mods["exposed_env"]["requests_sent"] is None and mods["exposed_env"]["active"] is False
+        assert mods["exposed_files"]["runs"] >= 1 and mods["exposed_files"]["findings"] >= 1
+        assert mods["exposed_files"]["requests_sent"] is None and mods["exposed_files"]["active"] is False
         assert len(view["top_scans"]) <= 10
         durations = [s["duration_seconds"] for s in view["top_scans"]]
         assert durations == sorted(durations, reverse=True)

@@ -231,6 +231,9 @@ var FindingKeys = map[string]map[string]Severity{
 		"config_file_exposed":        SeverityMedium,
 		"log_file_exposed":           SeverityMedium,
 		"ide_config_exposed":         SeverityLow,
+		"env_file_exposed":           SeverityCritical,
+		"git_repository_exposed":     SeverityHigh,
+		"cloud_credentials_exposed":  SeverityCritical,
 	},
 	"js_libraries": {
 		"vulnerable_js_library": SeverityMedium,
@@ -407,8 +410,21 @@ var ActiveChecks = map[string]bool{
 // FindingOwners: check id -> finding key -> the newer check that owns it (check-ids.json "owner",
 // the single-owner rule; applied by checks.ApplyOwnership).
 var FindingOwners = map[string]map[string]string{
+	"exposed_env":    {"env_file_exposed": "exposed_files", "git_repository_exposed": "exposed_files", "cloud_credentials_exposed": "exposed_files"},
 	"exposed_files":  {"source_map_exposed": "source_maps"},
 	"active_graphql": {"graphql_introspection_enabled": "graphql_exposure"},
+}
+
+// RetiredChecks: retired check id -> the check it was merged into (check-ids.json "retired_into").
+// A retired check is never registered or run; its ids stay for history.
+var RetiredChecks = map[string]string{
+	"exposed_env": "exposed_files",
+}
+
+// FingerprintAs: check id -> finding key -> the retired check id its fingerprint uses
+// (check-ids.json "fingerprint_as"), so a merged finding keeps its identity.
+var FingerprintAs = map[string]map[string]string{
+	"exposed_files": {"env_file_exposed": "exposed_env", "git_repository_exposed": "exposed_env", "cloud_credentials_exposed": "exposed_env"},
 }
 
 // ObserveChecks holds the observe-only site checks (check-ids.json "observe": true).

@@ -144,6 +144,9 @@ func (m Manifest) Validate() error {
 		if _, ok := evidence.FindingKeys[id]; !ok {
 			return fmt.Errorf("checks: unknown check id %q", id)
 		}
+		if into := evidence.RetiredChecks[id]; into != "" {
+			return fmt.Errorf("checks: %q is retired into %q (check-ids.json retired_into)", id, into)
+		}
 		if evidence.RepoChecks[id] != m.IsRepo() || evidence.ActiveChecks[id] != m.Active {
 			return fmt.Errorf("checks: %q cannot run on this kind of target", id)
 		}

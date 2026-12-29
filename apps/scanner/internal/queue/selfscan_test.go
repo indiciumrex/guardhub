@@ -51,7 +51,7 @@ func TestSelfScanVerifiesThenRunsAllChecks(t *testing.T) {
 	}
 	var sawEnv, sawPanic bool
 	for _, f := range report.Findings {
-		if f.CheckID == evidence.CheckExposedEnv && f.FindingKey == "env_file_exposed" {
+		if f.CheckID == evidence.CheckExposedFiles && f.FindingKey == "env_file_exposed" {
 			sawEnv = true
 		}
 	}

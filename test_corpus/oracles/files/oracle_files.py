@@ -14,6 +14,11 @@ Nothing here shares code with the scanner:
     like the scanner's read); an asset without a reference is tried at its own address + ".map",
     and a script's inline data: map is decoded with Python's base64 module;
   - default pages: the stock welcome page titles of the web servers;
+  - secret files (formerly the exposed_env check, merged into exposed_files): a dotenv file at
+    /.env, .env.local, .env.production or .env.backup (a non-HTML body whose non-comment lines are
+    mostly NAME=value assignments), the Git directory (the first of .git/HEAD as a ref or object
+    id, .git/config with a [core] section read by configparser, .git/index named "Git index" by
+    libmagic) and /.aws/credentials (configparser: a section with aws_access_key_id);
   - version control: a Subversion working-copy db (.svn/wc.db, SQLite by libmagic) or a Mercurial
     requirements file (.hg/requires, its format keywords);
   - API docs: an OpenAPI/Swagger spec (its "openapi"/"swagger" JSON key) or a Swagger-UI/ReDoc page;
@@ -30,6 +35,7 @@ A key is "<key>:<path>" (compare.py matches it with the expectation's location p
 from __future__ import annotations
 
 import base64
+import configparser
 import gzip
 import hashlib
 import json
@@ -48,6 +54,9 @@ SOURCES = ["/wp-config.php.bak", "/wp-config.php~", "/wp-config.php.save", "/wp-
            "/config.php.bak", "/index.php.bak", "/index.php~"]
 ARCHIVES = ["/backup.zip", "/backup.tar.gz", "/site.zip", "/www.zip"]
 VCS = [("/.svn/wc.db", "Subversion"), ("/.hg/requires", "Mercurial")]
+DOTENV = ["/.env", "/.env.local", "/.env.production", "/.env.backup"]
+DOTENV_LINE = re.compile(r"^(?:export[ \t]+)?[A-Za-z_][A-Za-z0-9_]*[ \t]*=[ \t]*\S")
+GIT_HEAD = re.compile(r"^(?:ref: refs/\S+|[0-9a-f]{40})$")
 APIDOCS = ["/swagger.json", "/openapi.json", "/api-docs", "/swagger-ui.html"]
 CICONFIG = ["/.gitlab-ci.yml", "/.travis.yml", "/.circleci/config.yml", "/Jenkinsfile",
             "/bitbucket-pipelines.yml"]
@@ -110,6 +119,32 @@ def magic(body: bytes) -> str:
 
 def looks_html(body: bytes) -> bool:
     return re.search(rb"(?i)<!doctype html|<html[\s>]|<head[\s>]|<body[\s>]", body[:2048]) is not None
+
+
+def ini(body: bytes) -> configparser.ConfigParser | None:
+    """The body read as an INI file (Git config, AWS credentials), None when it is not one."""
+    cp = configparser.ConfigParser(strict=False, interpolation=None)
+    try:
+        cp.read_string(body.decode("utf-8", "replace"))
+    except configparser.Error:
+        return None
+    return cp
+
+
+def is_dotenv(body: bytes) -> int:
+    """The number of assignments when the body is a dotenv file, else 0."""
+    if looks_html(body):
+        return 0
+    yes = no = 0
+    for ln in body.decode("utf-8", "replace").splitlines():
+        ln = ln.strip()
+        if not ln or ln.startswith("#"):
+            continue
+        if DOTENV_LINE.match(ln):
+            yes += 1
+        else:
+            no += 1
+    return yes if yes and yes >= no else 0
 
 
 def is_hg_requires(body: bytes) -> bool:
@@ -542,6 +577,32 @@ def truth(origin: str) -> dict:
         notes.append(f"/.DS_Store: libmagic '{m[:60]}'")
         if m.startswith("Apple Desktop Services Store"):
             keys.append("ds_store_exposed:/.DS_Store")
+    for p in DOTENV:
+        r = hit(p)
+        if r and (n := is_dotenv(r[1])):
+            notes.append(f"{p}: dotenv, {n} assignments")
+            keys.append(f"env_file_exposed:{p}")
+    git = None  # the documented order: HEAD, then config, then index; one Git finding
+    r = hit("/.git/HEAD")
+    if r and not looks_html(r[1]) and GIT_HEAD.match(r[1].decode("utf-8", "replace").strip()):
+        git = "/.git/HEAD"
+    if git is None:
+        r = hit("/.git/config")
+        cp = ini(r[1]) if r and not looks_html(r[1]) else None
+        if cp is not None and cp.has_section("core"):
+            git = "/.git/config"
+    if git is None:
+        r = hit("/.git/index")
+        if r and magic(r[1]).startswith("Git index"):
+            git = "/.git/index"
+    if git:
+        notes.append(f"Git directory: {git}")
+        keys.append(f"git_repository_exposed:{git}")
+    r = hit("/.aws/credentials")
+    cp = ini(r[1]) if r and not looks_html(r[1]) else None
+    if cp is not None and any(cp.has_option(sec, "aws_access_key_id") for sec in cp.sections()):
+        notes.append("/.aws/credentials: a profile with aws_access_key_id")
+        keys.append("cloud_credentials_exposed:/.aws/credentials")
     for p, system in VCS:
         r = hit(p)
         if not r:

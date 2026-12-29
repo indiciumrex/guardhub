@@ -28,14 +28,14 @@ var rawSecrets = []string{
 	"wJalrXUtnFEMI/K7MDENG/bPxRfiCYzzzzzzzzzz", "ghp_tokenvalue1234567",
 }
 
-func TestExposedEnvPositive(t *testing.T) {
+func TestSecretFilesPositive(t *testing.T) {
 	srv := site(t, false, map[string]http.HandlerFunc{
 		"/.env":             text(envBody),
 		"/.git/HEAD":        text("ref: refs/heads/main\n"),
 		"/.git/config":      text("[core]\n\trepositoryformatversion = 0\n[remote \"origin\"]\n\turl = https://deploy:ghp_tokenvalue1234567@github.com/acme/app.git\n"),
 		"/.aws/credentials": text("[default]\naws_access_key_id = AKIAIOSFODNN7EXAMPLE\naws_secret_access_key = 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\n"),
 	})
-	fs := run(t, ExposedEnv{}, srv.URL)
+	fs := run(t, ExposedFiles{}, srv.URL)
 	requireKeys(t, fs, "env_file_exposed", "git_repository_exposed", "cloud_credentials_exposed")
 
 	env := findKey(t, fs, "env_file_exposed")
@@ -61,11 +61,11 @@ func TestExposedEnvPositive(t *testing.T) {
 	}
 }
 
-func TestExposedEnvGitConfigOnlyMasksCredentials(t *testing.T) {
+func TestSecretFilesGitConfigOnlyMasksCredentials(t *testing.T) {
 	srv := site(t, false, map[string]http.HandlerFunc{
 		"/.git/config": text("[core]\n\tbare = false\n[remote \"origin\"]\n\turl = https://deploy:ghp_tokenvalue1234567@github.com/acme/app.git\n"),
 	})
-	fs := run(t, ExposedEnv{}, srv.URL)
+	fs := run(t, ExposedFiles{}, srv.URL)
 	requireKeys(t, fs, "git_repository_exposed")
 	f := fs[0]
 	if f.Params["path"] != "/.git/config" || strings.Contains(f.Evidence.RedactedPayload, "ghp_tokenvalue1234567") {
@@ -73,14 +73,14 @@ func TestExposedEnvGitConfigOnlyMasksCredentials(t *testing.T) {
 	}
 }
 
-func TestExposedEnvGitIndexFallback(t *testing.T) {
+func TestSecretFilesGitIndexFallback(t *testing.T) {
 	// HEAD and config are not served, but .git/index is: its "DIRC" + version
 	// signature confirms an exposed Git repository.
 	index := append([]byte("DIRC\x00\x00\x00\x02\x00\x00\x00\x03"), make([]byte, 32)...)
 	srv := site(t, false, map[string]http.HandlerFunc{
 		"/.git/index": bin("application/octet-stream", index),
 	})
-	fs := run(t, ExposedEnv{}, srv.URL)
+	fs := run(t, ExposedFiles{}, srv.URL)
 	requireKeys(t, fs, "git_repository_exposed")
 	if fs[0].Params["path"] != "/.git/index" {
 		t.Fatalf("git path %v", fs[0].Params)
@@ -90,20 +90,20 @@ func TestExposedEnvGitIndexFallback(t *testing.T) {
 	srv2 := site(t, false, map[string]http.HandlerFunc{
 		"/.git/index": text("this is not a git index\n"),
 	})
-	requireKeys(t, run(t, ExposedEnv{}, srv2.URL))
+	requireKeys(t, run(t, ExposedFiles{}, srv2.URL))
 }
 
-func TestExposedEnvNegative(t *testing.T) {
+func TestSecretFilesNegative(t *testing.T) {
 	// Soft-404 SPA: every path answers 200 with the HTML shell.
 	srv := site(t, true, nil)
-	requireKeys(t, run(t, ExposedEnv{}, srv.URL))
+	requireKeys(t, run(t, ExposedFiles{}, srv.URL))
 
 	// Catch-all that answers the same plain text for every path.
 	catchAll := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = w.Write([]byte("MAINTENANCE=true\n"))
 	}))
 	defer catchAll.Close()
-	requireKeys(t, run(t, ExposedEnv{}, catchAll.URL))
+	requireKeys(t, run(t, ExposedFiles{}, catchAll.URL))
 
 	// Real 404s, and files that exist but are not env files.
 	srv2 := site(t, false, map[string]http.HandlerFunc{
@@ -111,7 +111,7 @@ func TestExposedEnvNegative(t *testing.T) {
 		"/.git/HEAD":        text("not a git head"),
 		"/.aws/credentials": html("<html><body>aws_access_key_id = nope</body></html>"),
 	})
-	requireKeys(t, run(t, ExposedEnv{}, srv2.URL))
+	requireKeys(t, run(t, ExposedFiles{}, srv2.URL))
 
 	// 403 with env-looking content is not exposure.
 	srv3 := site(t, false, map[string]http.HandlerFunc{
@@ -120,14 +120,14 @@ func TestExposedEnvNegative(t *testing.T) {
 			_, _ = w.Write([]byte("A=1\n"))
 		},
 	})
-	requireKeys(t, run(t, ExposedEnv{}, srv3.URL))
+	requireKeys(t, run(t, ExposedFiles{}, srv3.URL))
 }
 
 func TestCheckStopsOnBudget(t *testing.T) {
 	srv := site(t, false, nil)
 	c := probe.New(probe.Options{AllowPrivateHosts: []string{"127.0.0.1"}, HostRPS: 1000, HostBurst: 100, MaxRequests: 2})
 	tg, _ := NewTarget(srv.URL, c)
-	_, err := ExposedEnv{}.Run(context.Background(), tg)
+	_, err := ExposedFiles{}.Run(context.Background(), tg)
 	if !errors.Is(err, probe.ErrBudgetExceeded) {
 		t.Fatalf("expected budget error, got %v", err)
 	}
@@ -141,7 +141,7 @@ func TestCheckReportsUnreachable(t *testing.T) {
 	url := srv.URL
 	srv.Close()
 	tg := targetFor(t, url)
-	if _, err := (ExposedEnv{}).Run(context.Background(), tg); !errors.Is(err, ErrTargetUnreachable) {
+	if _, err := (ExposedFiles{}).Run(context.Background(), tg); !errors.Is(err, ErrTargetUnreachable) {
 		t.Fatalf("expected unreachable, got %v", err)
 	}
 }

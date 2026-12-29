@@ -295,6 +295,12 @@ type yieldKey struct{}
 // instead of spending budget that Hold set aside for other checks.
 func WithYield(ctx context.Context) context.Context { return context.WithValue(ctx, yieldKey{}, true) }
 
+// WithoutYield clears WithYield for ctx's requests: a bulk prober's reserved requests
+// (checks.Reserver) spend the part held for them instead of yielding it.
+func WithoutYield(ctx context.Context) context.Context {
+	return context.WithValue(ctx, yieldKey{}, false)
+}
+
 func yielding(ctx context.Context) bool { y, _ := ctx.Value(yieldKey{}).(bool); return y }
 
 // Get fetches rawURL with GET, following same-host redirects. GET results

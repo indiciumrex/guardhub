@@ -194,7 +194,7 @@ func TestExposedFilesSecondListPaths(t *testing.T) {
 	for _, p := range first {
 		seen[p] = true
 	}
-	// paths other checks own (exposed_env, info_leak, open_admin, cms_exposure)
+	// the secret files (secret_files.go, probed first) and paths other checks own (info_leak, open_admin, cms_exposure)
 	for _, p := range []string{"/.env", "/.git/HEAD", "/.git/config", "/.git/index", "/.aws/credentials", "/server-status", "/server-info", "/wp-content/debug.log", "/backup/"} {
 		seen[p] = true
 	}

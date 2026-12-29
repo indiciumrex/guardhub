@@ -74,7 +74,7 @@ async def test_priority_factors_policy_sla_and_criticality(redis: Redis, scanner
         await make_admin(client)
 
         rows = (await client.get(f"{ADMIN}/risk/findings", params={"limit": 200})).json()
-        env = next(r for r in rows if r["latest_scan_id"] == scan_id and r["check_id"] == "exposed_env")
+        env = next(r for r in rows if r["latest_scan_id"] == scan_id and r["check_id"] == "exposed_files")
         csp = next(r for r in rows if r["latest_scan_id"] == scan_id and r["check_id"] == "security_headers")
         # .env exposed: a secret -> the default secrets_p1 rule makes it P1, with a reason
         assert env["risk"]["band"] == "P1"

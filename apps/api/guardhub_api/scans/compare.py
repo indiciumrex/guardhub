@@ -16,6 +16,7 @@ from guardhub_api.common.errors import NotFoundError, UnprocessableError
 from guardhub_api.db.models import Finding, Scan
 from guardhub_api.db.session import DbContext, db_session
 from guardhub_api.findings.catalog import render_finding
+from guardhub_api.findings.contract_gen import RETIRED_CHECKS
 from guardhub_api.scans import repository
 from guardhub_api.scans.diff import (
     DiffFinding,
@@ -28,15 +29,24 @@ from guardhub_api.scans.diff import (
 from guardhub_api.scans.schemas import DiffItem, ScanDiffView
 
 
+def _live(check_id: str) -> str:
+    """A retired check's results are compared as the check it was merged into (its findings keep
+    their fingerprints, check-ids.json "fingerprint_as"), so a scan from before a merge diffs
+    cleanly against one after it."""
+    return RETIRED_CHECKS.get(check_id, check_id)
+
+
 def snapshot(scan: Scan, findings: list[Finding]) -> ScanSnapshot:
+    # A check that failed under either name counts as failed: never compared, so a merged check's
+    # findings can't look fixed because one half of it did not run.
     return ScanSnapshot(
         scan_id=scan.id,
-        checks=tuple(scan.checks or ()),
-        failed_checks=frozenset(scan.failed_checks or ()),
+        checks=tuple(dict.fromkeys(_live(c) for c in scan.checks or ())),
+        failed_checks=frozenset(_live(c) for c in scan.failed_checks or ()),
         findings=tuple(
             DiffFinding(
                 fingerprint=f.fingerprint,
-                check_id=f.check_id,
+                check_id=_live(f.check_id),
                 finding_key=f.finding_key,
                 severity=f.severity,
                 params=dict(f.params or {}),

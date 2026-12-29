@@ -56,6 +56,9 @@ func NewRegistry(cs ...Check) *Registry {
 		if _, ok := evidence.FindingKeys[id]; !ok {
 			panic("checks: id not in check-ids.json: " + id)
 		}
+		if into := evidence.RetiredChecks[id]; into != "" {
+			panic("checks: " + id + " is retired into " + into + " (check-ids.json retired_into)")
+		}
 		if _, dup := r.byID[id]; dup {
 			panic("checks: duplicate check id: " + id)
 		}
@@ -78,7 +81,6 @@ func DefaultWith(o Options) *Registry {
 	tlsCert := NewTLSCert()
 	tlsCert.Roots = o.Roots
 	return NewRegistry(
-		ExposedEnv{},
 		SecurityHeaders{},
 		tlsCert,
 		OpenAdmin{},

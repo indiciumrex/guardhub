@@ -18,7 +18,13 @@ from guardhub_api.common import audit
 from guardhub_api.common.errors import NotFoundError, UnprocessableError
 from guardhub_api.config import get_settings
 from guardhub_api.db.models import Module
-from guardhub_api.findings.contract_gen import ACTIVE_CHECK_IDS, CHECK_IDS, REPO_CHECK_IDS, SITE_CHECK_IDS
+from guardhub_api.findings.contract_gen import (
+    ACTIVE_CHECK_IDS,
+    CHECK_IDS,
+    REPO_CHECK_IDS,
+    RETIRED_CHECKS,
+    SITE_CHECK_IDS,
+)
 from guardhub_api.modules import accuracy, scorecards
 from guardhub_api.modules.accuracy import CheckAccuracy
 
@@ -46,6 +52,8 @@ class ModuleView(BaseModel):
 
 def blocked_reason(key: str) -> str | None:
     """The rule that refuses switching `key` on now: the same order set_enabled applies."""
+    if key in RETIRED_CHECKS:
+        return "module_retired"
     if key in ACTIVE_CHECK_IDS and not get_settings().active_testing_approved:
         return "active_testing_not_approved"
     if key in CHECK_IDS:
@@ -90,13 +98,20 @@ async def enabled_check_ids(session: AsyncSession, target: str = "site") -> list
     )
     enabled = set(rows.scalars().all())
     ids = REPO_CHECK_IDS if target == "repo" else SITE_CHECK_IDS
-    return [cid for cid in ids if cid in enabled]
+    # a retired check (merged into another, check-ids.json "retired_into") never runs again,
+    # whatever its row says
+    return [cid for cid in ids if cid in enabled and cid not in RETIRED_CHECKS]
 
 
 async def set_enabled(session: AsyncSession, *, key: str, enabled: bool, actor: str) -> ModuleView:
     module = (await session.execute(select(Module).where(Module.key == key))).scalar_one_or_none()
     if module is None:
         raise NotFoundError("module_not_found", "Unknown module.")
+    if enabled and key in RETIRED_CHECKS:
+        raise UnprocessableError(
+            "module_retired",
+            f"This check was merged into {RETIRED_CHECKS[key]}, which now runs its tests.",
+        )
     if enabled and key in ACTIVE_CHECK_IDS and not get_settings().active_testing_approved:
         raise UnprocessableError(
             "active_testing_not_approved",

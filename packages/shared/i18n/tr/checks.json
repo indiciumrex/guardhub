@@ -691,7 +691,7 @@
   },
   "exposed_files": {
     "name": "Unutulmuş dosyalar",
-    "description": "Asla herkese açık olmaması gereken ama sık sık açık kalan dosyaları arar: veritabanı dökümleri ve veritabanı dosyaları, kaynak kodun yedek kopyaları, site arşivleri, kayıt dosyaları, yapılandırma ve dağıtım dosyaları (Docker, web.config, düzenleyici FTP ayarları), sürüm kontrolü ve CI dosyaları, API belgeleri, phpinfo() sayfaları, macOS .DS_Store dosyaları, özgün kodunuzu içeren source map dosyaları ve web sunucusunun varsayılan sayfası. Her bulgu dosyanın içeriğiyle doğrulanır.",
+    "description": "Asla herkese açık olmaması gereken ama sık sık açık kalan dosyaları arar: .env dosyaları, .git klasörü ve bulut erişim anahtarı dosyaları gibi gizli dosyalar, veritabanı dökümleri ve veritabanı dosyaları, kaynak kodun yedek kopyaları, site arşivleri, kayıt dosyaları, yapılandırma ve dağıtım dosyaları (Docker, web.config, düzenleyici FTP ayarları), sürüm kontrolü ve CI dosyaları, API belgeleri, phpinfo() sayfaları, macOS .DS_Store dosyaları, özgün kodunuzu içeren source map dosyaları ve web sunucusunun varsayılan sayfası. Her bulgu dosyanın içeriğiyle doğrulanır.",
     "findings": {
       "database_dump_exposed": {
         "title": "{path} adresinden veri içeren bir veritabanı dökümü indirilebiliyor",
@@ -782,6 +782,24 @@
         "summary": "{path}, herkesin okuyabildiği bir JetBrains proje çalışma alanı dosyasıdır.",
         "why": "Çalışma alanı dosyaları projenin dosyalarını, son düzenlemeleri, çalıştırma yapılandırmalarını ve bazen yerel yolları ve sunucu adlarını listeler. Sitenin nasıl kurulduğunu ortaya koyar ve hiçbir zaman dağıtılmak için değildir.",
         "fix": "1. .idea klasörünü web kökünden kaldırın.\n2. Yeniden yüklenmemesi için .idea/ klasörünü dağıtımınızın yok sayma listesine ekleyin."
+      },
+      "env_file_exposed": {
+        "title": "Ortam değişkeni dosyası herkese açık: {path}",
+        "summary": "{path} dosyası sitenizden herkes tarafından indirilebiliyor. İçinde {secret_count} adet KEY=VALUE satırı saydık; bu genellikle şifre, API anahtarı veya veritabanı bağlantı bilgisi anlamına gelir. Değerleri kaydetmedik.",
+        "why": ".env dosyası, uygulamanızın konuştuğu her şeyin anahtarlarını taşır: veritabanı, ödeme sağlayıcısı, e-posta servisi ve bulut hesabı. Botlar her gün tam olarak bu dosyayı arayarak interneti tarar. Bu dosyayı ele geçiren biri müşteri verilerinizi okuyabilir ya da silebilir, sizin adınıza e-posta gönderebilir, bulut veya yapay zekâ hesaplarınızda yüksek faturalar çıkarabilir ya da hesabınız üzerinden ödeme yapabilir.",
+        "fix": "1. Dosyadaki her değerin görüldüğünü varsayın. Önce içindeki tüm anahtar, token ve şifreleri yenileyin (değiştirin): her sağlayıcının panelinden (veritabanı, Stripe, AWS, OpenAI, e-posta servisi vb.) yenilerini oluşturun ve eskilerini iptal edin.\n2. Yeni değerleri herkese sunulan bir dosyada değil, barındırma platformunuzun ortam değişkeni ayarlarında (Vercel, Netlify, Render, Railway, Heroku vb.) saklayın.\n3. Web sunucunuzda nokta ile başlayan dosyalara erişimi engelleyin. nginx: `deny all;` içeren bir `location ~ /\\.` bloğu ekleyin. Apache: `RedirectMatch 404 /\\..*$` ya da `Require all denied` içeren bir `<FilesMatch \"^\\.\">` kuralı ekleyin.\n4. .env dosyasını yayına aldığınız dosyalardan ve public ya da build çıktısı klasöründen (ör. `public/`, `dist/`, `build/`) kaldırın; `.gitignore` dosyasına `.env*` satırını ekleyin.\n5. {path} adresinin artık 403 veya 404 döndürdüğünü doğrulamak için taramayı yeniden çalıştırın."
+      },
+      "git_repository_exposed": {
+        "title": "Git deposu herkese açık: {path}",
+        "summary": "{path} adresindeki Git klasörü sitenizden okunabiliyor. Bununla biri genellikle kaynak kodunuzun tamamını, geçmişiyle birlikte yeniden oluşturabilir.",
+        "why": "Kaynak kodunuz, saldırgana uygulamanızın nasıl çalıştığını ve nerede zayıf olabileceğini açıkça gösterir. Git geçmişinde de çoğu zaman bir kez commit edilip sonradan \"silinmiş\" ama eski commit'lerde hâlâ duran şifre veya API anahtarları bulunur. Ücretsiz araçlar açıkta kalan bir .git klasörünü dakikalar içinde tamamen indirebilir.",
+        "fix": "1. Git geçmişinizde gizli bilgi olup olmadığını kontrol edin (ör. gitleaks veya trufflehog ile). Bulduğunuz her anahtarı, token'ı ve şifreyi, eski olsa bile yenileyin (değiştirin) ve eski değerleri iptal edin.\n2. Web sunucunuzda .git klasörüne erişimi engelleyin. nginx: `deny all;` içeren bir `location ~ /\\.git` bloğu ekleyin. Apache: `RedirectMatch 404 /\\.git` ekleyin.\n3. .git klasörünü yayından kaldırın. Proje klasörünün tamamını sunucuya kopyalamak yerine bir build adımı veya paketten yayına alın (Vercel, Netlify, Docker imajı, CI hattı).\n4. {path} adresinin artık 403 veya 404 döndürdüğünü doğrulamak için taramayı yeniden çalıştırın."
+      },
+      "cloud_credentials_exposed": {
+        "title": "Bulut erişim dosyası herkese açık: {path}",
+        "summary": "AWS credentials dosyası gibi bir bulut erişim dosyası sitenizde {path} adresinden indirilebiliyor.",
+        "why": "Bu anahtarlar bulut hesabınıza doğrudan erişim sağlar. Saldırgan depolama alanlarınızı ve veritabanlarınızı okuyup silebilir, faturası size kesilecek pahalı sunucular (çoğu zaman kripto madenciliği için) başlatabilir ya da sizi kendi hesabınızdan kilitleyebilir. Sızan bulut anahtarları genellikle bulunduktan birkaç dakika sonra kötüye kullanılır.",
+        "fix": "1. Anahtarları hemen yenileyin: bulut konsolunuzda (AWS için IAM > Users > Security credentials) yeni erişim anahtarları oluşturun, ardından açığa çıkan anahtarları devre dışı bırakıp silin.\n2. Hesabınızda tanımadığınız hareketleri kontrol edin: yeni kullanıcılar, yeni sunucular, olağandışı faturalar. AWS CloudTrail ve fatura paneli iyi bir başlangıç noktasıdır.\n3. Web sunucunuzda nokta ile başlayan dosya ve klasörlere erişimi engelleyin. nginx: `deny all;` içeren bir `location ~ /\\.` bloğu. Apache: `RedirectMatch 404 /\\..*$`.\n4. Erişim dosyasını yayındaki dosyalardan kaldırın. Bulut sunucularında anahtar dosyaları yerine IAM rollerini veya platformunuzun gizli bilgi yöneticisini tercih edin.\n5. {path} adresinin artık 403 veya 404 döndürdüğünü doğrulamak için taramayı yeniden çalıştırın."
       }
     }
   },

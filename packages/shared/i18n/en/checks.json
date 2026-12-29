@@ -691,7 +691,7 @@
   },
   "exposed_files": {
     "name": "Forgotten files",
-    "description": "Looks for files that should never be public but often are: database dumps and database files, backup copies of source code, site archives, log files, configuration and deployment files (Docker, web.config, editor FTP settings), version-control and CI files, API documentation, phpinfo() pages, macOS .DS_Store files, source maps with your original code, and a web server's default page. Each hit is confirmed by the file's content.",
+    "description": "Looks for files that should never be public but often are: secret files such as .env files, the .git directory and cloud credential files, database dumps and database files, backup copies of source code, site archives, log files, configuration and deployment files (Docker, web.config, editor FTP settings), version-control and CI files, API documentation, phpinfo() pages, macOS .DS_Store files, source maps with your original code, and a web server's default page. Each hit is confirmed by the file's content.",
     "findings": {
       "database_dump_exposed": {
         "title": "A database dump with data can be downloaded at {path}",
@@ -782,6 +782,24 @@
         "summary": "{path} is a JetBrains project workspace file that anyone can read.",
         "why": "Workspace files list the project's files, recent edits, run configurations and sometimes local paths and server names. They reveal how the site is built and were never meant to be deployed.",
         "fix": "1. Remove the .idea folder from the web root.\n2. Add .idea/ to your deployment's ignore list so it is not uploaded again."
+      },
+      "env_file_exposed": {
+        "title": "Environment file is publicly downloadable: {path}",
+        "summary": "Anyone can download {path} from your site. We counted {secret_count} KEY=VALUE lines in it, which usually means passwords, API keys or database connection strings. We did not store their values.",
+        "why": "A .env file normally holds the keys to everything your app talks to: your database, payment provider, email service and cloud account. Bots scan the internet for this exact file every day. With it, an attacker could read or delete your customer data, send email as you, run up charges on your cloud or AI accounts, or make payments through your account.",
+        "fix": "1. Assume every value in the file has already been seen. Rotate (change) every key, token and password listed in it first: generate new ones in each provider's dashboard (database, Stripe, AWS, OpenAI, email provider, etc.) and revoke the old ones.\n2. Put the new values in your hosting platform's environment variable settings (Vercel, Netlify, Render, Railway, Heroku, etc.) instead of in a file served to the public.\n3. Block access to dotfiles on your web server. nginx: add a `location ~ /\\.` block containing `deny all;`. Apache: add `RedirectMatch 404 /\\..*$` or a `<FilesMatch \"^\\.\">` rule with `Require all denied`.\n4. Remove the .env file from your deployed files and from your public or build output folder (for example `public/`, `dist/`, `build/`), and add `.env*` to `.gitignore`.\n5. Run the scan again to confirm {path} now returns 403 or 404."
+      },
+      "git_repository_exposed": {
+        "title": "Git repository is publicly downloadable: {path}",
+        "summary": "The Git folder at {path} can be read from your site. With it, someone can usually rebuild your full source code, including its history.",
+        "why": "Your source code shows an attacker exactly how your app works and where it might be weak. Git history also often contains passwords or API keys that were committed once and later \"deleted\" but are still stored in older commits. Free tools can download a whole exposed .git folder in minutes.",
+        "fix": "1. Check your Git history for secrets (for example with gitleaks or trufflehog). Rotate (change) every key, token or password you find, even old ones, and revoke the old values.\n2. Block access to the .git folder on your web server. nginx: add a `location ~ /\\.git` block containing `deny all;`. Apache: add `RedirectMatch 404 /\\.git`.\n3. Remove the .git folder from your deployment. Deploy from a build step or artifact (Vercel, Netlify, Docker image, CI pipeline) instead of copying the whole project folder to the server.\n4. Run the scan again to confirm {path} now returns 403 or 404."
+      },
+      "cloud_credentials_exposed": {
+        "title": "Cloud credentials file is publicly downloadable: {path}",
+        "summary": "A cloud access file, such as an AWS credentials file, can be downloaded from {path} on your site.",
+        "why": "These keys give direct access to your cloud account. An attacker could read or delete your storage buckets and databases, start expensive servers (often for crypto mining) that you will be billed for, or lock you out of your own account. Leaked cloud keys are typically abused within minutes of being found.",
+        "fix": "1. Rotate the keys immediately: in your cloud console (for AWS, IAM > Users > Security credentials) create new access keys, then deactivate and delete the exposed ones.\n2. Review your cloud account for activity you do not recognize: new users, new servers, unusual billing. AWS CloudTrail and the billing dashboard are good places to start.\n3. Block access to dotfiles and dot-folders on your web server. nginx: a `location ~ /\\.` block containing `deny all;`. Apache: `RedirectMatch 404 /\\..*$`.\n4. Remove the credentials file from your deployed files. On cloud servers, prefer IAM roles or your platform's secret manager over key files.\n5. Run the scan again to confirm {path} now returns 403 or 404."
       }
     }
   },

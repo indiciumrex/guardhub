@@ -105,3 +105,60 @@ func TestBulkProberLeavesHeldBudget(t *testing.T) {
 		t.Fatalf("info_leak got %d of its held %d (status %s)", otherGot, heldPerCheck, res.Status)
 	}
 }
+
+// reservedSpender is a bulk prober with a reserved share (checks.Reserver): it sends its first
+// `reserved` requests without yielding, then yields like any bulk prober.
+type reservedSpender struct {
+	spender
+	reserved int
+	first    *int
+}
+
+func (reservedSpender) BulkProbe() {}
+
+func (r reservedSpender) ReservedProbes() int { return r.reserved }
+
+func (r reservedSpender) Run(ctx context.Context, t checks.Target) ([]evidence.Finding, error) {
+	nc := probe.WithoutYield(ctx)
+	for i := 0; i < r.reserved; i++ {
+		if _, err := t.Probe.Get(nc, t.URL(fmt.Sprintf("/reserved/%d", i))); err != nil {
+			return nil, err
+		}
+		*r.first++
+	}
+	return r.spender.Run(ctx, t)
+}
+
+// A merged-in check's requests (exposed_files' secret files) survive an earlier bulk prober
+// (open_admin) that would otherwise spend the whole budget: its reserved share is held from
+// the start of the scan, it spends that share first, and only then yields.
+func TestReservedShareSurvivesAnotherBulkProber(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
+	defer srv.Close()
+	var adminGot, filesGot, filesFirst, hdrGot int
+	reg := checks.NewRegistry(
+		bulkSpender{spender{id: evidence.CheckOpenAdmin, want: 100, got: &adminGot}},
+		spender{id: evidence.CheckSecurityHeaders, want: 5, got: &hdrGot},
+		reservedSpender{spender: spender{id: evidence.CheckExposedFiles, want: 100, got: &filesGot}, reserved: 9, first: &filesFirst},
+	)
+	client := probe.New(probe.Options{AllowPrivateHosts: []string{"127.0.0.1"}, HostRPS: 1000, HostBurst: 100,
+		BackoffBase: time.Millisecond, Timeout: 2 * time.Second, MaxRequests: 40})
+	defer client.Close()
+	target, err := checks.NewTarget(srv.URL, client)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := &Service{Registry: reg}
+	_, results := s.RunChecks(context.Background(), target, reg.IDs())
+	if hdrGot != 5 || filesFirst != 9 {
+		t.Fatalf("security_headers %d/5, exposed_files reserved %d/9", hdrGot, filesFirst)
+	}
+	if adminGot != 40-5-9 {
+		t.Fatalf("open_admin spent %d, want %d (the budget minus both held shares)", adminGot, 40-5-9)
+	}
+	for _, r := range results {
+		if r.Status != "done" {
+			t.Errorf("%s: status %s (error %v), want done", r.CheckID, r.Status, r.Error)
+		}
+	}
+}

@@ -157,7 +157,7 @@ sparserevlog
 store
 HG
 
-# ---- git index: the "DIRC" + version 2 signature (git stays with exposed_env) ----
+# ---- git index: the "DIRC" + version 2 signature (the secret files of exposed_files) ----
 mkdir -p "$d/gitindex/.git"
 printf 'DIRC\000\000\000\002\000\000\000\003' > "$d/gitindex/.git/index"
 head -c 256 /dev/zero >> "$d/gitindex/.git/index"

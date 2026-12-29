@@ -134,6 +134,20 @@ func (f *fetcher) done() error {
 // they found instead of starving the checks that come after them.
 type BulkProber interface{ BulkProbe() }
 
+// Reserver is implemented by a bulk prober that must still send a few requests whatever
+// the other checks spend (requests that used to belong to a non-bulk check merged into it):
+// ReservedProbes requests are held for it from the start of the scan, like a non-bulk check's
+// share, and it sends them first with probe.WithoutYield.
+type Reserver interface{ ReservedProbes() int }
+
+// Reserved returns how many requests are held for c (0 unless it is a Reserver).
+func Reserved(c Check) int {
+	if r, ok := c.(Reserver); ok {
+		return r.ReservedProbes()
+	}
+	return 0
+}
+
 // IsBulk reports whether c is a BulkProber.
 func IsBulk(c Check) bool { _, ok := c.(BulkProber); return ok }
 

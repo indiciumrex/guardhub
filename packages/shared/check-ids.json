@@ -1,14 +1,15 @@
 {
-  "$comment": "Single catalog of check ids (GUARDHUB_STANDARDS §7.4). ids and finding_keys are permanent: never rename or reuse one. i18n keys: checks.<id>.<finding_key>.{title,summary,why,fix}. \"target\": \"repo\" marks checks that scan a connected repository (ADR-0006); every other check scans a site. \"owner\": \"<check id>\" on a finding key marks a surface that moved to a newer module (the single-owner rule): the legacy check keeps reporting it until the owner runs in the same scan, then the owner alone reports it. \"observe\": true marks the observe-only site checks (TLS, headers, cookies, DNS records, page content, library versions: no payloads, no path probing, no credential attempts), the only ones a super-admin may run on a target without an ownership proof (profile prompt item 3).",
+  "$comment": "Single catalog of check ids (GUARDHUB_STANDARDS §7.4). ids and finding_keys are permanent: never rename or reuse one. i18n keys: checks.<id>.<finding_key>.{title,summary,why,fix}. \"target\": \"repo\" marks checks that scan a connected repository (ADR-0006); every other check scans a site. \"owner\": \"<check id>\" on a finding key marks a surface that moved to a newer module (the single-owner rule): the legacy check keeps reporting it until the owner runs in the same scan, then the owner alone reports it. \"retired_into\": \"<check id>\" marks a check merged into another (the consolidation rule): it never runs again but stays here for good so its history keeps rendering; each of its finding keys names the merged-into check as owner, and that check declares the key with \"fingerprint_as\": \"<retired id>\" so findings keep their fingerprint across the merge. \"observe\": true marks the observe-only site checks (TLS, headers, cookies, DNS records, page content, library versions: no payloads, no path probing, no credential attempts), the only ones a super-admin may run on a target without an ownership proof (profile prompt item 3).",
   "version": 1,
   "checks": [
     {
       "id": "exposed_env",
       "category": "exposure",
+      "retired_into": "exposed_files",
       "finding_keys": [
-        { "key": "env_file_exposed", "severity": "critical", "params": ["path", "secret_count"] },
-        { "key": "git_repository_exposed", "severity": "high", "params": ["path"] },
-        { "key": "cloud_credentials_exposed", "severity": "critical", "params": ["path"] }
+        { "key": "env_file_exposed", "severity": "critical", "params": ["path", "secret_count"], "owner": "exposed_files" },
+        { "key": "git_repository_exposed", "severity": "high", "params": ["path"], "owner": "exposed_files" },
+        { "key": "cloud_credentials_exposed", "severity": "critical", "params": ["path"], "owner": "exposed_files" }
       ]
     },
     {
@@ -203,7 +204,10 @@
         { "key": "deploy_credentials_exposed", "severity": "high", "params": ["path", "tool"] },
         { "key": "config_file_exposed", "severity": "medium", "params": ["path", "kind"] },
         { "key": "log_file_exposed", "severity": "medium", "params": ["path", "format"] },
-        { "key": "ide_config_exposed", "severity": "low", "params": ["path"] }
+        { "key": "ide_config_exposed", "severity": "low", "params": ["path"] },
+        { "key": "env_file_exposed", "severity": "critical", "params": ["path", "secret_count"], "fingerprint_as": "exposed_env" },
+        { "key": "git_repository_exposed", "severity": "high", "params": ["path"], "fingerprint_as": "exposed_env" },
+        { "key": "cloud_credentials_exposed", "severity": "critical", "params": ["path"], "fingerprint_as": "exposed_env" }
       ]
     },
     {

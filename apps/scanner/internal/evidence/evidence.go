@@ -62,8 +62,19 @@ func New(checkID, findingKey string, params map[string]string, kind Kind, locati
 			Location:        location,
 			RedactedPayload: Truncate(payload, MaxPayloadLen),
 		},
-		Fingerprint: Fingerprint(checkID, findingKey, location),
+		Fingerprint: Fingerprint(fingerprintCheck(checkID, findingKey), findingKey, location),
 	}
+}
+
+// fingerprintCheck is the check id a finding's fingerprint is computed with: its own, or, for a
+// finding key taken over from a retired check (check-ids.json "fingerprint_as"), the retired
+// check's id, so the same exposure keeps its identity across the merge (diffs, triage, the risk
+// register).
+func fingerprintCheck(checkID, findingKey string) string {
+	if legacy := FingerprintAs[checkID][findingKey]; legacy != "" {
+		return legacy
+	}
+	return checkID
 }
 
 // Truncate shortens s to at most maxLen bytes without splitting a UTF-8

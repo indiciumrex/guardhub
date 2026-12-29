@@ -99,3 +99,27 @@ func TestMaskURLCredentials(t *testing.T) {
 		t.Fatalf("got %q", got)
 	}
 }
+
+// A finding key merged from a retired check keeps the retired check's fingerprint
+// (check-ids.json "fingerprint_as"), so the same exposure is not new after the merge.
+func TestFingerprintAsRetiredCheck(t *testing.T) {
+	f := New(CheckExposedFiles, "env_file_exposed", map[string]string{"path": "/.env", "secret_count": "3"},
+		KindHttpResponse, "https://a.test/.env", "")
+	if f.CheckID != CheckExposedFiles {
+		t.Fatalf("check id %q", f.CheckID)
+	}
+	if f.Fingerprint != Fingerprint(CheckExposedEnv, "env_file_exposed", "https://a.test/.env") {
+		t.Fatal("a merged key must keep the retired check's fingerprint")
+	}
+	own := New(CheckExposedFiles, "ds_store_exposed", map[string]string{"path": "/.DS_Store"}, KindHttpResponse, "https://a.test/.DS_Store", "")
+	if own.Fingerprint != Fingerprint(CheckExposedFiles, "ds_store_exposed", "https://a.test/.DS_Store") {
+		t.Fatal("the check's own keys keep their own fingerprint")
+	}
+	for cid, keys := range FingerprintAs {
+		for key, legacy := range keys {
+			if RetiredChecks[legacy] != cid {
+				t.Fatalf("%s.%s fingerprints as %s, which is not retired into %s", cid, key, legacy, cid)
+			}
+		}
+	}
+}

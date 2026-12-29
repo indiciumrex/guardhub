@@ -17,16 +17,21 @@ const heldPerCheck = 16
 // budgetShare runs bulk probers (checks.BulkProber) after the other checks
 // and keeps them from spending the budget those checks still need.
 type budgetShare struct {
-	client *probe.Client
-	bulk   map[string]bool
+	client   *probe.Client
+	bulk     map[string]bool
+	reserved map[string]int // bulk probers' own held share (checks.Reserver)
 }
 
 // shareBudget holds heldPerCheck requests for every non-bulk check in ids.
 func (s *Service) shareBudget(client *probe.Client, ids []string) *budgetShare {
-	b := &budgetShare{client: client, bulk: map[string]bool{}}
+	b := &budgetShare{client: client, bulk: map[string]bool{}, reserved: map[string]int{}}
 	for _, id := range ids {
 		if c, ok := s.Registry.Get(id); ok && checks.IsBulk(c) {
 			b.bulk[id] = true
+			if n := checks.Reserved(c); n > 0 {
+				b.reserved[id] = n
+				client.Hold(n)
+			}
 		} else {
 			client.Hold(heldPerCheck)
 		}
@@ -60,6 +65,9 @@ func (b *budgetShare) begin(ctx context.Context, id string) context.Context {
 func (b *budgetShare) end(id string) {
 	if !b.bulk[id] {
 		b.client.Release(heldPerCheck)
+	} else if n := b.reserved[id]; n > 0 {
+		b.client.Release(n)
+		delete(b.reserved, id) // released once
 	}
 }
 

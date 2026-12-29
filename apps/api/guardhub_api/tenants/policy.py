@@ -24,7 +24,7 @@ from sqlalchemy import select
 
 from guardhub_api.db.models import Module, TenantLimits, TenantModuleOverride
 from guardhub_api.db.session import DbContext, db_session
-from guardhub_api.findings.contract_gen import ACTIVE_CHECK_IDS, CHECK_IDS
+from guardhub_api.findings.contract_gen import ACTIVE_CHECK_IDS, CHECK_IDS, RETIRED_CHECKS
 from guardhub_api.modules import accuracy
 
 LIMIT_FIELDS: tuple[str, ...] = ("max_sites", "scans_per_day", "concurrent_scans")
@@ -39,6 +39,8 @@ def override_refusal(key: str, enabled: bool) -> str | None:
     active module; on also needs the module's accuracy gate."""
     if is_active_module(key):
         return "override_active_module"
+    if enabled and key in RETIRED_CHECKS:
+        return "override_module_retired"
     if enabled and key in CHECK_IDS and not accuracy.may_enable(key):
         return "override_gate_not_met"
     return None
@@ -58,6 +60,8 @@ def apply_overrides(
     chosen = set(selected)
     out: list[str] = []
     for cid in ordered_ids:
+        if cid in RETIRED_CHECKS:  # merged into another check: never runs, whatever is stored
+            continue
         if is_active_module(cid):
             if cid in chosen:  # never touched by an override, either way
                 out.append(cid)

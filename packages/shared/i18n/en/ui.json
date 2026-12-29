@@ -125,6 +125,7 @@
     "invalid_plan": "Choose one of the plans.",
     "active_testing_not_approved": "Active tests stay off until the founder's checkpoint.",
     "module_not_measured": "This check has no lab measurement that meets the gate yet.",
+    "module_retired": "This check was merged into another one, which now runs its tests.",
     "active_module_off": "One of the chosen active checks is switched off or in maintenance.",
     "oob_not_configured": "SSRF needs the out-of-band collaborator, which is not set up yet.",
     "ssrf_not_live": "SSRF is not offered on customer sites yet.",
@@ -217,6 +218,7 @@
     "not_archived": "This customer is not archived.",
     "override_active_module": "Active testing modules follow their own go-live gate and cannot be changed per customer.",
     "override_gate_not_met": "This module does not meet its accuracy gate, so it cannot be switched on.",
+    "override_module_retired": "This check was merged into another module and no longer runs on its own.",
     "export_pending": "An export is already being prepared.",
     "export_limit": "You can ask for up to 3 exports a day. Try again tomorrow.",
     "export_not_found": "This export does not exist or has expired.",
@@ -1103,7 +1105,8 @@
       "blocked": {
         "active_testing_not_approved": "Active tests stay off until the founder's checkpoint.",
         "module_not_measured": "No lab measurement yet.",
-        "gate_not_met": "The lab measurement doesn't meet the gate."
+        "gate_not_met": "The lab measurement doesn't meet the gate.",
+        "module_retired": "Merged into another check, which runs its tests."
       },
       "maintenance": "Maintenance (keep out of new scans)",
       "plan": "Minimum plan",
