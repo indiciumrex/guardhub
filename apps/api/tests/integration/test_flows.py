@@ -95,7 +95,8 @@ async def test_register_2fa_project_verify_rescan_report(redis: Redis, scanner: 
         assert top["title"] and top["summary"] and top["why"] and top["fix"]
         assert top["evidence"]["redacted_payload"] == "API_KEY=****wxyz"  # decrypted for its owner
         assert all(p["status"] == "done" for p in view["progress"])
-        assert len(view["progress"]) == 6
+        # the MVP set (migration 0002) less default_creds, retired into open_admin (0067), which runs its tests
+        assert len(view["progress"]) == 5
 
         en = (await client.get(f"/api/v1/scans/{scan_id}?locale=en")).json()["findings"][0]
         assert en["title"] != top["title"]  # curated tr text differs from en

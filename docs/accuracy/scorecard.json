@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "0da2420b2282",
+  "source": "03b649279c35",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -612,56 +612,6 @@
       "false_negatives": null
     },
     {
-      "check_id": "compute_console",
-      "targets": 343,
-      "clean_runs": 340,
-      "tp": 3,
-      "fp": 0,
-      "fn": 0,
-      "fn_outside": 0,
-      "tolerated": 0,
-      "errors": 0,
-      "max_requests": 2,
-      "precision": 1,
-      "recall": 1,
-      "recall_all": 1,
-      "meets_gate": true,
-      "by_key": {
-        "jupyter_login_exposed": {
-          "tp": 2,
-          "fp": 0,
-          "fn": 0
-        },
-        "jupyter_open": {
-          "tp": 1,
-          "fp": 0,
-          "fn": 0
-        }
-      },
-      "true_positives": [
-        {
-          "target": "jupyter-open",
-          "key": "jupyter_open",
-          "location": "http://jupyter-open.lab.test:8888/api/kernelspecs",
-          "why": "JupyterLab with an empty token and no password: /api/kernelspecs (authenticated by default) answers 200 with the kernelspec document, so anyone can start a kernel."
-        },
-        {
-          "target": "jupyter-pw",
-          "key": "jupyter_login_exposed",
-          "location": "http://jupyter-pw.lab.test:8888/login",
-          "why": "Password set, token off (docker-compose.lab.yml): /api/kernelspecs answers 403 without a login, and the Jupyter login page answers at /login."
-        },
-        {
-          "target": "jupyter-token",
-          "key": "jupyter_login_exposed",
-          "location": "http://jupyter-token.lab.test:8888/login",
-          "why": "The default setup (a random token): /api/kernelspecs answers 403, and the Jupyter login page answers at /login."
-        }
-      ],
-      "false_positives": null,
-      "false_negatives": null
-    },
-    {
       "check_id": "content_signals",
       "targets": 343,
       "clean_runs": 329,
@@ -865,81 +815,6 @@
       ],
       "false_positives": null,
       "false_negatives": null
-    },
-    {
-      "check_id": "default_creds",
-      "targets": 343,
-      "clean_runs": 337,
-      "tp": 5,
-      "fp": 0,
-      "fn": 0,
-      "fn_outside": 2,
-      "tolerated": 0,
-      "errors": 0,
-      "max_requests": 12,
-      "precision": 1,
-      "recall": 1,
-      "recall_all": 0.7142857142857143,
-      "meets_gate": true,
-      "by_key": {
-        "default_login_product": {
-          "tp": 3,
-          "fp": 0,
-          "fn": 1
-        },
-        "installer_exposed": {
-          "tp": 2,
-          "fp": 0,
-          "fn": 1
-        }
-      },
-      "true_positives": [
-        {
-          "target": "drupal",
-          "key": "installer_exposed",
-          "location": "http://drupal.lab.test/core/install.php",
-          "why": "/core/install.php shows Drupal's web installer."
-        },
-        {
-          "target": "grafana",
-          "key": "default_login_product",
-          "location": "http://grafana.lab.test:3000/login",
-          "why": "Grafana login with the documented default admin/admin account, never changed."
-        },
-        {
-          "target": "oa-tomcat",
-          "key": "default_login_product",
-          "location": "http://oa-tomcat.lab.test:8080/manager/html",
-          "why": "The Tomcat Manager login (401, Basic realm 'Tomcat Manager Application', confirmed by the admin oracle) is a product with well-known default accounts; default_creds names the product and never tries a password."
-        },
-        {
-          "target": "rabbitmq",
-          "key": "default_login_product",
-          "location": "http://rabbitmq.lab.test:15672/",
-          "why": "The management login at / is RabbitMQ's, and this image ships its documented default account: rabbit's app env default_user/default_pass = guest/guest with the administrator tag (deps/rabbit/Makefile, v4.3.8), and the official image's /etc/rabbitmq/conf.d/10-defaults.conf sets loopback_users.guest = false (\"allow access to the guest user from anywhere on the network\", docker-library/rabbitmq 4.3/ubuntu), so guest/guest works from the network. The lab sets no RABBITMQ_DEFAULT_USER/PASS. Not logged in to check (passive lab); source-level evidence."
-        },
-        {
-          "target": "wordpress",
-          "key": "installer_exposed",
-          "location": "http://wordpress.lab.test/wp-admin/install.php",
-          "why": "/wp-admin/install.php shows the WordPress install form."
-        }
-      ],
-      "false_positives": null,
-      "false_negatives": [
-        {
-          "target": "dvwa",
-          "key": "default_login_product",
-          "outside": true,
-          "why": "/login.php is DVWA's login, whose documented default account is admin/password."
-        },
-        {
-          "target": "dvwa",
-          "key": "installer_exposed",
-          "outside": true,
-          "why": "/setup.php ('Database Setup', 'Create / Reset Database') is reachable without logging in."
-        }
-      ]
     },
     {
       "check_id": "dependency_vulns",
@@ -3145,7 +3020,7 @@
       "fn_outside": 2,
       "tolerated": 0,
       "errors": 0,
-      "max_requests": 10,
+      "max_requests": 12,
       "precision": 1,
       "recall": 1,
       "recall_all": 0.92,
@@ -4123,17 +3998,17 @@
     {
       "check_id": "open_admin",
       "targets": 343,
-      "clean_runs": 315,
-      "tp": 33,
+      "clean_runs": 310,
+      "tp": 41,
       "fp": 0,
       "fn": 0,
-      "fn_outside": 0,
+      "fn_outside": 2,
       "tolerated": 0,
       "errors": 0,
-      "max_requests": 53,
+      "max_requests": 65,
       "precision": 1,
       "recall": 1,
-      "recall_all": 1,
+      "recall_all": 0.9534883720930233,
       "meets_gate": true,
       "by_key": {
         "admin_login_exposed": {
@@ -4151,8 +4026,28 @@
           "fp": 0,
           "fn": 0
         },
+        "default_login_product": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 1
+        },
         "infra_console_exposed": {
           "tp": 12,
+          "fp": 0,
+          "fn": 0
+        },
+        "installer_exposed": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 1
+        },
+        "jupyter_login_exposed": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0
+        },
+        "jupyter_open": {
+          "tp": 1,
           "fp": 0,
           "fn": 0
         },
@@ -4180,10 +4075,22 @@
           "why": "Airflow's /health document (metadatabase + scheduler with its heartbeat) answers: the Airflow web server is reachable."
         },
         {
+          "target": "drupal",
+          "key": "installer_exposed",
+          "location": "http://drupal.lab.test/core/install.php",
+          "why": "/core/install.php shows Drupal's web installer."
+        },
+        {
           "target": "ef-serverinfo",
           "key": "server_status_exposed",
           "location": "https://ef-serverinfo.lab.test/server-info",
           "why": "ef-init.sh serves an Apache mod_info HTML page at /server-info; open_admin confirms the 'Apache Server Information' marker."
+        },
+        {
+          "target": "grafana",
+          "key": "default_login_product",
+          "location": "http://grafana.lab.test:3000/login",
+          "why": "Grafana login with the documented default admin/admin account, never changed."
         },
         {
           "target": "grafana",
@@ -4205,9 +4112,27 @@
         },
         {
           "target": "jupyter-open",
+          "key": "jupyter_open",
+          "location": "http://jupyter-open.lab.test:8888/api/kernelspecs",
+          "why": "JupyterLab with an empty token and no password: /api/kernelspecs (authenticated by default) answers 200 with the kernelspec document, so anyone can start a kernel."
+        },
+        {
+          "target": "jupyter-open",
           "key": "metrics_exposed",
           "location": "http://jupyter-open.lab.test:8888/metrics",
           "why": "/metrics serves jupyter_server's Prometheus metrics (HTTP 200, \"Content-Type: text/plain; version=1.0.0; charset=utf-8\", \"# HELP\"/\"# TYPE\" lines) without authentication: the PrometheusMetricsHandler needs a login only while auth is on (ServerApp.authenticate_prometheus), and this target runs with an empty token and no password. curl, local run of the image's exact versions (jupyter_server 2.21.1, jupyterlab 4.6.6, prometheus_client 0.26.0, tornado 6.6.2: docker-stacks build manifest base-notebook e5bcd4a39625, 2026-12-03) with the same flags, 2026-12-05; the default token setup (jupyter-token) answers 403 there."
+        },
+        {
+          "target": "jupyter-pw",
+          "key": "jupyter_login_exposed",
+          "location": "http://jupyter-pw.lab.test:8888/login",
+          "why": "Password set, token off (docker-compose.lab.yml): /api/kernelspecs answers 403 without a login, and the Jupyter login page answers at /login."
+        },
+        {
+          "target": "jupyter-token",
+          "key": "jupyter_login_exposed",
+          "location": "http://jupyter-token.lab.test:8888/login",
+          "why": "The default setup (a random token): /api/kernelspecs answers 403, and the Jupyter login page answers at /login."
         },
         {
           "target": "mongo-express",
@@ -4337,6 +4262,12 @@
         },
         {
           "target": "oa-tomcat",
+          "key": "default_login_product",
+          "location": "http://oa-tomcat.lab.test:8080/manager/html",
+          "why": "The Tomcat Manager login (401, Basic realm 'Tomcat Manager Application', confirmed by the admin oracle) is a product with well-known default accounts; default_creds names the product and never tries a password."
+        },
+        {
+          "target": "oa-tomcat",
           "key": "infra_console_exposed",
           "location": "http://oa-tomcat.lab.test:8080/manager/html",
           "why": "/manager/html asks for the manager's login: 401 with Basic realm 'Tomcat Manager Application'."
@@ -4361,6 +4292,12 @@
         },
         {
           "target": "rabbitmq",
+          "key": "default_login_product",
+          "location": "http://rabbitmq.lab.test:15672/",
+          "why": "The management login at / is RabbitMQ's, and this image ships its documented default account: rabbit's app env default_user/default_pass = guest/guest with the administrator tag (deps/rabbit/Makefile, v4.3.8), and the official image's /etc/rabbitmq/conf.d/10-defaults.conf sets loopback_users.guest = false (\"allow access to the guest user from anywhere on the network\", docker-library/rabbitmq 4.3/ubuntu), so guest/guest works from the network. The lab sets no RABBITMQ_DEFAULT_USER/PASS. Not logged in to check (passive lab); source-level evidence."
+        },
+        {
+          "target": "rabbitmq",
           "key": "infra_console_exposed",
           "location": "http://rabbitmq.lab.test:15672/",
           "why": "The RabbitMQ management UI (title RabbitMQ Management, js/oidc-oauth/bootstrap.js) answers at /."
@@ -4370,10 +4307,29 @@
           "key": "infra_console_exposed",
           "location": "http://spark.lab.test:8080/json/",
           "why": "The Spark master's state document (spark:// URL, workers, cores, apps) answers at /json/."
+        },
+        {
+          "target": "wordpress",
+          "key": "installer_exposed",
+          "location": "http://wordpress.lab.test/wp-admin/install.php",
+          "why": "/wp-admin/install.php shows the WordPress install form."
         }
       ],
       "false_positives": null,
-      "false_negatives": null
+      "false_negatives": [
+        {
+          "target": "dvwa",
+          "key": "default_login_product",
+          "outside": true,
+          "why": "/login.php is DVWA's login, whose documented default account is admin/password."
+        },
+        {
+          "target": "dvwa",
+          "key": "installer_exposed",
+          "outside": true,
+          "why": "/setup.php ('Database Setup', 'Create / Reset Database') is reachable without logging in."
+        }
+      ]
     },
     {
       "check_id": "repo_secrets",
@@ -6027,7 +5983,7 @@
         {
           "target": "oa-jenkins",
           "key": "source_map_exposed",
-          "location": "http://oa-jenkins.lab.test:8080/static/5fe68bd4/jsbundles/styles.css.map",
+          "location": "http://oa-jenkins.lab.test:8080/static/8d44c513/jsbundles/styles.css.map",
           "why": "Files oracle (same run): the dashboard stylesheet /static/\u003cresource hash\u003e/jsbundles/styles.css -\u003e styles.css.map, HTTP 200, version 3 with embedded sources. No location: Jenkins puts a per-start resource hash in the path (b63e2557 in the oracle's read, edf5815a in the scanner's)."
         },
         {
