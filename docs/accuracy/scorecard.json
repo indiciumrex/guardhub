@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "d09b2df44c01",
+  "source": "0da2420b2282",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -876,7 +876,7 @@
       "fn_outside": 2,
       "tolerated": 0,
       "errors": 0,
-      "max_requests": 10,
+      "max_requests": 12,
       "precision": 1,
       "recall": 1,
       "recall_all": 0.7142857142857143,
@@ -1547,77 +1547,16 @@
       "false_negatives": null
     },
     {
-      "check_id": "exposed_env",
-      "targets": 343,
-      "clean_runs": 341,
-      "tp": 4,
-      "fp": 0,
-      "fn": 0,
-      "fn_outside": 0,
-      "tolerated": 0,
-      "errors": 0,
-      "max_requests": 18,
-      "precision": 1,
-      "recall": 1,
-      "recall_all": 1,
-      "meets_gate": true,
-      "by_key": {
-        "cloud_credentials_exposed": {
-          "tp": 1,
-          "fp": 0,
-          "fn": 0
-        },
-        "env_file_exposed": {
-          "tp": 1,
-          "fp": 0,
-          "fn": 0
-        },
-        "git_repository_exposed": {
-          "tp": 2,
-          "fp": 0,
-          "fn": 0
-        }
-      },
-      "true_positives": [
-        {
-          "target": "ef-gitindex",
-          "key": "git_repository_exposed",
-          "location": "https://ef-gitindex.lab.test/.git/index",
-          "why": "ef-init.sh serves /.git/index with the Git index signature (\"DIRC\" + supported version); exposed_env confirms it by content, HEAD and config being absent."
-        },
-        {
-          "target": "leaky",
-          "key": "cloud_credentials_exposed",
-          "location": "http://leaky.lab.test/.aws/credentials",
-          "why": "/.aws/credentials is served with an access key pair."
-        },
-        {
-          "target": "leaky",
-          "key": "env_file_exposed",
-          "location": "http://leaky.lab.test/.env",
-          "why": "/.env is served (DATABASE_URL, STRIPE_SECRET_KEY, APP_KEY)."
-        },
-        {
-          "target": "leaky",
-          "key": "git_repository_exposed",
-          "location": "http://leaky.lab.test/.git/HEAD",
-          "why": "/.git/HEAD and /.git/config are served."
-        }
-      ],
-      "false_positives": null,
-      "false_negatives": null
-    },
-    {
       "check_id": "exposed_files",
       "targets": 343,
-      "clean_runs": 325,
-      "tp": 51,
+      "clean_runs": 323,
+      "tp": 55,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
       "tolerated": 0,
       "errors": 0,
-      "max_requests": 101,
+      "max_requests": 109,
       "precision": 1,
       "recall": 1,
       "recall_all": 1,
@@ -1635,6 +1574,11 @@
         },
         "ci_config_exposed": {
           "tp": 7,
+          "fp": 0,
+          "fn": 0
+        },
+        "cloud_credentials_exposed": {
+          "tp": 1,
           "fp": 0,
           "fn": 0
         },
@@ -1665,6 +1609,16 @@
         },
         "ds_store_exposed": {
           "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "env_file_exposed": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "git_repository_exposed": {
+          "tp": 2,
           "fp": 0,
           "fn": 0
         },
@@ -1724,6 +1678,12 @@
           "key": "database_dump_exposed",
           "location": "https://ef-dumpgz.lab.test/db.sql.gz",
           "why": "Files oracle (curl + libmagic, lab run 2026-11-23): /db.sql.gz: libmagic 'gzip compressed data, max compression, from Unix'; decompressed: PostgreSQL dump header and COPY ... FROM stdin data rows."
+        },
+        {
+          "target": "ef-gitindex",
+          "key": "git_repository_exposed",
+          "location": "https://ef-gitindex.lab.test/.git/index",
+          "why": "ef-init.sh serves /.git/index with the Git index signature (\"DIRC\" + supported version); exposed_files confirms it by content, HEAD and config being absent."
         },
         {
           "target": "ef-gitlabci",
@@ -1994,6 +1954,24 @@
           "key": "api_docs_exposed",
           "location": "http://juice-shop.lab.test:3000/api-docs",
           "why": "Files oracle (CI header-truth, curl: /api-docs -\u003e api-doc kind=Swagger UI) and the scanner both confirm juice-shop serves the Swagger-UI API documentation at /api-docs (SwaggerUIBundle marker), content-confirmed and distinct from the SPA shell: a real, documented exposed API-docs UI."
+        },
+        {
+          "target": "leaky",
+          "key": "cloud_credentials_exposed",
+          "location": "http://leaky.lab.test/.aws/credentials",
+          "why": "/.aws/credentials is served with an access key pair."
+        },
+        {
+          "target": "leaky",
+          "key": "env_file_exposed",
+          "location": "http://leaky.lab.test/.env",
+          "why": "/.env is served (DATABASE_URL, STRIPE_SECRET_KEY, APP_KEY)."
+        },
+        {
+          "target": "leaky",
+          "key": "git_repository_exposed",
+          "location": "http://leaky.lab.test/.git/HEAD",
+          "why": "/.git/HEAD and /.git/config are served; one Git finding, at HEAD, the first path probed."
         },
         {
           "target": "oa-nginxstatus",
@@ -6049,7 +6027,7 @@
         {
           "target": "oa-jenkins",
           "key": "source_map_exposed",
-          "location": "http://oa-jenkins.lab.test:8080/static/2eb7b1e6/jsbundles/styles.css.map",
+          "location": "http://oa-jenkins.lab.test:8080/static/5fe68bd4/jsbundles/styles.css.map",
           "why": "Files oracle (same run): the dashboard stylesheet /static/\u003cresource hash\u003e/jsbundles/styles.css -\u003e styles.css.map, HTTP 200, version 3 with embedded sources. No location: Jenkins puts a per-start resource hash in the path (b63e2557 in the oracle's read, edf5815a in the scanner's)."
         },
         {

@@ -129,23 +129,12 @@
       "fn_outside": 0,
       "targets": 343
     },
-    "exposed_env": {
-      "meets_gate": true,
-      "precision": 1,
-      "recall": 1,
-      "recall_all": 1,
-      "tp": 4,
-      "fp": 0,
-      "fn": 0,
-      "fn_outside": 0,
-      "targets": 343
-    },
     "exposed_files": {
       "meets_gate": true,
       "precision": 1,
       "recall": 1,
       "recall_all": 1,
-      "tp": 51,
+      "tp": 55,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
