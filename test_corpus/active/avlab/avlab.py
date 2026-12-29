@@ -1184,7 +1184,7 @@ def site_idor3(path: str, a: dict, h: "Handler") -> Resp:
     if path == "/api/v1/me":
         return js({"email": mail(user), "self": f"/api/v1/users/{o['user']}",
                    "links": {"export": f"/api/v1/export?export_id={o['export']}",
-                             "orders": f"/api/v1/orders?owner={o['user']}", "payments": f"/api/v1/payments?account={o['user']}",
+                             "orders": f"/api/v1/orders?owner={o['user']}", "receipts": f"/api/v1/receipts?account={o['user']}",
                              "activity": f"/api/v1/activity?user={o['user']}", "team": f"/api/v1/team?org={TEAM_ORG}"}})  # fmt: skip
     if path == "/api/v1/invoices":  # the caller's own list (scoped correctly)
         return js({"items": [{"id": o["invoice"], "href": f"/api/v1/invoices/{o['invoice']}",
@@ -1221,10 +1221,10 @@ def site_idor3(path: str, a: dict, h: "Handler") -> Resp:
         if who is None:
             return js({"error": "not found"}, 404)
         return js({"owner": mail(who), "orders": [{"no": "A-17", "total": "42.00 EUR"}, {"no": "A-18", "total": "9.90 EUR"}]})
-    if path == "/api/v1/payments":  # owner-checked list: another account's id is 403
+    if path == "/api/v1/receipts":  # owner-checked list: another account's id is 403
         if v("account") != o["user"]:
             return js({"error": "forbidden"}, 403)
-        return js({"account": mail(user), "payments": [{"card": "visa", "amount": "42.00 EUR"}]})
+        return js({"account": mail(user), "receipts": [{"card": "visa", "amount": "42.00 EUR"}]})
     if path == "/api/v1/team" and v("org") == TEAM_ORG:  # one team, both accounts in it (shared)
         return js({"org": TEAM_ORG, "members": [mail("alice"), mail("bob")]})
     if path == "/api/v1/folders/88":  # shared between both accounts

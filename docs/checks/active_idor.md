@@ -89,7 +89,7 @@ Three IDOR sites: `av-idor` (HTML pages), `av-idor2` (JSON path ids, UUIDs, keys
 from HTML) and `av-idor3` (a single-page app whose object URLs appear only in its JSON API's
 responses). av-idor3 also names a cancel link and a route template; `run.sh` fails if the
 target's own access record shows either was requested. Its API also names four lists filtered
-by the caller's owner id: orders (no owner check: reported), payments (owner-checked, 403), activity
+by the caller's owner id: orders (no owner check: reported), receipts (owner-checked, 403), activity
 (public) and a team list both accounts belong to (shared): only orders may be reported.
 
 Not offered: an "unauthenticated object read" finding (A's marker served without a session). The

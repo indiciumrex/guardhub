@@ -9,7 +9,7 @@ description: >
   url, a JSON:API links.self and a query link). Objects any signed-in account reads by a path id
   and by a query id, next to an owner-checked card (403), an owner-checked note (HTTP 200 with a
   refusal), a folder shared by both accounts and a public guide. Lists filtered by the caller's
-  owner id: orders (no owner check), payments (owner-checked, 403), activity (public) and a team
+  owner id: orders (no owner check), receipts (owner-checked, 403), activity (public) and a team
   list both accounts are members of (shared, never reported). A route template and a cancel
   link are named too and must never be requested. Ground truth: the VULN lines of avlab.py;
   OWASP ZAP has no IDOR rule, the idor oracle measures it from objects.tsv.

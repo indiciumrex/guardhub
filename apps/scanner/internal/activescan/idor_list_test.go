@@ -15,7 +15,7 @@ import (
 
 // listLab: lists filtered by an owner id that the app's own /api/me names for the caller.
 // /api/orders?owner=<id> has no owner check (BOLA: any signed-in account reads any owner's list),
-// /api/payments?account=<id> is owner-checked (403), /api/activity?user=<id> is public (no sign-in
+// /api/receipts?account=<id> is owner-checked (403), /api/activity?user=<id> is public (no sign-in
 // needed), /api/team?org=<id> lists both accounts (shared), /api/directory (no owner id) lists
 // both too. Only the orders list may be reported, and no
 // owner id but the caller's own may ever be asked for.
@@ -57,7 +57,7 @@ func listLab(t *testing.T, requested *sync.Map) *httptest.Server {
 		switch r.URL.Path {
 		case "/api/me":
 			js(w, 200, map[string]any{"email": me, "links": map[string]string{
-				"orders": "/api/orders?owner=" + id, "payments": "/api/payments?account=" + id,
+				"orders": "/api/orders?owner=" + id, "receipts": "/api/receipts?account=" + id,
 				"activity": "/api/activity?user=" + id, "team": "/api/team?org=77",
 				"directory": "/api/directory"}})
 		case "/api/orders": // VULN: the owner filter is trusted, any signed-in account reads it
@@ -66,12 +66,12 @@ func listLab(t *testing.T, requested *sync.Map) *httptest.Server {
 				o = me
 			}
 			js(w, 200, map[string]any{"owner": o, "orders": []map[string]string{{"no": "A-17", "total": "42.00 EUR"}}})
-		case "/api/payments": // owner-checked
+		case "/api/receipts": // owner-checked
 			if q.Get("account") != id {
 				js(w, 403, map[string]string{"error": "forbidden"})
 				return
 			}
-			js(w, 200, map[string]any{"account": me, "payments": []string{"card 4242"}})
+			js(w, 200, map[string]any{"account": me, "receipts": []string{"card 4242"}})
 		case "/api/team", "/api/directory": // both accounts, to either of them
 			js(w, 200, map[string]any{"members": []string{"alice@example.test", "bob@example.test"}})
 		default:
@@ -95,6 +95,10 @@ func TestIDORReportsOnlyTheOwnerFilteredListLeak(t *testing.T) {
 	}
 	if strings.Join(got, " ") != "/api/orders?owner" {
 		t.Fatalf("findings %v, want exactly the owner-filtered orders list", got)
+	}
+	// the owner-checked list was asked as B (and refused): the control is exercised
+	if _, ok := requested.Load("/api/receipts?account=1001"); !ok {
+		t.Error("the owner-checked receipts list was never requested: the control is not exercised")
 	}
 	// no owner id is ever guessed: only the caller's own id (1001) is asked for
 	requested.Range(func(k, _ any) bool {
