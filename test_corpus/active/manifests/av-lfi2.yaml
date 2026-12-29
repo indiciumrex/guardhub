@@ -1,0 +1,31 @@
+target: av-lfi2
+origin: http://av-lfi2.lab.test
+active: true
+description: >
+  Gate M purpose-built site (test_corpus/active/avlab/avlab.py, site_lfi2): path traversal past
+  the plain Unix case. /win/open joins its file parameter to C:\inetpub\files with Windows path
+  rules (..\ escapes reach C:\Windows\win.ini); /win/fetch reads its parameter as a whole Windows
+  path; /strip deletes "../" once (so "....//" leaves "../" behind); /decode refuses ".." and then
+  percent-decodes the value a second time. Next to them four safe look-alikes: a Windows basename,
+  a strip-until-none-left filter that also refuses absolute paths, a decode-then-refuse check, and
+  a page that answers any unknown name with a sample win.ini (the harmless control gets it too, so
+  it is not reported). Read-only lab "file systems" (dicts); nothing on disk is read. Ground truth:
+  the VULN lines of avlab.py, with the pinned OWASP ZAP oracle (Path Traversal scan rule 6).
+checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql, active_auth, active_forms, active_crlf]
+expect:
+  - check: active_path_traversal
+    key: path_traversal
+    location: http://av-lfi2.lab.test/win/open?file
+    why: "file is joined to C:\\inetpub\\files with Windows path rules; ..\\ escapes read C:\\Windows\\win.ini."
+  - check: active_path_traversal
+    key: path_traversal
+    location: http://av-lfi2.lab.test/win/fetch?path
+    why: "path is read as a whole Windows path; C:\\Windows\\win.ini is returned."
+  - check: active_path_traversal
+    key: path_traversal
+    location: http://av-lfi2.lab.test/strip?file
+    why: "\"../\" is deleted once; \"....//\" leaves \"../\" behind and reaches /etc/passwd."
+  - check: active_path_traversal
+    key: path_traversal
+    location: http://av-lfi2.lab.test/decode?file
+    why: "\"..\" is refused before a second percent-decode; %2e%2e%2f becomes ../ after the check."

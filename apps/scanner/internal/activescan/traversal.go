@@ -13,10 +13,14 @@ import (
 
 // Traversal: a parameter that reaches a file path lets parent-directory
 // escapes read a file outside the intended directory. The signal is the exact
-// first line of a Unix passwd file, which a normal page never returns; it must
-// appear for the traversal payload, be absent from the unmodified page, and be
-// absent for a harmless control value of the same shape (no escape). Read-only
-// (a GET that discloses a world-readable file); nothing is written or changed.
+// root line of a Unix passwd file, or the three section headers every Windows
+// win.ini has, which a normal page never returns; it must appear for the
+// traversal payload, be absent from the unmodified page, and be absent for a
+// harmless control value of the same shape (no escape). The payloads reach
+// the file plainly, with Windows separators, through a filter that deletes
+// "../" once, and through an app that decodes the value a second time.
+// Read-only (a GET that discloses a world-readable file); nothing is written
+// or changed.
 type Traversal struct{}
 
 // ID implements Check.
@@ -26,6 +30,41 @@ func (Traversal) ID() string { return evidence.CheckActivePathTraversal }
 // UID and GID both 0). It is deliberately strict: this exact shape does not
 // occur in ordinary page content, so a match is a disclosed system file.
 var passwdRe = regexp.MustCompile(`(?m)^root:[^:\r\n]{0,64}:0:0:`)
+
+// winIniSections: the section headers of a Windows win.ini, each alone on its
+// line; all three must be present.
+var winIniSections = []*regexp.Regexp{
+	regexp.MustCompile(`(?mi)^\[fonts\]\r?$`),
+	regexp.MustCompile(`(?mi)^\[extensions\]\r?$`),
+	regexp.MustCompile(`(?mi)^\[mci extensions\]\r?$`),
+}
+
+// traversalProbes pairs each payload with the file signature it reaches.
+var traversalProbes = []struct {
+	id  string
+	sig func([]byte) string
+}{
+	{"traversal.rel", passwdSig},
+	{"traversal.abs", passwdSig},
+	{"traversal.strip", passwdSig},
+	{"traversal.dblenc", passwdSig},
+	{"traversal.win.rel", winIniSig},
+	{"traversal.win.abs", winIniSig},
+}
+
+// passwdSig returns the passwd root line in b, or "".
+func passwdSig(b []byte) string { return string(passwdRe.Find(b)) }
+
+// winIniSig returns "[fonts] [extensions] [mci extensions]" when b holds all
+// three win.ini section headers, or "".
+func winIniSig(b []byte) string {
+	for _, re := range winIniSections {
+		if !re.Match(b) {
+			return ""
+		}
+	}
+	return "[fonts] [extensions] [mci extensions]"
+}
 
 // Run implements Check.
 func (c Traversal) Run(ctx context.Context, env Env) ([]evidence.Finding, error) {
@@ -38,17 +77,22 @@ func (c Traversal) Run(ctx context.Context, env Env) ([]evidence.Finding, error)
 		if err != nil {
 			return out, err
 		}
-		if base == nil || passwdRe.Match(base.Body) {
-			// no answer, or the page already shows the signature unprompted: not our signal
+		if base == nil {
 			continue
 		}
-		for _, pid := range []string{"traversal.rel", "traversal.abs"} {
-			p := payload(pid)
+		for _, tp := range traversalProbes {
+			if tp.sig(base.Body) != "" {
+				continue // the page already shows this signature unprompted: not our signal
+			}
+			p := payload(tp.id)
 			r, err := env.send(ctx, active.Probe(c.ID(), pt.URL, pt.Param, p))
 			if err != nil {
 				return out, err
 			}
-			m := passwdReMatch(r)
+			if r == nil {
+				continue
+			}
+			m := tp.sig(r.Body)
 			if m == "" {
 				continue
 			}
@@ -58,28 +102,16 @@ func (c Traversal) Run(ctx context.Context, env Env) ([]evidence.Finding, error)
 			if err != nil {
 				return out, err
 			}
-			if ctl != nil && passwdRe.Match(ctl.Body) {
+			if ctl != nil && tp.sig(ctl.Body) != "" {
 				continue
 			}
 			out = append(out, evidence.New(c.ID(), "path_traversal",
 				map[string]string{"path": pt.URL.Path, "param": pt.Param},
 				evidence.KindHttpResponse, pt.URL.Scheme+"://"+pt.URL.Host+pt.URL.Path+"?"+pt.Param,
-				fmt.Sprintf("GET %s with %s=%s -> HTTP %d returned a Unix system file (%q); the harmless control %q did not",
+				fmt.Sprintf("GET %s with %s=%s -> HTTP %d returned a system file (%q); the harmless control %q did not",
 					pt.URL.Path, pt.Param, p.Value, r.Status, evidence.Truncate(m, 40), p.Control)))
 			break
 		}
 	}
 	return out, nil
-}
-
-// passwdReMatch returns the matched passwd line, or "" when r is nil or does
-// not contain it.
-func passwdReMatch(r *active.Response) string {
-	if r == nil {
-		return ""
-	}
-	if m := passwdRe.Find(r.Body); m != nil {
-		return string(m)
-	}
-	return ""
 }
