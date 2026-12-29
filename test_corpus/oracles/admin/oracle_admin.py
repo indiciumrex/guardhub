@@ -23,6 +23,16 @@ text), never by substring. Metrics are parsed with the Prometheus project's own 
     server_status_exposed       Apache /server-status?auto (machine-readable), mod_info page, nginx stub_status
     metrics_exposed             /metrics parsed by prometheus_client (text/plain or OpenMetrics)
     admin_login_exposed         a <form> with a password <input> on the same admin paths, not an installer
+  merged from default_creds and compute_console (check-ids.json "retired_into": open_admin):
+    installer_exposed           WordPress / Drupal / Joomla installer forms, Nextcloud's first-run
+                                admin form (html.parser: form ids, field names, the page title)
+    setup_wizard_exposed        Jenkins' "Unlock Jenkins" page (its security-token password field)
+    default_login_product       Grafana (/api/health + its /login page), RabbitMQ (title + API realm),
+                                Tomcat manager (/manager/html realm)
+    jupyter_open                Jupyter Server /api/status answered without a login (authenticated
+                                by default)
+    jupyter_login_exposed       Jupyter Server /api (its version, public by design) + /api/status
+                                refused + a password form at /login
 
 Output (merged by oracles/headers/compare.py): {origin: {"admin_keys": [...], "notes": [...]}}.
 """
@@ -420,6 +430,69 @@ def admin_login(o: str) -> str:
     return ""
 
 
+def _title(p: Page) -> str:
+    return " ".join(p.title.split()).lower()
+
+
+def wp_installer(o: str) -> str:
+    r, p = page(o + "/wp-admin/install.php")
+    ok = r.status == 200 and "wordpress" in _title(p) and "install" in _title(p) and (p.has("form", id="setup") or p.has("select", id="language"))
+    return "WordPress installer form" if ok else ""
+
+
+def drupal_installer(o: str) -> str:
+    r, p = page(o + "/core/install.php")
+    forms = [a.get("id", "") for t, a in p.tags if t == "form"]
+    ok = r.status == 200 and "drupal" in _title(p) and any(f.startswith("install-") for f in forms)
+    return "Drupal installer form" if ok else ""
+
+
+def joomla_installer(o: str) -> str:
+    r, p = page(o + "/installation/")
+    ok = r.status == 200 and "joomla" in _title(p) and any(n.startswith("jform[") for n in p.attr_values("input", "name"))
+    return "Joomla web installer form" if ok else ""
+
+
+def nextcloud_installer(o: str) -> str:
+    r, p = page(o + "/", soft404=False)
+    ok = r.status == 200 and "nextcloud" in _title(p) and "adminlogin" in p.attr_values("input", "name") + p.attr_values("input", "id")
+    return "Nextcloud first-run admin form" if ok else ""
+
+
+def jenkins_unlock(o: str) -> str:
+    for path in ("/", "/login"):
+        r, p = page(o + path, soft404=False)
+        if r.status in (200, 403) and "jenkins" in _title(p) and p.has("input", id="security-token") and "unlock jenkins" in " ".join(p.text).lower():
+            return f"Unlock Jenkins page at {path}"
+    return ""
+
+
+def grafana_login(o: str) -> str:
+    if not grafana(o):
+        return ""
+    r, _ = page(o + "/login", soft404=False)
+    return "Grafana /api/health and its login page" if r.status == 200 and "html" in r.ctype else ""
+
+
+def tomcat_login(o: str) -> str:
+    return "Tomcat manager realm on /manager/html" if realm(o, "/manager/html", "Tomcat Manager Application") else ""
+
+
+def jupyter_open(o: str) -> str:
+    d = get(o + "/api/status").json()
+    ok = isinstance(d, dict) and isinstance(d.get("kernels"), int) and is_str(d.get("started"))
+    return "Jupyter Server /api/status answered without a login" if ok else ""
+
+
+def jupyter_login(o: str) -> str:
+    d = get(o + "/api").json()
+    if not (isinstance(d, dict) and is_str(d.get("version"))) or get(o + "/api/status").status not in (401, 403):
+        return ""
+    r, p = page(o + "/login", soft404=False)
+    pw = any(t == "input" and a.get("type", "").lower() == "password" for t, a in p.tags)
+    return f"Jupyter Server {d['version']}: /api/status refused, password form at /login" if r.status == 200 and pw else ""
+
+
 JUDGES = [
     ("monitoring_console_exposed", grafana),
     ("monitoring_console_exposed", prometheus),
@@ -454,6 +527,17 @@ JUDGES = [
     ("debug_console_exposed", werkzeug),
     ("metrics_exposed", metrics),
     ("admin_login_exposed", admin_login),
+    # merged from default_creds and compute_console
+    ("installer_exposed", wp_installer),
+    ("installer_exposed", drupal_installer),
+    ("installer_exposed", joomla_installer),
+    ("installer_exposed", nextcloud_installer),
+    ("setup_wizard_exposed", jenkins_unlock),
+    ("default_login_product", grafana_login),
+    ("default_login_product", rabbitmq),
+    ("default_login_product", tomcat_login),
+    ("jupyter_open", jupyter_open),
+    ("jupyter_login_exposed", jupyter_login),
 ]
 
 

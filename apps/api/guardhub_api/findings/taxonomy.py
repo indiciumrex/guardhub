@@ -77,6 +77,16 @@ _BY_CHECK: dict[str, _Entry] = {
     "open_admin/admin_login_exposed": _Entry((1220,), "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N", 3.7),
     "open_admin/metrics_exposed": _Entry((200,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N", 5.3),
     "default_creds": _Entry((1188, 1392), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", 9.8),
+    # merged into open_admin (check-ids.json "retired_into"): the moved keys keep their entries
+    "open_admin/installer_exposed": _Entry((1188, 1392), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", 9.8),
+    "open_admin/setup_wizard_exposed": _Entry(
+        (1188, 1392), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", 9.8
+    ),
+    "open_admin/default_login_product": _Entry(
+        (1188, 1392), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", 9.8
+    ),
+    "open_admin/jupyter_open": _Entry((306, 284), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", 9.8),
+    "open_admin/jupyter_login_exposed": _Entry((1188,), "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:N", 4.8),
     "info_leak": _Entry((200,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N", 5.3),
     "info_leak/stack_trace_exposed": _Entry((209,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N", 5.3),
     "info_leak/debug_mode_enabled": _Entry((489, 215), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N", 7.5),

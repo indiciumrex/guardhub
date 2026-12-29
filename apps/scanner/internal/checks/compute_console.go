@@ -1,25 +1,18 @@
 package checks
 
-// compute_console: finds compute consoles reachable from the internet —
+// compute_console probes, part of open_admin since the two were merged (check-ids.json
+// "retired_into": the finding keys keep compute_console's fingerprints). They find compute consoles reachable from the internet —
 // products whose purpose is to run arbitrary code for whoever is logged in.
 // First product: Jupyter (Jupyter Server / JupyterLab / Notebook 7). Each hit
 // needs a product-specific signature on a 200 answer; a 401/403 never counts.
 // Only GETs; no kernel is started, no code is run, no form is submitted.
 
 import (
-	"context"
 	"encoding/json"
 	"strings"
 
-	"github.com/hksolutions/guardhub/apps/scanner/internal/evidence"
 	"github.com/hksolutions/guardhub/apps/scanner/internal/probe"
 )
-
-// ComputeConsole implements the compute_console check.
-type ComputeConsole struct{}
-
-// ID implements Check.
-func (ComputeConsole) ID() string { return evidence.CheckComputeConsole }
 
 // computeConsoleProbes: one group per product. The open-API probe comes first;
 // when it matches, the login probe of the same product is skipped.
@@ -73,9 +66,4 @@ func jupyterLoginMatch(r *probe.Response) (string, bool) {
 		return `Jupyter login page (password_input + Jupyter page shell)`, true
 	}
 	return "", false
-}
-
-// Run implements Check.
-func (c ComputeConsole) Run(ctx context.Context, t Target) ([]evidence.Finding, error) {
-	return runProbes(ctx, c.ID(), t, computeConsoleProbes)
 }

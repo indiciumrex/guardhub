@@ -127,6 +127,11 @@ var FindingKeys = map[string]map[string]Severity{
 		"server_status_exposed":      SeverityMedium,
 		"metrics_exposed":            SeverityMedium,
 		"admin_login_exposed":        SeverityLow,
+		"installer_exposed":          SeverityCritical,
+		"setup_wizard_exposed":       SeverityCritical,
+		"default_login_product":      SeverityMedium,
+		"jupyter_open":               SeverityCritical,
+		"jupyter_login_exposed":      SeverityMedium,
 	},
 	"default_creds": {
 		"installer_exposed":     SeverityCritical,
@@ -410,20 +415,25 @@ var ActiveChecks = map[string]bool{
 // FindingOwners: check id -> finding key -> the newer check that owns it (check-ids.json "owner",
 // the single-owner rule; applied by checks.ApplyOwnership).
 var FindingOwners = map[string]map[string]string{
-	"exposed_env":    {"env_file_exposed": "exposed_files", "git_repository_exposed": "exposed_files", "cloud_credentials_exposed": "exposed_files"},
-	"exposed_files":  {"source_map_exposed": "source_maps"},
-	"active_graphql": {"graphql_introspection_enabled": "graphql_exposure"},
+	"exposed_env":     {"env_file_exposed": "exposed_files", "git_repository_exposed": "exposed_files", "cloud_credentials_exposed": "exposed_files"},
+	"default_creds":   {"installer_exposed": "open_admin", "setup_wizard_exposed": "open_admin", "default_login_product": "open_admin"},
+	"exposed_files":   {"source_map_exposed": "source_maps"},
+	"compute_console": {"jupyter_open": "open_admin", "jupyter_login_exposed": "open_admin"},
+	"active_graphql":  {"graphql_introspection_enabled": "graphql_exposure"},
 }
 
 // RetiredChecks: retired check id -> the check it was merged into (check-ids.json "retired_into").
 // A retired check is never registered or run; its ids stay for history.
 var RetiredChecks = map[string]string{
-	"exposed_env": "exposed_files",
+	"exposed_env":     "exposed_files",
+	"default_creds":   "open_admin",
+	"compute_console": "open_admin",
 }
 
 // FingerprintAs: check id -> finding key -> the retired check id its fingerprint uses
 // (check-ids.json "fingerprint_as"), so a merged finding keeps its identity.
 var FingerprintAs = map[string]map[string]string{
+	"open_admin":    {"installer_exposed": "default_creds", "setup_wizard_exposed": "default_creds", "default_login_product": "default_creds", "jupyter_open": "compute_console", "jupyter_login_exposed": "compute_console"},
 	"exposed_files": {"env_file_exposed": "exposed_env", "git_repository_exposed": "exposed_env", "cloud_credentials_exposed": "exposed_env"},
 }
 

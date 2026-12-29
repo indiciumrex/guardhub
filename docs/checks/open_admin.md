@@ -3,6 +3,20 @@
 - **Code:** `apps/scanner/internal/checks/open_admin.go` (+ `signatures.go`) · tests: `open_admin_test.go`
 - **Category:** exposure · **i18n:** `checks.json` → `open_admin`
 
+
+**Merged checks (migration 0067).** `default_creds` (installers and setup wizards left open,
+products that ship with a default login, by their login page or auth realm) and
+`compute_console` (Jupyter with or without authentication) are part of this check: their probe
+lists ([default_creds](default_creds.md), [compute_console](compute_console.md)) run first,
+each on its own exactly as before, from a share of the scan budget held for them from the start
+(`ReservedProbes`: the baseline and their 7 distinct paths), so this check's own long path list
+can never crowd them out. Their finding keys (`installer_exposed`, `setup_wizard_exposed`,
+`default_login_product`, `jupyter_open`, `jupyter_login_exposed`) keep their severities and
+their fingerprints (`"fingerprint_as"`). One product can appear under two keys, as it did when
+these were separate checks: Tomcat's manager is both an infrastructure console reachable from
+the internet and a product with well-known default accounts. The admin oracle reads these
+products its own way (form ids and field names with html.parser, the auth realm, Jupyter
+Server's own `/api` and `/api/status`).
 ## What it detects and how
 
 Every probe is a `GET` of a fixed path. A hit needs **status 200 (unless stated) and a product-specific content signature** (case-insensitive). The response must also not be byte-identical to the soft-404 baseline (`/guardhub-scanner-404-probe-7f3a9c1e`, shared and cached).

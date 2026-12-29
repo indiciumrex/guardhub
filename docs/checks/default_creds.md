@@ -1,4 +1,13 @@
-# Check `default_creds` — unfinished setup and default passwords
+# Check `default_creds` — unfinished setup and default passwords (retired: merged into `open_admin`)
+
+> **Retired (migration 0067, check-ids.json `"retired_into": "open_admin"`).** These probes now
+> run inside [`open_admin`](open_admin.md), unchanged (the same requests, signatures, finding
+> keys and severities), first and from a share of the scan budget held for them, and with the
+> same fingerprints (`"fingerprint_as"`), so a known finding is not reported as new and its
+> triage is kept. The `default_creds` id stays in the catalogue for good so past scans keep rendering;
+> it is never registered, selected or switched on again (`module_retired`). Ground truth for
+> these keys is now the open_admin oracle (`test_corpus/oracles/admin`). What follows describes
+> the probes as they still run.
 
 - **Code:** `apps/scanner/internal/checks/default_creds.go` (+ `signatures.go`) · tests: `default_creds_test.go`
 - **Category:** access · **i18n:** `checks.json` → `default_creds`

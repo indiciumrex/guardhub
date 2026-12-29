@@ -4,6 +4,8 @@ import (
 	"net/http"
 	"sync"
 	"testing"
+
+	"github.com/hksolutions/guardhub/apps/scanner/internal/evidence"
 )
 
 const wpInstallForm = `<!DOCTYPE html><html><head><title>WordPress &rsaquo; Installation</title></head><body class="wp-core-ui">
@@ -21,7 +23,7 @@ func TestDefaultCredsPositive(t *testing.T) {
 		},
 		"/": html(`<html><head><title>Sign in [Jenkins]</title></head><body><h1>Unlock Jenkins</h1><p>/var/jenkins_home/secrets/initialAdminPassword</p></body></html>`),
 	})
-	fs := run(t, DefaultCreds{}, srv.URL)
+	fs := mergedRun(t, "default_creds", srv.URL)
 	requireKeys(t, fs, "installer_exposed", "installer_exposed", "installer_exposed", "setup_wizard_exposed",
 		"default_login_product", "default_login_product")
 	products := map[string]string{}
@@ -59,14 +61,14 @@ func TestDefaultCredsNeverSubmits(t *testing.T) {
 		"/login": guard(html(`<script>window.grafanaBootData={}</script>`)),
 		"/":      guard(html(`<title>home</title>`)),
 	})
-	run(t, DefaultCreds{}, srv2.URL)
+	mergedRun(t, "default_creds", srv2.URL)
 	if len(bad) > 0 {
 		t.Fatalf("default_creds sent non-passive requests: %v", bad)
 	}
 }
 
 func TestDefaultCredsNegative(t *testing.T) {
-	requireKeys(t, run(t, DefaultCreds{}, site(t, true, nil).URL))
+	requireKeys(t, mergedRun(t, "default_creds", site(t, true, nil).URL))
 
 	srv := site(t, false, map[string]http.HandlerFunc{
 		// WordPress already installed.
@@ -83,7 +85,7 @@ func TestDefaultCredsNegative(t *testing.T) {
 		// Jenkins after setup (no wizard).
 		"/": html(`<title>Dashboard [Jenkins]</title>`),
 	})
-	requireKeys(t, run(t, DefaultCreds{}, srv.URL))
+	requireKeys(t, mergedRun(t, "default_creds", srv.URL))
 }
 
 // Validation lab (Grafana 11): a single-page app answers every path with the
@@ -91,7 +93,7 @@ func TestDefaultCredsNegative(t *testing.T) {
 // marker on that shell still proves the product; a generic catch-all does not.
 func TestDefaultCredsSPAProductShell(t *testing.T) {
 	grafana := newCatchAll(t, `<!doctype html><html><head><title>Grafana</title></head><body><script>window.grafanaBootData = {"settings":{}};</script></body></html>`)
-	fs := run(t, DefaultCreds{}, grafana)
+	fs := mergedRun(t, "default_creds", grafana)
 	f := findKey(t, fs, "default_login_product")
 	if f.Params["product"] != "Grafana" || f.Params["path"] != "/login" {
 		t.Fatalf("grafana: %+v", f.Params)
@@ -100,7 +102,29 @@ func TestDefaultCredsSPAProductShell(t *testing.T) {
 		t.Fatalf("only the Grafana probe may match on a Grafana shell, got %d findings", len(fs))
 	}
 	other := newCatchAll(t, `<!doctype html><html><head><title>Shop</title></head><body><div id="app">login</div></body></html>`)
-	if fs := run(t, DefaultCreds{}, other); len(fs) != 0 {
+	if fs := mergedRun(t, "default_creds", other); len(fs) != 0 {
 		t.Fatalf("a generic SPA shell must not match anything: %+v", fs)
+	}
+}
+
+// mergedRun runs open_admin and keeps only the findings of the probes merged from check
+// `from` (their keys fingerprint as it, check-ids.json "fingerprint_as"): the merged probes
+// must find exactly what the retired check found.
+func mergedRun(t *testing.T, from, url string) []evidence.Finding {
+	t.Helper()
+	var out []evidence.Finding
+	for _, f := range run(t, OpenAdmin{}, url) {
+		if evidence.FingerprintAs[f.CheckID][f.FindingKey] == from {
+			out = append(out, f)
+		}
+	}
+	return out
+}
+
+// The merged lists' reserved share covers every request they can send (the baseline and their
+// distinct paths; a path they share with each other is cached).
+func TestOpenAdminReservesTheMergedRequests(t *testing.T) {
+	if n := (OpenAdmin{}).ReservedProbes(); n != 8 {
+		t.Fatalf("reserved %d, want 8 (baseline + 6 default_creds paths + /api/kernelspecs)", n)
 	}
 }

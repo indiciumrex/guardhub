@@ -115,7 +115,7 @@
   },
   "open_admin": {
     "name": "Open admin and debug panels",
-    "description": "Looks for admin panels, debug consoles, database tools, monitoring and infrastructure consoles (Grafana, Prometheus, Jenkins, Consul, Traefik and more) and status pages that are reachable from the public internet.",
+    "description": "Looks for admin panels, debug consoles, database tools, monitoring and infrastructure consoles (Grafana, Prometheus, Jenkins, Consul, Traefik and more) and status pages that are reachable from the public internet, plus installers and setup wizards left open, products that ship with a default login, and compute consoles such as Jupyter.",
     "findings": {
       "debug_console_exposed": {
         "title": "{product} debug console is publicly reachable",
@@ -164,6 +164,36 @@
         "summary": "We found an admin login page at {path}. This is common and not a problem on its own, but it is worth limiting.",
         "why": "Public login pages are constantly tried by bots that guess common passwords. If an admin account has a weak or reused password and there are no limits on attempts, an attacker may eventually get in.",
         "fix": "1. Use strong, unique passwords for every admin account and turn on two-factor authentication (2FA).\n2. Limit login attempts: for example a rate-limit plugin (WordPress), `express-rate-limit` (Express), django-axes (Django), or Cloudflare rate limiting rules.\n3. If only your team uses this page, restrict it by IP or put it behind Cloudflare Access or a VPN.\n4. Optionally move the admin area to a less obvious path, but treat this only as a small extra, not as protection."
+      },
+      "installer_exposed": {
+        "title": "{product} installer is still reachable",
+        "summary": "The {product} installer is reachable at {path}. If setup was never finished, anyone could complete it.",
+        "why": "Whoever completes the installer chooses the admin account. An attacker could finish setup themselves, become the administrator of your site and, in many cases, run their own code on your server. Bots look for unfinished installers within hours of a new site going live.",
+        "fix": "1. Open {path} yourself. If the installer is still offering to set things up, finish the installation now with a strong admin password.\n2. Delete or block the installer files: Joomla: remove the `installation` folder. Drupal: block `install.php` at the web server. WordPress: once installed, `wp-admin/install.php` should only say it is already installed; you can also block it in nginx or Apache.\n3. If the site was already set up by someone you do not know, take it offline, reinstall from a clean copy, and rotate (change) your database and hosting passwords.\n4. Run the scan again to confirm {path} is no longer reachable."
+      },
+      "setup_wizard_exposed": {
+        "title": "{product} setup wizard is still open",
+        "summary": "The {product} first-time setup screen is reachable at {path}, which suggests setup was not completed.",
+        "why": "The first person to finish the setup wizard becomes the administrator. For tools like Jenkins, that means full control over your build server, your source code and the secrets it uses to deploy, plus the ability to run commands on the server.",
+        "fix": "1. Complete the setup yourself right away, and create an admin account with a strong, unique password. For Jenkins, use the unlock key from the server (`/var/lib/jenkins/secrets/initialAdminPassword`).\n2. Restrict access to {product} by IP, VPN or Cloudflare Access; build and admin tools rarely need to be public.\n3. If you find admin accounts or jobs you did not create, assume the tool was taken over: rebuild it and rotate (change) every secret it stored.\n4. Run the scan again to confirm {path} no longer shows the setup screen."
+      },
+      "default_login_product": {
+        "title": "{product} login is public; make sure the default password is changed",
+        "summary": "We found a {product} login at {path}. This product is known to ship with default usernames and passwords. We did not try to log in.",
+        "why": "Default passwords for products like {product} are published in manuals and are the first thing bots try. If yours was never changed, an attacker can log in as an administrator and, for tools like Tomcat Manager, deploy their own code to your server.",
+        "fix": "1. Log in and make sure the default admin password (for example admin/admin for Grafana, or users in Tomcat's `tomcat-users.xml`) has been replaced with a strong, unique one. Remove unused default accounts.\n2. Restrict access to {path} by IP, VPN or Cloudflare Access if the public does not need it.\n3. Turn on two-factor authentication or single sign-on if {product} supports it, and keep it updated.\n4. Run the scan again to confirm {path} is no longer public, or keep it public only if you are sure the defaults are gone."
+      },
+      "jupyter_open": {
+        "title": "Jupyter is open to anyone: code can be run on your server ({path})",
+        "summary": "Your {product} server answers its kernel API at {path} without a token or password. Anyone who finds it can start a kernel and run any code on the machine, with the server's permissions. We only read the list of kernel types; we started nothing.",
+        "why": "An open Jupyter server is a remote shell on your machine: attackers use exposed notebooks to steal data, credentials and cloud keys from the environment, and to install crypto-miners. Search engines for internet-connected devices index them within hours.",
+        "fix": "1. Turn authentication back on: never start Jupyter with an empty token (remove --IdentityProvider.token='' / --ServerApp.token='' or NotebookApp.token=''), and set a password with `jupyter server password`.\n2. Do not expose it publicly: bind it to localhost (--ServerApp.ip=127.0.0.1) and reach it through an SSH tunnel, a VPN, or JupyterHub behind your single sign-on.\n3. Since anyone could run code, treat the machine as compromised: rotate secrets and keys it could read and check it for unknown processes.\n4. Run the scan again to confirm."
+      },
+      "jupyter_login_exposed": {
+        "title": "Jupyter's login page is reachable from the internet ({path})",
+        "summary": "Your {product} server is protected by a token or password, but its login page answers from the internet at {path}. Whoever obtains the token — it often appears in logs, shell history and shared links — can run code on the server.",
+        "why": "Jupyter is a tool for running code, so its login guards a shell on your machine. Keeping it on the public internet leaves only that single secret between an attacker and your server.",
+        "fix": "1. Prefer not to expose Jupyter publicly: bind it to localhost (--ServerApp.ip=127.0.0.1) and use an SSH tunnel, a VPN, or JupyterHub behind single sign-on.\n2. If it must stay reachable, use a strong password (`jupyter server password`) instead of a token in URLs, serve it only over HTTPS, and keep it up to date.\n3. Run the scan again to confirm."
       }
     }
   },
