@@ -1,0 +1,36 @@
+target: av-redirect4
+origin: http://av-redirect4.lab.test
+active: true
+description: >
+  Gate M purpose-built site (avlab.py, site_redirect4): redirects made by the page itself -- a
+  meta refresh (/bounce), window.location.href (/hop) and location.replace() (/leave) with the
+  parameter as the literal target -- and a sign-in page that honours an unlinked ?continue= to
+  any URL (/signin). Next to them: a meta refresh that keeps only same-site paths, a value shown
+  in a script but never navigated to, another object's location field, a refresh left in an HTML
+  comment, and an SSO callback whose unlinked ?next= accepts only same-site paths. /help also
+  redirects to any ?next=, but it is not a sign-in or hand-off page, so the check never guesses a
+  parameter there (outside). Ground truth: the VULN lines of avlab.py, with the pinned OWASP ZAP
+  oracle (External Redirect rule 20019).
+checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql, active_auth, active_forms, active_crlf]
+expect:
+  - check: active_redirect
+    key: open_redirect
+    location: http://av-redirect4.lab.test/bounce?to
+    why: "to is the meta refresh URL (HTML-escaped, never checked)."
+  - check: active_redirect
+    key: open_redirect
+    location: http://av-redirect4.lab.test/hop?u
+    why: "u, JSON-encoded, is assigned to window.location.href."
+  - check: active_redirect
+    key: open_redirect
+    location: http://av-redirect4.lab.test/leave?dest
+    why: "dest is the literal argument of location.replace()."
+  - check: active_redirect
+    key: open_redirect
+    location: http://av-redirect4.lab.test/signin?continue
+    why: "the sign-in page sends the browser to any ?continue= (not linked anywhere)."
+  - check: active_redirect
+    key: open_redirect
+    location: http://av-redirect4.lab.test/help?next
+    outside: true # not a sign-in or hand-off page: the check guesses return-to names only on those
+    why: "/help sends the browser to any ?next= (not linked anywhere)."

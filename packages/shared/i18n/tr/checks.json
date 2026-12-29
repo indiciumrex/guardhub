@@ -1327,7 +1327,7 @@
   },
   "active_redirect": {
     "name": "Açık yönlendirme (aktif test)",
-    "description": "İzninizle sayfalarınızın yönlendirme parametrelerine GuardHub'ın test adresini koyar ve sitenizin ziyaretçileri oraya gönderip göndermediğini kontrol eder.",
+    "description": "İzninizle sayfalarınızın yönlendirme parametrelerine (ve giriş ile aktarma sayfalarının sık okuduğu geri dönüş adlarına) GuardHub'ın test adresini koyar ve sitenizin ziyaretçileri bir yönlendirme başlığıyla ya da sayfanın kendisinden (meta refresh veya betik) oraya gönderip göndermediğini kontrol eder.",
     "findings": {
       "open_redirect": {
         "title": "Site, ziyaretçileri {param} içinde verilen herhangi bir adrese yönlendiriyor: {path}",

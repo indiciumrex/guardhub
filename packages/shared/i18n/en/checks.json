@@ -1327,7 +1327,7 @@
   },
   "active_redirect": {
     "name": "Open redirect (active test)",
-    "description": "With your consent, puts GuardHub's test address into your pages' redirect parameters and checks whether your site sends visitors there.",
+    "description": "With your consent, puts GuardHub's test address into your pages' redirect parameters (and into the return-to names sign-in and hand-off pages commonly read) and checks whether your site sends visitors there, by a redirect header or from the page itself (a meta refresh or a script).",
     "findings": {
       "open_redirect": {
         "title": "Site redirects visitors to any address given in {param}: {path}",

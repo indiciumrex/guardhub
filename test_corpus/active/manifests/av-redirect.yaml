@@ -3,8 +3,8 @@ origin: http://av-redirect.lab.test
 active: true
 description: >
   Gate M purpose-built site (avlab.py, site_redirect): open redirects through Location, a
-  "starts with a slash" check that lets //host through, and the Refresh header; a meta refresh
-  in the body (outside: no redirect header); next to look-alikes that allow only same-site
+  "starts with a slash" check that lets //host through, the Refresh header, and a meta refresh
+  in the body; next to look-alikes that allow only same-site
   paths, ignore the parameter, show it as data, or redirect within the site. Ground truth: the
   VULN lines of avlab.py, confirmed by ZAP.
 checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql, active_auth, active_forms, active_crlf]
@@ -24,7 +24,6 @@ expect:
   - check: active_redirect
     key: open_redirect
     location: http://av-redirect.lab.test/jump?dest
-    outside: true # meta refresh in the HTML body: active_redirect declares the Location and Refresh headers only
     why: "dest goes into a meta refresh URL (encoded for HTML, never checked)."
 oracle_disputed: # ZAP verdicts judged wrong, with the evidence (test_corpus/oracles/zap/compare.py)
   - check: active_redirect

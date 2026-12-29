@@ -1149,6 +1149,49 @@ LFI_FS = {
 }  # fmt: skip
 
 
+def site_redirect4(path: str, a: dict, h: "Handler") -> Resp:
+    """Redirects in the page itself (meta refresh, script location) and an unlinked return-to name."""
+    v = lambda k, d="": a.get(k, d)  # noqa: E731
+    jstr = lambda s: json.dumps(s).replace("/", "\\/").replace("<", "\\u003c")  # noqa: E731
+    doc = lambda head, body="<p>Redirecting…</p>": Resp(  # noqa: E731
+        body=f"<!doctype html><html><head><meta charset=utf-8><title>av-redirect4</title>{head}</head><body>{body}</body></html>")
+    if path == "/":
+        return Resp(body=page("av-redirect4", links(
+            "/bounce?to=/home", "/hop?u=/home", "/leave?dest=/home", "/bounce-safe?to=/home", "/greet?name=guest",
+            "/widget?u=/home", "/old?u=/home", "/signin", "/sso/callback", "/help")))  # fmt: skip
+    if path == "/bounce":  # VULN: the value is the meta refresh target
+        return doc(f'<meta http-equiv="refresh" content="0; url={E(v("to", "/"))}">')
+    if path == "/hop":  # VULN: the value, JSON-encoded, is assigned to window.location.href
+        return doc(f"<script>window.location.href = {jstr(v('u', '/'))};</script>")
+    if path == "/leave":  # VULN: location.replace() with the value as a single-quoted literal
+        d = v("dest", "/").replace("\\", "\\\\").replace("'", "\\'").replace("<", "\\x3c")
+        return doc(f"<script>location.replace('{d}');</script>")
+    if path == "/bounce-safe":  # SAFE: only a same-site path is used
+        to = v("to", "/")
+        to = to if to.startswith("/") and not to.startswith("//") and "\\" not in to else "/"
+        return doc(f'<meta http-equiv="refresh" content="0; url={E(to)}">')
+    if path == "/greet":  # SAFE: reflected into a script, but only displayed
+        return doc(f"<script>var shown = {jstr(v('name'))}; document.title = shown;</script>", "<p>Hello</p>")
+    if path == "/widget":  # SAFE: another object's location field
+        return doc(f"<script>var cfg = {{}}; cfg.location = {jstr(v('u'))};</script>", "<p>Widget</p>")
+    if path == "/old":  # SAFE: a refresh left in an HTML comment
+        return doc(f'<!-- <meta http-equiv="refresh" content="0; url={E(v("u"))}"> -->', "<p>Moved</p>")
+    if path == "/signin":  # VULN (unlinked): the page honours ?continue= to any URL
+        if v("continue"):
+            return redirect(v("continue"))
+        return Resp(body=page("Sign in", "<p>Sign in to continue.</p>"))
+    if path == "/sso/callback":  # SAFE (unlinked): ?next= only to a same-site path
+        n = v("next")
+        if n.startswith("/") and not n.startswith("//") and "\\" not in n:
+            return redirect(n)
+        return Resp(body=page("SSO", "<p>Signed in.</p>"))
+    if path == "/help":  # not a hand-off page: its ?next= is never guessed (and would redirect anywhere)
+        if v("next"):
+            return redirect(v("next"))
+        return Resp(body=page("Help", "<p>Help.</p>"))
+    return Resp(404, page("Not found", ""))
+
+
 def site_lfi(path: str, a: dict, h: "Handler") -> Resp:
     v = lambda k, d="": a.get(k, d)  # noqa: E731
     txt = lambda b: Resp(body=b, ctype="text/plain; charset=utf-8")  # noqa: E731
@@ -1626,7 +1669,7 @@ SITES = {"av-xss": site_xss, "av-sqli": site_sqli, "av-redirect": site_redirect,
          "av-xss2": site_xss2, "av-sqli2": site_sqli2, "av-redirect2": site_redirect2, "av-cors2": site_cors2,
          "av-cors3": site_cors3, "av-cors-safe2": site_cors_safe2, "av-ssrf2": site_ssrf2, "av-idor2": site_idor2,
          "av-redirect3": site_redirect2, "av-redirect-safe2": site_redirect2, "av-spa": site_spa,
-         "av-lfi": site_lfi, "av-cmdi": site_cmdi, "av-ssti": site_ssti,
+         "av-lfi": site_lfi, "av-redirect4": site_redirect4, "av-cmdi": site_cmdi, "av-ssti": site_ssti,
          "av-xss3": site_xss3, "av-sqli3": site_sqli3,
          "av-auth": site_auth, "av-auth2": site_auth2, "av-auth-safe": site_auth_safe,
          "av-forms": site_forms, "av-forms2": site_forms2, "av-forms-safe": site_forms_safe,

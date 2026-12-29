@@ -7,7 +7,9 @@ import (
 	"fmt"
 	"html"
 	"net/url"
+	"path"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 
@@ -430,49 +432,212 @@ func distance(a, b map[string]bool) float64 {
 // ---- open redirect ----
 
 // Redirect: the parameter sends the browser to GuardHub's canary host
-// (never resolvable, never followed).
+// (never resolvable, never followed): through a Location or Refresh header, a
+// <meta http-equiv="refresh"> tag, or a script that assigns the canary URL to
+// location as a literal. Besides the discovered parameters, a page whose name
+// says it is a sign-in, SSO or hand-off page (login, sso, callback, go, ...)
+// is tried with the common redirect parameter names it may read unlinked.
 type Redirect struct{}
 
 // ID implements Check.
 func (Redirect) ID() string { return evidence.CheckActiveRedirect }
 
+// redirectPageRe: the last path segment of a page that typically reads a
+// return-to parameter it does not link (sign-in, SSO, hand-off pages).
+var redirectPageRe = regexp.MustCompile(`(?i)^(login|log-in|signin|sign-in|auth|sso|oauth|callback|redirect|redir|go|out|exit|continue|return|jump|away|leave|external)(\.[a-z]{2,4})?$`)
+
+// redirectParams: the return-to names tried on such a page, at most
+// redirectGuessPages pages per scan, the absolute canary only.
+var redirectParams = []string{"next", "url", "redirect", "redirect_uri", "returnUrl", "return_to", "continue", "dest"}
+
+const redirectGuessPages = 3
+
 // Run implements Check.
 func (c Redirect) Run(ctx context.Context, env Env) ([]evidence.Finding, error) {
 	var out []evidence.Finding
+	report := func(pt Point, pid string, resp *active.Response, via string) {
+		out = append(out, evidence.New(c.ID(), "open_redirect",
+			map[string]string{"path": pt.URL.Path, "param": pt.Param},
+			evidence.KindHttpResponse, pt.URL.Scheme+"://"+pt.URL.Host+pt.URL.Path+"?"+pt.Param,
+			fmt.Sprintf("GET %s with %s=%s -> HTTP %d, %s (GuardHub's canary host; not followed)",
+				pt.URL.Path, pt.Param, payload(pid).Value, resp.Status, evidence.Truncate(via, 200))))
+	}
+	known := map[string]bool{}
 	for _, pt := range env.Points {
+		known[pt.Key()] = true
 		for _, pid := range []string{"redirect.canary.abs", "redirect.canary.proto"} {
 			resp, err := env.send(ctx, active.Probe(c.ID(), pt.URL, pt.Param, payload(pid)))
 			if err != nil {
 				return out, err
 			}
-			if resp == nil || !redirectsToCanary(resp) {
+			if resp == nil {
 				continue
 			}
-			out = append(out, evidence.New(c.ID(), "open_redirect",
-				map[string]string{"path": pt.URL.Path, "param": pt.Param},
-				evidence.KindHttpResponse, pt.URL.Scheme+"://"+pt.URL.Host+pt.URL.Path+"?"+pt.Param,
-				fmt.Sprintf("GET %s with %s=%s -> HTTP %d, Location: %s (GuardHub's canary host; not followed)",
-					pt.URL.Path, pt.Param, payload(pid).Value, resp.Status, evidence.Truncate(resp.Location, 200))))
+			if via := redirectsToCanary(resp); via != "" {
+				report(pt, pid, resp, via)
+				break
+			}
+		}
+	}
+	guessed := 0
+	for _, pg := range env.Pages {
+		if guessed >= redirectGuessPages {
 			break
+		}
+		if pg.Resp == nil || pg.Resp.Status < 200 || pg.Resp.Status > 299 || !redirectPageRe.MatchString(path.Base(pg.URL.Path)) {
+			continue
+		}
+		guessed++
+		for _, name := range redirectParams {
+			pt := Point{URL: pg.URL, Param: name}
+			if known[pt.Key()] || pg.URL.Query().Has(name) {
+				continue
+			}
+			known[pt.Key()] = true
+			u := *pg.URL
+			q := u.Query()
+			q.Set(name, payload("redirect.canary.abs").Value)
+			u.RawQuery = q.Encode()
+			if unsafeLink(&u) {
+				continue
+			}
+			resp, err := env.send(ctx, active.Probe(c.ID(), pg.URL, name, payload("redirect.canary.abs")))
+			if err != nil {
+				return out, err
+			}
+			if resp == nil {
+				continue
+			}
+			if via := redirectsToCanary(resp); via != "" {
+				report(pt, "redirect.canary.abs", resp, via)
+				break // one return-to parameter per page is enough to report the page
+			}
 		}
 	}
 	return out, nil
 }
 
-func redirectsToCanary(r *active.Response) bool {
-	loc := r.Location
-	if loc == "" {
-		if ref := r.Header.Get("Refresh"); ref != "" {
-			if i := strings.Index(strings.ToLower(ref), "url="); i >= 0 {
-				loc = strings.Trim(strings.TrimSpace(ref[i+4:]), `'"`)
+var (
+	htmlCommentRe = regexp.MustCompile(`(?s)<!--.*?-->`)
+	metaTagRe     = regexp.MustCompile(`(?is)<meta\b[^>]*>`)
+	httpEquivRe   = regexp.MustCompile(`(?i)\bhttp-equiv\s*=\s*["']?refresh\b`)
+	contentAttrRe = regexp.MustCompile(`(?is)\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')`)
+	scriptBlockRe = regexp.MustCompile(`(?is)<script\b([^>]*)>(.*?)</script>`)
+	scriptSrcRe   = regexp.MustCompile(`(?i)\bsrc\s*=`)
+	// a literal URL assigned to the location: location = "...", location.href = "...",
+	// location.replace("...") or .assign("..."), bare or on window/document/top/self/parent
+	// (group 1); a bare location that is a member of something else (cfg.location) is not it
+	jsLocationRe = regexp.MustCompile(`(\b(?:window|document|top|self|parent)\s*\.\s*)?\blocation(?:\s*\.\s*href\s*=|\s*=|\s*\.\s*(?:replace|assign)\s*\()\s*(?:"([^"\\\n]*(?:\\.[^"\\\n]*)*)"|'([^'\\\n]*(?:\\.[^'\\\n]*)*)')`)
+)
+
+// redirectsToCanary returns how r sends the browser to the canary host
+// ("Location: ...", "Refresh: ...", "<meta refresh> ..." or "script location ...")
+// or "" when it does not.
+func redirectsToCanary(r *active.Response) string {
+	canary := func(loc string) bool {
+		u, err := r.URL.Parse(strings.TrimSpace(loc))
+		return err == nil && strings.EqualFold(u.Hostname(), active.CanaryHost)
+	}
+	if r.Location != "" {
+		if canary(r.Location) {
+			return "Location: " + r.Location
+		}
+		return ""
+	}
+	if ref := r.Header.Get("Refresh"); ref != "" {
+		if loc := refreshURL(ref); loc != "" && canary(loc) {
+			return "Refresh: " + ref
+		}
+	}
+	if !isHTML(r) {
+		return ""
+	}
+	body := htmlCommentRe.ReplaceAll(r.Body, nil)
+	for _, tag := range metaTagRe.FindAll(body, -1) {
+		if !httpEquivRe.Match(tag) {
+			continue
+		}
+		m := contentAttrRe.FindSubmatch(tag)
+		if m == nil {
+			continue
+		}
+		content := html.UnescapeString(string(m[1]) + string(m[2]))
+		if loc := refreshURL(content); loc != "" && canary(loc) {
+			return `<meta http-equiv="refresh" content="` + content + `">`
+		}
+	}
+	for _, sb := range scriptBlockRe.FindAllSubmatch(body, -1) {
+		if scriptSrcRe.Match(sb[1]) {
+			continue // an external script's inline text is ignored by the browser
+		}
+		js := sb[2]
+		for _, ix := range jsLocationRe.FindAllSubmatchIndex(js, -1) {
+			if ix[2] < 0 && memberAccess(js[:ix[0]]) {
+				continue // cfg.location = "...": some object's field, not the page's location
+			}
+			lit := ""
+			for g := 2; g <= 3; g++ {
+				if ix[2*g] >= 0 {
+					lit = string(js[ix[2*g]:ix[2*g+1]])
+				}
+			}
+			if loc := jsUnescape(lit); canary(loc) {
+				return "script sets location to " + loc
 			}
 		}
 	}
-	if loc == "" {
-		return false
+	return ""
+}
+
+// memberAccess reports whether the code before a match ends in a "." (the
+// match is a property of some other object).
+func memberAccess(before []byte) bool {
+	t := bytes.TrimRight(before, " \t\r\n")
+	return len(t) > 0 && t[len(t)-1] == '.'
+}
+
+// refreshURL is the URL of a Refresh value ("0; url=https://..."), or "".
+func refreshURL(v string) string {
+	i := strings.Index(strings.ToLower(v), "url=")
+	if i < 0 {
+		return ""
 	}
-	u, err := r.URL.Parse(strings.TrimSpace(loc))
-	return err == nil && strings.EqualFold(u.Hostname(), active.CanaryHost)
+	return strings.Trim(strings.TrimSpace(v[i+4:]), `'"`)
+}
+
+// jsUnescape undoes the escapes a server-side template puts in a JS string
+// literal (\/, \\, \", \', \xHH and \uHHHH); anything else is kept.
+func jsUnescape(s string) string {
+	if !strings.Contains(s, `\`) {
+		return s
+	}
+	var b strings.Builder
+	for i := 0; i < len(s); i++ {
+		if s[i] != '\\' || i+1 >= len(s) {
+			b.WriteByte(s[i])
+			continue
+		}
+		switch c := s[i+1]; {
+		case c == 'x' && i+3 < len(s):
+			if n, err := strconv.ParseUint(s[i+2:i+4], 16, 8); err == nil {
+				b.WriteByte(byte(n))
+				i += 3
+				continue
+			}
+		case c == 'u' && i+5 < len(s):
+			if n, err := strconv.ParseUint(s[i+2:i+6], 16, 16); err == nil {
+				b.WriteRune(rune(n))
+				i += 5
+				continue
+			}
+		case c == '/' || c == '\\' || c == '"' || c == '\'':
+			b.WriteByte(c)
+			i++
+			continue
+		}
+		b.WriteByte(s[i])
+	}
+	return b.String()
 }
 
 // ---- CORS ----
