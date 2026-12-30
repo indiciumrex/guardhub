@@ -2,7 +2,7 @@ package checks
 
 // Content-Security-Policy parsing and script-policy evaluation (CSP Level 3).
 // Used by security_headers (is there an enforced CSP at all, header or <meta>)
-// and http_hardening (does the CSP actually stop injected scripts).
+// and header_quality's merged http_hardening tests (does the CSP actually stop injected scripts).
 
 import (
 	htmlstd "html"

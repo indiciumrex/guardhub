@@ -1,7 +1,10 @@
 package checks
 
-// http_hardening: how well the site's browser-facing policies hold up, beyond
-// whether the headers exist (security_headers). Passive: the cached GET of the
+// The CORS, framing and referrer half of header_quality (formerly the
+// http_hardening check, merged into header_quality: check-ids.json
+// "retired_into"; its findings keep http_hardening's fingerprints). How well
+// the site's browser-facing policies hold up, beyond whether the headers
+// exist (security_headers). Passive: the cached GET of the
 // home page, plus at most six GETs of the home page with an Origin header
 // (exactly what any browser sends for a cross-origin request): any origin,
 // null, and the lax allow-list probes of http_hardening_more.go. It never sends
@@ -20,18 +23,19 @@ import (
 	"github.com/hksolutions/guardhub/apps/scanner/internal/probe"
 )
 
-// HTTPHardening implements the http_hardening check.
-type HTTPHardening struct{}
+// hardening is the CORS/framing/referrer half of HeaderQuality.Run. It is not
+// registered on its own: its findings carry header_quality's id.
+type hardening struct{}
 
-// ID implements Check.
-func (HTTPHardening) ID() string { return evidence.CheckHttpHardening }
+// ID is header_quality's: these findings are header_quality's.
+func (hardening) ID() string { return evidence.CheckHeaderQuality }
 
 // corsProbeOrigin is an origin no site can legitimately trust: the reserved
 // .invalid TLD (RFC 2606) never resolves.
 const corsProbeOrigin = "https://guardhub-cors-check.invalid"
 
 // Run implements Check.
-func (c HTTPHardening) Run(ctx context.Context, t Target) ([]evidence.Finding, error) {
+func (c hardening) Run(ctx context.Context, t Target) ([]evidence.Finding, error) {
 	f := newFetcher(t)
 	resp, err := f.get(ctx, "/")
 	if err != nil {
@@ -119,7 +123,7 @@ func (c HTTPHardening) Run(ctx context.Context, t Target) ([]evidence.Finding, e
 // corsTrusts asks the home page with v's Origin and returns v's finding when
 // the answer lets that origin read it with credentials. A failed request is
 // no finding (fatal errors are returned).
-func (c HTTPHardening) corsTrusts(ctx context.Context, t Target, v corsVariant) ([]evidence.Finding, error) {
+func (c hardening) corsTrusts(ctx context.Context, t Target, v corsVariant) ([]evidence.Finding, error) {
 	resp, err := t.Probe.GetWithOrigin(ctx, t.URL("/"), v.origin)
 	if err != nil {
 		if isFatal(ctx, err) {

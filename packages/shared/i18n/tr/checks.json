@@ -540,8 +540,8 @@
     }
   },
   "header_quality": {
-    "name": "Başlık kalitesi",
-    "description": "\"Başlık var mı\" sorusunun ötesine geçer: İçerik Güvenliği Politikanızı saldırganların kullandığı zayıf noktalar (eval, base etiketi, eklentiler, hiç değişmeyen veya çok kısa nonce değerleri) açısından okur, yeni tarayıcı yalıtım başlıklarını ve değerlerini kontrol eder ve çerez ayarlayıp aynı anda paylaşılan önbelleklere saklanabileceğini söyleyen sayfaları bulur.",
+    "name": "Başlık kalitesi (CSP derinliği, CORS, çerçeveleme, yönlendiren)",
+    "description": "\"Başlık var mı\" sorusunun ötesine geçer: İçerik Güvenliği Politikanızı saldırganların kullandığı zayıf noktalar (eval, base etiketi, eklentiler, hiç değişmeyen veya çok kısa nonce değerleri) açısından okur, yeni tarayıcı yalıtım başlıklarını ve değerlerini kontrol eder ve çerez ayarlayıp aynı anda paylaşılan önbelleklere saklanabileceğini söyleyen sayfaları bulur. Ayrıca sayfalarınızı ziyaretçilerinizin oturumlarıyla kimlerin okuyabileceğini (CORS; benzer adlı siteler, alt alan adları ve düz HTTP kaynakları dahil), Content-Security-Policy'nizin enjekte edilen betikleri gerçekten engelleyip engellemediğini, çerçeveleme korumasının çalışıp çalışmadığını ve yönlendiren politikasının tam adresleri sızdırıp sızdırmadığını kontrol eder.",
     "findings": {
       "csp_unsafe_eval": {
         "title": "İçerik Güvenliği Politikanız eval() kullanımına izin veriyor",
@@ -614,6 +614,54 @@
         "summary": "Ana sayfanız \"{cookie_name}\" çerezini ayarlıyor ve Cache-Control başlığı ({cache_control}) CDN'lerin ve proxy'lerin bu yanıtı saklamasına izin veriyor.",
         "why": "Bir CDN veya proxy bu yanıtı saklarsa, sonraki ziyaretçiler aynı Set-Cookie başlığını alabilir; bu da bir ziyaretçinin oturum veya takip çerezinin başkalarının tarayıcısına girmesine yol açabilir. Bunun olup olmaması CDN ayarlarınıza bağlı olduğu için risk koşulludur, ancak başlığın kendisi buna davetiye çıkarır.",
         "fix": "1. Çerez ayarlayan yanıtları özel olarak işaretleyin: `Cache-Control: private, no-store` (veya en azından `private`).\n2. Sayfanın kendisinin önbelleğe alınması gerekiyorsa, o sayfada çerez ayarlamayı bırakın veya CDN'inizin önbelleğe alınan yanıtlardan Set-Cookie başlığını çıkarmasını sağlayın.\n3. CDN'inizin çerezli yanıtları önbelleğe alma kurallarını kontrol edin.\n4. Taramayı tekrar çalıştırın."
+      },
+      "cors_any_origin_with_credentials": {
+        "title": "Herhangi bir web sitesi sayfalarınızı oturum açmış ziyaretçileriniz gibi okuyabiliyor",
+        "summary": "Siteniz her kaynağa ({origin} ile denedik) Access-Control-Allow-Origin değerini o kaynak yaparak ve Access-Control-Allow-Credentials: true göndererek cevap veriyor.",
+        "why": "Bu, tarayıcılara diğer her web sitesinin yanıtlarınızı ziyaretçinizin çerezleriyle okuyabileceğini söyler. Oturum açmış bir kullanıcı kötü niyetli bir sayfa açarsa, o sayfa hesap verilerini, API anahtarlarını ya da sitenizin o kullanıcıya gösterdiği her şeyi yükleyip saldırgana gönderebilir. Bir API'nin sahip olabileceği en zarar verici yapılandırma hatalarından biridir.",
+        "fix": "1. İstekteki Origin başlığını asla Access-Control-Allow-Origin'e kopyalamayın. Erişmesi gereken kaynakların açık bir listesini tutun (örneğin kendi ön yüzünüz https://app.example.com) ve yalnızca bu listedeki bir kaynağı geri yansıtın.\n2. Access-Control-Allow-Credentials: true değerini yalnızca bu listedeki kaynaklara ve yalnızca gerçekten çerez gerekiyorsa gönderin.\n3. Framework'lerde: Express `cors({ origin: ['https://app.example.com'], credentials: true })`, Django `CORS_ALLOWED_ORIGINS`, Rails `rack-cors` ile açık kaynak listesi. \"Tüm kaynaklara izin ver\" seçeneklerini kimlik bilgileriyle birlikte kullanmayın.\n4. Yayına alın ve taramayı tekrar çalıştırın."
+      },
+      "cors_null_origin_with_credentials": {
+        "title": "Siteniz \"null\" kaynağına oturumlarla güveniyor",
+        "summary": "Siteniz Origin: null isteğine Access-Control-Allow-Origin: null ve Access-Control-Allow-Credentials: true ile cevap veriyor.",
+        "why": "Tarayıcılar korumalı (sandbox) iframe'lerden, yerel dosyalardan ve bazı yönlendirmelerden Origin: null gönderir ve her saldırgan böyle bir sayfa oluşturabilir. \"null\" kaynağına güvenmek, bu sayfaların yanıtlarınızı ziyaretçinizin çerezleriyle, örneğin hesap verileriyle, okumasına izin verir.",
+        "fix": "1. CORS ayarınızın kabul ettiği kaynaklardan \"null\" değerini kaldırın. Genellikle yerel dosyalarla test yaparken yanlışlıkla eklenir.\n2. Yalnızca gerçek kaynakların açık bir listesine (https://app.example.com) izin verin ve kimlik bilgilerini yalnızca onlara gönderin.\n3. Yayına alın ve taramayı tekrar çalıştırın."
+      },
+      "cors_lookalike_origin_with_credentials": {
+        "title": "Benzer adlı web siteleri sayfalarınızı oturum açmış ziyaretçileriniz gibi okuyabiliyor",
+        "summary": "Siteniz benzer adlı bir kaynağa ({origin}) Access-Control-Allow-Origin değerini o kaynak yaparak ve Access-Control-Allow-Credentials: true göndererek cevap verdi.",
+        "why": "CORS denetiminiz kaynağı sitenizin adıyla gevşek biçimde karşılaştırıyor, örneğin \"https://example.com ile başlıyor\" veya \"example.com ile bitiyor\". Bu testi geçen bir alan adını herkes kaydedebilir (example.com.attacker.net, attackerexample.com). Oturum açmış bir ziyaretçi orada bir sayfa açtığında o sayfa yanıtlarınızı ziyaretçinin çerezleriyle okuyabilir: hesap verileri, API anahtarları veya sitenizin o kişiye gösterdiği her şey. Her kaynağa güvenmek kadar tehlikelidir.",
+        "fix": "1. Kaynağın tamamını açık bir listeyle birebir karşılaştırın: `origin === 'https://app.example.com'`. startsWith, endsWith, contains veya iki ucu sabitlenmemiş bir düzenli ifade kullanmayın.\n2. Düzenli ifade kullanmanız gerekiyorsa iki ucu da sabitleyin ve noktaları kaçışlayın: `^https://(app|admin)\\.example\\.com$`.\n3. Access-Control-Allow-Credentials: true değerini yalnızca listedeki kaynaklara gönderin.\n4. Yayına alın ve taramayı tekrar çalıştırın."
+      },
+      "cors_subdomain_with_credentials": {
+        "title": "Sitenizin her alt alan adı sayfalarınızı oturum açmış ziyaretçileriniz gibi okuyabiliyor",
+        "summary": "Siteniz bir alt alan adı kaynağına ({origin}) Access-Control-Allow-Origin değerini o kaynak yaparak ve Access-Control-Allow-Credentials: true göndererek cevap verdi.",
+        "why": "CORS ayarınız yalnızca erişmesi gerekenlere değil, her alt alan adına güveniyor. Bu ancak her alt alan adı güvenli olduğu sürece güvenlidir: unutulmuş bir alt alan adının ele geçirilmesi (sahipsiz kalmış bir DNS kaydı) veya herhangi birindeki tek bir siteler arası betik (XSS) açığı, yanıtlarınızı ziyaretçilerinizin çerezleriyle okumaya yeter.",
+        "fix": "1. Her alt alan adına izin vermek yerine gerçekten erişmesi gerekenleri listeleyin (örneğin https://app.example.com ve https://admin.example.com).\n2. Access-Control-Allow-Credentials: true değerini yalnızca bunlara gönderin.\n3. Artık kullanmadığınız alt alan adlarının DNS kayıtlarını silin.\n4. Yayına alın ve taramayı tekrar çalıştırın."
+      },
+      "cors_http_origin_with_credentials": {
+        "title": "HTTPS siteniz şifresiz http:// kaynağına oturumlarla güveniyor",
+        "summary": "HTTPS siteniz {origin} kaynağına (düz HTTP) Access-Control-Allow-Origin değerini o kaynak yaparak ve Access-Control-Allow-Credentials: true göndererek cevap verdi.",
+        "why": "Düz HTTP ile sunulan sayfaları, ziyaretçiyle aynı ağdaki herkes (örneğin halka açık Wi-Fi) değiştirebilir. Böyle bir saldırgan http:// sayfasına bir betik ekler; HTTPS siteniz bu kaynağa kimlik bilgileriyle güvendiği için betik HTTPS yanıtlarınızı ziyaretçinin çerezleriyle okur. HTTPS artık bu verileri korumaz.",
+        "fix": "1. CORS ayarınızın kabul ettiği kaynaklardan http:// kaynaklarını çıkarın; yalnızca https:// kaynaklarına izin verin.\n2. Tüm düz HTTP trafiğini HTTPS'e yönlendirin ve Strict-Transport-Security gönderin.\n3. Yayına alın ve taramayı tekrar çalıştırın."
+      },
+      "csp_ineffective": {
+        "title": "Content-Security-Policy'niz enjekte edilen betikleri durdurmuyor",
+        "summary": "Sitenizde bir Content-Security-Policy var ama enjekte edilen betiklerin çalışmasına hâlâ izin veriyor: {reasons}.",
+        "why": "CSP'nin asıl görevi, bir saldırganın sayfaya sokmayı başardığı betikleri (siteler arası betik çalıştırma, XSS) durdurmaktır. Nonce veya hash olmadan 'unsafe-inline', her satır içi betiğin çalışmasına izin verir; https: veya * gibi kaynaklar betiklerin herhangi bir siteden yüklenmesine izin verir. Bunlarla politika var görünür ama çok az koruma sağlar.",
+        "fix": "1. script-src'den 'unsafe-inline' değerini kaldırın. Satır içi betikleri dosyalara taşıyın ya da her birine bir nonce verin (her sayfa yüklemesinde rastgele bir değer, `script-src 'nonce-RASTGELE'`); çoğu framework nonce'ları sizin yerinize ekleyebilir (Next.js middleware, Express için Helmet, django-csp).\n2. https: veya * gibi geniş kaynakları betik yüklediğiniz tam alan adlarıyla değiştirin ya da 'strict-dynamic' ile birlikte bir nonce kullanın.\n3. Güvenle geçiş yapın: yeni politikayı önce Content-Security-Policy-Report-Only olarak gönderin, bildirdiklerini düzeltin, sonra zorunlu moda geçin.\n4. Taramayı tekrar çalıştırın."
+      },
+      "xfo_ineffective": {
+        "title": "Çerçeveleme koruma başlığınızı tarayıcılar yok sayıyor",
+        "summary": "X-Frame-Options \"{value}\" olarak ayarlanmış; tarayıcılar bu değeri desteklemiyor ve CSP'de frame-ancestors kuralı yok.",
+        "why": "Modern tarayıcılar X-Frame-Options'ta DENY ve SAMEORIGIN dışındaki değerleri yok sayar (ALLOW-FROM yıllar önce kaldırıldı). Bu yüzden sayfalarınız başka bir sitenin içine görünmez şekilde yüklenebilir ve ziyaretçiler sitenizdeki düğmelere tıklamaları için kandırılabilir (clickjacking).",
+        "fix": "1. Sayfalarınızı hiçbir başka site çerçevelememeliyse: `X-Frame-Options: DENY` ayarlayın ve Content-Security-Policy'nize `frame-ancestors 'none'` ekleyin.\n2. Tek bir iş ortağı sitesinin sizi çerçevelemesi gerekiyorsa: `Content-Security-Policy: frame-ancestors https://partner.example` kullanın (ALLOW-FROM'un yerini bu aldı) ve geçersiz X-Frame-Options değerini kaldırın.\n3. Yayına alın ve taramayı tekrar çalıştırın."
+      },
+      "referrer_policy_unsafe_url": {
+        "title": "Sayfa adreslerinin tamamı başka sitelere gönderiliyor",
+        "summary": "Siteniz Referrer-Policy: unsafe-url ayarlıyor; tarayıcılar sayfalarınızın tam adresini bağlantı verdikleri veya içerik yükledikleri her siteye gönderiyor.",
+        "why": "Sayfa adresleri çoğu zaman özel bilgiler içerir: şifre sıfırlama kodları, fatura veya belge numaraları, arama terimleri, e-posta adresleri. unsafe-url ile bunlar, düz HTTP üzerinden dahil, üçüncü taraf sitelere gönderilir. Tarayıcıların varsayılan politikası çok daha güvenlidir.",
+        "fix": "1. `Referrer-Policy: strict-origin-when-cross-origin` (tarayıcı varsayılanı) kullanın ya da hiç gerekmiyorsa `no-referrer`.\n2. unsafe-url değerini ayarlandığı her yerden kaldırın (sunucu ayarları, framework güvenlik ayarları, CDN kuralları).\n3. Yayına alın ve taramayı tekrar çalıştırın."
       }
     }
   },

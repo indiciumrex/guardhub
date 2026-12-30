@@ -37,10 +37,12 @@ func TestHeaderQualityNonceFresh(t *testing.T) {
 	// a fixed nonce in style-src only is not a script nonce
 	requireKeys(t, run(t, HeaderQuality{}, hqSite(t, map[string]string{
 		"Content-Security-Policy": "script-src 'nonce-{nonce}' 'strict-dynamic'; style-src 'nonce-St4ticN0nce99'" + strictTail}, "")))
-	// no nonce at all: no second request
+	// no nonce at all: no second plain request (the merged CORS tests' Origin GETs aside)
 	var hits atomic.Int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		hits.Add(1)
+		if r.Header.Get("Origin") == "" {
+			hits.Add(1)
+		}
 		w.Header().Set("Content-Type", "text/html")
 		w.Header().Set("Permissions-Policy", "geolocation=()")
 		w.Header().Set("Cross-Origin-Opener-Policy", "same-origin")
@@ -50,7 +52,7 @@ func TestHeaderQualityNonceFresh(t *testing.T) {
 	t.Cleanup(srv.Close)
 	requireKeys(t, run(t, HeaderQuality{}, srv.URL))
 	if n := hits.Load(); n != 1 {
-		t.Errorf("a policy without nonces made %d requests, want 1", n)
+		t.Errorf("a policy without nonces made %d plain requests, want 1", n)
 	}
 }
 

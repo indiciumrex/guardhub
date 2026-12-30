@@ -37,14 +37,21 @@ Report-Only policies are ignored, because browsers do not enforce them.
 - **medium** for a cacheable cookie response. One visitor's cookie served to others is a session
   leak, but it needs a shared cache configured to store it.
 
+## Merged: CORS, CSP effectiveness, framing, referrer (formerly `http_hardening`)
+
+header_quality also runs the former `http_hardening` tests (migration 0068), unchanged and with
+their original fingerprints: CORS with credentials for any, `null`, look-alike, subdomain and
+plain-HTTP origins (`cors_*`), a CSP that does not stop injected scripts (`csp_ineffective`), an
+X-Frame-Options value browsers ignore (`xfo_ineffective`) and `Referrer-Policy: unsafe-url`
+(`referrer_policy_unsafe_url`). See [`http_hardening.md`](http_hardening.md) for how each is decided.
+The check is on the free plan.
+
 ## Not reported here (other checks own it)
 
 | Finding | Reported by |
 |---|---|
 | No CSP at all | `security_headers` (`csp_missing`) |
-| `'unsafe-inline'` without nonce/hash, wildcard script sources | `http_hardening` (`csp_ineffective`) |
-| Framing protection | `security_headers` (`clickjacking_unprotected`), `http_hardening` (`xfo_ineffective`) |
-| Referrer policy | `http_hardening` |
+| Framing protection when no header is set | `security_headers` (`clickjacking_unprotected`) |
 | nosniff | `security_headers` |
 | Cookie flags | `security_headers` (`cookie_flags_missing`) |
 

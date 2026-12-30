@@ -110,6 +110,27 @@ _BY_CHECK: dict[str, _Entry] = {
         (798,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N", 5.3
     ),
     "header_quality": _Entry((693,), "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:N/A:N", 3.1),
+    # merged from http_hardening (check-ids.json "retired_into"): the moved keys keep its entry
+    "header_quality/cors_any_origin_with_credentials": _Entry(
+        (942, 693), "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:L/A:N", 5.9
+    ),
+    "header_quality/cors_null_origin_with_credentials": _Entry(
+        (942, 693), "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:L/A:N", 5.9
+    ),
+    "header_quality/cors_lookalike_origin_with_credentials": _Entry(
+        (942, 693), "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:L/A:N", 5.9
+    ),
+    "header_quality/cors_subdomain_with_credentials": _Entry(
+        (942, 693), "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:L/A:N", 5.9
+    ),
+    "header_quality/cors_http_origin_with_credentials": _Entry(
+        (942, 693), "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:L/A:N", 5.9
+    ),
+    "header_quality/csp_ineffective": _Entry((942, 693), "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:L/A:N", 5.9),
+    "header_quality/xfo_ineffective": _Entry((942, 693), "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:L/A:N", 5.9),
+    "header_quality/referrer_policy_unsafe_url": _Entry(
+        (942, 693), "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:L/A:N", 5.9
+    ),
     "cookie_depth": _Entry((565, 1275), "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:N/A:N", 3.1),
     # SameSite=None without Secure: the cookie is rejected (no SameSite protection and no Secure).
     "cookie_depth/cookie_samesite_none_insecure": _Entry(

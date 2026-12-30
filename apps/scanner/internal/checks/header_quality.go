@@ -1,10 +1,11 @@
 package checks
 
 // header_quality (ADR-0007): the quality of browser-policy headers beyond
-// what security_headers (presence) and http_hardening (CSP that does not stop
-// injected scripts, framing, CORS, referrer) report. Passive: the cached GET
-// of the home page, plus one uncached GET of it when its policy uses a script
-// nonce (csp_nonce_reused).
+// what security_headers (presence) reports. Passive: the cached GET of the
+// home page, plus one uncached GET of it when its policy uses a script nonce
+// (csp_nonce_reused), plus the Origin GETs of http_hardening.go (CORS), whose
+// check (CSP that does not stop injected scripts, framing, CORS, referrer)
+// was merged in here and keeps its findings' fingerprints.
 //
 //   - csp_unsafe_eval: the effective script directive allows 'unsafe-eval'
 //     (Observatory deducts for it; strict-dynamic does not neutralise it).
@@ -23,9 +24,10 @@ package checks
 //     allows shared caches (CDN, proxy) to store it: one visitor's cookie can
 //     then be served to another.
 //
-// Not repeated here: no CSP at all (csp_missing), 'unsafe-inline' or
-// wildcard script sources (csp_ineffective), framing (clickjacking_*,
-// xfo_ineffective), nosniff, referrer policy.
+// Not repeated by the CSP depth above: no CSP at all (csp_missing, in
+// security_headers), 'unsafe-inline' or wildcard script sources
+// (csp_ineffective, http_hardening.go), framing (clickjacking_* in
+// security_headers, xfo_ineffective), nosniff, referrer policy.
 
 import (
 	"context"
@@ -45,8 +47,18 @@ func (HeaderQuality) ID() string { return evidence.CheckHeaderQuality }
 
 var ccDirectiveRe = regexp.MustCompile(`(?i)(?:^|,)\s*([a-z-]+)\s*(?:=\s*"?(\d+)"?)?`)
 
-// Run implements Check.
+// Run implements Check: the policy depth below, then the merged CORS,
+// framing and referrer tests (http_hardening.go).
 func (c HeaderQuality) Run(ctx context.Context, t Target) ([]evidence.Finding, error) {
+	out, err := c.quality(ctx, t)
+	if err != nil {
+		return out, err
+	}
+	more, err := hardening{}.Run(ctx, t)
+	return append(out, more...), err
+}
+
+func (c HeaderQuality) quality(ctx context.Context, t Target) ([]evidence.Finding, error) {
 	f := newFetcher(t)
 	resp, err := f.get(ctx, "/")
 	if err != nil {

@@ -1,4 +1,13 @@
-# Check `http_hardening` — browser policies (CORS, CSP quality, framing, referrer)
+# Check `http_hardening` — browser policies: CORS, CSP quality, framing, referrer (retired: merged into `header_quality`)
+
+> **Retired (migration 0068, check-ids.json `"retired_into": "header_quality"`).** These tests now
+> run inside [`header_quality`](header_quality.md), unchanged: the same Origin GETs, verdicts,
+> finding keys and severities, and the same fingerprints (`"fingerprint_as"`), so a known finding
+> is not reported as new and its triage is kept. The `http_hardening` id stays in the catalogue for
+> good, so past scans keep rendering; it is never registered in the scanner, never selected for a
+> scan and cannot be switched on again (`module_retired`). header_quality moved to the free plan
+> with it (founder decision 2026-12-29), so free users keep these tests. What follows describes the
+> tests as they still run.
 
 - **Code:** `apps/scanner/internal/checks/http_hardening.go`, `http_hardening_more.go`, `csp.go` · tests: `http_hardening_test.go`, `http_hardening_more_test.go`
 - **Category:** hardening · **i18n:** `checks.json` → `http_hardening` · **Module:** ships disabled (migration 0005); enabling requires the accuracy gate

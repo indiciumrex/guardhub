@@ -2,8 +2,11 @@ package checks
 
 import (
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/hksolutions/guardhub/apps/scanner/internal/evidence"
 )
 
 func TestScriptWeaknesses(t *testing.T) {
@@ -61,7 +64,7 @@ func TestEnforcedPoliciesHeadersMetaAndReportOnly(t *testing.T) {
 func hardeningSite(t *testing.T, h http.HandlerFunc) []string {
 	t.Helper()
 	srv := site(t, false, map[string]http.HandlerFunc{"/": h})
-	return keysOf(run(t, HTTPHardening{}, srv.URL))
+	return keysOf(run(t, hardening{}, srv.URL))
 }
 
 func TestHTTPHardeningCORS(t *testing.T) {
@@ -155,7 +158,7 @@ func TestHTTPHardeningSendsOnlyGETWithoutCookies(t *testing.T) {
 		}
 		w.Header().Set("Set-Cookie", "sid=x; HttpOnly")
 	}})
-	run(t, HTTPHardening{}, srv.URL)
+	run(t, hardening{}, srv.URL)
 	for _, m := range methods {
 		if m != http.MethodGet {
 			t.Fatalf("method %s sent", m)
@@ -165,5 +168,33 @@ func TestHTTPHardeningSendsOnlyGETWithoutCookies(t *testing.T) {
 	// http:// origin is asked of https sites only: at most 7 there)
 	if len(methods) == 0 || len(methods) > 6 {
 		t.Fatalf("requests: %v (want 1-6 GETs)", methods)
+	}
+}
+
+// http_hardening is merged into header_quality: header_quality's own run sends the CORS tests,
+// and their findings keep http_hardening's fingerprints (no false "new" after the merge).
+func TestHeaderQualityRunsTheMergedHardening(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if o := r.Header.Get("Origin"); o != "" {
+			w.Header().Set("Access-Control-Allow-Origin", o)
+			w.Header().Set("Access-Control-Allow-Credentials", "true")
+		}
+		w.Header().Set("Content-Type", "text/html")
+		_, _ = w.Write([]byte("<!doctype html><title>t</title>"))
+	}))
+	t.Cleanup(srv.Close)
+	var hit *evidence.Finding
+	fs := run(t, HeaderQuality{}, srv.URL)
+	for i := range fs {
+		if fs[i].FindingKey == "cors_any_origin_with_credentials" {
+			hit = &fs[i]
+		}
+	}
+	if hit == nil {
+		t.Fatalf("header_quality did not run the merged CORS test: %v", keysOf(fs))
+	}
+	if hit.CheckID != evidence.CheckHeaderQuality ||
+		hit.Fingerprint != evidence.Fingerprint(evidence.CheckHttpHardening, hit.FindingKey, hit.Evidence.Location) {
+		t.Errorf("merged finding: check %s, fingerprint not http_hardening's", hit.CheckID)
 	}
 }

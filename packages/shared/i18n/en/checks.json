@@ -540,8 +540,8 @@
     }
   },
   "header_quality": {
-    "name": "Header quality",
-    "description": "Goes beyond \"is the header there\": reads your Content Security Policy for weak spots attackers use (eval, base tags, plugins, nonces that never change or are too short), checks the newer browser isolation headers and their values, and looks for pages that set a cookie while telling shared caches to store them.",
+    "name": "Header quality (CSP depth, CORS, framing, referrer)",
+    "description": "Goes beyond \"is the header there\": reads your Content Security Policy for weak spots attackers use (eval, base tags, plugins, nonces that never change or are too short), checks the newer browser isolation headers and their values, and looks for pages that set a cookie while telling shared caches to store them. It also checks who may read your pages with your visitors' logins (CORS, including look-alike sites, subdomains and plain-HTTP origins), whether your Content-Security-Policy really blocks injected scripts, whether framing protection works, and whether the referrer policy leaks full addresses.",
     "findings": {
       "csp_unsafe_eval": {
         "title": "Your Content Security Policy allows eval()",
@@ -614,6 +614,54 @@
         "summary": "Your home page sets the cookie \"{cookie_name}\" and its Cache-Control header ({cache_control}) allows CDNs and proxies to store the response.",
         "why": "If a CDN or proxy stores that response, the next visitors may receive the same Set-Cookie header, which can put one visitor's session or tracking cookie into other people's browsers. Whether it happens depends on your CDN settings, so the risk is conditional, but the header itself invites it.",
         "fix": "1. Mark responses that set cookies as private: `Cache-Control: private, no-store` (or at least `private`).\n2. If the page itself should be cached, stop setting the cookie on it, or let your CDN strip Set-Cookie from cached responses.\n3. Check your CDN's rules for caching responses with cookies.\n4. Run the scan again."
+      },
+      "cors_any_origin_with_credentials": {
+        "title": "Any website can read your pages as your logged-in visitors",
+        "summary": "Your site answers any origin (we tested {origin}) with Access-Control-Allow-Origin set to that origin and Access-Control-Allow-Credentials: true.",
+        "why": "This tells browsers that every other website may read your responses using your visitor's cookies. If a logged-in user opens a malicious page, that page can load account data, API keys or anything else your site shows them, and send it to the attacker. It is one of the most damaging misconfigurations an API can have.",
+        "fix": "1. Never copy the request's Origin header into Access-Control-Allow-Origin. Keep an explicit list of the origins that need access (for example your own front-end at https://app.example.com) and only echo an origin that is on that list.\n2. Send Access-Control-Allow-Credentials: true only for those listed origins, and only if they really need cookies.\n3. In frameworks: Express `cors({ origin: ['https://app.example.com'], credentials: true })`, Django `CORS_ALLOWED_ORIGINS`, Rails `rack-cors` with explicit origins. Avoid \"allow all origins\" options together with credentials.\n4. Deploy and run the scan again."
+      },
+      "cors_null_origin_with_credentials": {
+        "title": "Your site trusts the \"null\" origin with logins",
+        "summary": "Your site answers Origin: null with Access-Control-Allow-Origin: null and Access-Control-Allow-Credentials: true.",
+        "why": "Browsers send Origin: null from sandboxed iframes, local files and some redirects, and any attacker can create such a page. Trusting \"null\" lets those pages read your responses with your visitor's cookies, for example their account data.",
+        "fix": "1. Remove \"null\" from the origins your CORS setup accepts. It is often added by mistake while testing local files.\n2. Allow only an explicit list of real origins (https://app.example.com), and send credentials only for them.\n3. Deploy and run the scan again."
+      },
+      "cors_lookalike_origin_with_credentials": {
+        "title": "Look-alike websites can read your pages as your logged-in visitors",
+        "summary": "Your site answered a look-alike origin ({origin}) with Access-Control-Allow-Origin set to it and Access-Control-Allow-Credentials: true.",
+        "why": "Your CORS check compares the origin with your site's name loosely, for example \"starts with https://example.com\" or \"ends with example.com\". Anyone can register a domain that passes such a test (example.com.attacker.net, attackerexample.com). A logged-in visitor who opens a page there lets it read your responses with their cookies: account data, API keys or anything else your site shows them. It is as dangerous as trusting every origin.",
+        "fix": "1. Compare the whole origin with an explicit list, exactly: `origin === 'https://app.example.com'`. Do not use startsWith, endsWith, contains or an unanchored regular expression.\n2. If you must use a regular expression, anchor both ends and escape the dots: `^https://(app|admin)\\.example\\.com$`.\n3. Send Access-Control-Allow-Credentials: true only for the listed origins.\n4. Deploy and run the scan again."
+      },
+      "cors_subdomain_with_credentials": {
+        "title": "Every subdomain of your site can read your pages as your logged-in visitors",
+        "summary": "Your site answered a subdomain origin ({origin}) with Access-Control-Allow-Origin set to it and Access-Control-Allow-Credentials: true.",
+        "why": "Your CORS setup trusts any subdomain, not only the ones that need access. That is safe only as long as every subdomain is: one forgotten subdomain taken over (a dangling DNS record), or one cross-site scripting flaw on any of them, is enough to read your responses with your visitors' cookies.",
+        "fix": "1. List the subdomains that really need access (for example https://app.example.com and https://admin.example.com) instead of allowing every subdomain.\n2. Send Access-Control-Allow-Credentials: true only for those.\n3. Remove DNS records of subdomains you no longer use.\n4. Deploy and run the scan again."
+      },
+      "cors_http_origin_with_credentials": {
+        "title": "Your HTTPS site trusts its own unencrypted http:// origin with logins",
+        "summary": "Your HTTPS site answered the origin {origin} (plain HTTP) with Access-Control-Allow-Origin set to it and Access-Control-Allow-Credentials: true.",
+        "why": "Pages served over plain HTTP can be changed by anyone on the visitor's network, such as public Wi-Fi. Such an attacker injects a script into the http:// page, and because your HTTPS site trusts that origin with credentials, the script reads your HTTPS responses with the visitor's cookies. HTTPS no longer protects that data.",
+        "fix": "1. Remove http:// origins from the list of origins your CORS setup accepts; allow only https:// origins.\n2. Redirect all plain HTTP traffic to HTTPS and send Strict-Transport-Security.\n3. Deploy and run the scan again."
+      },
+      "csp_ineffective": {
+        "title": "Your Content-Security-Policy does not stop injected scripts",
+        "summary": "Your site has a Content-Security-Policy, but it still lets injected scripts run: {reasons}.",
+        "why": "The main job of a CSP is to stop scripts an attacker manages to inject (cross-site scripting). 'unsafe-inline' without a nonce or hash lets any inline script run, and sources like https: or * let scripts load from any website. With these, the policy looks present but gives little protection.",
+        "fix": "1. Remove 'unsafe-inline' from script-src. Move inline scripts into files, or give each one a nonce (a random value per page load, `script-src 'nonce-RANDOM'`); most frameworks can add nonces for you (Next.js middleware, Helmet for Express, django-csp).\n2. Replace broad sources like https: or * with the exact domains you load scripts from, or use a nonce with 'strict-dynamic'.\n3. Roll out safely: send the new policy as Content-Security-Policy-Report-Only first, fix what it reports, then switch to enforcing.\n4. Run the scan again."
+      },
+      "xfo_ineffective": {
+        "title": "Your frame protection header is ignored by browsers",
+        "summary": "X-Frame-Options is set to \"{value}\", which browsers do not support, and there is no CSP frame-ancestors rule.",
+        "why": "Modern browsers ignore X-Frame-Options values other than DENY and SAMEORIGIN (ALLOW-FROM was dropped years ago). Your pages can therefore be loaded invisibly inside another site, where visitors can be tricked into clicking buttons on your site (clickjacking).",
+        "fix": "1. If no other site should frame your pages: set `X-Frame-Options: DENY` and add `frame-ancestors 'none'` to your Content-Security-Policy.\n2. If one partner site must frame you: use `Content-Security-Policy: frame-ancestors https://partner.example` (that is what replaced ALLOW-FROM) and drop the invalid X-Frame-Options value.\n3. Deploy and run the scan again."
+      },
+      "referrer_policy_unsafe_url": {
+        "title": "Full page addresses are sent to other websites",
+        "summary": "Your site sets Referrer-Policy: unsafe-url, so browsers send the full address of your pages to every site they link to or load from.",
+        "why": "Page addresses often contain private details: password-reset tokens, invoice or document IDs, search terms, e-mail addresses. With unsafe-url these are sent to third-party sites, including over plain HTTP. Browsers' default policy is much safer.",
+        "fix": "1. Use `Referrer-Policy: strict-origin-when-cross-origin` (the browser default) or `no-referrer` if you do not need it at all.\n2. Remove the header value unsafe-url wherever it is set (server config, framework security settings, CDN rules).\n3. Deploy and run the scan again."
       }
     }
   },
