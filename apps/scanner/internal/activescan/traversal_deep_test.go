@@ -159,17 +159,17 @@ func TestWinIniSig(t *testing.T) {
 	}
 }
 
-// A value that is a whole URL gets the two original payloads only: the filter
-// bypasses and Windows paths are for file names, and on redirect or fetch
-// targets they would only spend the scan's budget.
+// A value that is a whole URL or a route gets the two original payloads only:
+// the filter bypasses and Windows paths are for file names, and on redirect or
+// fetch targets they would only spend the scan's budget.
 func TestTraversalURLValuesGetOriginalPayloadsOnly(t *testing.T) {
 	var hits atomic.Int32
 	mux := http.NewServeMux()
 	mux.HandleFunc("/", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "text/html")
-		_, _ = w.Write([]byte(`<a href="/go?url=https://example.invalid/x">a</a><a href="/out?to=//example.invalid/y">b</a>`))
+		_, _ = w.Write([]byte(`<a href="/go?url=https://example.invalid/x">a</a><a href="/out?to=//example.invalid/y">b</a><a href="/back?url=/home">c</a>`))
 	})
-	for _, p := range []string{"/go", "/out"} {
+	for _, p := range []string{"/go", "/out", "/back"} {
 		mux.HandleFunc(p, func(w http.ResponseWriter, _ *http.Request) {
 			hits.Add(1)
 			_, _ = w.Write([]byte("bye"))
@@ -182,8 +182,28 @@ func TestTraversalURLValuesGetOriginalPayloadsOnly(t *testing.T) {
 	if _, err := (Traversal{}).Run(context.Background(), env); err != nil {
 		t.Fatal(err)
 	}
-	// per URL value: the baseline and traversal.rel, traversal.abs
-	if got := hits.Load(); got != 2*3 {
-		t.Fatalf("%d requests to the two URL-valued points, want 6", got)
+	// per value: the baseline and traversal.rel, traversal.abs
+	if got := hits.Load(); got != 3*3 {
+		t.Fatalf("%d requests to the three URL- or route-valued points, want 9", got)
+	}
+}
+
+func TestTraversalNamesFile(t *testing.T) {
+	for v, want := range map[string]bool{
+		"report.txt":                         true,
+		"files/2024/report.pdf":              true,
+		`C:\inetpub\files\report.txt`:        true,
+		"../../etc/passwd.bak":               true,
+		"/home":                              false,
+		"/home/":                             false,
+		"next":                               false,
+		"https://example.invalid/report.txt": false,
+		"//example.invalid/a.php":            false,
+		"v1.2/docs":                          false,
+		"":                                   false,
+	} {
+		if got := namesFile(v); got != want {
+			t.Errorf("namesFile(%q) = %v, want %v", v, got, want)
+		}
 	}
 }

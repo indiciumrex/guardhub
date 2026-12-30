@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"regexp"
+	"strings"
 
 	"github.com/hksolutions/guardhub/apps/scanner/internal/active"
 	"github.com/hksolutions/guardhub/apps/scanner/internal/evidence"
@@ -41,9 +42,10 @@ var winIniSections = []*regexp.Regexp{
 
 // traversalProbes pairs each payload with the file signature it reaches.
 // fileOnly payloads (the filter bypasses and the Windows paths) are sent only
-// where the value is a file name or path, not a whole URL: a value such as
-// "https://example.com/x" is a web address (a redirect or fetch target), and
-// trying every variant on it only spends the scan's budget.
+// where the value names a file: not a whole URL, and its last path segment
+// has an extension ("report.txt", "C:\files\a.ini"). A value such as
+// "https://example.com/x" or "/home" is a web address or a route (a redirect
+// or fetch target), and trying every variant on it only spends the budget.
 var traversalProbes = []struct {
 	id       string
 	sig      func([]byte) string
@@ -59,6 +61,20 @@ var traversalProbes = []struct {
 
 // urlValueRe: a value that is a whole URL (a scheme, or protocol-relative).
 var urlValueRe = regexp.MustCompile(`(?i)^([a-z][a-z0-9+.-]*:)?//`)
+
+// fileNameRe: a value whose last "/" or "\" segment ends in an extension.
+var fileNameRe = regexp.MustCompile(`\.[A-Za-z0-9]{1,8}$`)
+
+// namesFile reports whether v names a file (see traversalProbes).
+func namesFile(v string) bool {
+	if urlValueRe.MatchString(v) {
+		return false
+	}
+	if i := strings.LastIndexAny(v, `/\`); i >= 0 {
+		v = v[i+1:]
+	}
+	return fileNameRe.MatchString(v)
+}
 
 // passwdSig returns the passwd root line in b, or "".
 func passwdSig(b []byte) string { return string(passwdRe.Find(b)) }
@@ -88,9 +104,9 @@ func (c Traversal) Run(ctx context.Context, env Env) ([]evidence.Finding, error)
 		if base == nil {
 			continue
 		}
-		isURL := urlValueRe.MatchString(pt.URL.Query().Get(pt.Param))
+		isFile := namesFile(pt.URL.Query().Get(pt.Param))
 		for _, tp := range traversalProbes {
-			if tp.fileOnly && isURL {
+			if tp.fileOnly && !isFile {
 				continue
 			}
 			if tp.sig(base.Body) != "" {

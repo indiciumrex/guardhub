@@ -25,8 +25,9 @@ flaw ends the point:
 | `traversal.win.rel` | `..\` ×8 `windows\win.ini` | `windows\win.ini` | a Windows join |
 | `traversal.win.abs` | `C:\Windows\win.ini` | `win.ini` | a parameter read as a whole Windows path |
 
-The last four (`strip`, `dblenc`, `win.rel`, `win.abs`) go only to a value that is a file name or path. A value that is a
-whole URL (`https://…` or `//…`, a redirect or fetch target) gets the first two only, as before this deepening, so those
+The last four (`strip`, `dblenc`, `win.rel`, `win.abs`) go only to a value that names a file: not a whole URL, and its
+last `/` or `\` segment ends in an extension (`report.txt`, `C:\inetpub\files\report.txt`). A whole URL (`https://…` or
+`//…`) or a route (`/home`), a redirect or fetch target, gets the first two only, as before this deepening, so those
 points cost 3 requests and not 7.
 
 Each payload's own file signature must be absent from the unmodified page, present in the
