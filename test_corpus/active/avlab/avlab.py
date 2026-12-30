@@ -61,6 +61,7 @@ import hashlib
 import hmac
 import html
 import json
+import ntpath
 import posixpath
 import re
 import secrets
@@ -1253,6 +1254,69 @@ def site_lfi(path: str, a: dict, h: "Handler") -> Resp:
     return Resp(404, page("Not found", ""))
 
 
+# The Windows half of the traversal lab: a read-only "C: drive" (win.ini and system.ini as every
+# Windows install has them), read with Windows path rules. Lab only.
+WIN_FS = {
+    "c:\\inetpub\\files\\report.txt": "Quarterly report: all systems nominal.\n",
+    "c:\\windows\\win.ini": "; for 16-bit app support\r\n[fonts]\r\n[extensions]\r\n[mci extensions]\r\n[files]\r\n[Mail]\r\nMAPI=1\r\n",
+    "c:\\windows\\system.ini": "; for 16-bit app support\r\n[386Enh]\r\nwoafont=dosapp.fon\r\n[drivers]\r\nwave=mmdrv.dll\r\ntimer=timer.drv\r\n[mci]\r\n",
+}  # fmt: skip
+
+
+def win_read(p: str) -> "str | None":
+    """Windows path rules: either separator, any case, '..' resolved, never above the drive root."""
+    p = ntpath.normpath(p.replace("/", "\\")).lower()
+    return WIN_FS.get(p if p.startswith("c:") else "c:" + p)
+
+
+def site_lfi2(path: str, a: dict, h: "Handler") -> Resp:
+    """Traversal past the obvious: Windows paths, a filter that strips "../" once, a second decode."""
+    v = lambda k, d="": a.get(k, d)  # noqa: E731
+    txt = lambda b: Resp(body=b, ctype="text/plain; charset=utf-8")  # noqa: E731
+    nf = lambda: Resp(404, page("File", "<p>not found</p>"))  # noqa: E731
+    if path == "/":
+        return Resp(body=page("av-lfi2", links(
+            "/win/open?file=report.txt", "/win/fetch?path=C:\\inetpub\\files\\report.txt", "/strip?file=report.txt",
+            "/decode?file=report.txt", "/win/safe?file=report.txt", "/strip-safe?file=report.txt",
+            "/decode-safe?file=report.txt", "/fallback?file=report.txt")))  # fmt: skip
+    if path == "/win/open":  # VULN: joined to C:\inetpub\files with Windows path rules, not sanitised
+        b = win_read("c:\\inetpub\\files\\" + v("file"))
+        return txt(b) if b is not None else nf()
+    if path == "/win/fetch":  # VULN: the parameter is read as a whole Windows path
+        b = win_read(v("path"))
+        return txt(b) if b is not None else nf()
+    if path == "/strip":  # VULN: deletes "../" once, which "....//" survives
+        b = LFI_FS.get(posixpath.normpath("/var/www/files/" + v("file").replace("../", "")))
+        return txt(b) if b is not None else nf()
+    if path == "/decode":  # VULN: refuses "..", then percent-decodes the value a second time
+        if ".." in v("file"):
+            return Resp(400, page("File", "<p>bad name</p>"))
+        b = LFI_FS.get(posixpath.normpath("/var/www/files/" + urllib.parse.unquote(v("file"))))
+        return txt(b) if b is not None else nf()
+    if path == "/win/safe":  # SAFE: the Windows basename only
+        b = WIN_FS.get("c:\\inetpub\\files\\" + ntpath.basename(v("file").replace("/", "\\")).lower())
+        return txt(b) if b is not None else nf()
+    if path == "/strip-safe":  # SAFE: deletes "../" until none is left and refuses an absolute path
+        f = v("file")
+        while "../" in f:
+            f = f.replace("../", "")
+        if f.startswith("/"):
+            return Resp(400, page("File", "<p>bad name</p>"))
+        b = LFI_FS.get(posixpath.normpath("/var/www/files/" + f))
+        return txt(b) if b is not None else nf()
+    if path == "/decode-safe":  # SAFE: decodes first, then refuses ".." and absolute paths
+        f = urllib.parse.unquote(v("file"))
+        if ".." in f or f.startswith("/"):
+            return Resp(400, page("File", "<p>bad name</p>"))
+        b = LFI_FS.get("/var/www/files/" + f)
+        return txt(b) if b is not None else nf()
+    if path == "/fallback":  # SAFE: an unknown name gets a sample win.ini, the harmless control included
+        if v("file") == "report.txt":
+            return txt(LFI_FS["/var/www/files/report.txt"])
+        return txt(WIN_FS["c:\\windows\\win.ini"])
+    return Resp(404, page("Not found", ""))
+
+
 def sh(cmd: str) -> str:
     """Run cmd in the container's /bin/sh (busybox): the av-cmdi VULN lines. Lab only: the
     container is read-only, on the isolated lab network, and every command is capped at 3 s."""
@@ -1708,7 +1772,7 @@ SITES = {"av-xss": site_xss, "av-sqli": site_sqli, "av-redirect": site_redirect,
          "av-xss2": site_xss2, "av-sqli2": site_sqli2, "av-redirect2": site_redirect2, "av-cors2": site_cors2,
          "av-cors3": site_cors3, "av-cors-safe2": site_cors_safe2, "av-ssrf2": site_ssrf2, "av-idor2": site_idor2, "av-idor3": site_idor3,
          "av-redirect3": site_redirect2, "av-redirect-safe2": site_redirect2, "av-spa": site_spa,
-         "av-lfi": site_lfi, "av-cmdi": site_cmdi, "av-ssti": site_ssti,
+         "av-lfi": site_lfi, "av-lfi2": site_lfi2, "av-cmdi": site_cmdi, "av-ssti": site_ssti,
          "av-xss3": site_xss3, "av-sqli3": site_sqli3,
          "av-auth": site_auth, "av-auth2": site_auth2, "av-auth-safe": site_auth_safe,
          "av-forms": site_forms, "av-forms2": site_forms2, "av-forms-safe": site_forms_safe,

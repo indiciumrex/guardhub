@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "2c0b587dbd82",
+  "source": "01134e8107fc",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -34,6 +34,7 @@
     "av-idor2",
     "av-idor3",
     "av-lfi",
+    "av-lfi2",
     "av-redirect",
     "av-redirect-safe2",
     "av-redirect2",
@@ -55,8 +56,8 @@
   "checks": [
     {
       "check_id": "active_auth",
-      "targets": 43,
-      "clean_runs": 42,
+      "targets": 44,
+      "clean_runs": 43,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -110,8 +111,8 @@
     },
     {
       "check_id": "active_cmdi",
-      "targets": 43,
-      "clean_runs": 42,
+      "targets": 44,
+      "clean_runs": 43,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -155,8 +156,8 @@
     },
     {
       "check_id": "active_cors",
-      "targets": 43,
-      "clean_runs": 40,
+      "targets": 44,
+      "clean_runs": 41,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -236,8 +237,8 @@
     },
     {
       "check_id": "active_crlf",
-      "targets": 41,
-      "clean_runs": 40,
+      "targets": 42,
+      "clean_runs": 41,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -287,8 +288,8 @@
     },
     {
       "check_id": "active_forms",
-      "targets": 43,
-      "clean_runs": 40,
+      "targets": 44,
+      "clean_runs": 41,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -379,8 +380,8 @@
     },
     {
       "check_id": "active_graphql",
-      "targets": 43,
-      "clean_runs": 41,
+      "targets": 44,
+      "clean_runs": 42,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -432,8 +433,8 @@
     },
     {
       "check_id": "active_idor",
-      "targets": 43,
-      "clean_runs": 40,
+      "targets": 44,
+      "clean_runs": 41,
       "tp": 11,
       "fp": 0,
       "fn": 0,
@@ -525,22 +526,22 @@
     },
     {
       "check_id": "active_path_traversal",
-      "targets": 43,
+      "targets": 44,
       "clean_runs": 41,
-      "tp": 3,
+      "tp": 7,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
       "tolerated": 0,
       "errors": 0,
-      "max_requests": 33,
+      "max_requests": 56,
       "precision": 1,
       "recall": 1,
       "recall_all": 1,
       "meets_gate": true,
       "by_key": {
         "path_traversal": {
-          "tp": 3,
+          "tp": 7,
           "fp": 0,
           "fn": 0
         }
@@ -559,6 +560,30 @@
           "why": "the same unsanitised join on the doc parameter."
         },
         {
+          "target": "av-lfi2",
+          "key": "path_traversal",
+          "location": "http://av-lfi2.lab.test/decode?file",
+          "why": "\"..\" is refused before a second percent-decode; %2e%2e%2f becomes ../ after the check."
+        },
+        {
+          "target": "av-lfi2",
+          "key": "path_traversal",
+          "location": "http://av-lfi2.lab.test/strip?file",
+          "why": "\"../\" is deleted once; \"....//\" leaves \"../\" behind and reaches /etc/passwd."
+        },
+        {
+          "target": "av-lfi2",
+          "key": "path_traversal",
+          "location": "http://av-lfi2.lab.test/win/fetch?path",
+          "why": "path is read as a whole Windows path; C:\\Windows\\win.ini is returned."
+        },
+        {
+          "target": "av-lfi2",
+          "key": "path_traversal",
+          "location": "http://av-lfi2.lab.test/win/open?file",
+          "why": "file is joined to C:\\inetpub\\files with Windows path rules; ..\\ escapes read C:\\Windows\\win.ini."
+        },
+        {
           "target": "dvwa",
           "key": "path_traversal",
           "location": "http://dvwa.lab.test/vulnerabilities/fi/?page",
@@ -570,8 +595,8 @@
     },
     {
       "check_id": "active_redirect",
-      "targets": 43,
-      "clean_runs": 38,
+      "targets": 44,
+      "clean_runs": 39,
       "tp": 11,
       "fp": 0,
       "fn": 0,
@@ -678,8 +703,8 @@
     },
     {
       "check_id": "active_sqli",
-      "targets": 43,
-      "clean_runs": 37,
+      "targets": 44,
+      "clean_runs": 38,
       "tp": 16,
       "fp": 0,
       "fn": 0,
@@ -809,8 +834,8 @@
     },
     {
       "check_id": "active_ssrf",
-      "targets": 43,
-      "clean_runs": 40,
+      "targets": 44,
+      "clean_runs": 41,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -896,8 +921,8 @@
     },
     {
       "check_id": "active_ssti",
-      "targets": 43,
-      "clean_runs": 42,
+      "targets": 44,
+      "clean_runs": 43,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -941,8 +966,8 @@
     },
     {
       "check_id": "active_xss",
-      "targets": 43,
-      "clean_runs": 37,
+      "targets": 44,
+      "clean_runs": 38,
       "tp": 18,
       "fp": 0,
       "fn": 0,

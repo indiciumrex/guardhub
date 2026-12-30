@@ -82,12 +82,25 @@ func review(p Payload) []string {
 		errorf("%s: not the CRLF shape (word, one CRLF or LF, %s: %s; control without one): %q",
 			p.ID, CRLFHeader, CRLFMark, p.Value)
 	}
+	// an active_path_traversal payload (and its control) names only a world-readable file that
+	// holds no secret: the Unix passwd file or Windows' win.ini, however it is encoded or escaped
+	if p.Module == "active_path_traversal" {
+		for _, v := range []string{p.Value, p.Control} {
+			if f := traversalFile(v); f != "passwd" && f != "win.ini" {
+				errorf("%s: names %q (only passwd or win.ini may be read): %q", p.ID, f, v)
+			}
+			if d := traversalDir(v); d != "" && d != "etc" && d != "windows" {
+				errorf("%s: names a file in %q (only etc/passwd or windows/win.ini): %q", p.ID, d, v)
+			}
+		}
+	}
 	// an OOB payload is exactly the placeholder; any other URL names the canary only
 	if strings.Contains(p.Value+p.Control, OOBPlaceholder) && (p.Value != OOBPlaceholder || p.Control != "") {
 		errorf("%s: an OOB payload is exactly %s, with no control", p.ID, OOBPlaceholder)
 	}
 	for _, v := range []string{p.Value, p.Control} {
-		if !strings.Contains(v, "//") {
+		// a traversal path's "//" is a separator, not a host: its files are reviewed above
+		if !strings.Contains(v, "//") || p.Module == "active_path_traversal" {
 			continue
 		}
 		raw := v
@@ -104,6 +117,62 @@ func review(p Payload) []string {
 		}
 	}
 	return out
+}
+
+// traversalPath is v as a file system would see it: percent-decoded twice, Windows separators
+// as "/", lower case, with the escapes ("..", "....") and an absolute drive prefix removed.
+func traversalPath(v string) []string {
+	for range 2 {
+		if d, err := url.PathUnescape(v); err == nil {
+			v = d
+		}
+	}
+	v = strings.ToLower(strings.ReplaceAll(v, `\`, "/"))
+	var parts []string
+	for _, seg := range strings.Split(v, "/") {
+		if seg == "" || strings.Trim(seg, ".") == "" || (len(seg) == 2 && seg[1] == ':') {
+			continue
+		}
+		parts = append(parts, seg)
+	}
+	return parts
+}
+
+// traversalFile is the last name in v; traversalDir the one before it ("" if none).
+func traversalFile(v string) string {
+	if p := traversalPath(v); len(p) > 0 {
+		return p[len(p)-1]
+	}
+	return ""
+}
+
+func traversalDir(v string) string {
+	if p := traversalPath(v); len(p) > 1 {
+		if len(p) > 2 {
+			return strings.Join(p[:len(p)-1], "/")
+		}
+		return p[len(p)-2]
+	}
+	return ""
+}
+
+// TestTraversalFileReview: the review admits passwd and win.ini only, however escaped or encoded.
+func TestTraversalFileReview(t *testing.T) {
+	bad := []string{`../../etc/shadow`, `/etc/shadow`, `%2e%2e%2fetc%2fshadow`, `%252e%252e%252fetc%252fshadow`,
+		`..\..\inetpub\wwwroot\web.config`, `C:\Windows\System32\config\SAM`, `../../root/.ssh/passwd`,
+		`....//....//proc/self/environ`, `../../var/www/.env`, `..\..\boot.ini`,
+		`\\evil.example\share\windows\win.ini`, `//evil.example/etc/passwd`, `../../etc/passwd/../shadow`}
+	for _, v := range bad {
+		p := Payload{ID: "t", Module: "active_path_traversal", In: InQuery, Value: v, Control: "passwd", Why: "t"}
+		if len(review(p)) == 0 {
+			t.Errorf("review admitted %q", v)
+		}
+	}
+	for _, p := range Payloads {
+		if p.Module == "active_path_traversal" && len(review(p)) != 0 {
+			t.Errorf("%s: %v", p.ID, review(p))
+		}
+	}
 }
 
 // TestPayloadsDoNoHarm runs the review on the whole catalogue (CI, every change).
