@@ -62,9 +62,19 @@ done
 
 # 3. the measurement (production path; 5 requests/s against the local lab instead of 1)
 mkdir -p ../docs/accuracy-active
+measured=$("${LAB[@]}" logs --no-log-prefix avlab 2>/dev/null | wc -l)
 tools -e SCANNER_ALLOW_PRIVATE_HOSTS="$hosts" guardhub-lab-tools:local \
   scanner activelab --manifests /a/manifests --out /docs/accuracy-active \
   --results /out/activelab-results.json --source "$LAB_SOURCE" --rps 5 --oob http://oob.lab.test
+# do-no-harm on the JSON reach (active_idor): av-idor3's API names a cancel link and a route
+# template next to its objects; the scanner's access record must show neither was requested.
+# Only the path is matched: active_graphql's introspection probe carries `{__schema…}` in its
+# query string on every site, and that is not a route template.
+sleep 1
+if "${LAB[@]}" logs --no-log-prefix avlab 2>/dev/null | tail -n +$((measured + 1)) |
+  grep -E '^avlab av-idor3\.lab\.test(:[0-9]+)? [^ ?]*(/cancel|%7[Bb]|\{|\$)'; then
+  echo "av-idor3: a state-changing link or a route template was requested" >&2; exit 1
+fi
 
 # 3b. the founder-checkpoint proof, rehearsed in the lab (ADR-0008 Â§8.1): `scanner activeproof`
 #     at the production rate (1 request/s) with two excluded paths; the proof sets the scan's

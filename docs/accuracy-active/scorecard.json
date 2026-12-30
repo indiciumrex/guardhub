@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "982e12f5d339",
+  "source": "2c0b587dbd82",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -32,6 +32,7 @@
     "av-gql2",
     "av-idor",
     "av-idor2",
+    "av-idor3",
     "av-lfi",
     "av-redirect",
     "av-redirect-safe2",
@@ -54,8 +55,8 @@
   "checks": [
     {
       "check_id": "active_auth",
-      "targets": 42,
-      "clean_runs": 41,
+      "targets": 43,
+      "clean_runs": 42,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -109,8 +110,8 @@
     },
     {
       "check_id": "active_cmdi",
-      "targets": 42,
-      "clean_runs": 41,
+      "targets": 43,
+      "clean_runs": 42,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -154,8 +155,8 @@
     },
     {
       "check_id": "active_cors",
-      "targets": 42,
-      "clean_runs": 39,
+      "targets": 43,
+      "clean_runs": 40,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -235,8 +236,8 @@
     },
     {
       "check_id": "active_crlf",
-      "targets": 40,
-      "clean_runs": 39,
+      "targets": 41,
+      "clean_runs": 40,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -286,8 +287,8 @@
     },
     {
       "check_id": "active_forms",
-      "targets": 42,
-      "clean_runs": 39,
+      "targets": 43,
+      "clean_runs": 40,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -378,8 +379,8 @@
     },
     {
       "check_id": "active_graphql",
-      "targets": 42,
-      "clean_runs": 40,
+      "targets": 43,
+      "clean_runs": 41,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -431,9 +432,9 @@
     },
     {
       "check_id": "active_idor",
-      "targets": 42,
+      "targets": 43,
       "clean_runs": 40,
-      "tp": 8,
+      "tp": 11,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
@@ -446,7 +447,7 @@
       "meets_gate": true,
       "by_key": {
         "idor_cross_account_read": {
-          "tp": 8,
+          "tp": 11,
           "fp": 0,
           "fn": 0
         }
@@ -499,6 +500,24 @@
           "key": "idor_cross_account_read",
           "location": "http://av-idor2.lab.test/ticket",
           "why": "/ticket?ref= returns any ticket to any signed-in account (no owner check)."
+        },
+        {
+          "target": "av-idor3",
+          "key": "idor_cross_account_read",
+          "location": "http://av-idor3.lab.test/api/v1/export",
+          "why": "/api/v1/export?export_id= (named in /api/v1/me's links) returns any export to any signed-in account."
+        },
+        {
+          "target": "av-idor3",
+          "key": "idor_cross_account_read",
+          "location": "http://av-idor3.lab.test/api/v1/invoices/7101",
+          "why": "/api/v1/invoices/\u003cid\u003e (named by href in the invoice list) returns any invoice to any signed-in account."
+        },
+        {
+          "target": "av-idor3",
+          "key": "idor_cross_account_read",
+          "location": "http://av-idor3.lab.test/api/v1/users/2001",
+          "why": "/api/v1/users/\u003cid\u003e (named by /api/v1/me's self link) returns any account's profile to any signed-in account."
         }
       ],
       "false_positives": null,
@@ -506,8 +525,8 @@
     },
     {
       "check_id": "active_path_traversal",
-      "targets": 42,
-      "clean_runs": 40,
+      "targets": 43,
+      "clean_runs": 41,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -551,8 +570,8 @@
     },
     {
       "check_id": "active_redirect",
-      "targets": 42,
-      "clean_runs": 37,
+      "targets": 43,
+      "clean_runs": 38,
       "tp": 11,
       "fp": 0,
       "fn": 0,
@@ -659,8 +678,8 @@
     },
     {
       "check_id": "active_sqli",
-      "targets": 42,
-      "clean_runs": 36,
+      "targets": 43,
+      "clean_runs": 37,
       "tp": 16,
       "fp": 0,
       "fn": 0,
@@ -790,8 +809,8 @@
     },
     {
       "check_id": "active_ssrf",
-      "targets": 42,
-      "clean_runs": 39,
+      "targets": 43,
+      "clean_runs": 40,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -877,8 +896,8 @@
     },
     {
       "check_id": "active_ssti",
-      "targets": 42,
-      "clean_runs": 41,
+      "targets": 43,
+      "clean_runs": 42,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -922,8 +941,8 @@
     },
     {
       "check_id": "active_xss",
-      "targets": 42,
-      "clean_runs": 36,
+      "targets": 43,
+      "clean_runs": 37,
       "tp": 18,
       "fp": 0,
       "fn": 0,

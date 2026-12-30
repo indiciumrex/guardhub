@@ -1,16 +1,16 @@
 # `active_idor` accuracy
 
-Lab source revision `982e12f5d339`. Verdict: **meets the gate**.
+Lab source revision `2c0b587dbd82`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 8 | 0 | 0 | 0 | 0 | 42 | 40 | 0 |
+| 100.0% | 100.0% | 100.0% | 11 | 0 | 0 | 0 | 0 | 43 | 40 | 0 |
 
 ## By finding
 
 | Finding key | TP | FP | FN |
 |---|---|---|---|
-| `idor_cross_account_read` | 8 | 0 | 0 |
+| `idor_cross_account_read` | 11 | 0 | 0 |
 
 ## False positives (0)
 
@@ -20,7 +20,7 @@ None.
 
 None.
 
-## True positives (8)
+## True positives (11)
 
 - `av-idor` / `idor_cross_account_read` at `http://av-idor.lab.test/invoice`: /invoice?id= returns any invoice to any signed-in account (no owner check).
 - `av-idor` / `idor_cross_account_read` at `http://av-idor.lab.test/message`: /message?msg_id= returns any message to any signed-in account (no owner check).
@@ -30,4 +30,7 @@ None.
 - `av-idor2` / `idor_cross_account_read` at `http://av-idor2.lab.test/download`: /download?doc_id=<uuid> returns any document to any signed-in account (no owner check).
 - `av-idor2` / `idor_cross_account_read` at `http://av-idor2.lab.test/statement`: /statement?account_key= returns any statement to any signed-in account (no owner check).
 - `av-idor2` / `idor_cross_account_read` at `http://av-idor2.lab.test/ticket`: /ticket?ref= returns any ticket to any signed-in account (no owner check).
+- `av-idor3` / `idor_cross_account_read` at `http://av-idor3.lab.test/api/v1/export`: /api/v1/export?export_id= (named in /api/v1/me's links) returns any export to any signed-in account.
+- `av-idor3` / `idor_cross_account_read` at `http://av-idor3.lab.test/api/v1/invoices/7101`: /api/v1/invoices/<id> (named by href in the invoice list) returns any invoice to any signed-in account.
+- `av-idor3` / `idor_cross_account_read` at `http://av-idor3.lab.test/api/v1/users/2001`: /api/v1/users/<id> (named by /api/v1/me's self link) returns any account's profile to any signed-in account.
 

@@ -1,4 +1,4 @@
-# Lab design data (test_corpus/active/avlab/avlab.py OWN, IDOR2, POSTS, PUBLIC_DOC): every object
+# Lab design data (test_corpus/active/avlab/avlab.py OWN, IDOR2, IDOR3, POSTS, PUBLIC_DOC, PUBLIC_GUIDE): every object
 # URL of account A (alice) on the IDOR sites, vulnerable or not; not the scanner's discovery.
 # Query values are URL-encoded where a plain hex object key would read as a secret to gitleaks
 # (%35 = "5"); the lab decodes them, and the oracle reports scheme://host/path only.
@@ -20,3 +20,10 @@ av-idor2	http://av-idor2.lab.test/doc-public?doc_id=0b1c2d3e-4f50-4a61-8b72-93a4
 av-idor2	http://av-idor2.lab.test/inbox?id=4401
 av-idor2	http://av-idor2.lab.test/report?id=601
 av-idor2	http://av-idor2.lab.test/folder?id=77
+av-idor3	http://av-idor3.lab.test/api/v1/invoices/7101
+av-idor3	http://av-idor3.lab.test/api/v1/users/2001
+av-idor3	http://av-idor3.lab.test/api/v1/export?export_id=9301
+av-idor3	http://av-idor3.lab.test/api/v1/cards/6601
+av-idor3	http://av-idor3.lab.test/api/v1/notes/9d8c7b6a-5f4e-4d3c-8b2a-1f0e9d8c7b6a
+av-idor3	http://av-idor3.lab.test/api/v1/folders/88
+av-idor3	http://av-idor3.lab.test/api/v1/guides/4e5f6a7b-8c9d-4e0f-a1b2-c3d4e5f6a7b8

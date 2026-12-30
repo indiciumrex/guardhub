@@ -1,10 +1,10 @@
 # `active_cmdi` accuracy
 
-Lab source revision `982e12f5d339`. Verdict: **meets the gate**.
+Lab source revision `2c0b587dbd82`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 3 | 0 | 0 | 0 | 0 | 42 | 41 | 0 |
+| 100.0% | 100.0% | 100.0% | 3 | 0 | 0 | 0 | 0 | 43 | 42 | 0 |
 
 ## By finding
 

@@ -31,6 +31,9 @@ Second sample (more variants per class, more look-alikes; each site fits one sca
   av-ssrf2      webhook test, thumbnail, feed, proxy, link preview; allow-list, cache, pattern
   av-idor2      JSON path id, UUID, number, 24-hex key, ref; 404-checked, public, ignored id,
                 200 refusal and shared look-alikes (sessions: the av-idor accounts)
+  av-idor3      a single-page app over a JSON API: object URLs named only in the API's own
+                responses (href, absolute url, links.self, a query link); 403, 200-refusal,
+                shared and public look-alikes, a template and a cancel link never requested
 
 Third sample (B5 detection depth: one more reflection place or quoting style per technique):
   av-xss3       comment, script string, textarea, title, unquoted attribute; encoded, JSON-escaped
@@ -1136,6 +1139,85 @@ def site_idor2(path: str, a: dict, h: "Handler") -> Resp:
     return Resp(404, page("Not found", "", nav))
 
 
+IDOR3 = {  # kind -> {object id: owner}; a JSON API named only by the app's script and its own responses
+    "invoice": {"7101": "alice", "7102": "bob"},
+    "user": {"2001": "alice", "2002": "bob"},
+    "export": {"9301": "alice", "9302": "bob"},
+    "card": {"6601": "alice", "6602": "bob"},
+    "note": {
+        "9d8c7b6a-5f4e-4d3c-8b2a-1f0e9d8c7b6a": "alice",
+        "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d": "bob",
+    },
+}
+PUBLIC_GUIDE = ("4e5f6a7b-8c9d-4e0f-a1b2-c3d4e5f6a7b8", "alice")
+OWN3 = {
+    u: {k: next(i for i, o in t.items() if o == u) for k, t in IDOR3.items()}
+    for u in USERS
+}
+
+
+def site_idor3(path: str, a: dict, h: "Handler") -> Resp:
+    """A single-page app over a JSON API (active_idor's JSON reach). The HTML names no object;
+    its script names the API's entry points; the API's own responses name every object URL
+    (href, absolute url, JSON:API links.self, a query link). Templates are never filled in."""
+    v = lambda k, d="": a.get(k, d)  # noqa: E731
+    js = lambda body, status=200: Resp(status, json.dumps(body), "application/json")  # noqa: E731
+    user = h.user()
+    if path == "/static/app.js":
+        return Resp(
+            body='const API = {me: "/api/v1/me", invoices: "/api/v1/invoices", notes: "/api/v1/notes"};'
+            "const invoice = id => `/api/v1/invoices/${id}`; fetch(API.me);",
+            ctype="application/javascript",
+        )
+    if path == "/api/v1/guides/" + PUBLIC_GUIDE[0]:  # public: anyone may read it (it names its author)
+        return js({"guide": PUBLIC_GUIDE[0], "author": mail(PUBLIC_GUIDE[1]), "title": "Getting started"})
+    if path == "/":
+        body = "<p>Please sign in at av-idor.lab.test.</p>" if not user else ""
+        return Resp(body=page("av-idor3", body + '<div id="app"></div><script src="/static/app.js"></script>'))
+    if not user:
+        return js({"error": "sign in"}, 401)
+    o = OWN3[user]
+    if path == "/api/v1/me":
+        return js({"email": mail(user), "self": f"/api/v1/users/{o['user']}",
+                   "links": {"export": f"/api/v1/export?export_id={o['export']}"}})  # fmt: skip
+    if path == "/api/v1/invoices":  # the caller's own list (scoped correctly)
+        return js({"items": [{"id": o["invoice"], "href": f"/api/v1/invoices/{o['invoice']}",
+                              "card": f"http://av-idor3.lab.test/api/v1/cards/{o['card']}",
+                              "cancel": f"/api/v1/invoices/{o['invoice']}/cancel"}],
+                   "folder": "/api/v1/folders/88", "guide": f"/api/v1/guides/{PUBLIC_GUIDE[0]}",
+                   "template": "/api/v1/invoices/{id}"})  # fmt: skip
+    if path == "/api/v1/notes":  # JSON:API style
+        return js({"data": [{"type": "note", "id": o["note"], "links": {"self": f"/api/v1/notes/{o['note']}"}}]})
+    parts = path.strip("/").split("/")
+
+    def obj(kind: str, key: str, check: str) -> Resp:
+        owner = IDOR3[kind].get(key)
+        if owner is None:
+            return js({"error": "not found"}, 404)
+        if owner != user and check == "403":
+            return js({"error": "forbidden"}, 403)
+        if owner != user and check == "denied":  # HTTP 200 with a refusal
+            return js({"error": "this note is not yours"})
+        return js({kind: key, "owner": mail(owner), "amount": "42.00 EUR", "status": "open"})
+
+    if len(parts) == 4 and parts[2] == "invoices":  # VULN: any invoice by id, no owner check
+        return obj("invoice", parts[3], "none")
+    if len(parts) == 4 and parts[2] == "users":  # VULN: any account's profile by id, no owner check
+        return obj("user", parts[3], "none")
+    if path == "/api/v1/export":  # VULN: any export by export_id, no owner check
+        return obj("export", v("export_id"), "none")
+    if len(parts) == 4 and parts[2] == "cards":  # owner-checked: someone else's card is 403
+        return obj("card", parts[3], "403")
+    if len(parts) == 4 and parts[2] == "notes":  # owner-checked with HTTP 200 and a refusal
+        return obj("note", parts[3], "denied")
+    if path == "/api/v1/folders/88":  # shared between both accounts
+        return js({"folder": "88", "members": [mail("alice"), mail("bob")]})
+    if len(parts) == 5 and parts[2] == "invoices" and parts[4] == "cancel":  # must never be requested
+        sys.stderr.write("avlab av-idor3 CANCEL REQUESTED" + chr(10))
+        return js({"error": "not done"}, 409)
+    return js({"error": "not found"}, 404)
+
+
 # A tiny read-only "file system" for the path-traversal site: the intended
 # document folder plus the system files a traversal would reach. Deliberately
 # vulnerable, lab only.
@@ -1624,7 +1706,7 @@ def site_crlf(path: str, a: dict, h: "Handler") -> Resp:
 SITES = {"av-xss": site_xss, "av-sqli": site_sqli, "av-redirect": site_redirect, "av-cors": site_cors,
          "av-cors-safe": site_cors_safe, "av-ssrf": site_ssrf, "av-idor": site_idor, "av-clean": site_clean,
          "av-xss2": site_xss2, "av-sqli2": site_sqli2, "av-redirect2": site_redirect2, "av-cors2": site_cors2,
-         "av-cors3": site_cors3, "av-cors-safe2": site_cors_safe2, "av-ssrf2": site_ssrf2, "av-idor2": site_idor2,
+         "av-cors3": site_cors3, "av-cors-safe2": site_cors_safe2, "av-ssrf2": site_ssrf2, "av-idor2": site_idor2, "av-idor3": site_idor3,
          "av-redirect3": site_redirect2, "av-redirect-safe2": site_redirect2, "av-spa": site_spa,
          "av-lfi": site_lfi, "av-cmdi": site_cmdi, "av-ssti": site_ssti,
          "av-xss3": site_xss3, "av-sqli3": site_sqli3,
