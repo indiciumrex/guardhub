@@ -1,6 +1,6 @@
 # `repo_secrets` accuracy
 
-Lab source revision `03b649279c35`. Verdict: **meets the gate**.
+Lab source revision `4e1ea7560b0e`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|

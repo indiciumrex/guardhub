@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "03b649279c35",
+  "source": "4e1ea7560b0e",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -2185,14 +2185,14 @@
     {
       "check_id": "header_quality",
       "targets": 343,
-      "clean_runs": 293,
-      "tp": 96,
+      "clean_runs": 281,
+      "tp": 114,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
       "tolerated": 0,
       "errors": 0,
-      "max_requests": 2,
+      "max_requests": 15,
       "precision": 1,
       "recall": 1,
       "recall_all": 1,
@@ -2218,8 +2218,38 @@
           "fp": 0,
           "fn": 0
         },
+        "cors_any_origin_with_credentials": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0
+        },
+        "cors_http_origin_with_credentials": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "cors_lookalike_origin_with_credentials": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0
+        },
+        "cors_null_origin_with_credentials": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "cors_subdomain_with_credentials": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
         "csp_base_uri_missing": {
           "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "csp_ineffective": {
+          "tp": 7,
           "fp": 0,
           "fn": 0
         },
@@ -2255,6 +2285,16 @@
         },
         "permissions_policy_missing": {
           "tp": 33,
+          "fp": 0,
+          "fn": 0
+        },
+        "referrer_policy_unsafe_url": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0
+        },
+        "xfo_ineffective": {
+          "tp": 2,
           "fp": 0,
           "fn": 0
         }
@@ -2315,16 +2355,88 @@
           "why": "Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://grafana.lab.test:3000/login without a Permissions-Policy header, as the app ships."
         },
         {
+          "target": "hh-cors-cred",
+          "key": "cors_any_origin_with_credentials",
+          "location": "http://hh-cors-cred.lab.test/",
+          "why": "Origin https://guardhub-cors-check.invalid is echoed in Access-Control-Allow-Origin with Allow-Credentials: true."
+        },
+        {
+          "target": "hh-cors-null",
+          "key": "cors_null_origin_with_credentials",
+          "location": "http://hh-cors-null.lab.test/",
+          "why": "Origin null gets Access-Control-Allow-Origin: null + Allow-Credentials: true; other origins are not echoed."
+        },
+        {
+          "target": "hh-corshttp",
+          "key": "cors_http_origin_with_credentials",
+          "location": "https://hh-corshttp.lab.test/",
+          "why": "http://hh-corshttp.lab.test is echoed with Allow-Credentials: true on this https site (map ^https?://...$); nothing else is. The headers oracle asks the same origin itself."
+        },
+        {
+          "target": "hh-corsprefix",
+          "key": "cors_lookalike_origin_with_credentials",
+          "location": "https://hh-corsprefix.lab.test/",
+          "why": "Origin https://guardhub-cors-checkhh-corsprefix.lab.test passes the map's unanchored hh-corsprefix\\\\.lab\\\\.test$ and is echoed with Allow-Credentials: true; the headers oracle's own look-alike (https://guardhub-oraclehh-corsprefix.lab.test) too."
+        },
+        {
+          "target": "hh-corssub",
+          "key": "cors_subdomain_with_credentials",
+          "location": "https://hh-corssub.lab.test/",
+          "why": "Any https subdomain (https://guardhub-cors-check.hh-corssub.lab.test) is echoed with Allow-Credentials: true; look-alikes and http:// are not (anchored map). The headers oracle's own subdomain origin agrees."
+        },
+        {
+          "target": "hh-corssuffix",
+          "key": "cors_lookalike_origin_with_credentials",
+          "location": "https://hh-corssuffix.lab.test/",
+          "why": "Origin https://hh-corssuffix.lab.test.guardhub-cors-check.invalid passes the map's unanchored ^https://hh-corssuffix\\\\.lab\\\\.test and is echoed with Allow-Credentials: true; the headers oracle's own look-alike (https://hh-corssuffix.lab.test.guardhub-oracle.invalid) too."
+        },
+        {
           "target": "hh-csp-strict",
           "key": "csp_trusted_types_missing",
           "location": "http://hh-csp-strict.lab.test/",
           "why": "The headers oracle (independent raw CSP3 parse) confirms this nonce-based strict policy has no `require-trusted-types-for 'script'`; scanner and oracle agree (clean.lab.test, hq-tt: negative)."
         },
         {
+          "target": "hh-csp-weak",
+          "key": "csp_ineffective",
+          "location": "http://hh-csp-weak.lab.test/",
+          "why": "script-src 'self' 'unsafe-inline' https: with no nonce/hash and no strict-dynamic."
+        },
+        {
+          "target": "hh-cspwild",
+          "key": "csp_ineffective",
+          "location": "https://hh-cspwild.lab.test/",
+          "why": "script-src 'self' https://* lets any https host's script run; CSP Evaluator flags the wildcard (checkWildcards) in the effective script-src."
+        },
+        {
+          "target": "hh-referrer",
+          "key": "referrer_policy_unsafe_url",
+          "location": "http://hh-referrer.lab.test/",
+          "why": "Referrer-Policy: unsafe-url (the only policy token)."
+        },
+        {
+          "target": "hh-refmetabad",
+          "key": "referrer_policy_unsafe_url",
+          "location": "https://hh-refmetabad.lab.test/",
+          "why": "The header says strict-origin-when-cross-origin, but \u003cmeta name=\"referrer\" content=\"unsafe-url\"\u003e in the page replaces it (HTML standard); the headers oracle reads the meta with parse5."
+        },
+        {
           "target": "hh-sdinline",
           "key": "csp_strict_dynamic_without_nonce",
           "location": "https://hh-sdinline.lab.test/",
           "why": "'strict-dynamic' with no nonce or hash: CSP Evaluator's checkStrictDynamicNotStandalone flags it (no script runs in CSP3 browsers)."
+        },
+        {
+          "target": "hh-xfo-allowfrom",
+          "key": "xfo_ineffective",
+          "location": "http://hh-xfo-allowfrom.lab.test/",
+          "why": "X-Frame-Options: ALLOW-FROM https://partner.lab.test, CSP default-src 'self' without frame-ancestors."
+        },
+        {
+          "target": "hh-xfoallowall",
+          "key": "xfo_ineffective",
+          "location": "https://hh-xfoallowall.lab.test/",
+          "why": "X-Frame-Options: ALLOWALL and no frame-ancestors: by the HTML standard's processing only deny/sameorigin protect, so the page can be framed (headers oracle, written from the standard)."
         },
         {
           "target": "hq-cache",
@@ -2424,6 +2536,12 @@
         },
         {
           "target": "jupyter-open",
+          "key": "csp_ineffective",
+          "location": "http://jupyter-open.lab.test:8888/lab?",
+          "why": "Jupyter Server's only CSP is \"frame-ancestors 'self'; report-uri /api/security/csp-report\": no script-src or default-src, so injected inline scripts would run. Mozilla HTTP Observatory 1.4.8 on the same response (local run, 2026-12-05): csp-implemented-with-unsafe-inline."
+        },
+        {
+          "target": "jupyter-open",
           "key": "csp_object_src_unrestricted",
           "location": "http://jupyter-open.lab.test:8888/lab?",
           "why": "Mozilla HTTP Observatory 1.4.8 (the header oracle with its port fix, local run against the image's exact jupyter_server 2.21.1 / jupyterlab 4.6.6, 2026-12-05): policy.unsafeObjects=true for \"frame-ancestors 'self'; report-uri /api/security/csp-report\" (no object-src, no default-src). CI's header-truth run could not say: Observatory's scan() dropped the port and read :80 (\"The site seems to be down\")."
@@ -2442,6 +2560,12 @@
         },
         {
           "target": "jupyter-pw",
+          "key": "csp_ineffective",
+          "location": "http://jupyter-pw.lab.test:8888/login?next=%2Flab%3F",
+          "why": "Jupyter Server's only CSP is \"frame-ancestors 'self'; report-uri /api/security/csp-report\": no script-src or default-src, so injected inline scripts would run. Mozilla HTTP Observatory 1.4.8 on the same response (local run, 2026-12-05): csp-implemented-with-unsafe-inline."
+        },
+        {
+          "target": "jupyter-pw",
           "key": "csp_object_src_unrestricted",
           "location": "http://jupyter-pw.lab.test:8888/login?next=%2Flab%3F",
           "why": "Mozilla HTTP Observatory 1.4.8 (the header oracle with its port fix, local run against the image's exact jupyter_server 2.21.1 / jupyterlab 4.6.6, 2026-12-05): policy.unsafeObjects=true for \"frame-ancestors 'self'; report-uri /api/security/csp-report\" on the login page. CI's header-truth run could not say: Observatory's scan() dropped the port and read :80 (\"The site seems to be down\")."
@@ -2457,6 +2581,12 @@
           "key": "coop_missing",
           "location": "http://jupyter-token.lab.test:8888/login?next=%2Flab%3F",
           "why": "Header oracle (CI header-truth, 2026-12): HTML 200 at http://jupyter-token.lab.test:8888/login?next=%2Flab without a Cross-Origin-Opener-Policy header, as Jupyter ships."
+        },
+        {
+          "target": "jupyter-token",
+          "key": "csp_ineffective",
+          "location": "http://jupyter-token.lab.test:8888/login?next=%2Flab%3F",
+          "why": "Jupyter Server's only CSP is \"frame-ancestors 'self'; report-uri /api/security/csp-report\": no script-src or default-src, so injected inline scripts would run. Mozilla HTTP Observatory 1.4.8 on the same response (local run, 2026-12-05): csp-implemented-with-unsafe-inline."
         },
         {
           "target": "jupyter-token",
@@ -2628,6 +2758,12 @@
         },
         {
           "target": "oa-kafkaui",
+          "key": "cors_any_origin_with_credentials",
+          "location": "http://oa-kafkaui.lab.test:8080/",
+          "why": "Kafbat UI's global CORS configuration reflects any Origin with Access-Control-Allow-Credentials: true; the header oracle's cors line (CI header-truth run 51599506273, Origin https://guardhub-oracle-origin.example) shows it: allow-origin echoed, allow-credentials=true."
+        },
+        {
+          "target": "oa-kafkaui",
           "key": "permissions_policy_missing",
           "location": "http://oa-kafkaui.lab.test:8080/",
           "why": "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): the root page sends no Permissions-Policy."
@@ -2760,6 +2896,12 @@
         },
         {
           "target": "oa-traefik",
+          "key": "csp_ineffective",
+          "location": "http://oa-traefik.lab.test:8080/dashboard/",
+          "why": "The dashboard's whole CSP is \"frame-src 'self' https://traefik.io https://*.traefik.io\": no default-src or script-src, so it restricts no script (header oracle raw header line and Observatory, CI header-truth run 51599506273: csp-implemented-with-unsafe-inline)."
+        },
+        {
+          "target": "oa-traefik",
           "key": "csp_object_src_unrestricted",
           "location": "http://oa-traefik.lab.test:8080/dashboard/",
           "why": "Header oracle (Mozilla HTTP Observatory, CI header-truth run 51557793649, 2026-12-24): /dashboard/'s CSP leaves object-src open (Observatory: unsafeObjects=true)."
@@ -2775,6 +2917,12 @@
           "key": "coop_missing",
           "location": "http://phpmyadmin.lab.test/",
           "why": "Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://phpmyadmin.lab.test/ without a Cross-Origin-Opener-Policy header, as the app ships."
+        },
+        {
+          "target": "phpmyadmin",
+          "key": "csp_ineffective",
+          "location": "http://phpmyadmin.lab.test/",
+          "why": "Its CSP has script-src 'self' 'unsafe-inline' 'unsafe-eval' with no nonce or hash: injected inline scripts would run."
         },
         {
           "target": "phpmyadmin",
@@ -2835,176 +2983,6 @@
           "key": "permissions_policy_missing",
           "location": "http://wordpress.lab.test/wp-admin/install.php",
           "why": "Header oracle (CI header-truth run 45052035543, 2026-11-22): HTML 200 at http://wordpress.lab.test/wp-admin/install.php without a Permissions-Policy header, as the app ships."
-        }
-      ],
-      "false_positives": null,
-      "false_negatives": null
-    },
-    {
-      "check_id": "http_hardening",
-      "targets": 343,
-      "clean_runs": 325,
-      "tp": 18,
-      "fp": 0,
-      "fn": 0,
-      "fn_outside": 0,
-      "tolerated": 0,
-      "errors": 0,
-      "max_requests": 15,
-      "precision": 1,
-      "recall": 1,
-      "recall_all": 1,
-      "meets_gate": true,
-      "by_key": {
-        "cors_any_origin_with_credentials": {
-          "tp": 2,
-          "fp": 0,
-          "fn": 0
-        },
-        "cors_http_origin_with_credentials": {
-          "tp": 1,
-          "fp": 0,
-          "fn": 0
-        },
-        "cors_lookalike_origin_with_credentials": {
-          "tp": 2,
-          "fp": 0,
-          "fn": 0
-        },
-        "cors_null_origin_with_credentials": {
-          "tp": 1,
-          "fp": 0,
-          "fn": 0
-        },
-        "cors_subdomain_with_credentials": {
-          "tp": 1,
-          "fp": 0,
-          "fn": 0
-        },
-        "csp_ineffective": {
-          "tp": 7,
-          "fp": 0,
-          "fn": 0
-        },
-        "referrer_policy_unsafe_url": {
-          "tp": 2,
-          "fp": 0,
-          "fn": 0
-        },
-        "xfo_ineffective": {
-          "tp": 2,
-          "fp": 0,
-          "fn": 0
-        }
-      },
-      "true_positives": [
-        {
-          "target": "hh-cors-cred",
-          "key": "cors_any_origin_with_credentials",
-          "location": "http://hh-cors-cred.lab.test/",
-          "why": "Origin https://guardhub-cors-check.invalid is echoed in Access-Control-Allow-Origin with Allow-Credentials: true."
-        },
-        {
-          "target": "hh-cors-null",
-          "key": "cors_null_origin_with_credentials",
-          "location": "http://hh-cors-null.lab.test/",
-          "why": "Origin null gets Access-Control-Allow-Origin: null + Allow-Credentials: true; other origins are not echoed."
-        },
-        {
-          "target": "hh-corshttp",
-          "key": "cors_http_origin_with_credentials",
-          "location": "https://hh-corshttp.lab.test/",
-          "why": "http://hh-corshttp.lab.test is echoed with Allow-Credentials: true on this https site (map ^https?://...$); nothing else is. The headers oracle asks the same origin itself."
-        },
-        {
-          "target": "hh-corsprefix",
-          "key": "cors_lookalike_origin_with_credentials",
-          "location": "https://hh-corsprefix.lab.test/",
-          "why": "Origin https://guardhub-cors-checkhh-corsprefix.lab.test passes the map's unanchored hh-corsprefix\\\\.lab\\\\.test$ and is echoed with Allow-Credentials: true; the headers oracle's own look-alike (https://guardhub-oraclehh-corsprefix.lab.test) too."
-        },
-        {
-          "target": "hh-corssub",
-          "key": "cors_subdomain_with_credentials",
-          "location": "https://hh-corssub.lab.test/",
-          "why": "Any https subdomain (https://guardhub-cors-check.hh-corssub.lab.test) is echoed with Allow-Credentials: true; look-alikes and http:// are not (anchored map). The headers oracle's own subdomain origin agrees."
-        },
-        {
-          "target": "hh-corssuffix",
-          "key": "cors_lookalike_origin_with_credentials",
-          "location": "https://hh-corssuffix.lab.test/",
-          "why": "Origin https://hh-corssuffix.lab.test.guardhub-cors-check.invalid passes the map's unanchored ^https://hh-corssuffix\\\\.lab\\\\.test and is echoed with Allow-Credentials: true; the headers oracle's own look-alike (https://hh-corssuffix.lab.test.guardhub-oracle.invalid) too."
-        },
-        {
-          "target": "hh-csp-weak",
-          "key": "csp_ineffective",
-          "location": "http://hh-csp-weak.lab.test/",
-          "why": "script-src 'self' 'unsafe-inline' https: with no nonce/hash and no strict-dynamic."
-        },
-        {
-          "target": "hh-cspwild",
-          "key": "csp_ineffective",
-          "location": "https://hh-cspwild.lab.test/",
-          "why": "script-src 'self' https://* lets any https host's script run; CSP Evaluator flags the wildcard (checkWildcards) in the effective script-src."
-        },
-        {
-          "target": "hh-referrer",
-          "key": "referrer_policy_unsafe_url",
-          "location": "http://hh-referrer.lab.test/",
-          "why": "Referrer-Policy: unsafe-url (the only policy token)."
-        },
-        {
-          "target": "hh-refmetabad",
-          "key": "referrer_policy_unsafe_url",
-          "location": "https://hh-refmetabad.lab.test/",
-          "why": "The header says strict-origin-when-cross-origin, but \u003cmeta name=\"referrer\" content=\"unsafe-url\"\u003e in the page replaces it (HTML standard); the headers oracle reads the meta with parse5."
-        },
-        {
-          "target": "hh-xfo-allowfrom",
-          "key": "xfo_ineffective",
-          "location": "http://hh-xfo-allowfrom.lab.test/",
-          "why": "X-Frame-Options: ALLOW-FROM https://partner.lab.test, CSP default-src 'self' without frame-ancestors."
-        },
-        {
-          "target": "hh-xfoallowall",
-          "key": "xfo_ineffective",
-          "location": "https://hh-xfoallowall.lab.test/",
-          "why": "X-Frame-Options: ALLOWALL and no frame-ancestors: by the HTML standard's processing only deny/sameorigin protect, so the page can be framed (headers oracle, written from the standard)."
-        },
-        {
-          "target": "jupyter-open",
-          "key": "csp_ineffective",
-          "location": "http://jupyter-open.lab.test:8888/lab?",
-          "why": "Jupyter Server's only CSP is \"frame-ancestors 'self'; report-uri /api/security/csp-report\": no script-src or default-src, so injected inline scripts would run. Mozilla HTTP Observatory 1.4.8 on the same response (local run, 2026-12-05): csp-implemented-with-unsafe-inline."
-        },
-        {
-          "target": "jupyter-pw",
-          "key": "csp_ineffective",
-          "location": "http://jupyter-pw.lab.test:8888/login?next=%2Flab%3F",
-          "why": "Jupyter Server's only CSP is \"frame-ancestors 'self'; report-uri /api/security/csp-report\": no script-src or default-src, so injected inline scripts would run. Mozilla HTTP Observatory 1.4.8 on the same response (local run, 2026-12-05): csp-implemented-with-unsafe-inline."
-        },
-        {
-          "target": "jupyter-token",
-          "key": "csp_ineffective",
-          "location": "http://jupyter-token.lab.test:8888/login?next=%2Flab%3F",
-          "why": "Jupyter Server's only CSP is \"frame-ancestors 'self'; report-uri /api/security/csp-report\": no script-src or default-src, so injected inline scripts would run. Mozilla HTTP Observatory 1.4.8 on the same response (local run, 2026-12-05): csp-implemented-with-unsafe-inline."
-        },
-        {
-          "target": "oa-kafkaui",
-          "key": "cors_any_origin_with_credentials",
-          "location": "http://oa-kafkaui.lab.test:8080/",
-          "why": "Kafbat UI's global CORS configuration reflects any Origin with Access-Control-Allow-Credentials: true; the header oracle's cors line (CI header-truth run 51599506273, Origin https://guardhub-oracle-origin.example) shows it: allow-origin echoed, allow-credentials=true."
-        },
-        {
-          "target": "oa-traefik",
-          "key": "csp_ineffective",
-          "location": "http://oa-traefik.lab.test:8080/dashboard/",
-          "why": "The dashboard's whole CSP is \"frame-src 'self' https://traefik.io https://*.traefik.io\": no default-src or script-src, so it restricts no script (header oracle raw header line and Observatory, CI header-truth run 51599506273: csp-implemented-with-unsafe-inline)."
-        },
-        {
-          "target": "phpmyadmin",
-          "key": "csp_ineffective",
-          "location": "http://phpmyadmin.lab.test/",
-          "why": "Its CSP has script-src 'self' 'unsafe-inline' 'unsafe-eval' with no nonce or hash: injected inline scripts would run."
         }
       ],
       "false_positives": null,
@@ -5983,7 +5961,7 @@
         {
           "target": "oa-jenkins",
           "key": "source_map_exposed",
-          "location": "http://oa-jenkins.lab.test:8080/static/8d44c513/jsbundles/styles.css.map",
+          "location": "http://oa-jenkins.lab.test:8080/static/1267487c/jsbundles/styles.css.map",
           "why": "Files oracle (same run): the dashboard stylesheet /static/\u003cresource hash\u003e/jsbundles/styles.css -\u003e styles.css.map, HTTP 200, version 3 with embedded sources. No location: Jenkins puts a per-start resource hash in the path (b63e2557 in the oracle's read, edf5815a in the scanner's)."
         },
         {
