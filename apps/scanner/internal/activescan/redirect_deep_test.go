@@ -160,3 +160,41 @@ func TestJSUnescape(t *testing.T) {
 		}
 	}
 }
+
+// A hand-off page already reported through the parameter it links gets no
+// guessed names: the page is reported, and the guesses would only spend budget.
+func TestRedirectNoGuessOnReportedPage(t *testing.T) {
+	var asked sync.Map
+	mux := http.NewServeMux()
+	mux.HandleFunc("/", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/html")
+		_, _ = w.Write([]byte(`<a href="/go?to=/home">go</a>`))
+	})
+	mux.HandleFunc("/go", func(w http.ResponseWriter, r *http.Request) {
+		asked.Store(r.URL.RequestURI(), true)
+		// its own link (to=/home) shows a page; any absolute URL is followed
+		if u := r.URL.Query().Get("to"); strings.HasPrefix(u, "https://") {
+			http.Redirect(w, r, u, http.StatusFound)
+			return
+		}
+		_, _ = w.Write([]byte("ok"))
+	})
+	srv := httptest.NewServer(mux)
+	t.Cleanup(srv.Close)
+	fs, err := Redirect{}.Run(context.Background(), newEnv(t, srv))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(fs) != 1 || fs[0].Params["param"] != "to" {
+		t.Fatalf("findings %v", fs)
+	}
+	asked.Range(func(k, _ any) bool {
+		u := k.(string)
+		for _, name := range redirectParams {
+			if strings.Contains(u, "?"+name+"=") || strings.Contains(u, "&"+name+"=") {
+				t.Errorf("guessed %s on a reported page: %s", name, u)
+			}
+		}
+		return true
+	})
+}

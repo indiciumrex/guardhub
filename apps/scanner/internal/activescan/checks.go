@@ -455,7 +455,9 @@ const redirectGuessPages = 3
 // Run implements Check.
 func (c Redirect) Run(ctx context.Context, env Env) ([]evidence.Finding, error) {
 	var out []evidence.Finding
+	reported := map[string]bool{} // pages with a finding: no names are guessed there
 	report := func(pt Point, pid string, resp *active.Response, via string) {
+		reported[pt.URL.Path] = true
 		out = append(out, evidence.New(c.ID(), "open_redirect",
 			map[string]string{"path": pt.URL.Path, "param": pt.Param},
 			evidence.KindHttpResponse, pt.URL.Scheme+"://"+pt.URL.Host+pt.URL.Path+"?"+pt.Param,
@@ -484,7 +486,7 @@ func (c Redirect) Run(ctx context.Context, env Env) ([]evidence.Finding, error) 
 		if guessed >= redirectGuessPages {
 			break
 		}
-		if pg.Resp == nil || pg.Resp.Status < 200 || pg.Resp.Status > 299 || !redirectPageRe.MatchString(path.Base(pg.URL.Path)) {
+		if reported[pg.URL.Path] || pg.Resp == nil || pg.Resp.Status < 200 || pg.Resp.Status > 299 || !redirectPageRe.MatchString(path.Base(pg.URL.Path)) {
 			continue
 		}
 		guessed++
