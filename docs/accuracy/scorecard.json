@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "4e1ea7560b0e",
+  "source": "1071d20f58f4",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -267,6 +267,8 @@
     "ss-hard",
     "ss-legacy",
     "ss-old",
+    "ss-rsa1k",
+    "ss-rsa2k",
     "ss-safe",
     "ss-v1",
     "ss-weak",
@@ -366,8 +368,8 @@
   "checks": [
     {
       "check_id": "baas_config",
-      "targets": 343,
-      "clean_runs": 337,
+      "targets": 345,
+      "clean_runs": 339,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -439,8 +441,8 @@
     },
     {
       "check_id": "cloud_storage",
-      "targets": 342,
-      "clean_runs": 341,
+      "targets": 344,
+      "clean_runs": 343,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -489,8 +491,8 @@
     },
     {
       "check_id": "cms_exposure",
-      "targets": 343,
-      "clean_runs": 339,
+      "targets": 345,
+      "clean_runs": 341,
       "tp": 12,
       "fp": 0,
       "fn": 0,
@@ -613,8 +615,8 @@
     },
     {
       "check_id": "content_signals",
-      "targets": 343,
-      "clean_runs": 329,
+      "targets": 345,
+      "clean_runs": 331,
       "tp": 14,
       "fp": 0,
       "fn": 0,
@@ -734,8 +736,8 @@
     },
     {
       "check_id": "cookie_depth",
-      "targets": 343,
-      "clean_runs": 336,
+      "targets": 345,
+      "clean_runs": 338,
       "tp": 7,
       "fp": 0,
       "fn": 0,
@@ -1030,8 +1032,8 @@
     },
     {
       "check_id": "dns_depth",
-      "targets": 343,
-      "clean_runs": 321,
+      "targets": 345,
+      "clean_runs": 323,
       "tp": 22,
       "fp": 0,
       "fn": 0,
@@ -1239,8 +1241,8 @@
     },
     {
       "check_id": "dns_email",
-      "targets": 343,
-      "clean_runs": 334,
+      "targets": 345,
+      "clean_runs": 336,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -1350,8 +1352,8 @@
     },
     {
       "check_id": "domain_registration",
-      "targets": 343,
-      "clean_runs": 338,
+      "targets": 345,
+      "clean_runs": 340,
       "tp": 6,
       "fp": 0,
       "fn": 0,
@@ -1423,8 +1425,8 @@
     },
     {
       "check_id": "exposed_files",
-      "targets": 343,
-      "clean_runs": 323,
+      "targets": 345,
+      "clean_runs": 325,
       "tp": 55,
       "fp": 0,
       "fn": 0,
@@ -1860,8 +1862,8 @@
     },
     {
       "check_id": "exposed_services",
-      "targets": 343,
-      "clean_runs": 335,
+      "targets": 345,
+      "clean_runs": 337,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -1976,8 +1978,8 @@
     },
     {
       "check_id": "form_security",
-      "targets": 343,
-      "clean_runs": 330,
+      "targets": 345,
+      "clean_runs": 332,
       "tp": 13,
       "fp": 0,
       "fn": 0,
@@ -2091,8 +2093,8 @@
     },
     {
       "check_id": "graphql_exposure",
-      "targets": 343,
-      "clean_runs": 338,
+      "targets": 345,
+      "clean_runs": 340,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -2184,8 +2186,8 @@
     },
     {
       "check_id": "header_quality",
-      "targets": 343,
-      "clean_runs": 281,
+      "targets": 345,
+      "clean_runs": 283,
       "tp": 114,
       "fp": 0,
       "fn": 0,
@@ -2990,8 +2992,8 @@
     },
     {
       "check_id": "info_leak",
-      "targets": 343,
-      "clean_runs": 325,
+      "targets": 345,
+      "clean_runs": 327,
       "tp": 23,
       "fp": 0,
       "fn": 0,
@@ -3193,8 +3195,8 @@
     },
     {
       "check_id": "js_libraries",
-      "targets": 343,
-      "clean_runs": 326,
+      "targets": 345,
+      "clean_runs": 328,
       "tp": 28,
       "fp": 0,
       "fn": 0,
@@ -3452,8 +3454,8 @@
     },
     {
       "check_id": "js_secrets",
-      "targets": 343,
-      "clean_runs": 334,
+      "targets": 345,
+      "clean_runs": 336,
       "tp": 64,
       "fp": 0,
       "fn": 0,
@@ -3868,8 +3870,8 @@
     },
     {
       "check_id": "oidc_config",
-      "targets": 343,
-      "clean_runs": 334,
+      "targets": 345,
+      "clean_runs": 336,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -3975,8 +3977,8 @@
     },
     {
       "check_id": "open_admin",
-      "targets": 343,
-      "clean_runs": 310,
+      "targets": 345,
+      "clean_runs": 312,
       "tp": 41,
       "fp": 0,
       "fn": 0,
@@ -4456,8 +4458,8 @@
     },
     {
       "check_id": "security_headers",
-      "targets": 343,
-      "clean_runs": 313,
+      "targets": 345,
+      "clean_runs": 315,
       "tp": 64,
       "fp": 0,
       "fn": 0,
@@ -4882,8 +4884,8 @@
     },
     {
       "check_id": "security_txt",
-      "targets": 343,
-      "clean_runs": 199,
+      "targets": 345,
+      "clean_runs": 201,
       "tp": 145,
       "fp": 0,
       "fn": 0,
@@ -5799,8 +5801,8 @@
     },
     {
       "check_id": "source_maps",
-      "targets": 343,
-      "clean_runs": 323,
+      "targets": 345,
+      "clean_runs": 325,
       "tp": 32,
       "fp": 0,
       "fn": 0,
@@ -5961,7 +5963,7 @@
         {
           "target": "oa-jenkins",
           "key": "source_map_exposed",
-          "location": "http://oa-jenkins.lab.test:8080/static/1267487c/jsbundles/styles.css.map",
+          "location": "http://oa-jenkins.lab.test:8080/static/1f7dfa0e/jsbundles/styles.css.map",
           "why": "Files oracle (same run): the dashboard stylesheet /static/\u003cresource hash\u003e/jsbundles/styles.css -\u003e styles.css.map, HTTP 200, version 3 with embedded sources. No location: Jenkins puts a per-start resource hash in the path (b63e2557 in the oracle's read, edf5815a in the scanner's)."
         },
         {
@@ -6018,15 +6020,15 @@
     },
     {
       "check_id": "ssh_config",
-      "targets": 343,
-      "clean_runs": 339,
-      "tp": 5,
+      "targets": 345,
+      "clean_runs": 340,
+      "tp": 7,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
       "tolerated": 0,
       "errors": 0,
-      "max_requests": 1,
+      "max_requests": 2,
       "precision": 1,
       "recall": 1,
       "recall_all": 1,
@@ -6038,12 +6040,17 @@
           "fn": 0
         },
         "ssh_terrapin_vulnerable": {
-          "tp": 2,
+          "tp": 3,
           "fp": 0,
           "fn": 0
         },
         "ssh_weak_algorithms": {
           "tp": 2,
+          "fp": 0,
+          "fn": 0
+        },
+        "ssh_weak_host_key": {
+          "tp": 1,
           "fp": 0,
           "fn": 0
         }
@@ -6068,6 +6075,18 @@
           "why": "offers chacha20-poly1305@openssh.com without strict key exchange (ssh-audit: CVE-2023-48795)."
         },
         {
+          "target": "ss-rsa1k",
+          "key": "ssh_terrapin_vulnerable",
+          "location": "ss-rsa1k.lab.test:22",
+          "why": "OpenSSH 8.6 defaults: ChaCha20-Poly1305 without strict key exchange, as on ss-old."
+        },
+        {
+          "target": "ss-rsa1k",
+          "key": "ssh_weak_host_key",
+          "location": "ss-rsa1k.lab.test:22",
+          "why": "signs with a 1024-bit RSA host key, which ssh-audit fails."
+        },
+        {
           "target": "ss-v1",
           "key": "ssh_protocol_1_enabled",
           "location": "ss-v1.lab.test:22",
@@ -6085,8 +6104,8 @@
     },
     {
       "check_id": "subdomain_takeover",
-      "targets": 343,
-      "clean_runs": 336,
+      "targets": 345,
+      "clean_runs": 338,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -6177,8 +6196,8 @@
     },
     {
       "check_id": "third_party_scripts",
-      "targets": 343,
-      "clean_runs": 336,
+      "targets": 345,
+      "clean_runs": 338,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -6267,8 +6286,8 @@
     },
     {
       "check_id": "tls_cert",
-      "targets": 343,
-      "clean_runs": 245,
+      "targets": 345,
+      "clean_runs": 247,
       "tp": 98,
       "fp": 0,
       "fn": 0,
@@ -6907,8 +6926,8 @@
     },
     {
       "check_id": "tls_config",
-      "targets": 343,
-      "clean_runs": 333,
+      "targets": 345,
+      "clean_runs": 335,
       "tp": 16,
       "fp": 0,
       "fn": 0,
@@ -7070,8 +7089,8 @@
     },
     {
       "check_id": "tls_depth",
-      "targets": 343,
-      "clean_runs": 338,
+      "targets": 345,
+      "clean_runs": 340,
       "tp": 5,
       "fp": 0,
       "fn": 0,
@@ -7147,8 +7166,8 @@
     },
     {
       "check_id": "weak_signing_keys",
-      "targets": 343,
-      "clean_runs": 331,
+      "targets": 345,
+      "clean_runs": 333,
       "tp": 12,
       "fp": 0,
       "fn": 0,
