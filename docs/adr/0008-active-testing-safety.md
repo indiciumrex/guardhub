@@ -382,8 +382,8 @@ Each active module follows ADR-0007's method:
   WebGoat lessons; for av-* sites the lines marked VULN in their source), confirmed by an
   independent tool run unmodified in the lab (OWASP ZAP's active scan, pinned, with the pinned
   `ascanrulesBeta` add-on for its CORS and SSRF rules; SSRF is confirmed through ZAP's own
-  callback listener on the lab network). ZAP has no IDOR rule: for `active_idor` the documented
-  list is the only truth, and the Gate M summary says so. The same holds for `active_auth`: ZAP has
+  callback listener on the lab network). For `active_idor` the documented list is the truth, with two
+  oracles: `test_corpus/oracles/idor` and ZAP's pinned Access Control add-on (alert 10102). The same holds for `active_auth`: ZAP has
   no matching rule, so the VULN lines and the auth oracle (`test_corpus/oracles/auth`) are the truth.
 - **Anchored to the ground truth, not to ZAP (amended 2026-12-17):** the CI gate is the lab ground
   truth (the manifests). It fails on any scanner FP, FN or error against it, on a ground-truth

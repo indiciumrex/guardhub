@@ -42,7 +42,7 @@ RULES = {
     40046: "active_ssrf",  # Server Side Request Forgery (pinned ascanrulesBeta)
 }
 # Error/boolean based only, no time-based rules (lab speed; the SQLite rule 40024 is time-based
-# only). ZAP has no IDOR rule: the manifests stay the only truth for active_idor (noted).
+# only). active_idor: ZAP's active scan has no IDOR rule; oracle_zap_acl.py (Access Control add-on).
 ENABLED = [40012, 40018, 20019, 40040, 40046, 6, 90020, 90035, 40003]
 CALLBACK_PORT = 9099
 EXCLUDE = r".*(logout|setup\.php|/csrf/|/brute/|security\.php|login\.php).*"
@@ -124,7 +124,7 @@ def main() -> int:
     }
     if enabled != set(ENABLED):
         raise SystemExit(f"ZAP policy has rules {sorted(enabled)}, expected {ENABLED}")
-    notes.append("no ZAP rule for active_idor: manifests only")
+    notes.append("active_idor: Access Control add-on run (oracle_zap_acl.py)")
     aid = zap.ascan.scan(origin + "/", recurse="true", scanpolicyname=policy)
     wait("active scan", lambda: zap.ascan.status(aid), 1800)
     time.sleep(5)  # late SSRF callbacks

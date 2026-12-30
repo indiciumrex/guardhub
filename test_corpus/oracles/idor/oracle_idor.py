@@ -1,4 +1,5 @@
-"""Independent IDOR / BOLA oracle for active_idor (Gate M). ZAP has no IDOR rule.
+"""Independent IDOR / BOLA oracle for active_idor (Gate M), next to ZAP's Access Control
+add-on (oracles/zap/oracle_zap_acl.py, compared in oracles/zap/compare.py).
 
     python3 oracle_idor.py SESSIONS_JSON OBJECTS_TSV > idor-truth.tsv
 

@@ -12,7 +12,9 @@ description: >
   owner id: orders (no owner check), receipts (owner-checked, 403), activity (public) and a team
   list both accounts are members of (shared, never reported). A route template and a cancel
   link are named too and must never be requested. Ground truth: the VULN lines of avlab.py;
-  OWASP ZAP has no IDOR rule, the idor oracle measures it from objects.tsv.
+  the idor oracle measures it from objects.tsv;
+  ZAP's Access Control add-on (oracle_zap_acl.py, user B denied every object URL of A) is the
+  second oracle for active_idor.
 checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql, active_auth, active_forms, active_crlf]
 expect:
   - check: active_idor

@@ -6,8 +6,8 @@ For every active manifest, the set of (check, location) the oracle reports for G
 for active_forms, ZAP's XSS/SQLi alerts on POST form fields) at risk Medium or higher (CORS: only risk High, i.e. a foreign or null origin granted with
 credentials; "*" or an echo without credentials is not cors_origin_reflected; XSS at risk Low is
 ZAP's "reflected in a JSON response" weakness, not an HTML reflection) must equal the manifest's
-expectations that are not `outside`, for every check ZAP has a rule for (active_idor has none:
-its expectations are listed as manifest-only truth, never compared). Not counted either: an SSRF
+expectations that are not `outside`, for every check ZAP has a rule for (active_idor: alert 10102 of ZAP's Access Control add-on,
+oracle_zap_acl.py, merged into the same origin's alerts). Not counted either: an SSRF
 alert at a location where ZAP also reports an External Redirect (ZAP's scan requests follow
 redirects, so its callback is fetched by ZAP itself, not by the server; the redirect is counted as
 active_redirect), and an oracle verdict a manifest disputes (`oracle_disputed`: check, location
@@ -59,6 +59,7 @@ ORACLE_CHECKS = {
     "active_cors",
     "active_ssrf",
     "active_forms",
+    "active_idor",
 }
 # ZAP's XSS and SQLi rules also attack POST form bodies; GuardHub's GET checks never send a POST,
 # so a POST alert of those rules is ground truth for active_forms (the POST-form check), never
@@ -70,7 +71,10 @@ def load_truth(out: str) -> dict[str, dict]:
     truth: dict[str, dict] = {}
     for path in sorted(glob.glob(os.path.join(out, "zap-*.json"))):
         with open(path, encoding="utf-8") as f:
-            truth.update(json.load(f))
+            for origin, t in json.load(f).items():  # zap-*.json and zap-acl-*.json of one origin merge
+                got = truth.setdefault(origin, {"alerts": [], "notes": []})
+                got["alerts"] += t.get("alerts") or []
+                got["notes"] += t.get("notes") or []
     return truth
 
 
