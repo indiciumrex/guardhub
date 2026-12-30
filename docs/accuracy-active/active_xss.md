@@ -1,6 +1,6 @@
 # `active_xss` accuracy
 
-Lab source revision `08a520086bba`. Verdict: **meets the gate**.
+Lab source revision `0029cc0b6d13`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
