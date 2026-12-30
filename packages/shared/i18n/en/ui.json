@@ -1679,7 +1679,7 @@
         "sent": "Delivered",
         "failed": "Failed"
       },
-      "verifyHelp": "Verify a request: HMAC-SHA256 of \"<t>.<body>\" with the signing secret must equal v1, and t must be recent (5 minutes). Failed deliveries are retried up to 3 times for network errors, 429 and 5xx."
+      "verifyHelp": "Verify a request: HMAC-SHA256 of \"'<'t>.'<'body>\" with the signing secret must equal v1, and t must be recent (5 minutes). Failed deliveries are retried up to 3 times for network errors, 429 and 5xx."
     },
     "people": {
       "title": "Users & sessions",
