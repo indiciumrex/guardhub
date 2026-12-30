@@ -141,11 +141,11 @@ func TestLoadManifestsRejectsUnknownFieldsAndWritesReports(t *testing.T) {
 }
 
 func TestOutsideMissesLowerOnlyRecallAll(t *testing.T) {
-	ms := []Manifest{{Target: "a", Origin: "http://a", Checks: []string{"default_creds"}, Expect: []Expectation{
-		{Check: "default_creds", Key: "installer_exposed", Why: "in the catalogue"},
-		{Check: "default_creds", Key: "default_login_product", Outside: true, Why: "product not in the catalogue"},
+	ms := []Manifest{{Target: "a", Origin: "http://a", Checks: []string{"open_admin"}, Expect: []Expectation{
+		{Check: "open_admin", Key: "installer_exposed", Why: "in the catalogue"},
+		{Check: "open_admin", Key: "default_login_product", Outside: true, Why: "product not in the catalogue"},
 	}}}
-	runs := []TargetRun{{Target: "a", Findings: []evidence.Finding{finding("default_creds", "installer_exposed", "http://a/x")}}}
+	runs := []TargetRun{{Target: "a", Findings: []evidence.Finding{finding("open_admin", "installer_exposed", "http://a/x")}}}
 	s := Score(ms, runs)[0]
 	if s.TP != 1 || s.FN != 0 || s.FNOutside != 1 || *s.Recall != 1 || *s.RecallAll != 0.5 {
 		t.Fatalf("tp=%d fn=%d out=%d recall=%v all=%v", s.TP, s.FN, s.FNOutside, *s.Recall, *s.RecallAll)

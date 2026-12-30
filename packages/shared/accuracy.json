@@ -41,17 +41,6 @@
       "fn_outside": 0,
       "targets": 343
     },
-    "compute_console": {
-      "meets_gate": true,
-      "precision": 1,
-      "recall": 1,
-      "recall_all": 1,
-      "tp": 3,
-      "fp": 0,
-      "fn": 0,
-      "fn_outside": 0,
-      "targets": 343
-    },
     "content_signals": {
       "meets_gate": true,
       "precision": 1,
@@ -72,17 +61,6 @@
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
-      "targets": 343
-    },
-    "default_creds": {
-      "meets_gate": true,
-      "precision": 1,
-      "recall": 1,
-      "recall_all": 0.7143,
-      "tp": 5,
-      "fp": 0,
-      "fn": 0,
-      "fn_outside": 2,
       "targets": 343
     },
     "dependency_vulns": {
@@ -243,11 +221,11 @@
       "meets_gate": true,
       "precision": 1,
       "recall": 1,
-      "recall_all": 1,
-      "tp": 33,
+      "recall_all": 0.9535,
+      "tp": 41,
       "fp": 0,
       "fn": 0,
-      "fn_outside": 0,
+      "fn_outside": 2,
       "targets": 343
     },
     "repo_secrets": {

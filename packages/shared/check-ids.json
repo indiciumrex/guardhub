@@ -50,16 +50,22 @@
         { "key": "monitoring_console_exposed", "severity": "medium", "params": ["product", "path"] },
         { "key": "server_status_exposed", "severity": "medium", "params": ["path"] },
         { "key": "metrics_exposed", "severity": "medium", "params": ["path"] },
-        { "key": "admin_login_exposed", "severity": "low", "params": ["path"] }
+        { "key": "admin_login_exposed", "severity": "low", "params": ["path"] },
+        { "key": "installer_exposed", "severity": "critical", "params": ["product", "path"], "fingerprint_as": "default_creds" },
+        { "key": "setup_wizard_exposed", "severity": "critical", "params": ["product", "path"], "fingerprint_as": "default_creds" },
+        { "key": "default_login_product", "severity": "medium", "params": ["product", "path"], "fingerprint_as": "default_creds" },
+        { "key": "jupyter_open", "severity": "critical", "params": ["product", "path"], "fingerprint_as": "compute_console" },
+        { "key": "jupyter_login_exposed", "severity": "medium", "params": ["product", "path"], "fingerprint_as": "compute_console" }
       ]
     },
     {
       "id": "default_creds",
       "category": "access",
+      "retired_into": "open_admin",
       "finding_keys": [
-        { "key": "installer_exposed", "severity": "critical", "params": ["product", "path"] },
-        { "key": "setup_wizard_exposed", "severity": "critical", "params": ["product", "path"] },
-        { "key": "default_login_product", "severity": "medium", "params": ["product", "path"] }
+        { "key": "installer_exposed", "severity": "critical", "params": ["product", "path"], "owner": "open_admin" },
+        { "key": "setup_wizard_exposed", "severity": "critical", "params": ["product", "path"], "owner": "open_admin" },
+        { "key": "default_login_product", "severity": "medium", "params": ["product", "path"], "owner": "open_admin" }
       ]
     },
     {
@@ -239,9 +245,10 @@
     {
       "id": "compute_console",
       "category": "exposure",
+      "retired_into": "open_admin",
       "finding_keys": [
-        { "key": "jupyter_open", "severity": "critical", "params": ["product", "path"] },
-        { "key": "jupyter_login_exposed", "severity": "medium", "params": ["product", "path"] }
+        { "key": "jupyter_open", "severity": "critical", "params": ["product", "path"], "owner": "open_admin" },
+        { "key": "jupyter_login_exposed", "severity": "medium", "params": ["product", "path"], "owner": "open_admin" }
       ]
     },
     {

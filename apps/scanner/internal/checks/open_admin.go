@@ -24,6 +24,27 @@ func (OpenAdmin) ID() string { return evidence.CheckOpenAdmin }
 // BulkProbe implements BulkProber (dozens of admin-console paths).
 func (OpenAdmin) BulkProbe() {}
 
+// mergedAdminProbes: the probe lists of the checks merged into open_admin (default_creds,
+// compute_console; check-ids.json "retired_into"), run exactly as before, each list on its own
+// (its own baseline and product groups), first and from a reserved share of the budget.
+var mergedAdminProbes = [][]pathProbe{defaultCredsProbes, computeConsoleProbes}
+
+// mergedAdminRequests is the most requests the merged lists send: the baseline and their
+// distinct paths (the probe client caches a GET, so a path named twice costs one request).
+func mergedAdminRequests() int {
+	paths := map[string]bool{baselinePath: true}
+	for _, list := range mergedAdminProbes {
+		for _, p := range list {
+			paths[p.path] = true
+		}
+	}
+	return len(paths)
+}
+
+// ReservedProbes implements Reserver: the merged checks' requests are held for open_admin from
+// the start of the scan, as their own non-bulk shares were before the merge.
+func (OpenAdmin) ReservedProbes() int { return mergedAdminRequests() }
+
 var passwordInputRe = regexp.MustCompile(`(?i)<input[^>]+type\s*=\s*["']?password`)
 
 // openAdminProbes is the fixed, ordered probe list (see docs/checks/open_admin.md).
@@ -165,7 +186,17 @@ var allAdminProbes = append(append([]pathProbe{}, openAdminProbes...), panelProb
 
 // Run implements Check.
 func (c OpenAdmin) Run(ctx context.Context, t Target) ([]evidence.Finding, error) {
-	return runProbes(ctx, c.ID(), t, allAdminProbes)
+	reserved := probe.WithoutYield(ctx) // the merged checks' share does not yield
+	var out []evidence.Finding
+	for _, list := range mergedAdminProbes {
+		fs, err := runProbes(reserved, c.ID(), t, list)
+		out = append(out, fs...)
+		if err != nil {
+			return out, err // includes "unreachable": nothing answered, the bulk list is not sent
+		}
+	}
+	fs, err := runProbes(ctx, c.ID(), t, allAdminProbes)
+	return append(out, fs...), err
 }
 
 // prometheusMatch: the Prometheus/OpenMetrics text exposition format, served

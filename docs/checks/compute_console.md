@@ -1,4 +1,13 @@
-# Check `compute_console` — compute consoles reachable from the internet
+# Check `compute_console` — compute consoles reachable from the internet (retired: merged into `open_admin`)
+
+> **Retired (migration 0067, check-ids.json `"retired_into": "open_admin"`).** These probes now
+> run inside [`open_admin`](open_admin.md), unchanged (the same requests, signatures, finding
+> keys and severities), first and from a share of the scan budget held for them, and with the
+> same fingerprints (`"fingerprint_as"`), so a known finding is not reported as new and its
+> triage is kept. The `compute_console` id stays in the catalogue for good so past scans keep rendering;
+> it is never registered, selected or switched on again (`module_retired`). Ground truth for
+> these keys is now the open_admin oracle (`test_corpus/oracles/admin`). What follows describes
+> the probes as they still run.
 
 - **Code:** `apps/scanner/internal/checks/compute_console.go` · tests: `compute_console_test.go`
 - **i18n:** `checks.json` → `compute_console` (en, tr; the other locales are in the translation queue, §7.5)

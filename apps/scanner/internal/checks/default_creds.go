@@ -1,24 +1,17 @@
 package checks
 
-// default_creds: PASSIVE ONLY. It never submits credentials, never posts a
+// default_creds probes, part of open_admin since the two were merged (check-ids.json
+// "retired_into": the finding keys keep default_creds' fingerprints). PASSIVE ONLY. It never submits credentials, never posts a
 // form and never sends an Authorization header. It recognises, from a single
 // GET each, installers and setup wizards left reachable (anyone could finish
 // the setup and become admin) and well-known products that ship with default
 // credentials (by their login page or HTTP auth realm).
 
 import (
-	"context"
 	"regexp"
 
-	"github.com/hksolutions/guardhub/apps/scanner/internal/evidence"
 	"github.com/hksolutions/guardhub/apps/scanner/internal/probe"
 )
-
-// DefaultCreds implements the default_creds check.
-type DefaultCreds struct{}
-
-// ID implements Check.
-func (DefaultCreds) ID() string { return evidence.CheckDefaultCreds }
 
 var tomcatRealmRe = regexp.MustCompile(`(?i)realm\s*=\s*"?Tomcat Manager Application`)
 
@@ -65,9 +58,4 @@ func jenkinsMatch(r *probe.Response) (string, bool) {
 		return `"Unlock Jenkins" setup wizard`, true
 	}
 	return "", false
-}
-
-// Run implements Check.
-func (c DefaultCreds) Run(ctx context.Context, t Target) ([]evidence.Finding, error) {
-	return runProbes(ctx, c.ID(), t, defaultCredsProbes)
 }

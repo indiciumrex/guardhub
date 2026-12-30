@@ -115,7 +115,7 @@
   },
   "open_admin": {
     "name": "Açık yönetim ve hata ayıklama panelleri",
-    "description": "Herkese açık internetten erişilebilen yönetim panellerini, hata ayıklama konsollarını, veritabanı araçlarını, izleme ve altyapı konsollarını (Grafana, Prometheus, Jenkins, Consul, Traefik ve diğerleri) ve durum sayfalarını arar.",
+    "description": "Herkese açık internetten erişilebilen yönetim panellerini, hata ayıklama konsollarını, veritabanı araçlarını, izleme ve altyapı konsollarını (Grafana, Prometheus, Jenkins, Consul, Traefik ve diğerleri) ve durum sayfalarını; ayrıca açık bırakılmış kurulum sihirbazlarını, varsayılan girişle gelen ürünleri ve Jupyter gibi hesaplama konsollarını arar.",
     "findings": {
       "debug_console_exposed": {
         "title": "{product} hata ayıklama konsolu herkese açık",
@@ -164,6 +164,36 @@
         "summary": "{path} adresinde bir yönetici giriş sayfası bulduk. Bu yaygın bir durumdur ve tek başına sorun değildir, ancak erişimi sınırlamakta fayda var.",
         "why": "Herkese açık giriş sayfaları, sık kullanılan şifreleri deneyen botlar tarafından sürekli yoklanır. Bir yönetici hesabının şifresi zayıfsa ya da başka yerde de kullanılıyorsa ve deneme sayısında bir sınır yoksa, saldırgan zamanla içeri girebilir.",
         "fix": "1. Tüm yönetici hesaplarında güçlü ve benzersiz şifreler kullanın, iki adımlı doğrulamayı (2FA) açın.\n2. Giriş denemelerini sınırlayın: ör. bir oran sınırlama eklentisi (WordPress), `express-rate-limit` (Express), django-axes (Django) veya Cloudflare oran sınırlama kuralları.\n3. Bu sayfayı yalnızca ekibiniz kullanıyorsa erişimi IP ile kısıtlayın ya da Cloudflare Access veya bir VPN arkasına alın.\n4. İsterseniz yönetim alanını daha az tahmin edilebilir bir adrese taşıyabilirsiniz; ancak bunu koruma değil, yalnızca küçük bir ek önlem olarak görün."
+      },
+      "installer_exposed": {
+        "title": "{product} kurulum sayfası hâlâ erişilebilir",
+        "summary": "{product} kurulum sayfasına {path} adresinden erişilebiliyor. Kurulum hiç tamamlanmadıysa herhangi biri onu tamamlayabilir.",
+        "why": "Kurulumu tamamlayan kişi yönetici hesabını belirler. Saldırgan kurulumu kendisi bitirip sitenizin yöneticisi olabilir ve çoğu durumda sunucunuzda kendi kodunu çalıştırabilir. Botlar, yeni bir site yayına girdikten sonraki birkaç saat içinde tamamlanmamış kurulumları arar.",
+        "fix": "1. {path} adresini kendiniz açın. Kurulum hâlâ ayar yapmayı öneriyorsa kurulumu hemen güçlü bir yönetici şifresiyle tamamlayın.\n2. Kurulum dosyalarını silin veya erişimi engelleyin: Joomla: `installation` klasörünü kaldırın. Drupal: `install.php` dosyasını web sunucusunda engelleyin. WordPress: kurulumdan sonra `wp-admin/install.php` yalnızca zaten kurulu olduğunu söylemelidir; isterseniz nginx veya Apache'de engelleyebilirsiniz.\n3. Site tanımadığınız biri tarafından kurulmuşsa siteyi yayından kaldırın, temiz bir kopyadan yeniden kurun ve veritabanı ile barındırma şifrelerinizi yenileyin (değiştirin).\n4. {path} adresine artık erişilemediğini doğrulamak için taramayı yeniden çalıştırın."
+      },
+      "setup_wizard_exposed": {
+        "title": "{product} kurulum sihirbazı hâlâ açık",
+        "summary": "{product} ilk kurulum ekranına {path} adresinden erişilebiliyor; bu, kurulumun tamamlanmadığını gösteriyor.",
+        "why": "Kurulum sihirbazını ilk tamamlayan kişi yönetici olur. Jenkins gibi araçlarda bu, derleme sunucunuz, kaynak kodunuz ve yayına alma için kullanılan gizli bilgiler üzerinde tam kontrol ile sunucuda komut çalıştırabilme yetkisi anlamına gelir.",
+        "fix": "1. Kurulumu hemen kendiniz tamamlayın ve güçlü, benzersiz şifreli bir yönetici hesabı oluşturun. Jenkins için sunucudaki kilit açma anahtarını kullanın (`/var/lib/jenkins/secrets/initialAdminPassword`).\n2. {product} erişimini IP, VPN veya Cloudflare Access ile kısıtlayın; derleme ve yönetim araçlarının herkese açık olması nadiren gerekir.\n3. Sizin oluşturmadığınız yönetici hesapları veya işler görürseniz aracın ele geçirildiğini varsayın: aracı yeniden kurun ve içinde saklanan tüm gizli bilgileri yenileyin (değiştirin).\n4. {path} adresinin artık kurulum ekranı göstermediğini doğrulamak için taramayı yeniden çalıştırın."
+      },
+      "default_login_product": {
+        "title": "{product} girişi herkese açık; varsayılan şifrenin değiştirildiğinden emin olun",
+        "summary": "{path} adresinde bir {product} giriş sayfası bulduk. Bu ürünün varsayılan kullanıcı adı ve şifrelerle geldiği biliniyor. Giriş yapmayı denemedik.",
+        "why": "{product} gibi ürünlerin varsayılan şifreleri kılavuzlarda yayımlanmıştır ve botların ilk denediği şeylerdir. Sizinki hiç değiştirilmediyse saldırgan yönetici olarak giriş yapabilir ve Tomcat Manager gibi araçlarda sunucunuza kendi kodunu yükleyebilir.",
+        "fix": "1. Giriş yapın ve varsayılan yönetici şifresinin (ör. Grafana için admin/admin ya da Tomcat'te `tomcat-users.xml` içindeki kullanıcılar) güçlü ve benzersiz bir şifreyle değiştirildiğinden emin olun. Kullanılmayan varsayılan hesapları kaldırın.\n2. Herkesin erişmesi gerekmiyorsa {path} erişimini IP, VPN veya Cloudflare Access ile kısıtlayın.\n3. {product} destekliyorsa iki adımlı doğrulamayı veya tek oturum açmayı (SSO) etkinleştirin ve ürünü güncel tutun.\n4. {path} adresinin artık herkese açık olmadığını doğrulamak için taramayı yeniden çalıştırın; ya da yalnızca varsayılanların kaldırıldığından eminseniz açık bırakın."
+      },
+      "jupyter_open": {
+        "title": "Jupyter herkese açık: sunucunuzda kod çalıştırılabilir ({path})",
+        "summary": "{product} sunucunuz, {path} adresindeki çekirdek (kernel) API'sine token veya parola istemeden yanıt veriyor. Onu bulan herkes bir çekirdek başlatıp makinede sunucunun yetkileriyle istediği kodu çalıştırabilir. Biz yalnızca çekirdek türlerinin listesini okuduk; hiçbir şey başlatmadık.",
+        "why": "Açık bir Jupyter sunucusu, makinenizde uzaktan bir kabuk demektir: saldırganlar açıkta kalan not defterlerini ortamdaki verileri, kimlik bilgilerini ve bulut anahtarlarını çalmak ve kripto madencisi kurmak için kullanır. İnternete bağlı cihazları tarayan arama motorları bunları saatler içinde dizine ekler.",
+        "fix": "1. Kimlik doğrulamayı yeniden açın: Jupyter'i asla boş token ile başlatmayın (--IdentityProvider.token='' / --ServerApp.token='' ya da NotebookApp.token='' seçeneklerini kaldırın) ve `jupyter server password` ile bir parola belirleyin.\n2. Herkese açık bırakmayın: yalnızca localhost'a bağlayın (--ServerApp.ip=127.0.0.1) ve SSH tüneli, VPN ya da tek oturum açma (SSO) arkasındaki JupyterHub üzerinden erişin.\n3. Herkes kod çalıştırabildiği için makineyi ele geçirilmiş sayın: okuyabildiği gizli bilgileri ve anahtarları yenileyin, bilinmeyen süreçleri kontrol edin.\n4. Doğrulamak için taramayı tekrar çalıştırın."
+      },
+      "jupyter_login_exposed": {
+        "title": "Jupyter giriş sayfası internetten erişilebiliyor ({path})",
+        "summary": "{product} sunucunuz bir token veya parolayla korunuyor, ancak giriş sayfası {path} adresinde internetten yanıt veriyor. Token'ı ele geçiren herkes — token sıklıkla günlüklerde, kabuk geçmişinde ve paylaşılan bağlantılarda görünür — sunucuda kod çalıştırabilir.",
+        "why": "Jupyter kod çalıştırmak için bir araçtır; girişi makinenizdeki bir kabuğu korur. Onu herkese açık internette tutmak, saldırganla sunucunuz arasında yalnızca o tek sırrı bırakır.",
+        "fix": "1. Jupyter'i mümkünse herkese açmayın: yalnızca localhost'a bağlayın (--ServerApp.ip=127.0.0.1) ve SSH tüneli, VPN ya da SSO arkasındaki JupyterHub kullanın.\n2. Erişilebilir kalması gerekiyorsa URL'deki token yerine güçlü bir parola kullanın (`jupyter server password`), yalnızca HTTPS üzerinden sunun ve güncel tutun.\n3. Doğrulamak için taramayı tekrar çalıştırın."
       }
     }
   },

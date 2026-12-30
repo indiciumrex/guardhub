@@ -34,12 +34,19 @@ def _finding(scan: Scan, check: str, key: str, fp: str) -> Finding:
     )
 
 
-def test_exposed_env_is_retired_into_exposed_files_with_every_key() -> None:
-    assert RETIRED_CHECKS == {"exposed_env": "exposed_files"}
-    for key, sev in CHECK_FINDING_KEYS["exposed_env"].items():
-        assert CHECK_FINDING_KEYS["exposed_files"][key] == sev  # same key, same severity
-        assert FINDING_OWNERS["exposed_env"][key] == "exposed_files"
-    assert "exposed_env" in SITE_CHECK_IDS  # still in the catalogue: its history keeps rendering
+def test_every_retired_check_hands_every_key_over() -> None:
+    assert RETIRED_CHECKS == {
+        "exposed_env": "exposed_files",
+        "default_creds": "open_admin",
+        "compute_console": "open_admin",
+    }
+    for retired, into in RETIRED_CHECKS.items():
+        for key, sev in CHECK_FINDING_KEYS[retired].items():
+            assert CHECK_FINDING_KEYS[into][key] == sev  # same key, same severity
+            assert FINDING_OWNERS[retired][key] == into
+            assert taxonomy.classify(into, key) == taxonomy.classify(retired, key)
+        assert retired in SITE_CHECK_IDS  # still in the catalogue: its history keeps rendering
+        assert registry.blocked_reason(retired) == "module_retired"
 
 
 def test_a_retired_check_is_never_selected_nor_switched_on() -> None:

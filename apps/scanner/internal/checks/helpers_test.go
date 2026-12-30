@@ -274,7 +274,7 @@ func TestChecksAreDeterministic(t *testing.T) {
 		"/server-status": html("<title>Apache Status</title><h1>Apache Server Status for x</h1>"),
 		"/":              html("<title>x</title>"),
 	})
-	for _, c := range []Check{ExposedFiles{}, OpenAdmin{}, InfoLeak{}, SecurityHeaders{}, DefaultCreds{}} {
+	for _, c := range []Check{ExposedFiles{}, OpenAdmin{}, InfoLeak{}, SecurityHeaders{}} {
 		a := run(t, c, srv.URL)
 		b := run(t, c, srv.URL)
 		ja, _ := json.Marshal(a)

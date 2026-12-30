@@ -67,6 +67,11 @@ CHECK_FINDING_KEYS: dict[str, dict[str, Severity]] = {
         'server_status_exposed': 'medium',
         'metrics_exposed': 'medium',
         'admin_login_exposed': 'low',
+        'installer_exposed': 'critical',
+        'setup_wizard_exposed': 'critical',
+        'default_login_product': 'medium',
+        'jupyter_open': 'critical',
+        'jupyter_login_exposed': 'medium',
     },
     'default_creds': {
         'installer_exposed': 'critical',
@@ -333,13 +338,17 @@ SITE_CHECK_IDS: tuple[str, ...] = tuple(c for c in CHECK_IDS if c not in REPO_CH
 # Single-owner rule (check-ids.json "owner"): check id -> finding key -> the newer check that owns it.
 FINDING_OWNERS: dict[str, dict[str, str]] = {
     'exposed_env': {'env_file_exposed': 'exposed_files', 'git_repository_exposed': 'exposed_files', 'cloud_credentials_exposed': 'exposed_files'},
+    'default_creds': {'installer_exposed': 'open_admin', 'setup_wizard_exposed': 'open_admin', 'default_login_product': 'open_admin'},
     'exposed_files': {'source_map_exposed': 'source_maps'},
+    'compute_console': {'jupyter_open': 'open_admin', 'jupyter_login_exposed': 'open_admin'},
     'active_graphql': {'graphql_introspection_enabled': 'graphql_exposure'},
 }
 # Consolidation rule (check-ids.json "retired_into"): retired check id -> the check it was merged into.
 # A retired check never runs again; it stays in the catalog so its history keeps rendering.
 RETIRED_CHECKS: dict[str, str] = {
     'exposed_env': 'exposed_files',
+    'default_creds': 'open_admin',
+    'compute_console': 'open_admin',
 }
 # Observe-only site checks (check-ids.json "observe": true): the only ones without an ownership proof.
 OBSERVE_CHECK_IDS: tuple[str, ...] = ('security_headers', 'tls_cert', 'tls_config', 'http_hardening', 'tls_depth', 'header_quality', 'dns_depth', 'cookie_depth', 'js_libraries', 'content_signals')
