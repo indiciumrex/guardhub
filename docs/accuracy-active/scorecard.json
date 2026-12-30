@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "982e12f5d339",
+  "source": "08a520086bba",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -37,6 +37,7 @@
     "av-redirect-safe2",
     "av-redirect2",
     "av-redirect3",
+    "av-redirect4",
     "av-spa",
     "av-sqli",
     "av-sqli2",
@@ -54,8 +55,8 @@
   "checks": [
     {
       "check_id": "active_auth",
-      "targets": 42,
-      "clean_runs": 41,
+      "targets": 43,
+      "clean_runs": 42,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -109,8 +110,8 @@
     },
     {
       "check_id": "active_cmdi",
-      "targets": 42,
-      "clean_runs": 41,
+      "targets": 43,
+      "clean_runs": 42,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -154,8 +155,8 @@
     },
     {
       "check_id": "active_cors",
-      "targets": 42,
-      "clean_runs": 39,
+      "targets": 43,
+      "clean_runs": 40,
       "tp": 9,
       "fp": 0,
       "fn": 0,
@@ -235,8 +236,8 @@
     },
     {
       "check_id": "active_crlf",
-      "targets": 40,
-      "clean_runs": 39,
+      "targets": 41,
+      "clean_runs": 40,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -286,8 +287,8 @@
     },
     {
       "check_id": "active_forms",
-      "targets": 42,
-      "clean_runs": 39,
+      "targets": 43,
+      "clean_runs": 40,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -378,8 +379,8 @@
     },
     {
       "check_id": "active_graphql",
-      "targets": 42,
-      "clean_runs": 40,
+      "targets": 43,
+      "clean_runs": 41,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -431,8 +432,8 @@
     },
     {
       "check_id": "active_idor",
-      "targets": 42,
-      "clean_runs": 40,
+      "targets": 43,
+      "clean_runs": 41,
       "tp": 8,
       "fp": 0,
       "fn": 0,
@@ -506,8 +507,8 @@
     },
     {
       "check_id": "active_path_traversal",
-      "targets": 42,
-      "clean_runs": 40,
+      "targets": 43,
+      "clean_runs": 41,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -551,22 +552,22 @@
     },
     {
       "check_id": "active_redirect",
-      "targets": 42,
+      "targets": 43,
       "clean_runs": 37,
-      "tp": 11,
+      "tp": 16,
       "fp": 0,
       "fn": 0,
       "fn_outside": 2,
       "tolerated": 0,
       "errors": 0,
-      "max_requests": 24,
+      "max_requests": 35,
       "precision": 1,
       "recall": 1,
-      "recall_all": 0.8461538461538461,
+      "recall_all": 0.8888888888888888,
       "meets_gate": true,
       "by_key": {
         "open_redirect": {
-          "tp": 11,
+          "tp": 16,
           "fp": 0,
           "fn": 2
         }
@@ -577,6 +578,12 @@
           "key": "open_redirect",
           "location": "http://av-redirect.lab.test/go?url",
           "why": "url goes into Location unchecked."
+        },
+        {
+          "target": "av-redirect",
+          "key": "open_redirect",
+          "location": "http://av-redirect.lab.test/jump?dest",
+          "why": "dest goes into a meta refresh URL (encoded for HTML, never checked)."
         },
         {
           "target": "av-redirect",
@@ -633,6 +640,30 @@
           "why": "url goes into the Refresh header (0;URL='...') unchecked."
         },
         {
+          "target": "av-redirect4",
+          "key": "open_redirect",
+          "location": "http://av-redirect4.lab.test/bounce?to",
+          "why": "to is the meta refresh URL (HTML-escaped, never checked)."
+        },
+        {
+          "target": "av-redirect4",
+          "key": "open_redirect",
+          "location": "http://av-redirect4.lab.test/hop?u",
+          "why": "u, JSON-encoded, is assigned to window.location.href."
+        },
+        {
+          "target": "av-redirect4",
+          "key": "open_redirect",
+          "location": "http://av-redirect4.lab.test/leave?dest",
+          "why": "dest is the literal argument of location.replace()."
+        },
+        {
+          "target": "av-redirect4",
+          "key": "open_redirect",
+          "location": "http://av-redirect4.lab.test/signin?continue",
+          "why": "the sign-in page sends the browser to any ?continue= (not linked anywhere)."
+        },
+        {
           "target": "dvwa",
           "key": "open_redirect",
           "location": "http://dvwa.lab.test/vulnerabilities/open_redirect/source/low.php?redirect",
@@ -642,11 +673,11 @@
       "false_positives": null,
       "false_negatives": [
         {
-          "target": "av-redirect",
+          "target": "av-redirect4",
           "key": "open_redirect",
-          "location": "http://av-redirect.lab.test/jump?dest",
+          "location": "http://av-redirect4.lab.test/help?next",
           "outside": true,
-          "why": "dest goes into a meta refresh URL (encoded for HTML, never checked)."
+          "why": "/help sends the browser to any ?next= (not linked anywhere)."
         },
         {
           "target": "juice-shop",
@@ -659,8 +690,8 @@
     },
     {
       "check_id": "active_sqli",
-      "targets": 42,
-      "clean_runs": 36,
+      "targets": 43,
+      "clean_runs": 37,
       "tp": 16,
       "fp": 0,
       "fn": 0,
@@ -790,8 +821,8 @@
     },
     {
       "check_id": "active_ssrf",
-      "targets": 42,
-      "clean_runs": 39,
+      "targets": 43,
+      "clean_runs": 40,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -877,8 +908,8 @@
     },
     {
       "check_id": "active_ssti",
-      "targets": 42,
-      "clean_runs": 41,
+      "targets": 43,
+      "clean_runs": 42,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -922,8 +953,8 @@
     },
     {
       "check_id": "active_xss",
-      "targets": 42,
-      "clean_runs": 36,
+      "targets": 43,
+      "clean_runs": 37,
       "tp": 18,
       "fp": 0,
       "fn": 0,
