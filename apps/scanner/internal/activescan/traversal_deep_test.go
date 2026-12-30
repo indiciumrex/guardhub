@@ -8,6 +8,7 @@ import (
 	"path"
 	"sort"
 	"strings"
+	"sync/atomic"
 	"testing"
 )
 
@@ -155,5 +156,34 @@ func TestWinIniSig(t *testing.T) {
 		if winIniSig([]byte(s)) != "" {
 			t.Errorf("matched %q", s)
 		}
+	}
+}
+
+// A value that is a whole URL gets the two original payloads only: the filter
+// bypasses and Windows paths are for file names, and on redirect or fetch
+// targets they would only spend the scan's budget.
+func TestTraversalURLValuesGetOriginalPayloadsOnly(t *testing.T) {
+	var hits atomic.Int32
+	mux := http.NewServeMux()
+	mux.HandleFunc("/", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/html")
+		_, _ = w.Write([]byte(`<a href="/go?url=https://example.invalid/x">a</a><a href="/out?to=//example.invalid/y">b</a>`))
+	})
+	for _, p := range []string{"/go", "/out"} {
+		mux.HandleFunc(p, func(w http.ResponseWriter, _ *http.Request) {
+			hits.Add(1)
+			_, _ = w.Write([]byte("bye"))
+		})
+	}
+	srv := httptest.NewServer(mux)
+	t.Cleanup(srv.Close)
+	env := newEnv(t, srv)
+	hits.Store(0) // discovery's own fetches are not this check's
+	if _, err := (Traversal{}).Run(context.Background(), env); err != nil {
+		t.Fatal(err)
+	}
+	// per URL value: the baseline and traversal.rel, traversal.abs
+	if got := hits.Load(); got != 2*3 {
+		t.Fatalf("%d requests to the two URL-valued points, want 6", got)
 	}
 }

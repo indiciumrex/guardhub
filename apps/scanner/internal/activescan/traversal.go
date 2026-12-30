@@ -40,17 +40,25 @@ var winIniSections = []*regexp.Regexp{
 }
 
 // traversalProbes pairs each payload with the file signature it reaches.
+// fileOnly payloads (the filter bypasses and the Windows paths) are sent only
+// where the value is a file name or path, not a whole URL: a value such as
+// "https://example.com/x" is a web address (a redirect or fetch target), and
+// trying every variant on it only spends the scan's budget.
 var traversalProbes = []struct {
-	id  string
-	sig func([]byte) string
+	id       string
+	sig      func([]byte) string
+	fileOnly bool
 }{
-	{"traversal.rel", passwdSig},
-	{"traversal.abs", passwdSig},
-	{"traversal.strip", passwdSig},
-	{"traversal.dblenc", passwdSig},
-	{"traversal.win.rel", winIniSig},
-	{"traversal.win.abs", winIniSig},
+	{"traversal.rel", passwdSig, false},
+	{"traversal.abs", passwdSig, false},
+	{"traversal.strip", passwdSig, true},
+	{"traversal.dblenc", passwdSig, true},
+	{"traversal.win.rel", winIniSig, true},
+	{"traversal.win.abs", winIniSig, true},
 }
+
+// urlValueRe: a value that is a whole URL (a scheme, or protocol-relative).
+var urlValueRe = regexp.MustCompile(`(?i)^([a-z][a-z0-9+.-]*:)?//`)
 
 // passwdSig returns the passwd root line in b, or "".
 func passwdSig(b []byte) string { return string(passwdRe.Find(b)) }
@@ -80,7 +88,11 @@ func (c Traversal) Run(ctx context.Context, env Env) ([]evidence.Finding, error)
 		if base == nil {
 			continue
 		}
+		isURL := urlValueRe.MatchString(pt.URL.Query().Get(pt.Param))
 		for _, tp := range traversalProbes {
+			if tp.fileOnly && isURL {
+				continue
+			}
 			if tp.sig(base.Body) != "" {
 				continue // the page already shows this signature unprompted: not our signal
 			}
