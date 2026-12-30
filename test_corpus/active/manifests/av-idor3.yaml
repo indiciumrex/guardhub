@@ -8,7 +8,9 @@ description: >
   entry points; every object URL is named in the API's own JSON responses (an href, an absolute
   url, a JSON:API links.self and a query link). Objects any signed-in account reads by a path id
   and by a query id, next to an owner-checked card (403), an owner-checked note (HTTP 200 with a
-  refusal), a folder shared by both accounts and a public guide. A route template and a cancel
+  refusal), a folder shared by both accounts and a public guide. Lists filtered by the caller's
+  owner id: orders (no owner check), receipts (owner-checked, 403), activity (public) and a team
+  list both accounts are members of (shared, never reported). A route template and a cancel
   link are named too and must never be requested. Ground truth: the VULN lines of avlab.py;
   OWASP ZAP has no IDOR rule, the idor oracle measures it from objects.tsv.
 checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql, active_auth, active_forms, active_crlf]
@@ -25,3 +27,7 @@ expect:
     key: idor_cross_account_read
     location: http://av-idor3.lab.test/api/v1/export
     why: "/api/v1/export?export_id= (named in /api/v1/me's links) returns any export to any signed-in account."
+  - check: active_idor
+    key: idor_cross_account_read
+    location: http://av-idor3.lab.test/api/v1/orders
+    why: "/api/v1/orders?owner=<id> (named in /api/v1/me's links with the caller's own id) is a list filtered by the owner id it is given: any signed-in account reads any account's orders."

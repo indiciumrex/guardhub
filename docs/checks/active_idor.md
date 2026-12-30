@@ -36,10 +36,22 @@ never builds a URL itself:
 The JSON object is then judged exactly like an HTML page (marker, anonymous request,
 similarity).
 
+**Lists filtered by an owner id (BOLA).** A list endpoint whose URL carries the owner's id is
+tried like an object: `/users/2001/orders` (numeric path segment), `?user_id=2001`, and the bare
+owner filters `user`, `owner`, `account`, `customer`, `member`, `tenant`, `org`, `organization`
+with an id-like value. The id is always one the app itself put in A's own URL (A's view shows A's
+marker and not B's); none is guessed or swapped. It is reported when B, asking for that same URL,
+gets A's list (A's marker, ≥ 0.95 similar), and the anonymous request does not. The request is
+the same unmodified GET as for an object, so no new request shape is sent.
+
+A list in which both accounts see each other (a team or member directory) is **not** reported,
+even if it leaks: without knowing that the two test accounts share nothing, a shared list cannot be
+told from a leaking one (founder decision 2026-12-29: only provable owner mismatches).
+
 ## Not reported (false-positive discipline)
 
 - public objects (the anonymous request sees A's marker);
-- objects that already name B on A's own view (shared between them);
+- objects and lists that already name B on A's own view (shared between them, e.g. a team list);
 - anything when fewer than two valid sessions were given.
 
 ## Safety (every active check, ADR-0008)
@@ -76,7 +88,9 @@ fails the run unless its cross-account reads are exactly the manifests' expectat
 Three IDOR sites: `av-idor` (HTML pages), `av-idor2` (JSON path ids, UUIDs, keys and refs linked
 from HTML) and `av-idor3` (a single-page app whose object URLs appear only in its JSON API's
 responses). av-idor3 also names a cancel link and a route template; `run.sh` fails if the
-target's own access record shows either was requested.
+target's own access record shows either was requested. Its API also names four lists filtered
+by the caller's owner id: orders (no owner check: reported), receipts (owner-checked, 403), activity
+(public) and a team list both accounts belong to (shared): only orders may be reported.
 
 Not offered: an "unauthenticated object read" finding (A's marker served without a session). The
 lab's own truth shows why: a deliberately public document that names its author is the same

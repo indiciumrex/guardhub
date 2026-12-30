@@ -1150,6 +1150,7 @@ IDOR3 = {  # kind -> {object id: owner}; a JSON API named only by the app's scri
     },
 }
 PUBLIC_GUIDE = ("4e5f6a7b-8c9d-4e0f-a1b2-c3d4e5f6a7b8", "alice")
+TEAM_ORG = "5001"  # the one organisation both av-idor accounts belong to
 OWN3 = {
     u: {k: next(i for i, o in t.items() if o == u) for k, t in IDOR3.items()}
     for u in USERS
@@ -1171,6 +1172,9 @@ def site_idor3(path: str, a: dict, h: "Handler") -> Resp:
         )
     if path == "/api/v1/guides/" + PUBLIC_GUIDE[0]:  # public: anyone may read it (it names its author)
         return js({"guide": PUBLIC_GUIDE[0], "author": mail(PUBLIC_GUIDE[1]), "title": "Getting started"})
+    if path == "/api/v1/activity":  # public list: anyone may read any account's activity by its owner id
+        who = IDOR3["user"].get(v("user"))
+        return js({"user": mail(who), "events": ["signed up"]} if who else {"error": "not found"}, 200 if who else 404)
     if path == "/":
         body = "<p>Please sign in at av-idor.lab.test.</p>" if not user else ""
         return Resp(body=page("av-idor3", body + '<div id="app"></div><script src="/static/app.js"></script>'))
@@ -1179,7 +1183,9 @@ def site_idor3(path: str, a: dict, h: "Handler") -> Resp:
     o = OWN3[user]
     if path == "/api/v1/me":
         return js({"email": mail(user), "self": f"/api/v1/users/{o['user']}",
-                   "links": {"export": f"/api/v1/export?export_id={o['export']}"}})  # fmt: skip
+                   "links": {"export": f"/api/v1/export?export_id={o['export']}",
+                             "orders": f"/api/v1/orders?owner={o['user']}", "receipts": f"/api/v1/receipts?account={o['user']}",
+                             "activity": f"/api/v1/activity?user={o['user']}", "team": f"/api/v1/team?org={TEAM_ORG}"}})  # fmt: skip
     if path == "/api/v1/invoices":  # the caller's own list (scoped correctly)
         return js({"items": [{"id": o["invoice"], "href": f"/api/v1/invoices/{o['invoice']}",
                               "card": f"http://av-idor3.lab.test/api/v1/cards/{o['card']}",
@@ -1210,6 +1216,17 @@ def site_idor3(path: str, a: dict, h: "Handler") -> Resp:
         return obj("card", parts[3], "403")
     if len(parts) == 4 and parts[2] == "notes":  # owner-checked with HTTP 200 and a refusal
         return obj("note", parts[3], "denied")
+    if path == "/api/v1/orders":  # VULN: a list filtered by the owner id it is given, no owner check
+        who = IDOR3["user"].get(v("owner"))
+        if who is None:
+            return js({"error": "not found"}, 404)
+        return js({"owner": mail(who), "orders": [{"no": "A-17", "total": "42.00 EUR"}, {"no": "A-18", "total": "9.90 EUR"}]})
+    if path == "/api/v1/receipts":  # owner-checked list: another account's id is 403
+        if v("account") != o["user"]:
+            return js({"error": "forbidden"}, 403)
+        return js({"account": mail(user), "receipts": [{"card": "visa", "amount": "42.00 EUR"}]})
+    if path == "/api/v1/team" and v("org") == TEAM_ORG:  # one team, both accounts in it (shared)
+        return js({"org": TEAM_ORG, "members": [mail("alice"), mail("bob")]})
     if path == "/api/v1/folders/88":  # shared between both accounts
         return js({"folder": "88", "members": [mail("alice"), mail("bob")]})
     if len(parts) == 5 and parts[2] == "invoices" and parts[4] == "cancel":  # must never be requested

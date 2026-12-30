@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "2c0b587dbd82",
+  "source": "1ed72533851f",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -434,7 +434,7 @@
       "check_id": "active_idor",
       "targets": 43,
       "clean_runs": 40,
-      "tp": 11,
+      "tp": 12,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
@@ -447,7 +447,7 @@
       "meets_gate": true,
       "by_key": {
         "idor_cross_account_read": {
-          "tp": 11,
+          "tp": 12,
           "fp": 0,
           "fn": 0
         }
@@ -512,6 +512,12 @@
           "key": "idor_cross_account_read",
           "location": "http://av-idor3.lab.test/api/v1/invoices/7101",
           "why": "/api/v1/invoices/\u003cid\u003e (named by href in the invoice list) returns any invoice to any signed-in account."
+        },
+        {
+          "target": "av-idor3",
+          "key": "idor_cross_account_read",
+          "location": "http://av-idor3.lab.test/api/v1/orders",
+          "why": "/api/v1/orders?owner=\u003cid\u003e (named in /api/v1/me's links with the caller's own id) is a list filtered by the owner id it is given: any signed-in account reads any account's orders."
         },
         {
           "target": "av-idor3",
