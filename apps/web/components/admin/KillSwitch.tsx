@@ -130,7 +130,7 @@ export function KillSwitch({ engaged }: { engaged: boolean }) {
         )}
       </div>
       <form onSubmit={stopOne} className="flex flex-wrap items-end gap-2">
-        <div>
+        <div className="max-w-full">
           <label htmlFor="kill-scan-id" className="gh-label">
             {t("scanIdLabel")}
           </label>

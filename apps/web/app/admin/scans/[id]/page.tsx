@@ -152,7 +152,7 @@ export default async function AdminScanPage({ params }: { params: Promise<{ id: 
             >
               <SeverityBadge severity={f.severity} />
               <span>{f.title}</span>
-              <span className="gh-muted font-mono text-xs">
+              <span className="gh-muted font-mono text-xs break-all">
                 {f.check_id}/{f.finding_key} · {f.cwe.join(", ") || "-"} · −{f.points}
               </span>
             </li>
