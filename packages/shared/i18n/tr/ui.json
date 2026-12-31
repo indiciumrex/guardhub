@@ -1679,7 +1679,7 @@
         "sent": "Teslim edildi",
         "failed": "Başarısız"
       },
-      "verifyHelp": "Bir isteği doğrulayın: \"<t>.<gövde>\" değerinin imza anahtarıyla HMAC-SHA256'sı v1'e eşit olmalı ve t yakın zamanlı olmalı (5 dakika). Başarısız teslimatlar ağ hataları, 429 ve 5xx için en çok 3 kez yeniden denenir."
+      "verifyHelp": "Bir isteği doğrulayın: \"'<'t>.'<'gövde>\" değerinin imza anahtarıyla HMAC-SHA256'sı v1'e eşit olmalı ve t yakın zamanlı olmalı (5 dakika). Başarısız teslimatlar ağ hataları, 429 ve 5xx için en çok 3 kez yeniden denenir."
     },
     "people": {
       "title": "Kullanıcılar ve oturumlar",
