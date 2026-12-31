@@ -301,6 +301,7 @@
 
 /* Dense data table for the admin console: quiet header, row hover, comfortable 12 px cells. */
 @utility gh-table-admin {
+  position: relative; /* keeps sr-only text inside the scroll box, not beside the page */
   @apply w-full border-collapse text-left text-sm;
 
   & thead th {

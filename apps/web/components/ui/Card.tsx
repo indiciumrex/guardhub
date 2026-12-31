@@ -92,7 +92,7 @@ export function KV({ rows }: { rows: { label: ReactNode; value: ReactNode; key?:
     <dl className="text-sm">
       {rows.map((r, i) => (
         <div key={r.key ?? i} className="gh-kv">
-          <dt className="gh-muted">{r.label}</dt>
+          <dt className="gh-muted min-w-0 wrap-anywhere">{r.label}</dt>
           <dd className="text-right font-medium">{r.value}</dd>
         </div>
       ))}
