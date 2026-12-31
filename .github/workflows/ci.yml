@@ -31,6 +31,8 @@ jobs:
         run: python packages/shared/scripts/gen_types.py --check
       - name: i18n (en + tr complete, others fall back to en)
         run: python ops/ci/check_i18n.py
+      - name: CD tick picks (older main runs ignored, downgrades still halt)
+        run: bash ops/deploy/tests/cd_tick_test.sh
 
   secrets:
     name: secret scan
