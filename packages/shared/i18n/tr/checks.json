@@ -1442,6 +1442,18 @@
         "summary": "{path}, yabancı kaynak {origin} üzerinden yaptığımız isteğe, ziyaretçinin çerezleri dahil yanıtı okuma izniyle cevap verdi (Access-Control-Allow-Credentials: true).",
         "why": "Siteniz kimlik bilgileriyle her kaynağa güveniyorsa, oturum açmış ziyaretçinizin açtığı kötü niyetli bir web sitesi, o sayfada gösterilen verilerini (profil, mesajlar, siparişler veya API anahtarları) sitenizden sessizce okuyabilir.",
         "fix": "1. Access-Control-Allow-Origin değerini isteğin Origin başlığını kopyalayarak değil, yalnızca kendi kaynaklarınızın açık bir listesi için döndürün.\n2. null kaynağına asla izin vermeyin.\n3. Access-Control-Allow-Credentials: true başlığını yalnızca oturumla çapraz site erişiminin gerçekten gerektiği yerlerde gönderin.\n4. Doğrulamak için aktif testi yeniden çalıştırın."
+      },
+      "cors_lookalike_origin_reflected": {
+        "title": "{path}, benzer adlı bir kaynağı kimlik bilgisi izniyle geri yansıttı",
+        "summary": "{path} adresine Origin başlığı olarak, yalnızca sitenizin adıyla başlayan ya da biten {origin} değerini gönderdik. Yanıt bu değeri Access-Control-Allow-Origin başlığında, Access-Control-Allow-Credentials: true ile birlikte geri yansıttı. Kaynak yalnızca bir başlık olarak gönderildi; hiçbir yere bağlanılmadı.",
+        "why": "Bu yanıt, izin listesinin Origin değerini birebir değil önek ya da sonek ile karşılaştırdığını gösteriyor. Gönderdiğimiz gibi adları herkes kaydedebilir ve tarayıcılar bu izni kimlik bilgili isteklere uygular; bu yüzden birebir karşılaştırma güvenli tasarımdır.",
+        "fix": "1. Origin değerinin tamamını (şema, ana makine ve bağlantı noktası) kendi kaynaklarınızın listesiyle birebir karşılaştırın; startsWith, endsWith veya sabitlenmemiş bir düzenli ifade kullanmayın.\n2. Access-Control-Allow-Credentials: true başlığını yalnızca oturumla çapraz site erişiminin gerçekten gerektiği yerlerde gönderin.\n3. Doğrulamak için aktif testi yeniden çalıştırın."
+      },
+      "cors_subdomain_origin_reflected": {
+        "title": "{path}, bilinmeyen bir alt alan adı kaynağını kimlik bilgisi izniyle geri yansıttı",
+        "summary": "{path} adresine Origin başlığı olarak, sitenizin bilinen kaynaklarınızdan olmayan bir alt alan adı olan {origin} değerini gönderdik. Yanıt bu değeri Access-Control-Allow-Origin başlığında, Access-Control-Allow-Credentials: true ile birlikte geri yansıttı. Kaynak yalnızca bir başlık olarak gönderildi; hiçbir yere bağlanılmadı.",
+        "why": "Bu yanıt, izin listesinin her alt alan adına güvendiğini gösteriyor. Bu, uç noktanın güvenini unutulmuş ya da daha zayıf olanlar dahil tüm alt alan adlarına genişletir; erişime ihtiyaç duyan alt alan adlarını listelemek daha güvenli tasarımdır.",
+        "fix": "1. Oturumla erişime gerçekten ihtiyaç duyan alt alan adlarını listeleyin ve Origin değerini bu listeyle birebir karşılaştırın.\n2. Joker alt alan adı kuralını kaldırın.\n3. Doğrulamak için aktif testi yeniden çalıştırın."
       }
     }
   },

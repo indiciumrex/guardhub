@@ -1442,6 +1442,18 @@
         "summary": "{path} answered our request from the foreign origin {origin} with permission to read the response, including the visitor's cookies (Access-Control-Allow-Credentials: true).",
         "why": "If your site trusts any origin with credentials, a malicious website your logged-in visitor opens can silently read their data from your site: profile, messages, orders or API keys shown on that page.",
         "fix": "1. Return Access-Control-Allow-Origin only for an explicit list of your own origins, never by copying the request's Origin header.\n2. Never allow the origin null.\n3. Send Access-Control-Allow-Credentials: true only where cross-site access with a login is really needed.\n4. Run the active test again to confirm."
+      },
+      "cors_lookalike_origin_reflected": {
+        "title": "{path} reflected a look-alike origin with credentials allowed",
+        "summary": "We sent {origin}, a name that only starts or ends with your site's name, as the Origin header to {path}. The response reflected it in Access-Control-Allow-Origin together with Access-Control-Allow-Credentials: true. The origin was only sent as a header; nothing was contacted.",
+        "why": "This response suggests the allow-list compares the Origin by prefix or suffix instead of exactly. Names like the one we sent can be registered by anyone, and browsers apply such a grant to credentialed requests, so an exact comparison is the safe design.",
+        "fix": "1. Compare the whole Origin exactly against a list of your own origins (scheme, host and port), never with startsWith, endsWith or an unanchored regular expression.\n2. Send Access-Control-Allow-Credentials: true only where cross-site access with a login is really needed.\n3. Run the active test again to confirm."
+      },
+      "cors_subdomain_origin_reflected": {
+        "title": "{path} reflected an unknown subdomain origin with credentials allowed",
+        "summary": "We sent {origin}, a subdomain of your site that is not one of your known origins, as the Origin header to {path}. The response reflected it in Access-Control-Allow-Origin together with Access-Control-Allow-Credentials: true. The origin was only sent as a header; nothing was contacted.",
+        "why": "This response suggests the allow-list trusts every subdomain. That widens the trust of this endpoint to any subdomain, including forgotten or weaker ones, so listing the subdomains that need access is the safer design.",
+        "fix": "1. List the subdomains that really need credentialed access, and compare the Origin exactly against that list.\n2. Remove the wildcard subdomain rule.\n3. Run the active test again to confirm."
       }
     }
   },

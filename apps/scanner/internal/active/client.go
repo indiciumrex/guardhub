@@ -92,7 +92,13 @@ func (r Request) value() string {
 	if r.control {
 		v = r.payload.Control
 	}
-	return strings.ReplaceAll(strings.ReplaceAll(v, OOBPlaceholder, r.oob), OrigPlaceholder, r.orig)
+	v = strings.ReplaceAll(strings.ReplaceAll(v, OOBPlaceholder, r.oob), OrigPlaceholder, r.orig)
+	if r.payload.In == InOrigin && r.target != nil { // the target's own origin (active_cors)
+		v = strings.NewReplacer(SchemePlaceholder, strings.ToLower(r.target.Scheme),
+			SitePortPlaceholder, strings.ToLower(r.target.Host),
+			SitePlaceholder, strings.ToLower(r.target.Hostname())).Replace(v)
+	}
+	return v
 }
 
 // Sent is the exact value this request puts on the wire (for evidence and

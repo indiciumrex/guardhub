@@ -99,11 +99,31 @@ func review(p Payload) []string {
 			errorf("%s: unparsable URL %q", p.ID, v)
 			continue
 		}
-		if h := u.Hostname(); h != CanaryHost {
+		if h := u.Hostname(); h != CanaryHost && !corsSiteHosts(p)[h] {
 			errorf("%s: names host %q (only %s, or the OOB placeholder)", p.ID, h, CanaryHost)
 		}
 	}
 	return out
+}
+
+// reviewSite is the sample target the site placeholders are reviewed with.
+const reviewSite = "site.example"
+
+// sited: the payload names the target's own origin ({scheme}, {site}, {siteport}).
+func sited(p Payload) bool {
+	v := p.Value + p.Control
+	return strings.Contains(v, SchemePlaceholder) || strings.Contains(v, SitePlaceholder) || strings.Contains(v, SitePortPlaceholder)
+}
+
+// corsSiteHosts: the only hosts an active_cors Origin may name besides the canary, for the
+// sample target reviewSite: a name that only ends with the site's (no dot before it), one
+// subdomain label under it, and the site's name followed by the canary (.invalid). Never another
+// site, and only as an Origin header (nothing is resolved or connected to).
+func corsSiteHosts(p Payload) map[string]bool {
+	if p.Module != "active_cors" || p.In != InOrigin {
+		return nil
+	}
+	return map[string]bool{"ghcanary" + reviewSite: true, "gh-canary." + reviewSite: true, reviewSite + "." + CanaryHost: true}
 }
 
 // TestPayloadsDoNoHarm runs the review on the whole catalogue (CI, every change).
@@ -114,6 +134,21 @@ func TestPayloadsDoNoHarm(t *testing.T) {
 			t.Errorf("duplicate payload id %s", p.ID)
 		}
 		seen[p.ID] = true
+		if sited(p) {
+			// the target's own origin: active_cors Origin headers only, reviewed as sent to the
+			// sample target over https and http, with and without a port
+			if p.Module != "active_cors" || p.In != InOrigin || p.Control != "" {
+				t.Errorf("%s: the site placeholders are for active_cors Origin headers only, without a control", p.ID)
+			}
+			for _, sp := range [][2]string{{"https", reviewSite}, {"http", reviewSite}, {"https", reviewSite + ":8443"}} {
+				r := p
+				r.Value = strings.NewReplacer(SchemePlaceholder, sp[0], SitePortPlaceholder, sp[1], SitePlaceholder, reviewSite).Replace(p.Value)
+				for _, problem := range review(r) {
+					t.Error(problem)
+				}
+			}
+			continue
+		}
 		for _, problem := range review(p) {
 			t.Error(problem)
 		}
@@ -307,6 +342,41 @@ func TestCRLFPayloadsAddOneInertHeader(t *testing.T) {
 		}
 		if len(review(bad)) == 0 {
 			t.Errorf("%s: review accepted %q", name, bad.Value)
+		}
+	}
+}
+
+// The site placeholders admit only the reviewed shapes, and only for active_cors Origin headers.
+func TestSitePlaceholderReview(t *testing.T) {
+	sub := func(p Payload) Payload {
+		p.Value = strings.NewReplacer(SchemePlaceholder, "https", SitePortPlaceholder, reviewSite, SitePlaceholder, reviewSite).Replace(p.Value)
+		return p
+	}
+	for name, p := range map[string]Payload{
+		"another site":        {ID: "x", Module: "active_cors", In: InOrigin, Why: "x", Value: "https://evil" + "." + reviewSite + ".attacker.example"},
+		"two labels under it": {ID: "x", Module: "active_cors", In: InOrigin, Why: "x", Value: "https://a.b." + reviewSite},
+		"the bare site":       {ID: "x", Module: "active_cors", In: InOrigin, Why: "x", Value: SchemePlaceholder + "://" + SitePlaceholder},
+		"another module":      {ID: "x", Module: "active_redirect", In: InOrigin, Why: "x", Value: "https://ghcanary" + SitePortPlaceholder},
+		"a query, not origin": {ID: "x", Module: "active_cors", In: InQuery, Why: "x", Value: "https://gh-canary." + SitePortPlaceholder},
+	} {
+		if len(review(sub(p))) == 0 {
+			t.Errorf("%s: passed the review", name)
+		}
+	}
+}
+
+func TestOriginNamesTheRequestsOwnSite(t *testing.T) {
+	u, _ := url.Parse("http://Shop.Example:8080/api/me")
+	want := map[string]string{
+		"cors.prefix.origin":    "http://shop.example.gh-canary.invalid",
+		"cors.suffix.origin":    "http://ghcanaryshop.example:8080",
+		"cors.subdomain.origin": "http://gh-canary.shop.example:8080",
+		"cors.canary.origin":    "https://gh-canary.invalid",
+	}
+	for id, w := range want {
+		p, _ := PayloadByID(id)
+		if got := Probe("active_cors", u, "", p).Sent(); got != w {
+			t.Errorf("%s: %q, want %q", id, got, w)
 		}
 	}
 }

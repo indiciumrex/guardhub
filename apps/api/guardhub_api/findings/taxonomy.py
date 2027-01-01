@@ -242,6 +242,10 @@ _BY_CHECK: dict[str, _Entry] = {
     "active_graphql/graphql_sqli": _Entry((89,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", 9.8),
     "active_redirect": _Entry((601,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N", 6.1),
     "active_cors": _Entry((942, 346), "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:N/A:N", 6.5),
+    # a subdomain must first be taken over or hold a script flaw: higher attack complexity
+    "active_cors/cors_subdomain_origin_reflected": _Entry(
+        (942, 346), "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:N/A:N", 5.3
+    ),
     "active_ssrf": _Entry((918,), "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:L/I:L/A:N", 7.2),
     "active_idor": _Entry((639, 284), "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N", 6.5),
     "active_auth": _Entry((384, 204), "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:N", 8.1),

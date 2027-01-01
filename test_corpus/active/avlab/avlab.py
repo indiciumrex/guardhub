@@ -937,6 +937,38 @@ def site_cors3(path: str, a: dict, h: "Handler") -> Resp:
     return Resp(404, page("Not found", ""))
 
 
+def site_cors4(path: str, a: dict, h: "Handler") -> Resp:
+    """Lax allow-lists (active_cors look-alike and subdomain probes) next to correct ones."""
+    origin = h.headers.get("Origin") or ""
+    site = "av-cors4.lab.test"
+    if path == "/":
+        # The correct allow-lists come first: active_cors stops at 3 findings, so they must be probed before the lax ones.
+        return Resp(body=page("av-cors4", links("/api/exact", "/api/self", "/api/nocred", "/api/prefix", "/api/suffix", "/api/sub")))
+
+    def grant(ok: bool, creds: bool = True) -> Resp:
+        hd = {"Vary": "Origin"}  # a per-origin decision, as dynamic allow-lists (Express cors, Spring) send it
+        if origin and ok:
+            hd["Access-Control-Allow-Origin"] = origin
+            if creds:
+                hd["Access-Control-Allow-Credentials"] = "true"
+        return cors_json(path, hd)
+
+    if path == "/api/prefix":  # VULN: "starts with http://av-cors4.lab.test" (av-cors4.lab.test.evil.example passes)
+        return grant(origin.startswith("http://" + site))
+    if path == "/api/suffix":  # VULN: "ends with av-cors4.lab.test" (evilav-cors4.lab.test passes)
+        return grant(origin.endswith(site))
+    if path == "/api/sub":  # VULN (low): any subdomain, compared on the parsed host
+        s = urllib.parse.urlsplit(origin)
+        return grant(s.scheme in ("http", "https") and (s.hostname or "").endswith("." + site))
+    if path == "/api/exact":  # SAFE: one named subdomain, the whole origin compared exactly
+        return grant(origin == "http://partner." + site)
+    if path == "/api/self":  # SAFE: only its own origin
+        return grant(origin == "http://" + site)
+    if path == "/api/nocred":  # SAFE for credentials: a suffix match, but no cookie-bearing read
+        return grant(origin.endswith(site), creds=False)
+    return Resp(404, page("Not found", ""))
+
+
 def site_cors_safe2(path: str, a: dict, h: "Handler") -> Resp:
     origin = h.headers.get("Origin") or ""
     if path == "/":
@@ -1723,7 +1755,7 @@ def site_crlf(path: str, a: dict, h: "Handler") -> Resp:
 SITES = {"av-xss": site_xss, "av-sqli": site_sqli, "av-redirect": site_redirect, "av-cors": site_cors,
          "av-cors-safe": site_cors_safe, "av-ssrf": site_ssrf, "av-idor": site_idor, "av-clean": site_clean,
          "av-xss2": site_xss2, "av-sqli2": site_sqli2, "av-redirect2": site_redirect2, "av-cors2": site_cors2,
-         "av-cors3": site_cors3, "av-cors-safe2": site_cors_safe2, "av-ssrf2": site_ssrf2, "av-idor2": site_idor2, "av-idor3": site_idor3,
+         "av-cors3": site_cors3, "av-cors4": site_cors4, "av-cors-safe2": site_cors_safe2, "av-ssrf2": site_ssrf2, "av-idor2": site_idor2, "av-idor3": site_idor3,
          "av-redirect3": site_redirect2, "av-redirect-safe2": site_redirect2, "av-spa": site_spa,
          "av-lfi": site_lfi, "av-cmdi": site_cmdi, "av-ssti": site_ssti,
          "av-xss3": site_xss3, "av-sqli3": site_sqli3,

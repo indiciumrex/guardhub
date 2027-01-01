@@ -8,19 +8,45 @@
 
 ## What it detects
 
-A discovered endpoint that echoes a foreign `Origin` (or `null`) together with `Access-Control-Allow-Credentials: true`.
+A discovered endpoint that grants a foreign origin a read with the visitor's cookies
+(`Access-Control-Allow-Origin` equal to the Origin sent, `Access-Control-Allow-Credentials: true`):
+
+- `cors_origin_reflected` (high): any origin, or `null`;
+- `cors_lookalike_origin_reflected` (high): a lax allow-list that only checks the start or the end
+  of the Origin, so a look-alike name anyone can register is trusted;
+- `cors_subdomain_origin_reflected` (low): a lax allow-list that trusts every subdomain (one weak
+  or taken-over subdomain then reads the endpoint).
 
 ## How it works
 
-Every discovered page other than `/` (which `http_hardening` covers), including endpoints that
+Every discovered page other than `/` (which `http_hardening` covers on the home page), including endpoints that
 answer 401 or 403 to the anonymous scan (an API behind a login still sends its CORS headers), is
 requested with
 `Origin: https://gh-canary.invalid` and `Origin: null`, until three findings are reported in one
-scan.
+scan. The first six endpoints that trust neither, and whose answers show a per-origin decision
+(`Vary: Origin`, or an `Access-Control-Allow-Credentials` header: a dynamic allow-list needs
+`Vary: Origin` for caches to keep its answers apart, and Express `cors` and Spring send it), are
+also asked, in this order, with Origins built from the request's own host (`{scheme}`, `{site}`, `{siteport}` in the payload catalogue):
+
+| Payload | Origin for `https://shop.example` | A credentialed grant means |
+|---|---|---|
+| `cors.prefix.origin` | `https://shop.example.gh-canary.invalid` | the allow-list checks only the start |
+| `cors.suffix.origin` | `https://ghcanaryshop.example` | the allow-list checks only the end |
+| `cors.subdomain.origin` | `https://gh-canary.shop.example` | every subdomain is trusted |
+
+A look-alike grant ends that endpoint (it also covers subdomains); at most 5 requests per
+endpoint, 3 + 30 at most per scan, inside the 100-request module cap. These Origins are only
+request headers: nothing is resolved, contacted or registered, and the payload review
+(`payloads_test.go`, `corsSiteHosts`) admits exactly these three host shapes for active_cors Origin
+headers only. A lax allow-list that sends neither header is not probed (a recall limit, never a false
+positive: it keeps these probes off ordinary pages and inside the scan budget). Not in this
+version: the site's own name over plain `http://` (the lab has no TLS
+active target to measure it).
 
 ## Not reported (false-positive discipline)
 
 - `Access-Control-Allow-Origin: *` (browsers never send credentials with it);
+- an exact allow-list (one named subdomain, the site's own origin): none of the probe Origins is on it;
 - an echoed origin without `Access-Control-Allow-Credentials: true`;
 - `Access-Control-Allow-Credentials` with any value other than exactly `true` (`True`, `TRUE`):
   the Fetch standard's CORS check compares it byte for byte, so browsers refuse the read.
