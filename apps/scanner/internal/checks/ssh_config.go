@@ -4,13 +4,17 @@ package checks
 // logs in (docs/checks/ssh_config.md). One connection to port 22: the scanner
 // sends its protocol name, the server answers with its own name and the list of
 // algorithms it accepts (RFC 4253 §4.2, §7.1), and the connection is closed. No
-// key is exchanged, no user name is sent and no login is tried.
+// key is exchanged, no user name is sent and no login is tried. When that list
+// names an RSA host key, a second connection runs one key exchange that asks for
+// only that key and ends as soon as its signature is checked (probe/sshkey.go,
+// what ssh-keyscan does): still no user name and no login.
 //
 //   - ssh_protocol_1_enabled: the server still accepts SSH version 1.
 //   - ssh_terrapin_vulnerable: CVE-2023-48795, judged by what the server offers
 //     and not by its version, so a patched distribution package is never
 //     reported.
 //   - ssh_weak_algorithms: it accepts algorithms the standards have retired.
+//   - ssh_weak_host_key: its RSA host key is shorter than 2048 bits.
 
 import (
 	"bytes"
@@ -45,6 +49,10 @@ var sshWeak = map[string]bool{
 }
 
 const sshStrictKex = "kex-strict-s-v00@openssh.com"
+
+// sshMinRSABits: RSA keys below 2048 bits are disallowed for signatures
+// (NIST SP 800-131A Rev. 2 §3) and fail in ssh-audit.
+const sshMinRSABits = 2048
 
 // "SSH-protoversion-softwareversion", printable ASCII (RFC 4253 §4.2)
 var sshNameRe = regexp.MustCompile(`^SSH-(\d\.\d{1,2})-([\x20-\x7e]{1,240})$`)
@@ -92,7 +100,33 @@ func (c SSHConfig) Run(ctx context.Context, t Target) ([]evidence.Finding, error
 		out = append(out, finding("ssh_weak_algorithms", map[string]string{"algorithms": list, "count": fmt.Sprint(len(weak))},
 			"Accepts: "+list))
 	}
+	if !offer.offersRSAKey() {
+		return out, nil
+	}
+	key, err := t.Probe.SSHRSAHostKey(ctx, t.Host())
+	if err != nil {
+		if isFatal(ctx, err) {
+			return out, err
+		}
+		return out, nil // no RSA key could be read: nothing is reported
+	}
+	if bits := key.N.BitLen(); bits < sshMinRSABits {
+		out = append(out, finding("ssh_weak_host_key", map[string]string{"bits": fmt.Sprint(bits)},
+			fmt.Sprintf("Signed the key exchange with a %d-bit RSA host key.", bits)))
+	}
 	return out, nil
+}
+
+// offersRSAKey: the server names an RSA host-key algorithm, so it has an RSA key.
+func (o sshOffer) offersRSAKey() bool {
+	for _, k := range o.hostKeys {
+		for _, a := range probe.SSHRSAHostKeyAlgorithms {
+			if k == a {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // sshOffer is the part of a server's SSH_MSG_KEXINIT the check judges. Both

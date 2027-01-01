@@ -19,3 +19,5 @@ ss-v1 22
 ss-safe 22
 ss-hard 22
 ss-alike 22
+ss-rsa1k 22
+ss-rsa2k 22

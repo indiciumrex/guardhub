@@ -1274,6 +1274,12 @@
         "summary": "The SSH server on port {port} still accepts {count} retired algorithm(s): {algorithms}.",
         "why": "Current SSH programs do not choose these algorithms, so your own sessions are normally not affected. An old or wrongly configured program can still end up using them, and then the connection is easier to break.",
         "fix": "1. Open /etc/ssh/sshd_config (and the files in sshd_config.d) and look for the lines KexAlgorithms, HostKeyAlgorithms, Ciphers and MACs.\n2. Remove the listed algorithms, or remove those lines completely: the defaults of a current OpenSSH contain none of them.\n3. Test with \"sshd -t\", restart the SSH service and keep your current session open until a new login works."
+      },
+      "ssh_weak_host_key": {
+        "title": "Your SSH server's host key is too short",
+        "summary": "The SSH server on port {port} proves its identity with a {bits}-bit RSA key.",
+        "why": "Every SSH connection checks this key to make sure it reaches your server and not an impostor. RSA keys shorter than 2048 bits are no longer considered safe: someone who manages to break the key can pose as your server and read or change what is sent.",
+        "fix": "1. Make a new host key: ssh-keygen -t ed25519 -f /etc/ssh/ssh_host_ed25519_key (or ssh-keygen -t rsa -b 3072 -f /etc/ssh/ssh_host_rsa_key for RSA).\n2. In /etc/ssh/sshd_config, keep HostKey lines only for the new keys and remove the short RSA key.\n3. Test with \"sshd -t\" and restart the SSH service, keeping your current session open until a new login works.\n4. Tell your users: their SSH programs will warn once that the host key changed."
       }
     }
   },

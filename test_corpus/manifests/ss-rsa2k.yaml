@@ -1,0 +1,6 @@
+target: ss-rsa2k
+origin: https://ss-rsa2k.lab.test
+description: >
+  clean.lab.test's headers and TLS; OpenSSH 10.3 with a 2048-bit RSA host key, the smallest size not reported (negative) (test_corpus/nginx/ss.conf, test_corpus/ss/).
+checks: [security_headers, tls_cert, open_admin, info_leak, tls_config, dns_email, subdomain_takeover, tls_depth, header_quality, dns_depth, cookie_depth, exposed_files, js_libraries, content_signals, js_secrets, cloud_storage, source_maps, graphql_exposure, security_txt, exposed_services, weak_signing_keys, cms_exposure, form_security, baas_config, oidc_config, ssh_config, domain_registration, third_party_scripts]
+expect: []

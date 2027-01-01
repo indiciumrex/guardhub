@@ -1,10 +1,10 @@
 # `oidc_config` accuracy
 
-Lab source revision `4e1ea7560b0e`. Verdict: **meets the gate**.
+Lab source revision `1071d20f58f4`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 10 | 0 | 0 | 0 | 0 | 343 | 334 | 0 |
+| 100.0% | 100.0% | 100.0% | 10 | 0 | 0 | 0 | 0 | 345 | 336 | 0 |
 
 ## By finding
 

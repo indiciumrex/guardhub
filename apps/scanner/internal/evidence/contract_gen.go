@@ -328,6 +328,7 @@ var FindingKeys = map[string]map[string]Severity{
 		"ssh_protocol_1_enabled":  SeverityHigh,
 		"ssh_terrapin_vulnerable": SeverityMedium,
 		"ssh_weak_algorithms":     SeverityLow,
+		"ssh_weak_host_key":       SeverityMedium,
 	},
 	"domain_registration": {
 		"domain_expired":               SeverityHigh,
