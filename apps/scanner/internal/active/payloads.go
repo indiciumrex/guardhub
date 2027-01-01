@@ -54,6 +54,18 @@ const OOBPlaceholder = "{oob}"
 // OrigPlaceholder is replaced by the parameter's own value (anchor.go).
 const OrigPlaceholder = "{orig}"
 
+// The target's own origin, for the active_cors allow-list probes only:
+// {scheme} is the request URL's scheme, {site} its host name (lowercase, no
+// port) and {siteport} its host as browsers write it in Origin (with a
+// non-default port). They only ever form an Origin header value: nothing is
+// resolved or connected to, and payloads_test.go admits exactly the reviewed
+// shapes (corsSiteHosts).
+const (
+	SchemePlaceholder   = "{scheme}"
+	SitePlaceholder     = "{site}"
+	SitePortPlaceholder = "{siteport}"
+)
+
 // Payloads is the catalogue.
 var Payloads = []Payload{
 	{
@@ -130,6 +142,23 @@ var Payloads = []Payload{
 		ID: "cors.null.origin", Module: "active_cors", In: InOrigin,
 		Value: "null", Control: "",
 		Why: "the null origin (sandboxed frames); headers only",
+	},
+	// A lax allow-list (prefix, suffix or any-subdomain match on the site's own name). Each is
+	// one Origin header on a GET, exactly what a browser sends; no cookie, no body.
+	{
+		ID: "cors.prefix.origin", Module: "active_cors", In: InOrigin,
+		Value: SchemePlaceholder + "://" + SitePlaceholder + "." + CanaryHost, Control: "",
+		Why: "an Origin that only starts with the site's own origin, under GuardHub's never-resolvable .invalid canary; headers only",
+	},
+	{
+		ID: "cors.suffix.origin", Module: "active_cors", In: InOrigin,
+		Value: SchemePlaceholder + "://ghcanary" + SitePortPlaceholder, Control: "",
+		Why: "an Origin whose host only ends with the site's own name (no dot before it); only an Origin header, never resolved or connected to",
+	},
+	{
+		ID: "cors.subdomain.origin", Module: "active_cors", In: InOrigin,
+		Value: SchemePlaceholder + "://gh-canary." + SitePortPlaceholder, Control: "",
+		Why: "an Origin naming a subdomain of the site's own verified domain; only an Origin header, never resolved or connected to",
 	},
 	{
 		ID: "traversal.rel", Module: "active_path_traversal", In: InQuery,

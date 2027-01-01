@@ -308,6 +308,8 @@ CHECK_FINDING_KEYS: dict[str, dict[str, Severity]] = {
     },
     'active_cors': {
         'cors_origin_reflected': 'high',
+        'cors_lookalike_origin_reflected': 'high',
+        'cors_subdomain_origin_reflected': 'low',
     },
     'active_ssrf': {
         'ssrf_confirmed': 'high',

@@ -478,44 +478,117 @@ func redirectsToCanary(r *active.Response) bool {
 // ---- CORS ----
 
 // CORS: a discovered endpoint (not the home page: header_quality covers it)
-// grants a foreign origin credentialed access by echoing it.
+// grants a foreign origin credentialed access by echoing it: any origin or
+// "null" (cors_origin_reflected), or, through a lax allow-list, an origin that
+// only starts or only ends with the site's name (cors_lookalike_origin_reflected)
+// or any subdomain of it (cors_subdomain_origin_reflected). Each probe is one
+// GET with one Origin header; the look-alikes name the request's own host
+// ({site} placeholders, payloads.go) and are never resolved or contacted. The
+// allow-list probes are sent only where the canary/null answers show a
+// per-origin decision (Vary: Origin or Access-Control-Allow-Credentials).
 type CORS struct{}
 
 // ID implements Check.
 func (CORS) ID() string { return evidence.CheckActiveCors }
 
+const (
+	corsMaxFindings  = 3
+	corsMaxAllowList = 6 // endpoints that also get the allow-list probes (3 requests each at most)
+)
+
+// corsAllowList: the lax allow-list probes in order. A look-alike hit is as bad
+// as any origin and ends the endpoint; a subdomain hit is reported on its own.
+var corsAllowList = []struct{ pid, key string }{
+	{"cors.prefix.origin", "cors_lookalike_origin_reflected"},
+	{"cors.suffix.origin", "cors_lookalike_origin_reflected"},
+	{"cors.subdomain.origin", "cors_subdomain_origin_reflected"},
+}
+
+// corsGranted: the answer lets origin read it with the visitor's cookies. The
+// Fetch standard's CORS check compares both values byte for byte: a browser
+// refuses a credentialed read for "True" or "TRUE", so only exactly "true"
+// counts, and the allowed origin must be exactly the one sent.
+func corsGranted(resp *active.Response, origin string) (string, bool) {
+	acao := strings.TrimSpace(resp.Header.Get("Access-Control-Allow-Origin"))
+	return acao, acao == origin && strings.TrimSpace(resp.Header.Get("Access-Control-Allow-Credentials")) == "true"
+}
+
 // Run implements Check.
 func (c CORS) Run(ctx context.Context, env Env) ([]evidence.Finding, error) {
 	var out []evidence.Finding
 	done := map[string]bool{"/": true}
+	lax := 0
 	for _, pg := range env.Pages {
-		if done[pg.URL.Path] || len(out) >= 3 {
+		if done[pg.URL.Path] || len(out) >= corsMaxFindings {
 			continue
 		}
 		done[pg.URL.Path] = true
-		for _, pid := range []string{"cors.canary.origin", "cors.null.origin"} {
-			p := payload(pid)
-			resp, err := env.send(ctx, active.Probe(c.ID(), pg.URL, "", p))
+		hit, dynamic, err := c.probe(ctx, env, pg, "cors_origin_reflected", "cors.canary.origin", "cors.null.origin")
+		if err != nil {
+			return out, err
+		}
+		if hit != nil {
+			out = append(out, *hit)
+			continue
+		}
+		// the allow-list probes only where the answer shows a per-origin CORS decision
+		if !dynamic || lax >= corsMaxAllowList {
+			continue
+		}
+		lax++
+		for _, v := range corsAllowList {
+			hit, _, err := c.probe(ctx, env, pg, v.key, v.pid)
 			if err != nil {
 				return out, err
 			}
-			if resp == nil {
-				continue
-			}
-			acao := strings.TrimSpace(resp.Header.Get("Access-Control-Allow-Origin"))
-			// the Fetch standard's CORS check compares both values byte for byte: a browser
-			// refuses a credentialed read for "True" or "TRUE", so only exactly "true" counts
-			if acao == p.Value && strings.TrimSpace(resp.Header.Get("Access-Control-Allow-Credentials")) == "true" {
-				out = append(out, evidence.New(c.ID(), "cors_origin_reflected",
-					map[string]string{"path": pg.URL.Path, "origin": p.Value},
-					evidence.KindHttpHeader, pg.URL.Scheme+"://"+pg.URL.Host+pg.URL.Path,
-					fmt.Sprintf("GET %s with Origin: %s -> Access-Control-Allow-Origin: %s, Access-Control-Allow-Credentials: true",
-						pg.URL.Path, p.Value, acao)))
-				break
+			if hit != nil {
+				out = append(out, *hit)
+				break // one finding per endpoint: the look-alike also covers subdomains
 			}
 		}
 	}
 	return out, nil
+}
+
+// probe sends each payload in turn and returns the first credentialed grant as
+// a finding of key. dynamic: some answer showed a per-origin CORS decision
+// (Vary: Origin, or an Access-Control-Allow-Credentials header), as a
+// dynamic allow-list must send for caches to keep its answers apart.
+func (c CORS) probe(ctx context.Context, env Env, pg Page, key string, pids ...string) (*evidence.Finding, bool, error) {
+	dynamic := false
+	for _, pid := range pids {
+		req := active.Probe(c.ID(), pg.URL, "", payload(pid))
+		resp, err := env.send(ctx, req)
+		if err != nil || resp == nil {
+			if err != nil {
+				return nil, dynamic, err
+			}
+			continue
+		}
+		dynamic = dynamic || varyOrigin(resp) || resp.Header.Get("Access-Control-Allow-Credentials") != ""
+		origin := req.Sent()
+		if acao, ok := corsGranted(resp, origin); ok {
+			f := evidence.New(c.ID(), key,
+				map[string]string{"path": pg.URL.Path, "origin": origin},
+				evidence.KindHttpHeader, pg.URL.Scheme+"://"+pg.URL.Host+pg.URL.Path,
+				fmt.Sprintf("GET %s with Origin: %s -> Access-Control-Allow-Origin: %s, Access-Control-Allow-Credentials: true (the Origin is only a header: nothing was resolved or contacted)",
+					pg.URL.Path, origin, acao))
+			return &f, dynamic, nil
+		}
+	}
+	return nil, dynamic, nil
+}
+
+// varyOrigin: the answer's Vary names Origin (or *).
+func varyOrigin(resp *active.Response) bool {
+	for _, v := range resp.Header.Values("Vary") {
+		for _, f := range strings.Split(v, ",") {
+			if f = strings.TrimSpace(f); strings.EqualFold(f, "origin") || f == "*" {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // ---- SSRF ----

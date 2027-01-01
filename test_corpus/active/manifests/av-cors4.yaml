@@ -1,0 +1,23 @@
+target: av-cors4
+origin: http://av-cors4.lab.test
+active: true
+description: >
+  Gate M lax allow-lists (avlab.py, site_cors4): an allow-list that only checks the start of the
+  Origin, one that only checks its end, and one that admits any subdomain, each with credentials;
+  next to an exact list of one named subdomain, the site's own origin only, and a suffix match
+  without credentials, none of which a foreign page can read with cookies. Ground truth: the VULN
+  lines of avlab.py. The look-alike and subdomain Origins are only headers; nothing resolves them.
+checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql, active_auth, active_forms, active_crlf]
+expect:
+  - check: active_cors
+    key: cors_lookalike_origin_reflected
+    location: http://av-cors4.lab.test/api/prefix
+    why: "The allow-list accepts any Origin that starts with http://av-cors4.lab.test (e.g. av-cors4.lab.test.<anything>), with Access-Control-Allow-Credentials true."
+  - check: active_cors
+    key: cors_lookalike_origin_reflected
+    location: http://av-cors4.lab.test/api/suffix
+    why: "The allow-list accepts any Origin that ends with av-cors4.lab.test (e.g. <anything>av-cors4.lab.test), with Access-Control-Allow-Credentials true."
+  - check: active_cors
+    key: cors_subdomain_origin_reflected
+    location: http://av-cors4.lab.test/api/sub
+    why: "The allow-list accepts every subdomain of av-cors4.lab.test, with Access-Control-Allow-Credentials true."

@@ -459,7 +459,9 @@
       "category": "active",
       "target": "active",
       "finding_keys": [
-        { "key": "cors_origin_reflected", "severity": "high", "params": ["path", "origin"] }
+        { "key": "cors_origin_reflected", "severity": "high", "params": ["path", "origin"] },
+        { "key": "cors_lookalike_origin_reflected", "severity": "high", "params": ["path", "origin"] },
+        { "key": "cors_subdomain_origin_reflected", "severity": "low", "params": ["path", "origin"] }
       ]
     },
     {

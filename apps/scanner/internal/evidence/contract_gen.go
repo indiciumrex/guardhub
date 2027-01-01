@@ -367,7 +367,9 @@ var FindingKeys = map[string]map[string]Severity{
 		"open_redirect": SeverityMedium,
 	},
 	"active_cors": {
-		"cors_origin_reflected": SeverityHigh,
+		"cors_origin_reflected":           SeverityHigh,
+		"cors_lookalike_origin_reflected": SeverityHigh,
+		"cors_subdomain_origin_reflected": SeverityLow,
 	},
 	"active_ssrf": {
 		"ssrf_confirmed": SeverityHigh,
