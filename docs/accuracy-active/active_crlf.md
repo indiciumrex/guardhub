@@ -1,10 +1,10 @@
 # `active_crlf` accuracy
 
-Lab source revision `9fe2016b10fb`. Verdict: **meets the gate**.
+Lab source revision `d08077a9f3b6`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 4 | 0 | 0 | 0 | 0 | 41 | 40 | 0 |
+| 100.0% | 100.0% | 100.0% | 4 | 0 | 0 | 0 | 0 | 42 | 41 | 0 |
 
 ## By finding
 

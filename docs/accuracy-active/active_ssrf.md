@@ -1,10 +1,10 @@
 # `active_ssrf` accuracy
 
-Lab source revision `9fe2016b10fb`. Verdict: **meets the gate**.
+Lab source revision `d08077a9f3b6`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 10 | 0 | 0 | 0 | 0 | 43 | 40 | 0 |
+| 100.0% | 100.0% | 100.0% | 10 | 0 | 0 | 0 | 0 | 44 | 41 | 0 |
 
 ## By finding
 

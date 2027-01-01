@@ -1,10 +1,10 @@
 # `active_path_traversal` accuracy
 
-Lab source revision `9fe2016b10fb`. Verdict: **meets the gate**.
+Lab source revision `d08077a9f3b6`. Verdict: **meets the gate**.
 
 | Precision | Recall | Recall (all) | TP | FP | FN | FN outside | Tolerated | Targets | Clean targets | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 100.0% | 100.0% | 100.0% | 3 | 0 | 0 | 0 | 0 | 43 | 41 | 0 |
+| 100.0% | 100.0% | 100.0% | 3 | 0 | 0 | 0 | 0 | 44 | 42 | 0 |
 
 ## By finding
 

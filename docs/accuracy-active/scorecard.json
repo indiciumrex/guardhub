@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "9fe2016b10fb",
+  "source": "d08077a9f3b6",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -23,6 +23,7 @@
     "av-cors-safe2",
     "av-cors2",
     "av-cors3",
+    "av-cors4",
     "av-crlf",
     "av-forms",
     "av-forms-safe",
@@ -55,8 +56,8 @@
   "checks": [
     {
       "check_id": "active_auth",
-      "targets": 43,
-      "clean_runs": 42,
+      "targets": 44,
+      "clean_runs": 43,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -110,8 +111,8 @@
     },
     {
       "check_id": "active_cmdi",
-      "targets": 43,
-      "clean_runs": 42,
+      "targets": 44,
+      "clean_runs": 43,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -155,9 +156,9 @@
     },
     {
       "check_id": "active_cors",
-      "targets": 43,
+      "targets": 44,
       "clean_runs": 40,
-      "tp": 9,
+      "tp": 12,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
@@ -169,8 +170,18 @@
       "recall_all": 1,
       "meets_gate": true,
       "by_key": {
+        "cors_lookalike_origin_reflected": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0
+        },
         "cors_origin_reflected": {
           "tp": 9,
+          "fp": 0,
+          "fn": 0
+        },
+        "cors_subdomain_origin_reflected": {
+          "tp": 1,
           "fp": 0,
           "fn": 0
         }
@@ -229,6 +240,24 @@
           "key": "cors_origin_reflected",
           "location": "http://av-cors3.lab.test/data/stats",
           "why": "The allow-list admits Origin null, granted with Access-Control-Allow-Credentials true."
+        },
+        {
+          "target": "av-cors4",
+          "key": "cors_lookalike_origin_reflected",
+          "location": "http://av-cors4.lab.test/api/prefix",
+          "why": "The allow-list accepts any Origin that starts with http://av-cors4.lab.test (e.g. av-cors4.lab.test.\u003canything\u003e), with Access-Control-Allow-Credentials true."
+        },
+        {
+          "target": "av-cors4",
+          "key": "cors_lookalike_origin_reflected",
+          "location": "http://av-cors4.lab.test/api/suffix",
+          "why": "The allow-list accepts any Origin that ends with av-cors4.lab.test (e.g. \u003canything\u003eav-cors4.lab.test), with Access-Control-Allow-Credentials true."
+        },
+        {
+          "target": "av-cors4",
+          "key": "cors_subdomain_origin_reflected",
+          "location": "http://av-cors4.lab.test/api/sub",
+          "why": "The allow-list accepts every subdomain of av-cors4.lab.test, with Access-Control-Allow-Credentials true."
         }
       ],
       "false_positives": null,
@@ -236,8 +265,8 @@
     },
     {
       "check_id": "active_crlf",
-      "targets": 41,
-      "clean_runs": 40,
+      "targets": 42,
+      "clean_runs": 41,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -287,8 +316,8 @@
     },
     {
       "check_id": "active_forms",
-      "targets": 43,
-      "clean_runs": 40,
+      "targets": 44,
+      "clean_runs": 41,
       "tp": 4,
       "fp": 0,
       "fn": 0,
@@ -379,8 +408,8 @@
     },
     {
       "check_id": "active_graphql",
-      "targets": 43,
-      "clean_runs": 41,
+      "targets": 44,
+      "clean_runs": 42,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -432,8 +461,8 @@
     },
     {
       "check_id": "active_idor",
-      "targets": 43,
-      "clean_runs": 40,
+      "targets": 44,
+      "clean_runs": 41,
       "tp": 12,
       "fp": 0,
       "fn": 0,
@@ -531,8 +560,8 @@
     },
     {
       "check_id": "active_path_traversal",
-      "targets": 43,
-      "clean_runs": 41,
+      "targets": 44,
+      "clean_runs": 42,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -576,8 +605,8 @@
     },
     {
       "check_id": "active_redirect",
-      "targets": 43,
-      "clean_runs": 38,
+      "targets": 44,
+      "clean_runs": 39,
       "tp": 11,
       "fp": 0,
       "fn": 0,
@@ -684,8 +713,8 @@
     },
     {
       "check_id": "active_sqli",
-      "targets": 43,
-      "clean_runs": 37,
+      "targets": 44,
+      "clean_runs": 38,
       "tp": 16,
       "fp": 0,
       "fn": 0,
@@ -815,8 +844,8 @@
     },
     {
       "check_id": "active_ssrf",
-      "targets": 43,
-      "clean_runs": 40,
+      "targets": 44,
+      "clean_runs": 41,
       "tp": 10,
       "fp": 0,
       "fn": 0,
@@ -902,8 +931,8 @@
     },
     {
       "check_id": "active_ssti",
-      "targets": 43,
-      "clean_runs": 42,
+      "targets": 44,
+      "clean_runs": 43,
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -947,8 +976,8 @@
     },
     {
       "check_id": "active_xss",
-      "targets": 43,
-      "clean_runs": 37,
+      "targets": 44,
+      "clean_runs": 38,
       "tp": 18,
       "fp": 0,
       "fn": 0,
