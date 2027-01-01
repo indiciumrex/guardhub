@@ -14,7 +14,8 @@
 #    every manifest origin with the same session and route list. compare.py gates on the lab
 #    ground truth (the manifests): it fails on any scanner FP/FN/error, on a ground-truth
 #    vulnerability ZAP confirms and the scanner missed, and on an unmeasured target; ZAP's own
-#    disagreements with the ground truth are logged as oracle noise
+#    disagreements with the ground truth are logged as oracle noise. active_idor's ZAP oracle is the
+#    pinned Access Control add-on (4b): account B replays A's object URLs, every one DENIED for B
 set -Eeuo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 OUT="$(mkdir -p "$1" && cd "$1" && pwd)"
@@ -25,6 +26,12 @@ ZAP_IMAGE=zaproxy/zap-stable:2.17.0@sha256:9624669db72f54d86c4b46a7064518bd9bf79
 # ZAP's beta scan rules (CORS 40040, SSRF 40046 are not in zap-stable), pinned by release + sha256
 ZAP_BETA_URL=https://github.com/zaproxy/zap-extensions/releases/download/ascanrulesBeta-v67/ascanrulesBeta-beta-67.zap
 ZAP_BETA_SHA=81e84d592b1f7ad803470bcc8d8b659d4f7e21370546a482b606207e57a7db69
+# ZAP's Access Control add-on (active_idor, alert 10102) and the commonlib it needs (>= 1.43; ZAP
+# 2.17.0 ships 1.39), pinned by release + sha256
+ZAP_ACL_URL=https://github.com/zaproxy/zap-extensions/releases/download/accessControl-v13/accessControl-alpha-13.zap
+ZAP_ACL_SHA=4c3cad240fc797f8e5a013236fd98e1256a03938fc31eb621e0bedf367760f07
+ZAP_COMMONLIB_URL=https://github.com/zaproxy/zap-extensions/releases/download/commonlib-v1.45.0/commonlib-release-1.45.0.zap
+ZAP_COMMONLIB_SHA=f09eb7f64708be0781f7b443462d0fad33c272ccb115f0760522e00472750dfc
 cleanup() {
   "${LAB[@]}" --profile run down -v --remove-orphans >/dev/null 2>&1 || true
   rm -f active/manifests/*-session.json
@@ -96,7 +103,7 @@ python3 active/check_activeproof.py "$OUT/activeproof-lab.json" "$OUT/activeproo
 tools -v "$PWD/oracles/graphql:/g:ro" python:3.12-alpine3.22@sha256:a190708a2dec1bd18b1decb539f8e8f5407abaa9bf39cacda583f7f8c11db322 python3 -I /g/oracle_gql.py $origins >"$OUT/gql-truth.tsv"
 python3 oracles/graphql/compare_gql.py "$OUT/gql-truth.tsv" active/manifests
 
-# 3d. IDOR / BOLA ground truth (ZAP has no IDOR rule): an independent client GETs every object URL of
+# 3d. IDOR / BOLA ground truth (ZAP's active scan has no IDOR rule; its Access Control add-on runs in 4b): an independent client GETs every object URL of
 #     account A from the lab's design data (oracles/idor/objects.tsv) as A, as B and anonymously and
 #     classifies it with plain marker rules; its cross-account reads must be the manifests' exactly.
 tools -v "$PWD/oracles/idor:/i:ro" python:3.12-alpine3.22@sha256:a190708a2dec1bd18b1decb539f8e8f5407abaa9bf39cacda583f7f8c11db322   python3 -I /i/oracle_idor.py /a/manifests/av-idor-session.json /i/objects.tsv >"$OUT/idor-truth.tsv"
@@ -167,4 +174,34 @@ else:
     raise SystemExit(\"zap daemon never started\")"
     python3 /o/oracle_zap.py "$0" "$1" "$2"' "$o" "$c" "$seeds" > "$OUT/zap-$name.json" < /dev/null
 done < "$OUT/zap-targets.tsv"
+# 4b. active_idor's ZAP oracle: a fresh ZAP per IDOR site with the pinned Access Control add-on
+#     (oracle_zap_acl.py): A's object URLs (objects.tsv) requested once as A, B's session learned
+#     from one home-page GET as B, then the add-on replays each object GET as B (all DENIED for B)
+acl="$OUT/zap-addon/accessControl-alpha-13.zap"; clib="$OUT/zap-addon/commonlib-release-1.45.0.zap"
+curl -sSfL -o "$acl" "$ZAP_ACL_URL"; curl -sSfL -o "$clib" "$ZAP_COMMONLIB_URL"
+printf '%s  %s\n%s  %s\n' "$ZAP_ACL_SHA" "$acl" "$ZAP_COMMONLIB_SHA" "$clib" | sha256sum -c - \
+  || { echo "ZAP access-control add-on checksum mismatch" >&2; exit 1; }
+for t in $(grep -v '^#' oracles/idor/objects.tsv | cut -f1 | sort -u); do
+  o=$(python3 -c 'import glob,sys,yaml
+for p in glob.glob(sys.argv[1] + "/*.yaml"):
+    m = yaml.safe_load(open(p, encoding="utf-8"))
+    if m["target"] == sys.argv[2]: print(m["origin"].rstrip("/"))' active/manifests "$t")
+  [ -n "$o" ] || { echo "objects.tsv target $t has no manifest" >&2; exit 1; }
+  echo "== zap access control $o"
+  docker run --rm --network "$NET" -v "$PWD/oracles/zap:/o:ro" -v "$PWD/oracles/idor:/i:ro" \
+    -v "$PWD/active/manifests:/m:ro" -v "$acl:/zap/plugin/accessControl-alpha-13.zap:ro" \
+    -v "$clib:/zap/plugin/commonlib-release-1.45.0.zap:ro" "$ZAP_IMAGE" sh -c '
+    zap.sh -daemon -host 127.0.0.1 -port 8090 -config api.disablekey=true >/tmp/zap.log 2>&1 &
+    python3 -c "
+import time, urllib.request
+for _ in range(120):
+    try:
+        urllib.request.urlopen(\"http://127.0.0.1:8090\", timeout=2); break
+    except Exception:
+        time.sleep(2)
+else:
+    raise SystemExit(\"zap daemon never started\")"
+    python3 /o/oracle_zap_acl.py "$0" /m/av-idor-session.json /i/objects.tsv' "$o" \
+    > "$OUT/zap-acl-$t.json" < /dev/null
+done
 python3 oracles/zap/compare.py "$OUT" ../docs/accuracy-active/scorecard.json

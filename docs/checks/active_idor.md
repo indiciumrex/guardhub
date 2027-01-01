@@ -78,12 +78,22 @@ WebGoat and passive lab targets as false-positive controls; ground truth in
 `test_corpus/active/manifests`, confirmed by OWASP ZAP 2.17.0 (pinned by digest,
 `test_corpus/oracles/zap`). Scorecards: `docs/accuracy-active/`.
 
-ZAP has no IDOR rule, so IDOR / BOLA has its own independent oracle
+ZAP's active scan has no IDOR rule, so IDOR / BOLA has its own independent oracle
 (`test_corpus/oracles/idor`): it takes every object URL of account A from the lab's design data
 (`objects.tsv`, not the scanner's discovery), GETs it as A, as B and anonymously, and classifies it
 with plain marker rules (A's object; shared if A's own view names B; public if the anonymous
 request shows A's marker; cross-account if B gets HTTP 200 with A's marker). `compare_idor.py`
 fails the run unless its cross-account reads are exactly the manifests' expectations.
+
+A second oracle is ZAP's own access-control test: the pinned Access Control add-on
+(`accessControl-alpha-13` with `commonlib` 1.45.0, both sha256-pinned in `run.sh`), run in a fresh
+ZAP per IDOR site by `test_corpus/oracles/zap/oracle_zap_acl.py`. ZAP GETs each object URL of A
+once as A, learns B's session from one home-page GET as B, and replays each object GET as B with
+every URL DENIED for B (no lab labels: ZAP alone decides what a refusal is: status
+301/302/303/307/401/403/404 or a refusal text). Its alert 10102 counts as `active_idor` in
+`oracles/zap/compare.py`: a ground-truth read ZAP confirms and the scanner missed fails the run;
+ZAP alerts on public, shared or B's-own-data URLs are oracle noise (zap_fp), logged, never a
+failure.
 
 Three IDOR sites: `av-idor` (HTML pages), `av-idor2` (JSON path ids, UUIDs, keys and refs linked
 from HTML) and `av-idor3` (a single-page app whose object URLs appear only in its JSON API's

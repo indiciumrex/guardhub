@@ -8,8 +8,9 @@ description: >
   number, a 24-hex key and a ref; next to an owner-checked card that answers 404, a public
   document, an inbox that ignores its id, an owner-checked report that answers 200 with a
   refusal, and a folder shared by both accounts. Ground truth: the VULN lines of avlab.py.
-  OWASP ZAP has no IDOR rule: the manifest is the only truth for active_idor; ZAP still
-  confirms no other check fires here.
+  The idor oracle (objects.tsv) and
+  ZAP's Access Control add-on (oracle_zap_acl.py, user B denied every object URL of A) is the
+  second oracle for active_idor; ZAP still confirms no other check fires here.
 checks: [active_xss, active_sqli, active_path_traversal, active_cmdi, active_ssti, active_redirect, active_cors, active_ssrf, active_idor, active_graphql, active_auth, active_forms, active_crlf]
 expect:
   - check: active_idor
