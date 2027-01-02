@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "1071d20f58f4",
+  "source": "8d7e9cda0a36",
   "gate": {
     "min_precision": 0.95,
     "min_recall": 0.8,
@@ -443,20 +443,20 @@
       "check_id": "cloud_storage",
       "targets": 344,
       "clean_runs": 343,
-      "tp": 3,
+      "tp": 4,
       "fp": 0,
       "fn": 0,
       "fn_outside": 0,
       "tolerated": 0,
       "errors": 0,
-      "max_requests": 7,
+      "max_requests": 9,
       "precision": 1,
       "recall": 1,
       "recall_all": 1,
       "meets_gate": true,
       "by_key": {
         "bucket_listing_public": {
-          "tp": 2,
+          "tp": 3,
           "fp": 0,
           "fn": 0
         },
@@ -472,6 +472,12 @@
           "key": "bucket_listing_public",
           "location": "http://azurite.lab.test:10000/devstoreaccount1/public-list?restype=container\u0026comp=list\u0026maxresults=1",
           "why": "storage-truth oracle: files.cst-public.lab.test CNAMEs to the ghlabstore account, and an anonymous List Blobs on container public-list answers with entries."
+        },
+        {
+          "target": "cst-public",
+          "key": "bucket_listing_public",
+          "location": "http://s3lab.lab.test:8333/gcs.cst-public.lab.test?list-type=2\u0026max-keys=1",
+          "why": "storage-truth oracle: gcs.cst-public.lab.test CNAMEs to c.storage.googleapis.com, so its GCS bucket is named like the host; an unsigned list request on that bucket's stand-in answers with entries."
         },
         {
           "target": "cst-public",
@@ -5963,7 +5969,7 @@
         {
           "target": "oa-jenkins",
           "key": "source_map_exposed",
-          "location": "http://oa-jenkins.lab.test:8080/static/1f7dfa0e/jsbundles/styles.css.map",
+          "location": "http://oa-jenkins.lab.test:8080/static/de51fcfc/jsbundles/styles.css.map",
           "why": "Files oracle (same run): the dashboard stylesheet /static/\u003cresource hash\u003e/jsbundles/styles.css -\u003e styles.css.map, HTTP 200, version 3 with embedded sources. No location: Jenkins puts a per-start resource hash in the path (b63e2557 in the oracle's read, edf5815a in the scanner's)."
         },
         {

@@ -1200,7 +1200,7 @@ services:
         ss-old.lab.test,ss-legacy.lab.test,ss-weak.lab.test,ss-v1.lab.test,ss-safe.lab.test,ss-hard.lab.test,ss-alike.lab.test,ss-rsa1k.lab.test,ss-rsa2k.lab.test,
         rdap.lab.test,dr-expired.lab.test,dr-soon.lab.test,www.dr-sub.lab.test,dr-unlocked.lab.test,dr-both.lab.test,dr-good.lab.test,dr-month.lab.test,dr-registry.lab.test,dr-nodate.lab.test,dr-unknown.lab.test,
         tp-gone.lab.test,tp-css.lab.test,tp-frame.lab.test,tp-preload.lab.test,tp-cname.lab.test,tp-two.lab.test,tp-redeem.lab.test,tp-delete.lab.test,tp-live.lab.test,tp-oldname.lab.test,tp-nodns.lab.test,tp-sri.lab.test,tp-inert.lab.test,tp-own.lab.test
-      SCANNER_STORAGE_ENDPOINTS: s3=http://s3lab.lab.test:8333,azure=http://azurite.lab.test:10000/devstoreaccount1
+      SCANNER_STORAGE_ENDPOINTS: s3=http://s3lab.lab.test:8333,gcs=http://s3lab.lab.test:8333,azure=http://azurite.lab.test:10000/devstoreaccount1
       SCANNER_DNS_SERVER: dns-res.lab.test:53
       SCANNER_CT_URL: http://ct.lab.test/
       SCANNER_GITHUB_API_URL: http://github.lab.test

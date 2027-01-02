@@ -7,7 +7,7 @@
 # each bucket of buckets.tsv (lab design data: which bucket a name under each cst-* site CNAMEs to,
 # dns/Corefile.res, or which bucket a page only links raw; not the scanner's parsing) whether an
 # ANONYMOUS client may list it, and whether the listing has entries:
-#   - S3: the official AWS CLI, unsigned (--no-sign-request), list-objects-v2 --max-keys 1. Its own
+#   - S3 and the GCS stand-in (GCS's XML API is S3-compatible): the official AWS CLI, unsigned (--no-sign-request), list-objects-v2 --max-keys 1. Its own
 #     client and its own parsing decide; exit 0 = listable, no Contents = empty.
 #   - Azure: Azure CLI has no anonymous mode, so one anonymous List Blobs REST call against Azurite,
 #     whose container public-access enforcement is the truth (HTTP 200 + EnumerationResults = listable,
@@ -30,7 +30,7 @@ AWS=amazon/aws-cli:2.43.3@sha256:60216609894490414bd7b7e59738bd5fccbc885d131dd2d
 : >"$OUT/oracle.tsv"
 while IFS=$'\t' read -r target provider label bucket scope; do
   [[ -z $target || $target == \#* ]] && continue
-  if [[ $provider == s3 ]]; then
+  if [[ $provider == s3 || $provider == gcs ]]; then # GCS: its stand-in is the S3-compatible bucket
     if n=$(docker run --rm --network "$NET" -e AWS_DEFAULT_REGION=us-east-1 "$AWS" --no-sign-request \
         --endpoint-url http://s3lab.lab.test:8333 s3api list-objects-v2 --bucket "$bucket" --max-keys 1 \
         --query 'length(Contents || `[]`)' --output text 2>/dev/null)

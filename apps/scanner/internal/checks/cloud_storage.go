@@ -10,12 +10,16 @@ package checks
 //     page (a third party's bucket, or one not proven to be the owner's) is
 //     NEVER asked. No name is guessed, permuted or enumerated.
 //   - The CNAME chain (resolver, A queries, as subdomain_takeover) must reach
-//     an AWS S3 bucket endpoint (<bucket>.s3[-website][.region].amazonaws.com)
-//     or an Azure Blob Storage account (<account>.blob.core.windows.net); for
+//     an AWS S3 bucket endpoint (<bucket>.s3[-website][.region].amazonaws.com),
+//     an Azure Blob Storage account (<account>.blob.core.windows.net), or
+//     Google Cloud Storage's CNAME endpoint (c.storage.googleapis.com). For
 //     Azure the container is the first path segment the page itself uses on
-//     that name.
+//     that name; for GCS the bucket IS the name (Google serves a CNAME only
+//     for the bucket named exactly like the host, whose domain ownership
+//     Google itself verified).
 //   - At most cloudStorageMaxBuckets buckets, ONE anonymous list request each,
-//     asking for a single entry (max-keys=1 / maxresults=1), through the scan's
+//     asking for a single entry (max-keys=1 / maxresults=1; GCS through its
+//     XML API, list-type=2), through the scan's
 //     probe client (GET only, rate limit, budget, address guard), redirects not
 //     followed. No object is fetched; no write, ACL or permission probe.
 //   - Evidence keeps the name, its CNAME chain, the provider, the bucket and
@@ -45,7 +49,7 @@ const (
 )
 
 // CloudStorage implements the cloud_storage check. Endpoints maps a provider
-// ("s3", "azure") to a stand-in base URL for the validation lab; production
+// ("s3", "azure", "gcs") to a stand-in base URL for the validation lab; production
 // leaves it empty and the providers' own endpoints are used.
 type CloudStorage struct {
 	Endpoints map[string]string
@@ -55,9 +59,9 @@ type CloudStorage struct {
 func (CloudStorage) ID() string { return evidence.CheckCloudStorage }
 
 type bucketRef struct {
-	provider string // "s3" or "azure"
+	provider string // "s3", "azure" or "gcs"
 	account  string // azure storage account
-	bucket   string // s3 bucket or azure container
+	bucket   string // s3 or gcs bucket, or azure container
 	name     string // the verified-domain name whose CNAME points here
 	chain    []string
 }
@@ -77,6 +81,9 @@ var (
 	// CNAME targets
 	s3HostRe    = regexp.MustCompile(`^([a-z0-9][a-z0-9.-]{1,61}[a-z0-9])\.s3(?:-website)?(?:[.-](?:dualstack\.)?[a-z0-9-]+)?\.amazonaws\.com$`)
 	azureHostRe = regexp.MustCompile(`^([a-z0-9]{3,24})\.blob\.core\.windows\.net$`)
+	gcsCNAME    = "c.storage.googleapis.com"
+	// a GCS bucket named like a host: dot-separated labels, 3..222 characters
+	gcsNameRe   = regexp.MustCompile(`^[a-z0-9](?:[a-z0-9_-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9_-]{0,61}[a-z0-9])?)+$`)
 	s3NameRe    = regexp.MustCompile(`^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$`)
 	containerRe = regexp.MustCompile(`^[a-z0-9](?:[a-z0-9-]{1,61}[a-z0-9])?$`)
 )
@@ -128,6 +135,12 @@ func bucketsBehind(name string, chain []string, segs []string) []bucketRef {
 			}
 			return []bucketRef{{provider: "s3", bucket: m[1], name: name, chain: chain}}
 		}
+		if h == gcsCNAME {
+			if b := strings.ToLower(name); len(b) <= 222 && gcsNameRe.MatchString(b) {
+				return []bucketRef{{provider: "gcs", bucket: b, name: name, chain: chain}}
+			}
+			return nil
+		}
 		if m := azureHostRe.FindStringSubmatch(h); m != nil {
 			var out []bucketRef
 			for _, c := range segs {
@@ -145,7 +158,7 @@ func bucketsBehind(name string, chain []string, segs []string) []bucketRef {
 func (c CloudStorage) listURL(b bucketRef) string {
 	if base := strings.TrimRight(c.Endpoints[b.provider], "/"); base != "" {
 		switch b.provider { // lab stand-ins: path-style on the stand-in host
-		case "s3":
+		case "s3", "gcs":
 			return base + "/" + url.PathEscape(b.bucket) + "?list-type=2&max-keys=1"
 		case "azure":
 			return base + "/" + url.PathEscape(b.bucket) + "?restype=container&comp=list&maxresults=1"
@@ -156,6 +169,8 @@ func (c CloudStorage) listURL(b bucketRef) string {
 		return "https://" + b.bucket + ".s3.amazonaws.com/?list-type=2&max-keys=1"
 	case "azure":
 		return "https://" + b.account + ".blob.core.windows.net/" + url.PathEscape(b.bucket) + "?restype=container&comp=list&maxresults=1"
+	case "gcs": // the XML API, path-style (a dotted bucket name has no valid TLS name under storage.googleapis.com)
+		return "https://storage.googleapis.com/" + url.PathEscape(b.bucket) + "?list-type=2&max-keys=1"
 	}
 	return ""
 }
@@ -169,7 +184,7 @@ func listingAllowed(b bucketRef, r *probe.Response) (allowed, entries bool) {
 		return false, false
 	}
 	switch b.provider {
-	case "s3":
+	case "s3", "gcs": // GCS's XML API answers with the S3-compatible ListBucketResult
 		var doc struct {
 			XMLName  xml.Name   `xml:"ListBucketResult"`
 			Name     string     `xml:"Name"`
@@ -271,8 +286,11 @@ func (c CloudStorage) scan(ctx context.Context, t Target, host string, text []by
 }
 
 func providerName(p string) string {
-	if p == "azure" {
+	switch p {
+	case "azure":
 		return "Azure Blob Storage"
+	case "gcs":
+		return "Google Cloud Storage"
 	}
 	return "Amazon S3"
 }
