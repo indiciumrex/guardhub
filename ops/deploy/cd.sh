@@ -469,6 +469,22 @@ cmd_deploy() {
   log "== LIVE: $v in $(active_color); gates A-K green (report $report)"
 }
 
+# older_than_serving <sha>: <sha> is an ancestor of the serving commit, i.e. an OLDER main run (a
+# stale or out-of-order GitHub API answer can name one): nothing to deploy, and no reason to halt.
+# Anything else (a newer commit, an unrelated one, an unknown one) still goes to cmd_deploy, whose
+# no-silent-downgrade check halts on a commit that does not descend from the serving one.
+older_than_serving() {
+  local sha=$1 cur cur_sha
+  cur=$(current_version); [[ -n $cur && -d $GITDIR ]] || return 1
+  cur_sha=$(git --git-dir="$GITDIR" rev-parse -q --verify "$cur^{commit}") || return 1
+  [[ $sha != "$cur_sha" ]] || return 1
+  git --git-dir="$GITDIR" cat-file -e "$sha^{commit}" 2>/dev/null ||
+    git --git-dir="$GITDIR" fetch -q --no-tags "https://github.com/$REPO.git" "+refs/heads/main:refs/remotes/origin/main" ||
+    return 1
+  git --git-dir="$GITDIR" cat-file -e "$sha^{commit}" 2>/dev/null &&
+    git --git-dir="$GITDIR" merge-base --is-ancestor "$sha" "$cur_sha"
+}
+
 cmd_tick() {
   exec 9>"$CDS/lock"; flock -n 9 || exit 0
   if [[ -f $CDS/halt ]]; then exit 0; fi
@@ -479,6 +495,10 @@ cmd_tick() {
   [[ ${sha::12} == "$(current_version)" ]] && exit 0
   if [[ $concl != success ]]; then
     [[ $(cat "$CDS/seen-red" 2>/dev/null) == "$sha" ]] || { log "newest main run $sha is $concl: not deploying"; echo "$sha" >"$CDS/seen-red"; }
+    exit 0
+  fi
+  if older_than_serving "$sha"; then
+    [[ $(cat "$CDS/seen-old" 2>/dev/null) == "$sha" ]] || { log "newest main run $sha is older than the serving $(current_version): ignored"; echo "$sha" >"$CDS/seen-old"; }
     exit 0
   fi
   cmd_deploy "$sha"
@@ -502,6 +522,6 @@ case ${1:-} in
   deploy) exec 9>"$CDS/lock"; flock -n 9 || die "another CD run holds the lock"; cmd_deploy "${2:-}" ;;
   verify) cmd_verify ;;
   status) cmd_status ;;
-  resume) rm -f "$CDS/halt" "$CDS/seen-red"; log "halt cleared by $(logname 2>/dev/null || echo root)" ;;
+  resume) rm -f "$CDS/halt" "$CDS/seen-red" "$CDS/seen-old"; log "halt cleared by $(logname 2>/dev/null || echo root)" ;;
   *) sed -n '2,22p' "$0"; exit 2 ;;
 esac

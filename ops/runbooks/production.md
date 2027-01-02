@@ -47,6 +47,9 @@ active colour and versions are in `/opt/guardhub/state/`.
     network with it. From api, `api.iyzipay.com`, `example.com` and port 80 are refused.
   - *Never blocking:* if iyzico's sandbox is unreachable, the gate logs `ok-with-warning`.
     Nothing to switch off: charging is off.
+- A newest main run that is *older* than the serving commit (its ancestor: a stale or
+  out-of-order GitHub API answer) is logged once and ignored. A commit that does not descend from
+  the serving one, a red CI run or a red gate still halts (`ops/deploy/tests/cd_tick_test.sh`).
 - On any red gate it rolls back and **halts**. Log: `/var/log/guardhub-cd.log` (rotated weekly or at 10 MB, 8 kept, by
   `/etc/logrotate.d/guardhub-cd`, installed by `cd.sh` on every successful deploy); reports in
   `/opt/guardhub/state/cd/runs/`.
